@@ -188,6 +188,16 @@ func _gespraeche() -> void:
 			await _druck("bestaetigen")
 	pruefe(ende[0] == 1 and not Dialog.laeuft(), "Gespräch endet nicht, wenn man nur schweigt")
 	pruefe(not held.auswahl_offen, "Springen bleibt nach dem Gespräch gesperrt")
+	# Weggelaufen und von jemand anderem angesprochen: Das erste Gespräch fängt später neu an.
+	npc.set("gespraech", "nachbarin")
+	held.global_position.x = npc.global_position.x - 40.0
+	await _bilder(10)
+	pruefe(Dialog.gespraech == "nachbarin" and npc.gesprochen, "die Nachbarin spricht den Helden nicht an")
+	held.global_position.x = raum.get_node("Haendler").global_position.x - 30.0
+	await _bilder(10)
+	pruefe(Dialog.gespraech == "haendler" and not npc.gesprochen, "das abgebrochene Gespräch ist verloren")
+	pruefe(ende[0] == 1, "ein abgebrochenes Gespräch gilt als beendet")
+	Dialog.abbrechen()
 	raum.queue_free()
 
 

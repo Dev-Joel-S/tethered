@@ -11,6 +11,8 @@ const SZENEN: Array[Dictionary] = [
 	{"name": "leere", "pfad": "res://gebiete/leere.tscn", "einstieg": "leere"},
 	{"name": "verfall", "pfad": "res://gebiete/verfall.tscn"},
 	{"name": "haeuser", "pfad": "res://gebiete/haeuser.tscn"},
+	{"name": "stadt", "pfad": "res://gebiete/stadt.tscn"},
+	{"name": "ende", "pfad": "res://ui/ende.tscn"},
 ]
 
 @export var start := "wald"
@@ -122,6 +124,9 @@ func _wechseln(szenenname: String, farbe: Color, raus: float, rein: float) -> vo
 ## Gebiete und Cutscenes melden sich hier, wenn sie fertig sind.
 func _bei_weiter(szenenname: String, farbe: Color, raus: float, rein: float) -> void:
 	if _wechselt:
+		return
+	if szenenname == "beenden":
+		beenden()
 		return
 	if szenenname == "anfang" or _eintrag(szenenname).is_empty():
 		Spielstand.neu_beginnen()

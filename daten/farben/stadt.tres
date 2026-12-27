@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Palette" format=3]
+
+[ext_resource type="Script" path="res://daten/palette.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+himmel_oben = Color(0.2471, 0.4353, 0.6196, 1)
+himmel_unten = Color(0.9412, 0.8549, 0.5961, 1)
+licht = Color(1, 0.9137, 0.6275, 1)
+fern = Color(0.6902, 0.7255, 0.6745, 1)
+mittel = Color(0.4902, 0.5686, 0.6275, 1)
+nah = Color(0.251, 0.3373, 0.4157, 1)
+vordergrund = Color(0.04706, 0.06667, 0.09412, 1)
+nebel = Color(0.8392, 0.8118, 0.6588, 1)
+farbkraft_anfang = 0.82
+farbkraft_ende = 1.0
+vignette = 0.26

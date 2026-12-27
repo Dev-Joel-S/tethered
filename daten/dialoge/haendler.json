@@ -6,7 +6,7 @@
  "start": "gruss",
  "knoten": {
   "gruss": {
-   "saetze": ["Ach, du! Zwei Äpfel, wie immer?", "Morgen! Zwei Äpfel, oder?"],
+   "saetze": ["Ach, du! Zwei Äpfel, wie immer?", "Abend! Zwei Äpfel, oder?"],
    "antworten": [
     {"text": "Heute nicht.", "weiter": "nicht"},
     {"text": "Kennen wir uns?", "weiter": "kennen"}

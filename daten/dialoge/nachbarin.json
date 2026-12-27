@@ -9,13 +9,13 @@
   "gruss": {
    "saetze": ["Ach, du bist das.", "Da bist du ja.", "Na, auch mal wieder da."],
    "antworten": [
-    {"text": "Morgen.", "weiter": "morgen"},
+    {"text": "Guten Abend.", "weiter": "abend"},
     {"text": "Ich war im Wald.", "weiter": "wald"}
    ],
    "schweigen": {"weiter": "laub"}
   },
-  "morgen": {
-   "saetze": ["Morgen sagst du. Es geht auf Mittag zu.", "Morgen ist gut. Die halbe Wäsche hängt schon."],
+  "abend": {
+   "saetze": ["Abend ist gut. Ich wollte längst fertig sein.", "Guten Abend, sagt er. Und kommt jetzt erst heim."],
    "weiter": "laub"
   },
   "wald": {
@@ -91,7 +91,7 @@
    "schweigen": {"weiter": "guckst"}
   },
   "merken": {
-   "saetze": ["Was soll ich denn merken?", "Merken? Dass es bald Mittag ist."],
+   "saetze": ["Was soll ich denn merken?", "Merken? Dass es bald dunkel wird."],
    "antworten": [
     {"text": "Da oben. Über Ihnen.", "weiter": "oben"},
     {"text": "Ach, nichts.", "weiter": "schoen"}

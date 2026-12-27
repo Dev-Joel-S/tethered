@@ -6,14 +6,14 @@
  "start": "gruss",
  "knoten": {
   "gruss": {
-   "saetze": ["Tag. Nicht da lang, da hab ich schon.", "Tag. Füße hoch, bitte."],
+   "saetze": ["Abend. Nicht da lang, da hab ich schon.", "Abend. Füße hoch, bitte."],
    "antworten": [
-    {"text": "Tag.", "weiter": "tag"},
+    {"text": "Guten Abend.", "weiter": "abend"},
     {"text": "Hier liegt doch gar nichts.", "weiter": "nichts"}
    ],
-   "schweigen": {"weiter": "tag"}
+   "schweigen": {"weiter": "abend"}
   },
-  "tag": {"saetze": ["Schönen Tag noch.", "Na dann."]},
+  "abend": {"saetze": ["Schönen Abend noch.", "Na dann."]},
   "nichts": {"saetze": ["Eben. Und das bleibt so.", "Ja, weil ich hier kehre."]}
  }
 }

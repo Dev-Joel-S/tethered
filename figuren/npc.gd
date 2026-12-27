@@ -37,6 +37,7 @@ var _spannung := 0.12
 var _im_gespraech := false
 var _redet := false
 var _straff := 0.0
+var _ruck := 0.0
 
 @onready var koerper: Koerper = $Koerper
 @onready var faden: Faden = $Faden
@@ -53,6 +54,9 @@ func _ready() -> void:
 	_bis = randf_range(wechsel_min, wechsel_max)
 	if _geht():
 		_richtung = -1.0 if spiegeln else 1.0
+	add_to_group("bewohner")
+	Dialog.beendet.connect(_gespraech_zu_ende)
+	Dialog.abgebrochen.connect(_gespraech_abgebrochen)
 	_faden_setzen()
 
 
@@ -76,18 +80,23 @@ func anspannen(staerke: float) -> void:
 		Klang.spiele("faden_dehnen", -25.0, 1.5)
 
 
+## Kurzer Zug am Faden, ohne dass die Figur etwas davon merkt.
+func ruck(dauer := 0.7) -> void:
+	_ruck = dauer
+
+
 func _physics_process(delta: float) -> void:
+	_ruck = maxf(0.0, _ruck - delta)
 	if _im_gespraech:
 		_sprechen()
 	elif not gespraech.is_empty() and not gesprochen and _nah() and Dialog.beginne(gespraech, self):
 		gesprochen = true
 		_im_gespraech = true
-		Dialog.beendet.connect(_gespraech_zu_ende, CONNECT_ONE_SHOT)
 	elif _geht():
 		_gehen(delta)
 	else:
 		_beschaeftigen(delta)
-	var soll := maxf(_spannung, _straff)
+	var soll := maxf(_spannung, 0.95 if _ruck > 0.0 else _straff)
 	faden.spannung = move_toward(faden.spannung, soll, delta * (3.2 if soll > faden.spannung else 0.9))
 	_faden_setzen()
 
@@ -106,7 +115,16 @@ func _sprechen() -> void:
 		koerper.zeige(&"reden" if _redet else &"stehen")
 
 
-func _gespraech_zu_ende(_name: String) -> void:
+## Mitten im Gespräch kam etwas dazwischen: Beim nächsten Mal fängt es neu an.
+func _gespraech_abgebrochen(welches: String) -> void:
+	if _im_gespraech:
+		gesprochen = false
+		_gespraech_zu_ende(welches)
+
+
+func _gespraech_zu_ende(_welches: String) -> void:
+	if not _im_gespraech:
+		return
 	_im_gespraech = false
 	_zeit = -0.8
 	if not _geht():

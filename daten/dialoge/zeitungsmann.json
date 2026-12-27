@@ -6,7 +6,7 @@
  "start": "gruss",
  "knoten": {
   "gruss": {
-   "saetze": ["Morgen. Steht wieder nichts drin.", "Ah, morgen. Nichts Neues heute."],
+   "saetze": ["Abend. Steht wieder nichts drin.", "Ah, guten Abend. Nichts Neues heute."],
    "antworten": [
     {"text": "Von wann ist die?", "weiter": "wann"},
     {"text": "Na dann.", "weiter": "dann"}

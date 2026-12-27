@@ -41,6 +41,10 @@ func _bereit() -> void:
 	pass
 
 
+func _exit_tree() -> void:
+	Dialog.abbrechen()
+
+
 func _einfaerben() -> void:
 	var himmel := ($Himmel/Flaeche as ColorRect).material as ShaderMaterial
 	himmel.set_shader_parameter("oben", palette.himmel_oben)
@@ -73,6 +77,8 @@ func _physics_process(_delta: float) -> void:
 	_farbkraft()
 	if held.global_position.x < 10.0 and held.zustand != Held.Zustand.GEFUEHRT:
 		held.global_position.x = 10.0
+	elif danach.is_empty() and held.global_position.x > breite - 10.0:
+		held.global_position.x = breite - 10.0
 	if not danach.is_empty() and not verlassen and held.global_position.x > breite - 14.0:
 		verlassen = true
 		held.steuerbar = false

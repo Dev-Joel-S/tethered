@@ -3,7 +3,7 @@ class_name Licht
 extends Sprite2D
 ## Weicher Lichtschein, wird zum Bild addiert.
 
-@export var farbe := Color(0.9, 0.75, 0.4, 0.3):
+@export var farbe := Color(0.88, 0.78, 0.4, 0.3):
 	set(wert):
 		farbe = wert
 		self_modulate = farbe

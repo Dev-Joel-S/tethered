@@ -15,6 +15,8 @@ extends CanvasLayer
 
 signal begonnen(gespraech: String)
 signal beendet(gespraech: String)
+## Vorzeitig zu Ende, zum Beispiel weil jemand anderes den Helden anspricht.
+signal abgebrochen(gespraech: String)
 
 enum Phase { RUHE, LUFT, ZOEGERN, SPRICHT, NACHKLANG, WAHL, HELD_SPRICHT, HELD_NACHKLANG }
 
@@ -68,7 +70,10 @@ static func lies(gespraechsname: String) -> Dictionary:
 ## Beginnt ein Gespräch. person braucht sprechpunkt(), rede() und anspannen(), siehe npc.gd.
 func beginne(gespraechsname: String, person: Node2D) -> bool:
 	if laeuft():
-		return false
+		if not pausiert or person == _person:
+			return false
+		# Von dort ist der Held weggelaufen, jetzt spricht jemand anderes.
+		abbrechen()
 	_daten = lies(gespraechsname)
 	_held = get_tree().get_first_node_in_group("held") as Held
 	if _daten.is_empty() or _held == null:
@@ -92,7 +97,7 @@ func beginne(gespraechsname: String, person: Node2D) -> bool:
 ## Bricht ab, zum Beispiel beim Gebietswechsel.
 func abbrechen() -> void:
 	if laeuft():
-		_schluss()
+		_schluss(false)
 
 
 func _betrete(knoten: String) -> void:
@@ -157,7 +162,7 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.RUHE:
 		return
 	if not is_instance_valid(_held) or not is_instance_valid(_person):
-		_schluss()
+		_schluss(false)
 		return
 	if _abstand_pruefen():
 		return
@@ -271,7 +276,7 @@ func _abstand_pruefen() -> bool:
 	return pausiert
 
 
-func _schluss() -> void:
+func _schluss(vollstaendig := true) -> void:
 	var war := gespraech
 	phase = Phase.RUHE
 	gespraech = ""
@@ -285,7 +290,10 @@ func _schluss() -> void:
 	if is_instance_valid(_held):
 		_held.auswahl_offen = false
 	_person = null
-	beendet.emit(war)
+	if vollstaendig:
+		beendet.emit(war)
+	else:
+		abgebrochen.emit(war)
 
 
 ## Für Prüfungen und den Bot: die Einträge, die gerade zur Wahl stehen.

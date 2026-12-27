@@ -304,7 +304,7 @@ def fenster(bl, z, x, y, b, h, art, rahmen, laden=None):
 
 
 def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), dach="giebel", laden=None, tuer=None,
-         kaputt=0.0, laden_unten=None, rahmen="#a9aba0", sockel="#5c625f", dachhoehe=38):
+         kaputt=0.0, laden_unten=None, rahmen="#a9aba0", sockel="#5c625f", dachhoehe=38, licht_in=None):
     """Fassade mit Dach. tuer: (Spalte, Farbe), laden_unten: (Farbe der Markise, Schaufensterlicht)."""
     z = random.Random(saat)
     bl = Blatt(b, h)
@@ -391,7 +391,7 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
                 continue
             if unterste and laden_unten:
                 continue
-            fenster(bl, z, fx, fy, 12, min(17, int(rh - 11)), z.choice(arten), rahmen, laden)
+            fenster(bl, z, fx, fy, 12, min(17, int(rh - 11)), "licht" if licht_in == (s, r) else z.choice(arten), rahmen, laden)
     if laden_unten:
         mf, licht = laden_unten
         tx0 = m + 5
@@ -558,11 +558,11 @@ def stadt():
     A = ("licht", "dunkel", "dunkel", "licht")
     haus("stadt/haus1", 142, 188, "#c2a552", "#4c5f6a", 2, 3, 3, A, "walm", None, (0, "#3f6f6c"), rahmen="#d3cfb8")
     haus("stadt/haus2", 116, 196, "#5f8fa8", "#4a5a52", 5, 2, 3, A, "giebel", "#3d6076", (1, "#c0a24a"), rahmen="#d0d4cf")
-    haus("stadt/haus3", 168, 182, "#8fa872", "#54625f", 9, 4, 3, A, "walm", None, (3, "#4a5f7d"), 0, ("#c9a23c", True), rahmen="#d6d6c2")
+    haus("stadt/haus3", 168, 182, "#8fa872", "#54625f", 9, 4, 3, A, "walm", None, (3, "#4a5f7d"), 0, ("#c2a446", True), rahmen="#d6d6c2")
     haus("stadt/haus4", 124, 200, "#cfc49a", "#56656f", 13, 2, 3, A, "giebel", "#6b8a63", (0, "#5b7a52"), rahmen="#a7a88f")
     haus("stadt/haus5", 156, 190, "#7c86a8", "#474f63", 19, 3, 3, A, "walm", None, (2, "#c2a552"), 0, ("#3f8f8a", True), rahmen="#d2d4d2")
     haus("stadt/haus6", 132, 178, "#6fa396", "#4b5a5e", 23, 3, 2, A, "walm", "#c4b06a", (1, "#46557a"), rahmen="#d8d6c0")
-    haus("stadt/heim", 120, 172, "#a9b4b0", "#465562", 29, 2, 2, ("dunkel",), "giebel", "#4f6f86", (0, "#34506b"), rahmen="#dcdcd0")
+    haus("stadt/heim", 120, 172, "#a9b4b0", "#465562", 29, 2, 2, ("dunkel",), "giebel", "#4f6f86", (0, "#34506b"), rahmen="#dcdcd0", licht_in=(1, 0))
 
     bl = Blatt(46, 24)
     for y in (6, 11):
