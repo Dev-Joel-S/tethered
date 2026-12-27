@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://figuren/held.gd" id="1"]
 [ext_resource type="Script" path="res://figuren/koerper.gd" id="2"]
+[ext_resource type="PackedScene" path="res://faden/faden.tscn" id="3"]
 
 [sub_resource type="RectangleShape2D" id="form"]
 size = Vector2(8, 28)
@@ -24,3 +25,7 @@ blattname = "held"
 
 [node name="Kopf" type="Marker2D" parent="."]
 position = Vector2(0, -32)
+
+[node name="Faden" parent="Kopf" instance=ExtResource("3")]
+sichtbarkeit = 0.0
+spannung = 0.0

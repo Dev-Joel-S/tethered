@@ -25,6 +25,8 @@ const HOCHZIEH_ZEIT := 0.55
 ## 0 = leichtfüßig, 1 = so zäh wie am Ende des Waldes.
 @export_range(0.0, 1.0) var zaehigkeit := 0.0
 @export var schritt_ton := "schritt_erde"
+## Die Spannung des Fadens bestimmt die Zähigkeit.
+@export var faden_bremst := false
 
 ## Läuft ohne Eingabe in diese Richtung (-1 bis 1), zum Beispiel beim Gebietswechsel.
 var automatik := 0.0
@@ -45,15 +47,21 @@ var _zug_start := Vector2.ZERO
 @onready var koerper: Koerper = $Koerper
 @onready var form: CollisionShape2D = $Form
 @onready var kopfpunkt: Marker2D = $Kopf
+@onready var faden: Faden = $Kopf/Faden
 @onready var _schwerkraft: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 
 func _ready() -> void:
 	koerper.frame_changed.connect(_bei_bildwechsel)
 	form.shape = form.shape.duplicate()
+	if Spielstand.frei:
+		faden.queue_free()
+		faden = null
 
 
 func _physics_process(delta: float) -> void:
+	if faden_bremst and faden != null:
+		zaehigkeit = faden.spannung
 	match zustand:
 		Zustand.FREI:
 			_bewegen(delta)
