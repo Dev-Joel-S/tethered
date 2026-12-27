@@ -22,6 +22,7 @@ config/icon="res://assets/grafik/icon.png"
 
 Spielstand="*res://spiel/spielstand.gd"
 Klang="*res://spiel/klang.gd"
+Dialog="*res://spiel/dialog.gd"
 
 [display]
 
@@ -31,6 +32,10 @@ window/size/window_width_override=1440
 window/size/window_height_override=810
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/custom="res://ui/thema.tres"
 
 [input]
 

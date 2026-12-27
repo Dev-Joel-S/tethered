@@ -1,0 +1,8 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/schrift/tethered.fnt" id="1_5t467"]
+
+[resource]
+default_font = ExtResource("1_5t467")
+default_font_size = 10
+Label/constants/line_spacing = 0

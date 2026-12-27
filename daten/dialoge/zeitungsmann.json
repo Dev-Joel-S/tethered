@@ -1,0 +1,19 @@
+{
+ "person": "Mann mit Zeitung auf der Bank",
+ "haltung": "Es steht nie etwas Neues drin, und das ist gut.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 1.2,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Morgen. Steht wieder nichts drin.", "Ah, morgen. Nichts Neues heute."],
+   "antworten": [
+    {"text": "Von wann ist die?", "weiter": "wann"},
+    {"text": "Na dann.", "weiter": "dann"}
+   ],
+   "schweigen": {"weiter": "dann"}
+  },
+  "wann": {"saetze": ["Von heute. Ist immer von heute.", "Die ist frisch. Riech mal."]},
+  "dann": {"saetze": ["So soll es sein.", "Kann man nicht meckern."]}
+ }
+}

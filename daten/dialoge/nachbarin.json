@@ -1,0 +1,186 @@
+{
+ "person": "Nachbarin, hängt Wäsche auf",
+ "haltung": "Es soll alles bleiben, wie es ist.",
+ "stimme": "stimme_hoch",
+ "stimmhoehe": 0.86,
+ "start": "gruss",
+ "rueckkehr": ["Na, doch noch da.", "Ich lauf dir nicht weg.", "Wo waren wir. Ach ja."],
+ "knoten": {
+  "gruss": {
+   "saetze": ["Ach, du bist das.", "Da bist du ja.", "Na, auch mal wieder da."],
+   "antworten": [
+    {"text": "Morgen.", "weiter": "morgen"},
+    {"text": "Ich war im Wald.", "weiter": "wald"}
+   ],
+   "schweigen": {"weiter": "laub"}
+  },
+  "morgen": {
+   "saetze": ["Morgen sagst du. Es geht auf Mittag zu.", "Morgen ist gut. Die halbe Wäsche hängt schon."],
+   "weiter": "laub"
+  },
+  "wald": {
+   "saetze": ["Bei dem Nebel? Na, du musst es wissen.", "Im Wald. Da ist doch nichts."],
+   "weiter": "laub"
+  },
+  "laub": {
+   "saetze": ["Du hast da Laub im Haar.", "Da hängt noch Laub an dir. Nein, weiter links."],
+   "antworten": [
+    {"text": "Ich bin gestürzt.", "weiter": "sturz"},
+    {"text": "Das geht wieder raus.", "weiter": "laub_raus"},
+    {"text": "Haben Sie meine Katze gesehen?", "weiter": "katze"}
+   ],
+   "schweigen": {"weiter": "laub_still"}
+  },
+  "sturz": {
+   "saetze": ["Gestürzt? Du stehst doch.", "Wer steht, dem fehlt nichts. Hat mein Mann immer gesagt."],
+   "weiter": "waschtag"
+  },
+  "laub_raus": {
+   "saetze": ["Geht alles wieder raus. Man muss nur warm waschen.", "Bei vierzig Grad geht alles raus."],
+   "weiter": "waschtag"
+  },
+  "katze": {
+   "saetze": ["Die kommt schon wieder. Die kommen alle wieder.", "Katzen finden heim. Da mach dir mal keine Gedanken."],
+   "weiter": "waschtag"
+  },
+  "laub_still": {
+   "saetze": ["Na, dann nicht. Hat ja Zeit.", "Musst ja nichts sagen."],
+   "weiter": "waschtag"
+  },
+  "waschtag": {
+   "saetze": ["Halt mal die Klammern. Ach, geht schon. Heute ist Waschtag.", "Ich mach nur schnell fertig. Ist ja Waschtag heute."],
+   "antworten": [
+    {"text": "Was ist denn heute für ein Tag?", "weiter": "tag"},
+    {"text": "Soll ich helfen?", "weiter": "helfen"}
+   ],
+   "schweigen": {"weiter": "helfen_still"}
+  },
+  "tag": {
+   "saetze": ["Waschtag. Sag ich doch.", "Na, Waschtag. Hörst du schlecht?"],
+   "antworten": [
+    {"text": "Und gestern?", "weiter": "gestern"},
+    {"text": "Ich meinte den Wochentag.", "weiter": "wochentag"}
+   ],
+   "schweigen": {"weiter": "alles_da"}
+  },
+  "gestern": {
+   "saetze": ["Gestern war auch schönes Wetter.", "Gestern hab ich gewaschen."],
+   "zoegern": 1.1,
+   "weiter": "alles_da"
+  },
+  "wochentag": {
+   "saetze": ["Das ist doch gehupft wie gesprungen.", "Als ob das einen Unterschied macht."],
+   "zoegern": 0.8,
+   "weiter": "alles_da"
+  },
+  "helfen": {
+   "saetze": ["Lass mal. Das hab ich im Griff, das mach ich seit dreißig Jahren so.", "Nein, nein. Du hängst mir die Hemden bloß verkehrt rum auf."],
+   "weiter": "alles_da"
+  },
+  "helfen_still": {
+   "saetze": ["Erst das Weiße, dann das Blaue. Immer schon.", "Die Laken nach außen, die Socken nach innen. Fertig."],
+   "weiter": "alles_da"
+  },
+  "alles_da": {
+   "saetze": ["Die Bank da drüben haben sie neu gestrichen. Dieselbe Farbe wie vorher.", "Beim Händler gibt es wieder die Äpfel. Dieselben wie letztes Jahr."],
+   "antworten": [
+    {"text": "Merken Sie nichts?", "weiter": "merken"},
+    {"text": "Schauen Sie mal nach oben.", "weiter": "oben"},
+    {"text": "Schön.", "weiter": "schoen"}
+   ],
+   "schweigen": {"weiter": "guckst"}
+  },
+  "merken": {
+   "saetze": ["Was soll ich denn merken?", "Merken? Dass es bald Mittag ist."],
+   "antworten": [
+    {"text": "Da oben. Über Ihnen.", "weiter": "oben"},
+    {"text": "Ach, nichts.", "weiter": "schoen"}
+   ],
+   "schweigen": {"weiter": "guckst"}
+  },
+  "guckst": {
+   "saetze": ["Was guckst du denn so? Hab ich was im Haar?", "Du guckst, als wär jemand hinter mir."],
+   "antworten": [
+    {"text": "Schauen Sie mal nach oben.", "weiter": "oben"},
+    {"text": "Nein. Alles gut.", "weiter": "schoen"}
+   ],
+   "schweigen": {"weiter": "schoen"}
+  },
+  "oben": {
+   "saetze": ["Himmel. Was soll da sonst sein.", "Da ist nichts. Es bleibt trocken, das reicht mir."],
+   "zoegern": 2.0,
+   "straff": true,
+   "weiter": "weg"
+  },
+  "schoen": {
+   "saetze": ["Ja, nicht? Man muss gar nicht weit gehen, um es schön zu haben.", "Ist es auch. Man muss es nur so lassen."],
+   "weiter": "weg"
+  },
+  "weg": {
+   "saetze": ["Du siehst aus, als wolltest du schon wieder los.", "Du stehst da wie einer, der gleich wieder geht."],
+   "antworten": [
+    {"text": "Wollten Sie nie weg von hier?", "weiter": "nie_weg"},
+    {"text": "Ich bin müde.", "weiter": "muede"},
+    {"text": "Vielleicht.", "weiter": "vielleicht"}
+   ],
+   "schweigen": {"weiter": "weg_still"}
+  },
+  "nie_weg": {
+   "saetze": ["Doch, einmal, da hatte ich schon den Koffer …", "Als junges Ding, da wollte ich …"],
+   "zoegern": 0.9,
+   "weiter": "zurueck"
+  },
+  "zurueck": {
+   "saetze": ["Ach was. Wohin denn auch. Hier ist es gut.", "Unsinn. Ich hab doch alles hier."],
+   "zoegern": 1.7,
+   "straff": true,
+   "weiter": "koffer"
+  },
+  "koffer": {
+   "saetze": ["Wovon hatten wir gerade geredet?", "Was wollte ich sagen? War wohl nicht wichtig."],
+   "antworten": [
+    {"text": "Vom Koffer.", "weiter": "kein_koffer"},
+    {"text": "Vom Wetter.", "weiter": "wetter"}
+   ],
+   "schweigen": {"weiter": "wetter"}
+  },
+  "kein_koffer": {
+   "saetze": ["Ich hab gar keinen Koffer. Wozu denn.", "Koffer? Ich wüsste nicht, wo der stehen soll."],
+   "zoegern": 0.7,
+   "straff": true,
+   "weiter": "abschied"
+  },
+  "wetter": {
+   "saetze": ["Das hält. Hat gestern auch gehalten.", "Genau. Das bleibt so, das spür ich im Knie."],
+   "weiter": "abschied"
+  },
+  "muede": {
+   "saetze": ["Dann schlaf dich aus. Morgen sieht alles aus wie immer.", "Leg dich hin. Du verpasst hier nichts."],
+   "weiter": "abschied"
+  },
+  "vielleicht": {
+   "saetze": ["Vielleicht, vielleicht. Und zum Essen bist du wieder da.", "Das hat schon mancher gesagt. Sind alle noch hier."],
+   "weiter": "abschied"
+  },
+  "weg_still": {
+   "saetze": ["Siehst du. Ist doch gut hier.", "Na also. Bleibst ja doch."],
+   "weiter": "abschied"
+  },
+  "abschied": {
+   "saetze": ["So. Jetzt geh rein, in deinem Fenster brennt noch Licht.", "So, das war das letzte Laken. Geh mal rein, du hast das Licht angelassen."],
+   "antworten": [
+    {"text": "Ich hab kein Licht angemacht.", "weiter": "licht"},
+    {"text": "Bis morgen.", "weiter": "bis_morgen"}
+   ],
+   "schweigen": {"weiter": "bis_morgen"}
+  },
+  "licht": {
+   "saetze": ["Na, irgendwer wird es schon gewesen sein.", "Dann war es wohl schon an. Ist doch schön, wenn einer Licht macht."],
+   "zoegern": 1.0,
+   "weiter": "bis_morgen"
+  },
+  "bis_morgen": {
+   "saetze": ["Bis morgen. Da ist Waschtag.", "Dann bis morgen. Ich bin hier, ich hab Waschtag."]
+  }
+ }
+}

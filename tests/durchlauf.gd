@@ -9,6 +9,7 @@ var _bilder := ""
 var _abstand := 2.0
 var _hoechstens := 900.0
 var _antwort := "zufall"
+var _raum := ""
 
 var _haupt: Haupt
 var _bot: Bot
@@ -30,6 +31,7 @@ func _ready() -> void:
 			"abstand": _abstand = float(teile[1])
 			"max": _hoechstens = float(teile[1])
 			"antwort": _antwort = teile[1]
+			"raum": _raum = teile[1]
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
@@ -39,7 +41,12 @@ func _ready() -> void:
 		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
-	add_child(_haupt)
+	if _raum.is_empty():
+		add_child(_haupt)
+	else:
+		# Ein Testraum statt des Spiels
+		_haupt.aktueller_name = "raum"
+		add_child((load(_raum) as PackedScene).instantiate())
 	add_child(_bot)
 
 
@@ -81,5 +88,7 @@ func _ende(wert: int) -> void:
 	RenderingServer.render_loop_enabled = true
 	_bot.aktiv = false
 	_bot.alles_los()
+	if not _haupt.is_inside_tree():
+		_haupt.free()
 	await Klang.still()
 	get_tree().quit(wert)

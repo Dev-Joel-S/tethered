@@ -1,0 +1,20 @@
+{
+ "person": "Händler am Obststand",
+ "haltung": "Verkauft wird, was immer verkauft wird.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 1.08,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Ach, du! Zwei Äpfel, wie immer?", "Morgen! Zwei Äpfel, oder?"],
+   "antworten": [
+    {"text": "Heute nicht.", "weiter": "nicht"},
+    {"text": "Kennen wir uns?", "weiter": "kennen"}
+   ],
+   "schweigen": {"weiter": "still"}
+  },
+  "nicht": {"saetze": ["Dann leg ich dir zwei zurück.", "Gut, dann morgen zwei."]},
+  "kennen": {"saetze": ["Vom Sehen halt. Reicht doch.", "Du bist der mit den zwei Äpfeln."]},
+  "still": {"saetze": ["Zwei. Sag ich doch.", "Ich leg sie dir schon mal hin."]}
+ }
+}

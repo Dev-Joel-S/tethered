@@ -1,0 +1,19 @@
+{
+ "person": "Straßenkehrer",
+ "haltung": "Was liegt, kommt weg.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 0.92,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Tag. Nicht da lang, da hab ich schon.", "Tag. Füße hoch, bitte."],
+   "antworten": [
+    {"text": "Tag.", "weiter": "tag"},
+    {"text": "Hier liegt doch gar nichts.", "weiter": "nichts"}
+   ],
+   "schweigen": {"weiter": "tag"}
+  },
+  "tag": {"saetze": ["Schönen Tag noch.", "Na dann."]},
+  "nichts": {"saetze": ["Eben. Und das bleibt so.", "Ja, weil ich hier kehre."]}
+ }
+}

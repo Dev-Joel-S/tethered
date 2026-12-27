@@ -250,6 +250,11 @@ func _hochziehen(delta: float) -> void:
 
 # ------------------------------------------------------------ Von außen gesteuert
 
+## Dort setzt die Sprechblase an.
+func sprechpunkt() -> Vector2:
+	return global_position + Vector2(0.0, -34.0)
+
+
 ## Übergibt den Helden an eine Szene. Position und Bild bestimmt dann die Szene.
 func fuehren() -> void:
 	zustand = Zustand.GEFUEHRT

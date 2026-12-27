@@ -9,6 +9,7 @@ var aktiv := true
 var _takt := 0
 var _sprung_rest := 0
 var _denkpause := 0
+var _ziel_zeile := -1
 
 
 func _physics_process(_delta: float) -> void:
@@ -17,6 +18,11 @@ func _physics_process(_delta: float) -> void:
 	if held == null or not aktiv:
 		alles_los()
 		return
+	if Dialog.laeuft() and not Dialog.pausiert:
+		_setze("rechts", false)
+		_antworten()
+		return
+	_setze("bestaetigen", false)
 	_setze("rechts", true)
 	_setze("hochziehen", held.zustand == Held.Zustand.HAENGT or held.zustand == Held.Zustand.GEFUEHRT)
 	if held.zustand != Held.Zustand.FREI:
@@ -30,6 +36,30 @@ func _physics_process(_delta: float) -> void:
 		_sprung_rest = 26
 	_sprung_rest -= 1
 	_setze("springen", _sprung_rest > 0)
+
+
+## Lässt sich kurz Zeit, wählt dann nach antwortart und bestätigt.
+func _antworten() -> void:
+	var anzahl := Dialog.offene_antworten()
+	_setze("auswahl_runter", false)
+	_setze("bestaetigen", false)
+	if anzahl == 0:
+		_denkpause = 0
+		_ziel_zeile = -1
+		return
+	if _ziel_zeile < 0:
+		match antwortart:
+			"erste": _ziel_zeile = 0
+			"letzte": _ziel_zeile = anzahl - 2
+			"schweigen": _ziel_zeile = anzahl - 1
+			_: _ziel_zeile = randi() % anzahl
+	_denkpause += 1
+	if _denkpause < 40 or _denkpause % 8 != 0:
+		return
+	if Dialog.gewaehlte_zeile() == _ziel_zeile:
+		_setze("bestaetigen", true)
+	else:
+		_setze("auswahl_runter", true)
 
 
 func _belegt(held: Held, hoehe: float, weite: float) -> bool:
@@ -58,5 +88,5 @@ func _setze(aktion: String, an: bool) -> void:
 
 
 func alles_los() -> void:
-	for a: String in ["links", "rechts", "springen", "ducken", "hochziehen"]:
+	for a: String in ["links", "rechts", "springen", "ducken", "hochziehen", "auswahl_runter", "bestaetigen"]:
 		_setze(a, false)

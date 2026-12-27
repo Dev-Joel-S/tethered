@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://b1ch5pd2v5atw"
+path="res://.godot/imported/tethered.fnt-a02d86384ff5fc08a518fbf18d4d3d85.fontdata"
+
+[deps]
+
+source_file="res://assets/schrift/tethered.fnt"
+dest_files=["res://.godot/imported/tethered.fnt-a02d86384ff5fc08a518fbf18d4d3d85.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=1

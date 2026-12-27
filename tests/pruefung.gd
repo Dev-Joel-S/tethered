@@ -9,7 +9,10 @@ var _anzahl := 0
 func _ready() -> void:
 	_eingaben()
 	await _faden()
+	_dialoge()
+	await _gespraeche()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
+	await Klang.still()
 	get_tree().quit(1 if _fehler > 0 else 0)
 
 
@@ -81,3 +84,122 @@ func _abweichung(f: Faden) -> float:
 func _bilder(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+
+
+## Diese Wörter würden erklären, was das Spiel nie erklärt.
+const TABU: Array[String] = ["faden", "fäden", "gott", "götter", "marionette", "puppe", "schnur", "schnüre", "strippe", "strick", "gelenkt", "gesteuert", "seil", "—", "–", ";"]
+
+
+## Jede Datei: Sprünge stimmen, Schweigen geht überall, jeder Weg endet, alle Zeichen sind in der Schrift.
+func _dialoge() -> void:
+	var schrift := ThemeDB.get_project_theme().default_font
+	var dateien := DirAccess.get_files_at("res://daten/dialoge")
+	pruefe(dateien.size() > 0, "keine Dialoge gefunden")
+	for datei in dateien:
+		var d := Dialog.lies(datei.get_basename())
+		pruefe(not d.is_empty(), datei + " ist kein gültiges JSON")
+		if d.is_empty():
+			continue
+		pruefe(not String(d.get("haltung", "")).is_empty(), datei + ": haltung fehlt")
+		var knoten: Dictionary = d["knoten"]
+		pruefe(knoten.has(d["start"]), datei + ": Startknoten fehlt")
+		var texte: Array = (d.get("rueckkehr", []) as Array).duplicate()
+		for k: String in knoten:
+			var wo := "%s/%s" % [datei, k]
+			var n: Dictionary = knoten[k]
+			pruefe((n["saetze"] as Array).size() >= 2, wo + " hat keine zweite Fassung")
+			texte.append_array(n["saetze"])
+			if n.has("antworten"):
+				var antworten: Array = n["antworten"]
+				pruefe(antworten.size() >= 2 and antworten.size() <= 3, wo + ": zwei oder drei Antworten erwartet")
+				pruefe(n.has("schweigen"), wo + " bietet kein Schweigen an")
+				for a: Dictionary in antworten:
+					texte.append(a["text"])
+					pruefe(String(a["text"]).length() <= 40, wo + ": Antwort ist zu lang: " + String(a["text"]))
+			for z in _ziele(n):
+				pruefe(knoten.has(z), "%s springt ins Leere: %s" % [wo, z])
+		var besucht := {}
+		pruefe(_endet(knoten, d["start"], [], besucht), datei + " dreht sich im Kreis")
+		pruefe(besucht.size() == knoten.size(), "%s: nicht erreichbar: %s" % [datei, knoten.keys().filter(func(k: String) -> bool: return not besucht.has(k))])
+		for t: String in texte:
+			pruefe(t.length() <= 90, datei + ": Satz ist zu lang: " + t)
+			for wort in TABU:
+				pruefe(not t.to_lower().contains(wort), "%s: „%s“ in: %s" % [datei, wort, t])
+			for i in t.length():
+				pruefe(schrift.has_char(t.unicode_at(i)), "%s: Zeichen „%s“ fehlt in der Schrift" % [datei, t[i]])
+
+
+func _ziele(n: Dictionary) -> Array[String]:
+	var aus: Array[String] = []
+	for a: Dictionary in n.get("antworten", []):
+		aus.append(a["weiter"])
+	if n.has("schweigen"):
+		aus.append(n["schweigen"]["weiter"])
+	if n.has("weiter"):
+		aus.append(n["weiter"])
+	return aus
+
+
+func _endet(knoten: Dictionary, k: String, weg: Array, besucht: Dictionary) -> bool:
+	if k in weg:
+		return false
+	if besucht.has(k):
+		return true
+	besucht[k] = true
+	for z in _ziele(knoten[k]):
+		if not _endet(knoten, z, weg + [k], besucht):
+			return false
+	return true
+
+
+## Spielt Gespräche wirklich durch: nur schweigen, Weglaufen und Zurückkommen, Springen bleibt gesperrt.
+func _gespraeche() -> void:
+	var raum: Node2D = (load("res://tests/testraum_dialog.tscn") as PackedScene).instantiate()
+	add_child(raum)
+	var held: Held = raum.get_node("Held")
+	var npc: Npc = raum.get_node("Nachbarin")
+	npc.set("gespraech", "")
+	await _bilder(20)
+	held.global_position.x = npc.global_position.x - 40.0
+	var ende := [0]
+	Dialog.beendet.connect(func(_n: String) -> void: ende[0] += 1)
+	pruefe(Dialog.beginne("nachbarin", npc), "Gespräch beginnt nicht")
+	pruefe(not Dialog.beginne("kehrer", npc), "zwei Gespräche laufen gleichzeitig")
+	await _bis_antwort()
+	pruefe(held.auswahl_offen, "Springen ist während der Auswahl nicht gesperrt")
+	# Kein Zeitlimit: zehn Sekunden warten ändert nichts.
+	await _bilder(600)
+	pruefe(Dialog.offene_antworten() > 0, "die Auswahl verschwindet von selbst")
+	var vorher: String = Dialog.get("_knoten")
+	held.global_position.x = npc.global_position.x - 300.0
+	await _bilder(30)
+	pruefe(Dialog.pausiert and not held.auswahl_offen, "Weglaufen pausiert das Gespräch nicht")
+	held.global_position.x = npc.global_position.x - 40.0
+	await _bis_antwort()
+	pruefe(Dialog.get("_knoten") == vorher, "nach der Rückkehr geht es nicht an derselben Stelle weiter")
+	var runden := 0
+	while Dialog.laeuft() and runden < 30:
+		runden += 1
+		await _bis_antwort()
+		if Dialog.offene_antworten() > 0:
+			await _druck("auswahl_hoch")
+			pruefe(Dialog.gewaehlte_zeile() == Dialog.offene_antworten() - 1, "Schweigen ist nicht der letzte Eintrag")
+			await _bilder(20)
+			await _druck("bestaetigen")
+	pruefe(ende[0] == 1 and not Dialog.laeuft(), "Gespräch endet nicht, wenn man nur schweigt")
+	pruefe(not held.auswahl_offen, "Springen bleibt nach dem Gespräch gesperrt")
+	raum.queue_free()
+
+
+func _bis_antwort() -> void:
+	for i in 1800:
+		if Dialog.offene_antworten() > 0 or not Dialog.laeuft():
+			return
+		await get_tree().physics_frame
+
+
+func _druck(aktion: String) -> void:
+	Input.action_press(aktion)
+	await _bilder(2)
+	Input.action_release(aktion)
+	await _bilder(2)
