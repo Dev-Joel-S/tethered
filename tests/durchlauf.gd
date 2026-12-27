@@ -1,0 +1,80 @@
+extends Node
+## Spielt das Spiel mit dem Bot durch und macht auf Wunsch Bildschirmfotos.
+##
+## godot --path . res://tests/durchlauf.tscn --fixed-fps 60 -- --start=wald --bis=ende --bilder=/pfad --abstand=2
+
+var _start := ""
+var _bis := ""
+var _bilder := ""
+var _abstand := 2.0
+var _hoechstens := 900.0
+var _antwort := "zufall"
+
+var _haupt: Haupt
+var _bot: Bot
+var _zeit := 0.0
+var _letztes_bild := -99.0
+var _nummer := 0
+var _letzte_szene := ""
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var teile := a.trim_prefix("--").split("=")
+		if teile.size() < 2:
+			continue
+		match teile[0]:
+			"start": _start = teile[1]
+			"bis": _bis = teile[1]
+			"bilder": _bilder = teile[1]
+			"abstand": _abstand = float(teile[1])
+			"max": _hoechstens = float(teile[1])
+			"antwort": _antwort = teile[1]
+			"saat": seed(int(teile[1]))
+	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
+	if not _start.is_empty():
+		_haupt.start = _start
+	if _start in ["leere", "verfall", "haeuser", "stadt"]:
+		Spielstand.frei = true
+		Spielstand.verletzung = 1.0 if _start == "leere" else 0.5
+	_bot = Bot.new()
+	_bot.antwortart = _antwort
+	add_child(_haupt)
+	add_child(_bot)
+
+
+func _process(delta: float) -> void:
+	_zeit += delta
+	if _haupt.aktueller_name != _letzte_szene:
+		_letzte_szene = _haupt.aktueller_name
+		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])
+		if _letzte_szene == _bis:
+			_ende(0)
+			return
+	var held := get_tree().get_first_node_in_group("held") as Held
+	if _bis.is_valid_float() and held != null and held.global_position.x >= float(_bis):
+		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, held.global_position.x])
+		_ende(0)
+		return
+	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
+		_letztes_bild = _zeit
+		_foto(held)
+	if _zeit > _hoechstens:
+		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
+		_ende(1)
+
+
+func _foto(held: Held) -> void:
+	await RenderingServer.frame_post_draw
+	var bild := get_viewport().get_texture().get_image()
+	var wo := "%s_%04d" % [_haupt.aktueller_name, int(held.global_position.x) if held != null else 0]
+	bild.save_png("%s/%03d_%s.png" % [_bilder, _nummer, wo])
+	_nummer += 1
+
+
+func _ende(wert: int) -> void:
+	set_process(false)
+	_bot.aktiv = false
+	_bot.alles_los()
+	await get_tree().process_frame
+	get_tree().quit(wert)

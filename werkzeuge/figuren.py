@@ -1,0 +1,577 @@
+"""Zeichnet die Figuren als Platzhalter-Blätter (PNG) samt Bilddaten (JSON).
+
+Jede Figur ist eine Gliederpuppe. Winkel in Grad: 0 zeigt nach unten, positiv nach vorn.
+Der Ursprung jedes Bildes sind die Füße. Im JSON stehen je Bild Scheitel und Hand.
+"""
+import math
+
+from PIL import Image, ImageDraw
+
+from gemeinsam import GRAFIK, darf, hexfarbe, speichern, speichern_json, verkleinern
+
+S = 8  # Überabtastung
+
+GRUND = dict(lean=0, kopf=0, tv=0, th=0, kv=0, kh=0, av=8, ah=-6, ev=12, eh=10,
+             dx=0, dy=0, saum=0, boden=True)
+
+
+def pose(**k):
+    p = dict(GRUND)
+    p.update(k)
+    return p
+
+
+def misch(a, b, t):
+    return {k: (a[k] + (b[k] - a[k]) * t if not isinstance(a[k], bool) else a[k]) for k in a}
+
+
+def folge(schluessel, n):
+    """Verteilt n Bilder gleichmäßig über Schlüsselposen."""
+    aus = []
+    for i in range(n):
+        x = i / max(1, n - 1) * (len(schluessel) - 1)
+        j = min(int(x), len(schluessel) - 2)
+        t = x - j
+        t = t * t * (3 - 2 * t)
+        aus.append(misch(schluessel[j], schluessel[j + 1], t))
+    return aus
+
+
+def richtung(winkel, laenge):
+    w = math.radians(winkel)
+    return math.sin(w) * laenge, math.cos(w) * laenge
+
+
+class Puppe:
+    def __init__(self, farben, groesse=1.0, kleid="mantel", kopf="wirr", breite=48, hoehe=48,
+                 bein=13.0, rumpf=9.5, arm=10.0, dicke=1.0, mantel=6.0, extra=None):
+        self.f = {k: hexfarbe(v) for k, v in farben.items()}
+        self.g = groesse
+        self.kleid, self.kopfart = kleid, kopf
+        self.b, self.h = breite, hoehe
+        self.bein, self.rumpf, self.arm = bein * groesse, rumpf * groesse, arm * groesse
+        self.dicke = dicke
+        self.mantel = mantel * groesse
+        self.extra = extra
+
+    def gelenke(self, p):
+        o = self.bein / 2
+        a = self.arm / 2
+        hx, hy = p["dx"], p["dy"]
+        g = {"huefte": (hx, hy)}
+        rx, ry = richtung(180 - p["lean"], self.rumpf)
+        g["schulter"] = (hx + rx, hy + ry)
+        kx, ky = richtung(180 - p["lean"] - p["kopf"], 4.0 * self.g ** 0.6)
+        g["kopf"] = (g["schulter"][0] + kx, g["schulter"][1] + ky)
+        for s, t, k in (("v", "tv", "kv"), ("h", "th", "kh")):
+            x, y = richtung(p[t], o)
+            g["knie" + s] = (hx + x, hy + y)
+            x, y = richtung(p[t] - p[k], o)
+            g["fuss" + s] = (g["knie" + s][0] + x, g["knie" + s][1] + y)
+        for s, t, k in (("v", "av", "ev"), ("h", "ah", "eh")):
+            sx, sy = g["schulter"]
+            ex, ey = richtung(180 - p["lean"], -1.0)
+            sx, sy = sx + ex, sy + ey
+            x, y = richtung(p[t], a)
+            g["ell" + s] = (sx + x, sy + y)
+            x, y = richtung(p[t] + p[k], a)
+            g["hand" + s] = (g["ell" + s][0] + x, g["ell" + s][1] + y)
+            g["achsel" + s] = (sx, sy)
+        return g
+
+    def bild(self, p, zusatz=None):
+        g = self.gelenke(p)
+        r = 1.35 * self.dicke
+        if p["boden"]:
+            tief = max(max(g[n][1] for n in ("fussv", "fussh", "kniev", "knieh", "huefte")) + r,
+                       g["schulter"][1] + 2.0, g["kopf"][1] + 2.8)
+        else:
+            tief = self.bein + r
+        ox, oy = self.b / 2, self.h - 2 - tief
+        g = {k: (x + ox, y + oy) for k, (x, y) in g.items()}
+        im = Image.new("RGBA", (self.b * S, self.h * S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+
+        def glied(a, b, w, f):
+            (x1, y1), (x2, y2) = a, b
+            d.line([x1 * S, y1 * S, x2 * S, y2 * S], fill=f, width=max(1, int(w * 2 * S)))
+            for x, y in (a, b):
+                d.ellipse([(x - w) * S, (y - w) * S, (x + w) * S, (y + w) * S], fill=f)
+
+        def flaeche(punkte, f):
+            d.polygon([(x * S, y * S) for x, y in punkte], fill=f)
+
+        def kreis(x, y, rx, f, ry=None):
+            ry = rx if ry is None else ry
+            d.ellipse([(x - rx) * S, (y - ry) * S, (x + rx) * S, (y + ry) * S], fill=f)
+
+        F = self.f
+        # hinterer Arm
+        glied(g["achselh"], g["ellh"], 1.15 * self.dicke, F["stoff_dunkel"])
+        glied(g["ellh"], g["handh"], 1.0 * self.dicke, F["stoff_dunkel"])
+        kreis(*g["handh"], 1.0, F["haut_dunkel"])
+        # Beine
+        for s, hose, schuh in (("h", F["hose_dunkel"], F["schuh"]), ("v", F["hose"], F["schuh"])):
+            glied(g["huefte"], g["knie" + s], r, hose)
+            glied(g["knie" + s], g["fuss" + s], r * 0.88, hose)
+            fx, fy = g["fuss" + s]
+            sx, sy = fx - g["knie" + s][0], fy - g["knie" + s][1]
+            n = math.hypot(sx, sy) or 1
+            vx, vy = sy / n, -sx / n
+            if vx < -0.2:
+                vx, vy = -vx, -vy
+            glied((fx, fy), (fx + vx * 1.5, fy + vy * 1.5), 1.1, schuh)
+        # Rumpf
+        sx, sy = g["schulter"]
+        hx, hy = g["huefte"]
+        ax, ay = (hx - sx) / self.rumpf, (hy - sy) / self.rumpf
+        qx, qy = -ay, ax   # quer zum Rumpf, zeigt nach hinten bei aufrechter Haltung
+        if qx > 0 and abs(ay) > 0.3:
+            qx, qy = -qx, -qy
+        w = 2.5 * self.dicke
+        lang = self.mantel
+        if self.kleid in ("mantel", "rock", "fetzen"):
+            m = (p["tv"] + p["th"]) / 2
+            weit = {"mantel": 3.1, "rock": 4.4, "fetzen": 3.8}[self.kleid] * self.dicke
+            spreiz = abs(p["tv"] - p["th"]) / 90
+            zx, zy = richtung(m * 0.8 + p["saum"], lang)
+            u = (hx + zx, hy + zy)
+            ecken = [(sx - qx * w * 0.7, sy - qy * w * 0.7), (sx + qx * w, sy + qy * w),
+                     (hx + qx * w * 1.05, hy + qy * w * 1.05),
+                     (u[0] + qx * weit * (1 + spreiz), u[1] + qy * weit),
+                     (u[0] - qx * weit * (1 + spreiz * 0.7), u[1] - qy * weit),
+                     (hx - qx * w * 0.95, hy - qy * w * 0.95)]
+            if self.kleid == "fetzen":
+                e3, e4 = ecken[3], ecken[4]
+                zacken = []
+                for i in range(1, 6):
+                    t = i / 6
+                    lng = (-2.6 if i % 2 else 1.2)
+                    zacken.append((e3[0] + (e4[0] - e3[0]) * t + ax * lng,
+                                   e3[1] + (e4[1] - e3[1]) * t + ay * lng))
+                ecken[4:4] = zacken
+            unten = F["rock"] if self.kleid == "rock" and "rock" in F else F["stoff"]
+            flaeche(ecken, unten)
+            flaeche([ecken[0], ecken[1], (hx + qx * w * 1.05, hy + qy * w * 1.05),
+                     (hx - qx * w * 0.95, hy - qy * w * 0.95)], F["stoff"])
+        else:
+            glied((sx, sy), (hx, hy), w * 0.95, F["stoff"])
+        glied((sx + ax * 0.6, sy + ay * 0.6), (sx + ax * 1.6, sy + ay * 1.6), w * 0.92, F["stoff"])
+        if "schuerze" in F:
+            flaeche([(sx + ax * 3 - qx * 2.6, sy + ay * 3 - qy * 2.6), (sx + ax * 3 - qx * 0.2, sy + ay * 3 - qy * 0.2),
+                     (hx + ax * 5 - qx * 0.4, hy + ay * 5 - qy * 0.4), (hx + ax * 5 - qx * 3.6, hy + ay * 5 - qy * 3.6)],
+                    F["schuerze"])
+        # Kopf
+        kx, ky = g["kopf"]
+        nx, ny = kx - sx, ky - sy
+        n = math.hypot(nx, ny) or 1
+        nx, ny = nx / n, ny / n          # Richtung Scheitel
+        vx, vy = -ny, nx                 # Richtung Gesicht
+        def k(vor, hoch):
+            return kx + vx * vor + nx * hoch, ky + vy * vor + ny * hoch
+        kr = 2.95 * self.g ** 0.35
+        glied((sx, sy), (kx, ky), 1.2, F["haut_dunkel"])
+        kreis(kx, ky, kr, F["haut"])
+        self._kopf(d, k, kr, F, kreis, flaeche)
+        if "kragen" in F:
+            a, b = (sx + nx * 0.6 + vx * 2.2, sy + ny * 0.6 + vy * 2.2), (sx + nx * 0.6 - vx * 2.4, sy + ny * 0.6 - vy * 2.4)
+            glied(a, b, 0.95, F["kragen"])
+        if zusatz:
+            zusatz(d, g, glied, flaeche, kreis, F, "vor_arm")
+        # vorderer Arm
+        glied(g["achselv"], g["ellv"], 1.25 * self.dicke, F["arm"])
+        glied(g["ellv"], g["handv"], 1.05 * self.dicke, F["arm"])
+        kreis(*g["handv"], 1.05, F["haut"])
+        if zusatz:
+            zusatz(d, g, glied, flaeche, kreis, F, "vorn")
+        klein = verkleinern(im, S)
+        sch = k(0, kr + 0.6)
+        daten = {"kopf": [round(sch[0] - self.b / 2, 1), round(sch[1] - (self.h - 2), 1)],
+                 "hand": [round(g["handv"][0] - self.b / 2, 1), round(g["handv"][1] - (self.h - 2), 1)]}
+        return klein, daten
+
+    def _kopf(self, d, k, kr, F, kreis, flaeche):
+        art = self.kopfart
+        h = F["haar"]
+        def haube(vorn=0.9):
+            x, y = k(-1.3, 1.0)
+            kreis(x, y, kr * 0.82, h)
+            flaeche([k(-kr, -0.8), k(-kr * 0.9, kr), k(vorn * 2.4, kr + 0.4), k(vorn * 2.6, 1.7), k(-0.2, 1.5), k(-1.0, -1.4)], h)
+        if art == "wirr":
+            haube()
+            for v, hh in ((-2.9, 2.6), (-1.0, 4.4), (1.4, 4.2), (3.3, 2.6), (-3.9, 0.3)):
+                flaeche([k(v * 0.55 - 0.9, hh * 0.5), k(v * 0.55 + 0.9, hh * 0.5), k(v, hh)], h)
+        elif art == "kurz":
+            haube(0.7)
+        elif art == "dutt":
+            haube(0.8)
+            x, y = k(-3.1, 2.0)
+            kreis(x, y, 1.5, h)
+        elif art == "lang":
+            haube()
+            flaeche([k(-3.2, 1.5), k(-0.8, 1.0), k(-1.4, -5.0), k(-4.0, -4.6)], h)
+        elif art == "zopf":
+            haube()
+            flaeche([k(-2.6, 2.0), k(-2.0, 0.4), k(-5.2, -3.0), k(-5.6, -1.8)], h)
+        elif art == "glatze":
+            flaeche([k(-3.2, 0.8), k(-1.0, 0.6), k(-0.8, -1.8), k(-3.0, -1.6)], h)
+        elif art == "wild":
+            haube()
+            for v, hh in ((-5.4, 2.2), (-3.6, 4.8), (-0.6, 5.6), (2.4, 5.0), (4.6, 2.8), (-5.8, -1.4), (-5.0, -4.6), (-3.0, -6.0)):
+                flaeche([k(v * 0.4 - 1.2, hh * 0.35 + 0.4), k(v * 0.4 + 1.2, hh * 0.35 - 0.4), k(v, hh)], h)
+            flaeche([k(0.6, -1.4), k(2.9, -1.0), k(1.8, -5.0)], h)
+        if art in ("kurz", "dutt", "glatze", "zopf", "lang", "wirr") and "hut" in F:
+            flaeche([k(-kr * 1.05, 1.1), k(kr * 1.05, 1.1), k(kr * 0.9, kr + 1.9), k(-kr * 0.9, kr + 1.9)], F["hut"])
+            if F.get("krempe"):
+                flaeche([k(-kr * 1.7, 0.7), k(kr * 1.75, 0.7), k(kr * 1.75, 1.8), k(-kr * 1.7, 1.8)], F["krempe"])
+            else:
+                flaeche([k(0, 0.8), k(kr * 1.75, 0.6), k(kr * 1.6, 1.6), k(0, 2.0)], F["hut"])
+        if "tuch" in F:
+            x, y = k(-0.8, 0.5)
+            kreis(x, y, kr * 1.08, F["tuch"])
+            flaeche([k(-0.8, -kr), k(0.9, -kr), k(1.4, -0.2), k(1.2, 1.4), k(2.2, 1.6), k(1.2, kr + 0.7), k(-2, kr)], F["tuch"])
+            x, y = k(1.7, -0.4)
+            kreis(x, y, 1.3, F["haut"])
+        if "bart" in F:
+            flaeche([k(0.4, -0.6), k(2.9, -0.7), k(2.2, -4.0), k(0.4, -3.0)], F["bart"])
+
+
+# ---------------------------------------------------------------- Bewegungen
+
+def gehzyklus(n=8, weite=27, knie=44, lean=5, arme=26, hub=0.0, armknick=22, kopf=0, **fest):
+    aus = []
+    for i in range(n):
+        f = 2 * math.pi * i / n
+        s, c = math.sin(f), math.cos(f)
+        p = pose(tv=weite * s, th=-weite * s,
+                 kv=6 + knie * max(0, c) ** 1.2, kh=6 + knie * max(0, -c) ** 1.2,
+                 av=-arme * s, ah=arme * s, ev=armknick, eh=armknick,
+                 lean=lean + 1.5 * abs(s), kopf=kopf, saum=-8 * abs(c))
+        p.update(fest)
+        aus.append(p)
+    return aus
+
+
+def stehen(n=4, **fest):
+    aus = []
+    for i in range(n):
+        a = math.sin(2 * math.pi * i / n)
+        p = pose(lean=1 + 0.8 * a, tv=4, th=-5, kv=2, kh=1, av=4 + 2 * a, ah=-5 - 2 * a, ev=10 + 3 * a, eh=10)
+        p.update(fest)
+        aus.append(p)
+    return aus
+
+
+def humpeln(n=8, st=1.0):
+    """Das vordere Bein bleibt steif; beim Auftreten knickt der Körper ein."""
+    aus = []
+    for i, p in enumerate(gehzyklus(n, weite=27 - 9 * st, knie=44 - 10 * st, lean=5 + 7 * st, arme=26 - 14 * st)):
+        f = 2 * math.pi * i / n
+        s, c = math.sin(f), math.cos(f)
+        last = max(0, -c)           # Zeit, in der das verletzte Bein trägt
+        p["kv"] = p["kv"] * (1 - 0.8 * st) + 3 * st
+        p["tv"] = p["tv"] * (1 - 0.35 * st)
+        p["lean"] += 9 * st * last
+        p["kopf"] = 6 * st
+        p["kh"] += 14 * st * last
+        p["av"] = p["av"] * (1 - st) + (16 + 5 * s) * st
+        p["ev"] = p["ev"] * (1 - st) + 6 * st
+        aus.append(p)
+    return aus
+
+
+LIEGEN = pose(lean=87, kopf=8, tv=-84, th=-93, kv=4, kh=12, av=66, ah=112, ev=18, eh=30)
+STUETZ = pose(lean=62, kopf=20, tv=-38, th=-52, kv=50, kh=36, av=6, ah=14, ev=4, eh=2)
+KNIEN = pose(lean=22, kopf=26, tv=2, th=-6, kv=88, kh=82, av=14, ah=4, ev=16, eh=14)
+KNIE_KOPF = pose(lean=17, kopf=16, tv=2, th=-6, kv=88, kh=82, av=122, ah=6, ev=66, eh=14)
+KNIE_HAND = pose(lean=15, kopf=24, tv=2, th=-6, kv=88, kh=82, av=44, ah=6, ev=52, eh=16)
+KNIE_HAND2 = pose(lean=17, kopf=28, tv=2, th=-6, kv=88, kh=82, av=40, ah=6, ev=50, eh=16)
+KNIE_AUF = pose(lean=20, kopf=26, tv=2, th=-6, kv=88, kh=82, av=48, ah=6, ev=30, eh=16)
+HALBKNIE = pose(lean=30, kopf=8, tv=78, th=-4, kv=80, kh=84, av=36, ah=4, ev=20, eh=16)
+STEH = pose(lean=8, kopf=6, tv=5, th=-6, kv=6, kh=4, av=10, ah=-4, ev=8, eh=12)
+HOCKE = pose(lean=38, kopf=-14, tv=82, th=52, kv=112, kh=104, av=34, ah=20, ev=26, eh=30)
+HANG = pose(lean=2, kopf=-12, tv=5, th=-9, kv=8, kh=16, av=174, ah=166, ev=4, eh=8, boden=False)
+
+
+def held_bewegungen():
+    hang = [dict(HANG, tv=5 + 4 * math.sin(i * math.pi / 2), th=-9 - 4 * math.sin(i * math.pi / 2 + .6),
+                 lean=2 + 1.5 * math.sin(i * math.pi / 2)) for i in range(4)]
+    zug = folge([HANG, dict(HANG, av=150, ev=62, ah=146, eh=66, tv=16, kv=34, th=4, kh=30, lean=6, kopf=-18),
+                 dict(HANG, av=128, ev=112, ah=124, eh=116, tv=34, kv=60, th=10, kh=40, lean=10, kopf=-22)], 6)
+    ast = [dict(HANG, av=176, ah=120 + 6 * math.sin(i * math.pi / 2), eh=30, lean=-5 + 2 * math.sin(i * math.pi / 2),
+                tv=10 + 7 * math.sin(i * math.pi / 2), th=-12) for i in range(4)]
+    hoch = [zug[2], pose(lean=44, kopf=-24, tv=24, th=-12, kv=52, kh=44, av=26, ah=20, ev=10, eh=10),
+            pose(lean=52, kopf=-26, tv=62, th=8, kv=96, kh=70, av=12, ah=8, ev=6, eh=6), HOCKE,
+            misch(HOCKE, STEH, .55)]
+    rutsch = [pose(lean=-24, kopf=14, tv=52, th=30, kv=16, kh=44, av=-62, ah=104, ev=16, eh=20),
+              pose(lean=-34, kopf=20, tv=62, th=42, kv=20, kh=40, av=-74, ah=116, ev=12, eh=26)]
+    return {
+        "stehen": (stehen(), 4, True),
+        "laufen": (gehzyklus(8), 11, True),
+        "laufen_schwer": (gehzyklus(8, weite=22, knie=34, lean=17, arme=17, kopf=10), 11, True),
+        "humpeln": (humpeln(8, 1.0), 9, True),
+        "humpeln_leicht": (humpeln(8, .45), 10, True),
+        "stehen_verletzt": (stehen(lean=11, kopf=12, tv=9, kv=3, th=-6, kh=14, av=20, ev=4), 3, True),
+        "sprung": ([pose(lean=8, tv=42, th=-20, kv=58, kh=34, av=64, ah=-44, ev=34, eh=22)], 8, False),
+        "fall": ([pose(lean=-3, kopf=6, tv=26, th=-12, kv=36, kh=30, av=98, ah=-84, ev=16, eh=20, saum=14),
+                  pose(lean=-4, kopf=6, tv=22, th=-16, kv=32, kh=36, av=108, ah=-92, ev=12, eh=16, saum=18)], 6, True),
+        "ducken": ([HOCKE], 4, False),
+        "schleichen": ([misch(dict(HOCKE, tv=88, th=26, kv=112, kh=100), dict(HOCKE, tv=48, th=74, kv=102, kh=116),
+                              .5 - .5 * math.cos(2 * math.pi * i / 6)) for i in range(6)], 9, True),
+        "haengen": (hang, 4, True),
+        "zug": (zug, 8, False),
+        "ast": (ast, 5, True),
+        "hochziehen": (hoch, 10, False),
+        "rutschen": (rutsch, 8, True),
+        "liegen": ([LIEGEN], 1, False),
+        "aufwachen": (folge([LIEGEN, dict(LIEGEN, lean=82, kopf=-6, av=40), STUETZ, KNIEN], 9), 4, False),
+        "kopf_fassen": (folge([KNIEN, KNIE_KOPF, dict(KNIE_KOPF, av=126, ev=72, lean=19), KNIE_KOPF], 7), 5, False),
+        "faden_halten": (folge([KNIE_KOPF, KNIE_HAND, KNIE_HAND2, KNIE_HAND], 6), 4, False),
+        "fallen_lassen": (folge([KNIE_HAND, KNIE_AUF, dict(KNIE_AUF, kopf=34)], 4), 5, False),
+        "aufstehen": (folge([KNIEN, HALBKNIE, misch(HALBKNIE, STEH, .6), STEH], 8), 7, False),
+        "gestossen": (folge([pose(lean=-20, tv=30, th=10, av=60, ah=70, ev=20, eh=20, kopf=16),
+                             pose(lean=-58, kopf=26, tv=74, th=60, kv=30, kh=46, av=-10, ah=50, ev=8, eh=26),
+                             pose(lean=-76, kopf=30, tv=84, th=74, kv=42, kh=70, av=-24, ah=-16, ev=10, eh=12)], 5), 14, False),
+        "hochkommen": (folge([pose(lean=-76, kopf=30, tv=84, th=74, kv=42, kh=70, av=-24, ah=-16, ev=10, eh=12),
+                              pose(lean=-30, kopf=20, tv=96, th=84, kv=96, kh=110, av=-40, ah=-20, ev=6, eh=16),
+                              HOCKE, STEH], 8), 9, False),
+    }
+
+
+# ---------------------------------------------------------------- Requisiten
+
+def besen(d, g, glied, flaeche, kreis, F, wann):
+    if wann != "vor_arm":
+        return
+    (x1, y1), (x2, y2) = g["handh"], g["handv"]
+    dx, dy = x2 - x1, y2 - y1
+    n = math.hypot(dx, dy) or 1
+    dx, dy = dx / n, dy / n
+    if dy < 0:
+        dx, dy = -dx, -dy
+    a = (x1 - dx * 5, y1 - dy * 5)
+    unten = 46
+    t = (unten - 2.5 - y2) / max(.3, dy)
+    b = (x2 + dx * t, unten - 2.5)
+    glied(a, b, .55, F["holz"])
+    flaeche([(b[0] - 1.2, b[1] - 1), (b[0] + 1.2, b[1] - 1), (b[0] + 3, unten), (b[0] - 2.6, unten)], F["borsten"])
+
+
+def tasche(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vorn":
+        x, y = g["handv"]
+        flaeche([(x - 2.8, y + 1.5), (x + 2.8, y + 1.5), (x + 3.3, y + 7), (x - 3.3, y + 7)], F["tasche"])
+        glied((x - 1.6, y + 1.6), (x, y), .5, F["tasche"])
+        glied((x + 1.6, y + 1.6), (x, y), .5, F["tasche"])
+
+
+def koffer(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vorn":
+        x, y = g["handv"]
+        flaeche([(x - 4, y + 1), (x + 4, y + 1), (x + 4, y + 6.4), (x - 4, y + 6.4)], F["tasche"])
+
+
+def zeitung(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vorn":
+        x, y = g["handv"]
+        flaeche([(x - .6, y - 5.4), (x + 2.2, y - 6.2), (x + 2.6, y + 2.4), (x - .2, y + 3)], F["papier"])
+        flaeche([(x + .7, y - 5.8), (x + 1.4, y - 6), (x + 1.8, y + 2.6), (x + 1.1, y + 2.8)], F["papier_dunkel"])
+
+
+def stock(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        glied((x, y - 1), (x + 1.2, 45.4), .55, F["holz"])
+
+
+def ballon(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        glied((x, y), (x + 1.5, y - 17), .32, F["schnur"])
+        kreis(x + 1.7, y - 20.5, 3.6, F["ballon"], 4.3)
+        kreis(x + .7, y - 22, 1.0, F["ballon_hell"], 1.3)
+
+
+def kiste(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        flaeche([(x - 1, y - 4), (x + 7, y - 4), (x + 7, y + 1.6), (x - 1, y + 1.6)], F["holz"])
+        for i in range(3):
+            kreis(x + .8 + i * 2.4, y - 4.6, 1.3, F["obst"])
+
+
+def laken(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        flaeche([(x - 3.4, y), (x + 3.4, y - .4), (x + 3.0, y + 10), (x - 2.6, y + 11)], F["papier"])
+        flaeche([(x + 1.2, y), (x + 3.4, y - .4), (x + 3.0, y + 10), (x + 1.6, y + 10.2)], F["papier_dunkel"])
+
+
+def rohr(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        (ex, ey), (x, y) = g["ellv"], g["handv"]
+        dx, dy = x - ex, y - ey
+        n = math.hypot(dx, dy) or 1
+        dx, dy = dx / n, dy / n
+        qx, qy = dy, -dx
+        glied((x - qx * 2.5, y - qy * 2.5), (x + qx * 10 + dx * 3, y + qy * 10 + dy * 3), .7, F["metall"])
+
+
+def fegen(n=6, lean=12):
+    aus = []
+    for i in range(n):
+        s = math.sin(2 * math.pi * i / n)
+        aus.append(pose(lean=lean + 3 * s, kopf=12, tv=10, th=-10, kv=8, kh=4, av=34 + 14 * s, ah=52 + 12 * s,
+                        ev=6, eh=48))
+    return aus
+
+
+def sitzen(n=4, **k):
+    aus = []
+    for i in range(n):
+        s = math.sin(2 * math.pi * i / n)
+        p = pose(lean=-4 + s, tv=84, th=78, kv=84, kh=80, av=30, ah=22, ev=58 + 2 * s, eh=64, kopf=10)
+        p.update(k)
+        aus.append(p)
+    return aus
+
+
+def reden(n=6, **k):
+    aus = []
+    for i in range(n):
+        s = math.sin(2 * math.pi * i / n)
+        c = math.sin(4 * math.pi * i / n)
+        p = pose(lean=2 + s, kopf=3 * c, tv=5, th=-6, kv=3, kh=2, av=22 + 10 * s, ev=62 + 18 * c, ah=-4, eh=16)
+        p.update(k)
+        aus.append(p)
+    return aus
+
+
+# ---------------------------------------------------------------- Blätter
+
+def blatt(name, puppe, bewegungen):
+    """bewegungen: name -> (posen, fps, schleife[, zusatz])"""
+    ziel = GRAFIK / "figuren" / f"{name}.png"
+    alle, info = [], {"breite": puppe.b, "hoehe": puppe.h, "fuss": 2, "bewegungen": {}}
+    for bn, bew in bewegungen.items():
+        posen, fps, schleife = bew[:3]
+        zusatz = bew[3] if len(bew) > 3 else puppe.extra
+        bilder = [puppe.bild(p, zusatz) for p in posen]
+        info["bewegungen"][bn] = {"zeile": len(alle), "bilder": len(bilder), "fps": fps, "schleife": schleife,
+                                  "kopf": [b[1]["kopf"] for b in bilder], "hand": [b[1]["hand"] for b in bilder]}
+        alle.append([b[0] for b in bilder])
+    spalten = max(len(z) for z in alle)
+    im = Image.new("RGBA", (spalten * puppe.b, len(alle) * puppe.h), (0, 0, 0, 0))
+    for y, z in enumerate(alle):
+        for x, b in enumerate(z):
+            im.paste(b, (x * puppe.b, y * puppe.h))
+    speichern(im, ziel)
+    speichern_json(info, ziel.with_suffix(".json"))
+
+
+SCHWARZ = "#141a22"
+
+
+def farben(stoff, arm, dunkel, hose, hose_dunkel, haar, haut="#b9b6b0", haut_dunkel="#8f8f8e", schuh=SCHWARZ, **mehr):
+    return dict(stoff=stoff, arm=arm, stoff_dunkel=dunkel, hose=hose, hose_dunkel=hose_dunkel, haar=haar,
+                haut=haut, haut_dunkel=haut_dunkel, schuh=schuh, **mehr)
+
+
+def held():
+    p = Puppe(farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
+                     haut_dunkel="#8d949b", kragen="#8fa0ad"), mantel=6.5)
+    blatt("held", p, held_bewegungen())
+
+
+def npcs():
+    def grund(lean=2, **k):
+        return {"stehen": (stehen(lean=lean), 3, True), "laufen": (gehzyklus(8, lean=lean + 2), 8, True),
+                "reden": (reden(lean=lean), 6, True), **k}
+
+    # die Nachbarin
+    f = farben("#b08d3c", "#bd9a48", "#836a30", "#4d5560", "#3b424c", "#a9adb0", rock="#2f6b6e",
+               papier="#d5d9d6", papier_dunkel="#aeb8b8")
+    p = Puppe(f, .94, "rock", "dutt", mantel=9.5)
+    waesche = [pose(lean=2 + 2 * math.sin(i * math.pi / 3), kopf=-16, tv=5, th=-6, av=136 + 10 * math.sin(i * math.pi / 3),
+                    ah=140 - 8 * math.sin(i * math.pi / 3), ev=18, eh=16) for i in range(6)]
+    blatt("nachbarin", p, grund(9, waesche=(waesche, 4, True)))
+
+    f = farben("#3f6a58", "#4a7865", "#2d4d40", "#33463f", "#27362f", "#4a443c", hut="#36584a",
+               holz="#8a7a55", borsten="#a8955a")
+    p = Puppe(f, 1.02, "jacke", "kurz")
+    blatt("kehrer", p, grund(6, fegen=(fegen(), 5, True, besen)))
+
+    f = farben("#2c7a80", "#358990", "#20595e", "#3a4450", "#2c343e", "#4a4038", tuch="#c2a24a", rock="#2c7a80",
+               tasche="#9a8450")
+    p = Puppe(f, .97, "rock", "kurz", mantel=7.5, extra=tasche)
+    blatt("frau_tasche", p, grund(4))
+
+    f = farben("#66703f", "#737e49", "#4b532f", "#4a4a42", "#393a35", "#8d8c84", hut="#4d5533", krempe="#434a2d",
+               papier="#cfd3cc", papier_dunkel="#9aa29c")
+    p = Puppe(f, 1.0, "jacke", "kurz")
+    blatt("zeitungsmann", p, grund(3, sitzen=(sitzen(av=38, ev=74, ah=40, eh=70), 2, True, zeitung),
+                                   aufsehen=(sitzen(kopf=-10, av=24, ev=46), 2, True, zeitung)))
+
+    f = farben("#4f83a8", "#5b92b8", "#3a617d", "#58604a", "#454b3a", "#6b5a3c", schnur="#aab2b4", ballon="#d9b63f",
+               ballon_hell="#efd987")
+    p = Puppe(f, .68, "jacke", "wirr", dicke=.86, hoehe=56, extra=ballon)
+    blatt("kind", p, {"stehen": (stehen(av=96, ev=40), 4, True), "laufen": (gehzyklus(8, weite=32, av=92, ev=40), 11, True),
+                      "reden": (reden(av=96, ev=40), 6, True)})
+
+    f = farben("#5a5f86", "#686e97", "#434766", "#3b4152", "#2e3341", "#54483a")
+    p = Puppe(f, .98, "mantel", "lang", mantel=8)
+    blatt("mutter", p, grund(2))
+
+    f = farben("#7d7a6a", "#8a8777", "#5d5b50", "#57564e", "#45443e", "#c3c6c4", bart="#c3c6c4", hut="#5a5f52",
+               holz="#7d6d4a")
+    p = Puppe(f, .95, "mantel", "kurz", mantel=5.5, extra=stock)
+    streuen = [pose(lean=14, kopf=14, tv=6, th=-6, kv=8, kh=6, av=40 + 26 * math.sin(i * math.pi / 3), ev=30, ah=8, eh=10)
+               for i in range(6)]
+    blatt("alter_mann", p, grund(12, streuen=(streuen, 3, True, None)))
+
+    f = farben("#7b8f9a", "#8a9ea9", "#5b6b75", "#3d4852", "#303942", "#3d3830", schuerze="#d2c48c", holz="#8f7a4e",
+               obst="#c9b13c")
+    p = Puppe(f, 1.05, "jacke", "glatze", dicke=1.15)
+    raeumen = [misch(pose(lean=34, kopf=-4, tv=40, th=4, kv=48, kh=28, av=46, ah=50, ev=22, eh=18),
+                     pose(lean=2, tv=6, th=-6, kv=4, kh=3, av=40, ah=44, ev=52, eh=48),
+                     .5 - .5 * math.cos(2 * math.pi * i / 8)) for i in range(8)]
+    blatt("haendler", p, grund(2, raeumen=(raeumen, 4, True, kiste)))
+
+    f = farben("#3b4a78", "#465789", "#2b3658", "#2f3646", "#252b38", "#3a342c", hut="#2d3757", krempe="#28304c",
+               tasche="#6d5f42")
+    p = Puppe(f, 1.04, "mantel", "kurz", mantel=8.5, extra=koffer)
+    blatt("mann_koffer", p, grund(3))
+
+    f = farben("#8d9a3f", "#9dab4b", "#69732f", "#46607a", "#374c61", "#2f2a24")
+    p = Puppe(f, .99, "jacke", "zopf")
+    blatt("junge_frau", p, grund(1))
+
+    f = farben("#4e8f7a", "#5a9f89", "#3a6b5b", "#4b4f63", "#3b3e4e", "#7a6a45")
+    p = Puppe(f, 1.03, "jacke", "wirr")
+    blatt("junger_mann", p, grund(3))
+
+
+def verrueckter():
+    f = farben("#5b6653", "#68745f", "#434b3d", "#4a4a40", "#38382f", "#7c8173", haut="#b8bcae", haut_dunkel="#8a8f82",
+               metall="#8d9a9c")
+    p = Puppe(f, 1.08, "fetzen", "wild", breite=64, hoehe=56, mantel=7.5, arm=12.5, extra=rohr)
+    lauf = gehzyklus(8, weite=44, knie=70, lean=32, arme=58, kopf=-24, armknick=34)
+    zucken = [pose(lean=22 + a, kopf=k, tv=12, th=-12, kv=26, kh=22, av=20 + b, ah=30 - b, ev=20, eh=40)
+              for a, k, b in ((0, -10, 0), (3, -14, 8), (-2, 14, -6), (1, -20, 12), (0, 6, 2), (4, -12, -9))]
+    aus = pose(lean=-6, kopf=-6, tv=28, th=-22, kv=18, kh=20, av=-150, ah=60, ev=20, eh=40)
+    mitte = pose(lean=22, kopf=-16, tv=40, th=-30, kv=34, kh=14, av=110, ah=-20, ev=10, eh=30)
+    unten = pose(lean=46, kopf=-30, tv=48, th=-34, kv=44, kh=12, av=34, ah=-50, ev=6, eh=24)
+    schlag = folge([zucken[0], aus], 3) + [mitte, unten, unten]
+    tritt = folge([pose(lean=6, tv=-34, th=6, kv=70, kh=14, av=60, ah=-40, ev=30, eh=30),
+                   pose(lean=-22, kopf=10, tv=92, th=-4, kv=6, kh=12, av=-50, ah=60, ev=20, eh=30)], 4)
+    kauern = [pose(lean=58 + 2 * math.sin(i * math.pi / 2), kopf=-34, tv=96, th=72, kv=128, kh=120, av=40, ah=30,
+                   ev=16, eh=20) for i in range(4)]
+    blatt("verrueckter", p, {"zucken": (zucken, 9, True), "rennen": (lauf, 16, True), "schlagen": (schlag, 14, False),
+                             "treten": (tritt, 14, False), "kauern": (kauern, 5, True),
+                             "sprung": ([pose(lean=18, tv=58, th=-40, kv=60, kh=50, av=140, ah=120, ev=20, eh=30, kopf=-14)], 5, False)})
+
+
+if __name__ == "__main__":
+    held()
+    npcs()
+    verrueckter()
