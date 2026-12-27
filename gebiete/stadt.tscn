@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://gebiete/licht.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="27"]
+[ext_resource type="Script" path="res://gebiete/stoerungen.gd" id="28"]
 
 [sub_resource type="CanvasItemMaterial" id="u1"]
 blend_mode = 1
@@ -360,6 +361,23 @@ weg_bis = 1660
 tempo = 50
 pause_am_ende = 4
 
+[node name="Passantin" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(1240, 200)
+blattname = "passantin"
+weg_von = 1150
+weg_bis = 1590
+tempo = 29
+pause_am_ende = 2
+
+[node name="Passant" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(1500, 200)
+blattname = "passant"
+weg_von = 1210
+weg_bis = 1690
+tempo = 38
+pause_am_ende = 3
+spiegeln = true
+
 [node name="Nachbarin" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(1838, 200)
 blattname = "nachbarin"
@@ -400,3 +418,6 @@ spiegeln = false
 
 [node name="Held" parent="Figuren" index="0"]
 position = Vector2(16, 200)
+
+[node name="Stoerungen" type="Node" parent="."]
+script = ExtResource("28")

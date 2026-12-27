@@ -11,6 +11,7 @@ func _ready() -> void:
 	await _faden()
 	_dialoge()
 	await _gespraeche()
+	await _stoerungen()
 	await _neustart()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
 	await Klang.still()
@@ -200,6 +201,7 @@ func _gespraeche() -> void:
 	pruefe(ende[0] == 1, "ein abgebrochenes Gespräch gilt als beendet")
 	Dialog.abbrechen()
 	raum.queue_free()
+	await _bilder(3)
 
 
 func _bis_antwort() -> void:
@@ -232,3 +234,42 @@ func _neustart() -> void:
 	pruefe(held != null and held.faden != null and held.faden.sichtbarkeit == 0.0, "der Faden des Helden ist am Anfang nicht unsichtbar")
 	haupt.queue_free()
 	await _bilder(3)
+
+
+## Alle drei Störungen wirken auf alle zugleich, und danach läuft alles weiter.
+func _stoerungen() -> void:
+	Spielstand.frei = true
+	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	add_child(stadt)
+	var s: Stoerungen = stadt.get_node("Stoerungen")
+	var alle: Array[Npc] = []
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		alle.append(b as Npc)
+	await _bilder(40)
+	var haeuser := stadt.get_node("Welt").find_children("Haus*", "Sprite2D", false)
+	var mit_licht := haeuser.filter(func(h: Node) -> bool: return h.get_child_count() > 0)
+	pruefe(mit_licht.size() == haeuser.size() - 1, "nur das eigene Haus bleibt ohne zweite Fensterebene, hier aber: %d von %d" % [mit_licht.size(), haeuser.size()])
+	pruefe(mit_licht.all(func(h: Node) -> bool: return not (h.get_child(0) as Sprite2D).visible), "Fenster sind schon vorher an")
+	s.ausloesen("fenster")
+	pruefe(mit_licht.all(func(h: Node) -> bool: return (h.get_child(0) as Sprite2D).visible), "nicht alle Fenster gehen im selben Moment an")
+
+	s.ausloesen("stillstand")
+	var vorher := alle.map(func(n: Npc) -> Array: return [n.global_position, n.koerper.frame, n.faden.punkte().duplicate()])
+	await _bilder(60)
+	var nachher := alle.map(func(n: Npc) -> Array: return [n.global_position, n.koerper.frame, n.faden.punkte().duplicate()])
+	pruefe(vorher == nachher, "beim Stillstand bewegt sich noch jemand")
+	await _bilder(60)
+	pruefe(alle.all(func(n: Npc) -> bool: return n.koerper.is_playing() and n.faden.is_physics_processing()), "nach dem Stillstand geht es nicht weiter")
+
+	s.ausloesen("takt")
+	var gehende := alle.filter(func(n: Npc) -> bool: return n.unterwegs())
+	pruefe(gehende.size() >= 5, "zu wenige Passanten: %d" % gehende.size())
+	for i in 60:
+		await _bilder(2)
+		var bilder := {}
+		for n: Npc in gehende:
+			bilder[n.koerper.frame] = true
+		pruefe(bilder.size() == 1, "die Passanten gehen nicht im gleichen Takt")
+	stadt.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()

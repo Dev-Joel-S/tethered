@@ -550,6 +550,14 @@ def npcs():
     p = Puppe(f, 1.03, "jacke", "wirr")
     blatt("junger_mann", p, grund(3))
 
+    f = farben("#8c8f86", "#9b9e95", "#696c64", "#4c5562", "#3a424d", "#39322b", hut="#3f6f78", krempe="#335b63")
+    p = Puppe(f, .97, "mantel", "lang", mantel=8)
+    blatt("passantin", p, grund(4))
+
+    f = farben("#4d6b7a", "#5a7a8a", "#3a5260", "#3b3f45", "#2d3035", "#8b8674", hut="#6f6a4c", krempe="#5a563d")
+    p = Puppe(f, 1.06, "mantel", "kurz", mantel=6.5)
+    blatt("passant", p, grund(7))
+
 
 def verrueckter():
     f = farben("#5b6653", "#68745f", "#434b3d", "#4a4a40", "#38382f", "#7c8173", haut="#b8bcae", haut_dunkel="#8a8f82",

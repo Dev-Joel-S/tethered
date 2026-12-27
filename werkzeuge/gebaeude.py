@@ -266,7 +266,12 @@ def verfall():
 
 # ------------------------------------------------------------------ Fassaden
 
+DUNKLE = []          # dunkle Fenster des letzten Hauses, für die Ebene "alle Lichter an"
+
+
 def fenster(bl, z, x, y, b, h, art, rahmen, laden=None):
+    if art == "dunkel":
+        DUNKLE.append((x, y, b, h, rahmen))
     if laden:
         for sx in (x - b // 2 - 1, x + b + 1):
             bl.kasten(sx, y - 1, b // 2, h + 2, c(laden))
@@ -307,6 +312,7 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
          kaputt=0.0, laden_unten=None, rahmen="#a9aba0", sockel="#5c625f", dachhoehe=38, licht_in=None):
     """Fassade mit Dach. tuer: (Spalte, Farbe), laden_unten: (Farbe der Markise, Schaufensterlicht)."""
     z = random.Random(saat)
+    DUNKLE.clear()
     bl = Blatt(b, h)
     m = 7
     wy = dachhoehe
@@ -412,6 +418,12 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
             bl.flaeche([(x + 1, h - 47), (x + 6, h - 47), (x + 5, h - 36), (x - 1, h - 36)], c(f))
             bl.oval(x + 2, h - 36, 2.6, 2, c(f, .9))
     speichern(schattieren(bl.im, 1.05, .8, .92), GRAFIK / f"{pfad}.png")
+    if pfad.startswith("stadt/haus"):
+        # Dieselben Fenster noch einmal erleuchtet, sonst leer. Liegt im Spiel über dem Haus.
+        an, z2 = Blatt(b, h), random.Random(saat + 100)
+        for x, y, fb, fh, r in list(DUNKLE):
+            fenster(an, z2, x, y, fb, fh, "licht", r)
+        speichern(schattieren(an.im, 1.05, .8, .92), GRAFIK / f"{pfad}_an.png")
 
 
 # ------------------------------------------------------------------ Verlassene Häuser

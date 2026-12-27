@@ -13,6 +13,7 @@ var _raum := ""
 var _lag := false
 var _er_da := false
 var _auftritte := 0
+var _stoerungen: Array[String] = []
 
 var _haupt: Haupt
 var _bot: Bot
@@ -61,7 +62,13 @@ func _process(delta: float) -> void:
 			print("FEHLER: Der Verrückte war nicht genau einmal da")
 			_ende(1)
 			return
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and _stoerungen != (["fenster", "stillstand", "takt"] as Array[String]):
+			print("FEHLER: Störungen unvollständig: ", _stoerungen)
+			_ende(1)
+			return
 		_letzte_szene = _haupt.aktueller_name
+		if _letzte_szene == "stadt":
+			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
 		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])
 		if _letzte_szene == _bis:
 			_ende(0)
@@ -89,6 +96,12 @@ func _process(delta: float) -> void:
 	if _zeit > _hoechstens:
 		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
 		_ende(1)
+
+
+func _bei_stoerung(welche: String) -> void:
+	_stoerungen.append(welche)
+	var held := get_tree().get_first_node_in_group("held") as Held
+	print("[%6.1f s] Störung: %s, Held bei x=%.0f" % [_zeit, welche, held.global_position.x])
 
 
 func _foto(held: Held) -> void:

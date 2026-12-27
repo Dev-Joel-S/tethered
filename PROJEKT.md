@@ -221,7 +221,7 @@ godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 # Ein Bot spielt den ganzen Abschnitt durch
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
 # Nur der Faden ist rot
-python3 werkzeuge/pruefe_farben.py
+godot --headless --path . -s werkzeuge/pruefe_farben.gd
 ```
 
 ## So tauschst du etwas aus

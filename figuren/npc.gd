@@ -24,6 +24,10 @@ extends Node2D
 @export var gespraech := ""
 @export var ansprechweite := 64.0
 
+## Gemeinsamer Schritt aller Passanten, wenn im_takt() aufgerufen wurde.
+const TAKT_TEMPO := 34.0
+const TAKT_BILDER := 8.5
+
 @export_group("Faden")
 @export var faden_laenge := 230.0
 
@@ -38,6 +42,8 @@ var _im_gespraech := false
 var _redet := false
 var _straff := 0.0
 var _ruck := 0.0
+var _still := 0.0
+var _takt := 0.0
 
 @onready var koerper: Koerper = $Koerper
 @onready var faden: Faden = $Faden
@@ -86,7 +92,36 @@ func ruck(dauer := 0.7) -> void:
 	_ruck = dauer
 
 
+## Hält mitten in der Bewegung inne, samt Faden.
+func stillstehen(dauer: float) -> void:
+	_still = dauer
+	koerper.pause()
+	faden.set_physics_process(false)
+
+
+## Geht eine Weile im selben Schritt wie alle anderen.
+func im_takt(dauer: float) -> void:
+	_takt = dauer
+
+
+## Ist gerade unterwegs, steht also nicht an einem Ende seines Wegs.
+func unterwegs() -> bool:
+	return _geht() and not _im_gespraech and (_zeit >= 0.0 or _takt > 0.0)
+
+
+## Bild des Gehzyklus, das jetzt für alle gilt.
+static func taktbild() -> int:
+	return int(Engine.get_physics_frames() * TAKT_BILDER / Engine.physics_ticks_per_second) % 8
+
+
 func _physics_process(delta: float) -> void:
+	if _still > 0.0:
+		_still -= delta
+		if _still <= 0.0:
+			koerper.play()
+			faden.set_physics_process(true)
+		return
+	_takt = maxf(0.0, _takt - delta)
 	_ruck = maxf(0.0, _ruck - delta)
 	if _im_gespraech:
 		_sprechen()
@@ -147,6 +182,8 @@ func _beschaeftigen(delta: float) -> void:
 
 
 func _gehen(delta: float) -> void:
+	if _takt > 0.0:
+		_zeit = 0.0
 	if _zeit < 0.0:
 		_zeit += delta
 		koerper.zeige(bewegungen[0])
@@ -155,12 +192,16 @@ func _gehen(delta: float) -> void:
 		return
 	_straff = 0.0
 	koerper.flip_h = _richtung < 0.0
-	koerper.zeige(&"laufen", tempo / 32.0)
-	global_position.x += _richtung * tempo * delta
+	if _takt > 0.0:
+		koerper.zeige(&"laufen", 0.0)
+		koerper.frame = taktbild()
+	else:
+		koerper.zeige(&"laufen", tempo / 32.0)
+	global_position.x += _richtung * (TAKT_TEMPO if _takt > 0.0 else tempo) * delta
 	_auf_den_boden()
 	if (_richtung > 0.0 and global_position.x >= maxf(weg_von, weg_bis)) or (_richtung < 0.0 and global_position.x <= minf(weg_von, weg_bis)):
 		_richtung = -_richtung
-		_zeit = -maxf(0.6, pause_am_ende * randf_range(0.7, 1.4))
+		_zeit = 0.0 if _takt > 0.0 else -maxf(0.6, pause_am_ende * randf_range(0.7, 1.4))
 
 
 func _auf_den_boden() -> void:
