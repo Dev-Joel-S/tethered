@@ -98,4 +98,4 @@ func _stellen(t: float) -> void:
 		_faden.global_position = _bild.position + _e.faden_kopf
 	_faden.sichtbarkeit = lerpf(_e.faden_sichtbar_von, _e.faden_sichtbar_bis, smoothstep(0.0, 0.8, t))
 	_faden.spannung = lerpf(_e.faden_spannung_von, _e.faden_spannung_bis, t)
-	_nah.spannung = t
+	_nah.spannung = clampf(_zeit / _e.riss_bei, 0.0, 1.0) if _e.riss_bei > 0.0 else t

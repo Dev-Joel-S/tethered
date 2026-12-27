@@ -81,7 +81,7 @@ ton_db = -3
 [sub_resource type="Resource" id="u5"]
 script = ExtResource("1")
 bild = ExtResource("9")
-dauer = 3.2
+dauer = 4.3
 faden_nah = true
 riss_bei = 2.35
 ton = "faden_riss"

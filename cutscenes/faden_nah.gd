@@ -4,6 +4,10 @@ extends Node2D
 
 const FASERN := 9
 const SCHRITT := 4.0
+## Halber Abstand der beiden Enden nach dem Riss.
+const LUECKE := 34.0
+## So lange stehen sie sich gegenüber, bevor sie verschwinden.
+const HALTEN := 1.25
 const ROT_HELL := Color(0.93, 0.16, 0.18)
 const ROT_TIEF := Color(0.42, 0.02, 0.06)
 
@@ -45,22 +49,27 @@ func _draw() -> void:
 	var zittern := sin(_zeit * 71.0) * spannung * 1.6 if not gerissen else 0.0
 	var radius := lerpf(10.0, 5.5, spannung)
 	var drehung := lerpf(0.085, 0.05, spannung)
-	draw_line(Vector2(240 + zittern, -10), Vector2(240 + zittern, 280), Color(ROT_TIEF, 0.0 if gerissen else 0.5), radius * 1.6)
+	# Nach dem Riss: Die Enden schnellen auseinander, stehen einen Moment mit Abstand da
+	# und verschwinden dann, das obere nach oben, das untere fällt.
+	var luecke := LUECKE * (1.0 - exp(-nach * 11.0)) + 5.0 * nach
+	var los := maxf(0.0, nach - HALTEN)
 	for i in FASERN:
 		var phase := TAU * i / FASERN
 		var ab := _zeit - _bruch_zeit[i]
 		if ab < 0.0:
 			_faser(i, -12.0, 284.0, phase, radius, drehung, zittern, 0.0, 0.0)
 			continue
-		# Nach dem Riss schnellen beide Enden weg: oben schnell, unten fällt es.
-		var zurueck := 16.0 * (1.0 - exp(-ab * 7.0)) + 4.0 * ab
-		var rauf := zurueck + (nach * 900.0 if gerissen else 0.0)
-		var runter := zurueck + (nach * 420.0 + nach * nach * 500.0 if gerissen else 0.0)
+		var zurueck := 16.0 * (1.0 - exp(-ab * 7.0)) + 4.0 * minf(ab, 1.5)
+		# Beim Riss rücken alle Faserenden zusammen, damit zwei klare Enden bleiben.
+		var fransen := _seite[i] * 3.0 + float((i * 5) % FASERN) * 2.4
+		var ganz := 1.0 - exp(-nach * 11.0)
+		var oben := lerpf(_bruch_y[i] - zurueck, 135.0 - luecke - fransen, ganz) - los * 260.0 - los * los * 1500.0
+		var unten := lerpf(_bruch_y[i] + zurueck, 135.0 + luecke + fransen, ganz) + los * 60.0 + los * los * 700.0
 		var locke := 1.0 - exp(-ab * 9.0)
-		if _bruch_y[i] - rauf > -30.0:
-			_faser(i, -12.0, _bruch_y[i] - rauf, phase, radius, drehung, zittern, locke, 1.0)
-		if _bruch_y[i] + runter < 300.0:
-			_faser(i, _bruch_y[i] + runter, 284.0, phase, radius, drehung, zittern, locke, -1.0)
+		if oben > -30.0:
+			_faser(i, -12.0, oben, phase, radius, drehung, zittern, locke, 1.0)
+		if unten < 300.0:
+			_faser(i, unten, 284.0, phase, radius, drehung, zittern, locke, -1.0)
 
 
 func _faser(i: int, von: float, bis: float, phase: float, radius: float, drehung: float, zittern: float, locke: float, ende: float) -> void:
