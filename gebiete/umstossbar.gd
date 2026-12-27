@@ -12,6 +12,7 @@ var _laut := 0.0
 
 
 func _ready() -> void:
+	add_to_group("schlagziel")
 	collision_layer = 4
 	collision_mask = 5
 	contact_monitor = true

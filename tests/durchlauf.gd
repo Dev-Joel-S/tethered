@@ -10,6 +10,9 @@ var _abstand := 2.0
 var _hoechstens := 900.0
 var _antwort := "zufall"
 var _raum := ""
+var _lag := false
+var _er_da := false
+var _auftritte := 0
 
 var _haupt: Haupt
 var _bot: Bot
@@ -28,6 +31,7 @@ func _ready() -> void:
 			"start": _start = teile[1]
 			"bis": _bis = teile[1]
 			"bilder": _bilder = teile[1]
+			"ab": _letztes_bild = float(teile[1]) - _abstand
 			"abstand": _abstand = float(teile[1])
 			"max": _hoechstens = float(teile[1])
 			"antwort": _antwort = teile[1]
@@ -53,12 +57,24 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_zeit += delta
 	if _haupt.aktueller_name != _letzte_szene:
+		if _letzte_szene == "haeuser" and _auftritte != 1 and _haupt.aktueller_name == "stadt":
+			print("FEHLER: Der Verrückte war nicht genau einmal da")
+			_ende(1)
+			return
 		_letzte_szene = _haupt.aktueller_name
 		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])
 		if _letzte_szene == _bis:
 			_ende(0)
 			return
 	var held := get_tree().get_first_node_in_group("held") as Held
+	if held != null and (held.zustand == Held.Zustand.GESTOSSEN) != _lag:
+		_lag = not _lag
+		if _lag:
+			print("[%6.1f s] Held umgestoßen bei x=%.0f" % [_zeit, held.global_position.x])
+	if (get_tree().get_first_node_in_group("verrueckter") != null) != _er_da:
+		_er_da = not _er_da
+		_auftritte += 1 if _er_da else 0
+		print("[%6.1f s] Der Verrückte %s, Held bei x=%.0f" % [_zeit, "ist da" if _er_da else "ist weg", held.global_position.x if held != null else 0.0])
 	if _bis.is_valid_float() and held != null and held.global_position.x >= float(_bis):
 		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, held.global_position.x])
 		_ende(0)

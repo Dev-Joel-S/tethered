@@ -19,3 +19,5 @@ neutral.
 | Was die Katze ist und ob sie wiederkommt | Nach der Klippe taucht sie nicht mehr auf. |
 | Ob andere merken, dass sein Faden fehlt | Niemand reagiert darauf. |
 | Warum der Verrückte keinen Faden hat | Es wird nicht erklärt. |
+| Wer in seinem Haus Licht gemacht hat | Die Nachbarin erwähnt es, das Gespräch endet davor. |
+| Warum mit der Glocke ein Zug durch alle Fäden geht | Es passiert in der Stadt, niemand bemerkt es. |

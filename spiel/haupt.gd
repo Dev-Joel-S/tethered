@@ -128,7 +128,7 @@ func _bei_weiter(szenenname: String, farbe: Color, raus: float, rein: float) -> 
 	if szenenname == "beenden":
 		beenden()
 		return
-	if szenenname == "anfang" or _eintrag(szenenname).is_empty():
+	if szenenname == "anfang":
 		Spielstand.neu_beginnen()
-		szenenname = start
+		szenenname = SZENEN[0]["name"]
 	_wechseln(szenenname, farbe, raus, rein)

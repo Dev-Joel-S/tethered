@@ -81,6 +81,9 @@ duckt der Held nicht; laufen kann er weiter.
 }
 ```
 
+Alle Felder erklärt der Kopf von `spiel/dialog.gd`. Mit `straff` zieht sich beim Zögern der
+Faden der Figur straff, danach kehrt sie zu ihrer Haltung zurück.
+
 Ein Prüfskript kontrolliert: Alle Sprünge existieren, jede Frage bietet Schweigen an, und
 Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 
@@ -100,11 +103,11 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 ```
 spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
-figuren/     held, katze, npc, verrueckter
+figuren/     held, katze, vogel, hund, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere, verfall, haeuser, stadt
+gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
-ui/          sprechblase, antworten, pause, ende
+ui/          sprechblase, antworten, pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
 werkzeuge/   erzeugt Platzhalter-Grafik und -Sounds
@@ -120,9 +123,12 @@ Gebiet
 ├─ Welt          Boden, Hindernisse, Kollision
 ├─ Figuren       Held, Katze, NPCs
 ├─ Vordergrund   Parallax2D
-├─ Licht         CanvasModulate, wenige PointLight2D
-└─ Auslöser      Area2D für Ereignisse und Übergänge
+├─ Kamera
+└─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
 ```
+
+Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das ist auf
+schwacher Grafik billiger. Den Übergang ins nächste Gebiet löst das Skript des Gebiets aus.
 
 Die Klippe steckt als Unterszene im Wald, damit dazwischen nicht geladen wird.
 
@@ -177,7 +183,7 @@ Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
 
 Was ich bewusst nicht entscheide, steht in [OFFEN.md](OFFEN.md).
 
-## So testest du (ab Meilenstein 1)
+## So testest du
 
 Godot 4.7 (Standard) von godotengine.org laden. Projekt einmal holen:
 
@@ -185,5 +191,44 @@ Godot 4.7 (Standard) von godotengine.org laden. Projekt einmal holen:
 git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethered.git
 ```
 
-Nach jedem Meilenstein im Ordner `git pull`, dann `project.godot` in Godot öffnen und F5
-drücken.
+Später reicht `git pull`. Dann `project.godot` in Godot öffnen und F5 drücken.
+
+Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
+
+| Taste | Stelle | Taste | Stelle |
+|---|---|---|---|
+| 1 | Wald | 6 | Verfallsviertel |
+| 2 | Klippe | 7 | Verlassene Häuser |
+| 3 | Sturz | 8 | Stadt |
+| 4 | Aufprall | 9 | Titel am Ende |
+| 5 | Leere | | |
+
+Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
+`testraum_dialog`.
+
+**Automatische Prüfungen**
+
+```bash
+# Eingaben, Faden, Dialoge, Neustart
+godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
+# Ein Bot spielt den ganzen Abschnitt durch
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
+# Nur der Faden ist rot
+python3 werkzeuge/pruefe_farben.py
+```
+
+## So tauschst du etwas aus
+
+| Was | Wo | Hinweis |
+|---|---|---|
+| Figuren | `assets/grafik/figuren/` | PNG ersetzen. Ändern sich Bildgröße oder Kopfhöhe, auch die JSON daneben. |
+| Hintergründe, Häuser | `assets/grafik/<gebiet>/` | Bei Ebenen liegt der Boden auf Bildzeile 300. |
+| Cutscene | `assets/cutscenes/sturz/` | Dauer, Fahrt und Faden stellst du in `cutscenes/sturz.tscn` ein. |
+| Sounds | `assets/sounds/` | Gleicher Name, `.ogg`, `.wav` oder `.mp3`. `_schleife` läuft endlos. |
+| Texte | `daten/dialoge/` | Danach die Prüfung laufen lassen. |
+| Farben | `daten/farben/` | Eine Palette pro Gebiet. |
+
+## Fertige Programme bauen
+
+In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. Die Exportvorlagen
+lädt Godot beim ersten Mal selbst. Die Programme landen in `builds/`, das nicht ins Repo kommt.

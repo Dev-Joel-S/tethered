@@ -14,6 +14,13 @@ var _vorher := 0.0
 
 func _ready() -> void:
 	_winkel = schwung
+	add_to_group("schlagziel")
+
+
+## Ein Schlag schleudert das Brett herum.
+func umstossen(richtung: float, wucht := 1.0) -> void:
+	_tempo += signf(richtung) * 5.0 * wucht
+	Klang.spiele("holz_splittern", -14.0, 1.3)
 
 
 func _physics_process(delta: float) -> void:

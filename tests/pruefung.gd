@@ -11,6 +11,7 @@ func _ready() -> void:
 	await _faden()
 	_dialoge()
 	await _gespraeche()
+	await _neustart()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
 	await Klang.still()
 	get_tree().quit(1 if _fehler > 0 else 0)
@@ -171,7 +172,7 @@ func _gespraeche() -> void:
 	await _bilder(600)
 	pruefe(Dialog.offene_antworten() > 0, "die Auswahl verschwindet von selbst")
 	var vorher: String = Dialog.get("_knoten")
-	held.global_position.x = npc.global_position.x - 300.0
+	held.global_position.x = npc.global_position.x + 300.0
 	await _bilder(30)
 	pruefe(Dialog.pausiert and not held.auswahl_offen, "Weglaufen pausiert das Gespräch nicht")
 	held.global_position.x = npc.global_position.x - 40.0
@@ -213,3 +214,21 @@ func _druck(aktion: String) -> void:
 	await _bilder(2)
 	Input.action_release(aktion)
 	await _bilder(2)
+
+
+## „Von vorn“ am Ende führt zurück in den Wald, und alles ist wie am Anfang.
+func _neustart() -> void:
+	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
+	haupt.start = "ende"
+	add_child(haupt)
+	Spielstand.frei = true
+	Spielstand.verletzung = 0.3
+	await _bilder(330)
+	await _druck("bestaetigen")
+	await _bilder(200)
+	pruefe(haupt.aktueller_name == "wald", "„Von vorn“ führt nicht in den Wald, sondern nach: " + haupt.aktueller_name)
+	pruefe(not Spielstand.frei and Spielstand.verletzung == 0.0, "der Spielstand wird nicht zurückgesetzt")
+	var held := get_tree().get_first_node_in_group("held") as Held
+	pruefe(held != null and held.faden != null and held.faden.sichtbarkeit == 0.0, "der Faden des Helden ist am Anfang nicht unsichtbar")
+	haupt.queue_free()
+	await _bilder(3)
