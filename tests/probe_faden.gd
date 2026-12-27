@@ -42,7 +42,7 @@ func _ready() -> void:
 	var kinder := raum.get_children().filter(func(k: Node) -> bool: return k is Faden)
 	for i in 60:
 		for k: Faden in kinder:
-			k._schritt(1.0 / 60.0)
+			k.schritt(1.0 / 60.0)
 	print("20 Fäden: %.2f ms je Bild" % ((Time.get_ticks_usec() - start) / 60000.0))
 	await _foto("7_viele")
 	get_tree().quit()

@@ -1,16 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://gebiete/wald.gd" id="1"]
 [ext_resource type="Resource" path="res://daten/farben/wald.tres" id="2"]
-[ext_resource type="Script" path="res://gebiete/ebene.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/fern.png" id="4"]
-[ext_resource type="Script" path="res://gebiete/nebel.gd" id="5"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/mitte.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/nah.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/vorn.png" id="8"]
-[ext_resource type="Script" path="res://gebiete/schwebeteilchen.gd" id="9"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="10"]
-[ext_resource type="Script" path="res://gebiete/hindernis.gd" id="11"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/wurzel.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/stapel.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/stamm.png" id="14"]
@@ -18,66 +12,56 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/farn.png" id="16"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/fels.png" id="17"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/pilze.png" id="18"]
-[ext_resource type="Script" path="res://figuren/wegpunkt.gd" id="19"]
 [ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://gebiete/klippe.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://figuren/katze.tscn" id="22"]
 
 [node name="Wald" instance=ExtResource("20")]
-script = ExtResource("1")
 palette = ExtResource("2")
 breite = 4100
 umgebungston = "wald_schleife"
 schritt_ton = "schritt_laub"
 
-[node name="Fern" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Fern" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.15, 0.4)
 textur = ExtResource("4")
 rolle = 1
 
-[node name="NebelFern" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelFern" type="Nebel" parent="Hintergrund"]
 dichte = 0.55
 tiefe = 0.15
 beginn = 0.1
 voll = 0.75
 ueberall = 0.15
 
-[node name="Mitte" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Mitte" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.38, 0.63)
 textur = ExtResource("6")
 rolle = 2
 
-[node name="NebelMitte" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelMitte" type="Nebel" parent="Hintergrund"]
 dichte = 0.42
 tiefe = 0.38
 beginn = 0.3
 voll = 0.8
 
-[node name="Nah" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Nah" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.68, 0.93)
 textur = ExtResource("7")
 rolle = 3
 
-[node name="NebelNah" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelNah" type="Nebel" parent="Hintergrund"]
 dichte = 0.3
 tiefe = 0.7
 beginn = 0.45
 voll = 0.82
 
-[node name="Vorn" type="Parallax2D" parent="Vordergrund"]
-script = ExtResource("3")
+[node name="Vorn" type="Ebene" parent="Vordergrund"]
 scroll_scale = Vector2(1.35, 1.1)
 textur = ExtResource("8")
 rolle = 4
 
-[node name="NebelVorn" type="ColorRect" parent="Vordergrund"]
-script = ExtResource("5")
+[node name="NebelVorn" type="Nebel" parent="Vordergrund"]
 dichte = 0.1
 tiefe = 1.1
 beginn = 0.2
@@ -85,13 +69,11 @@ voll = 0.85
 ueberall = 0.35
 tempo = 0.014
 
-[node name="Laub" type="Node2D" parent="Vordergrund"]
-script = ExtResource("9")
+[node name="Laub" type="Schwebeteilchen" parent="Vordergrund"]
 anzahl = 22
 farbe = Color(0.8353, 0.8627, 0.8745, 0.34)
 
-[node name="Boden" type="StaticBody2D" parent="Welt"]
-script = ExtResource("10")
+[node name="Boden" type="Boden" parent="Welt"]
 profil = PackedVector2Array(-80, 200, 560, 200, 700, 189, 820, 190, 1000, 190, 1120, 201, 1700, 201, 1700, 155, 1930, 155, 2100, 196, 2240, 196, 2285, 212, 2330, 212, 2375, 196, 2800, 198, 3200, 200)
 tiefe = 640
 kante = 1
@@ -102,39 +84,33 @@ licht = Color(0.2902, 0.3373, 0.3804, 1)
 [node name="Klippe" parent="Welt" instance=ExtResource("21")]
 position = Vector2(3500, 206)
 
-[node name="Wurzel1" type="StaticBody2D" parent="Welt"]
+[node name="Wurzel1" type="Hindernis" parent="Welt"]
 position = Vector2(470, 203)
-script = ExtResource("11")
 textur = ExtResource("12")
 formen = Array[Rect2]([Rect2(-21, -15, 42, 15)])
 
-[node name="Stapel1" type="StaticBody2D" parent="Welt"]
+[node name="Stapel1" type="Hindernis" parent="Welt"]
 position = Vector2(900, 191)
-script = ExtResource("11")
 textur = ExtResource("13")
 formen = Array[Rect2]([Rect2(-18, -15, 36, 15)])
 
-[node name="Stamm1" type="StaticBody2D" parent="Welt"]
+[node name="Stamm1" type="Hindernis" parent="Welt"]
 position = Vector2(1330, 202)
-script = ExtResource("11")
 textur = ExtResource("14")
 formen = Array[Rect2]([Rect2(-80, -116, 150, 96)])
 
-[node name="Wurzel2" type="StaticBody2D" parent="Welt"]
+[node name="Wurzel2" type="Hindernis" parent="Welt"]
 position = Vector2(2500, 198)
-script = ExtResource("11")
 textur = ExtResource("12")
 formen = Array[Rect2]([Rect2(-21, -15, 42, 15)])
 
-[node name="Wurzel3" type="StaticBody2D" parent="Welt"]
+[node name="Wurzel3" type="Hindernis" parent="Welt"]
 position = Vector2(2710, 199)
-script = ExtResource("11")
 textur = ExtResource("12")
 formen = Array[Rect2]([Rect2(-21, -15, 42, 15)])
 
-[node name="Stamm2" type="StaticBody2D" parent="Welt"]
+[node name="Stamm2" type="Hindernis" parent="Welt"]
 position = Vector2(2960, 201)
-script = ExtResource("11")
 textur = ExtResource("14")
 formen = Array[Rect2]([Rect2(-80, -116, 150, 96)])
 
@@ -378,170 +354,146 @@ flip_h = true
 
 [node name="Katzenweg" type="Node2D" parent="Figuren"]
 
-[node name="P01" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P01" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(420, 200)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 95
 
-[node name="P02" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P02" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(474, 185)
-script = ExtResource("19")
 art = 1
 warten = false
 naehe = 120
 
-[node name="P03" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P03" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(528, 200)
-script = ExtResource("19")
 art = 1
 warten = false
 naehe = 120
 
-[node name="P04" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P04" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(620, 195)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 120
 
-[node name="P05" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P05" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(862, 190)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 85
 
-[node name="P06" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P06" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(900, 174)
-script = ExtResource("19")
 art = 1
 warten = false
 naehe = 120
 
-[node name="P07" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P07" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(950, 190)
-script = ExtResource("19")
 art = 1
 warten = false
 naehe = 120
 
-[node name="P08" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P08" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1050, 195)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 130
 
-[node name="P09" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P09" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1215, 201)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 95
 
-[node name="P10" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P10" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1430, 201)
-script = ExtResource("19")
 art = 2
 warten = false
 naehe = 120
 
-[node name="P11" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P11" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1500, 201)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 200
 
-[node name="P12" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P12" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1660, 201)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 95
 
-[node name="P13" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P13" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1716, 155)
-script = ExtResource("19")
 art = 1
 warten = true
 naehe = 75
 
-[node name="P14" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P14" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(1860, 155)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 110
 
-[node name="P15" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P15" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2180, 196)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 130
 
-[node name="P16" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P16" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2440, 196)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 110
 
-[node name="P17" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P17" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2560, 197)
-script = ExtResource("19")
 art = 1
 warten = false
 naehe = 120
 
-[node name="P18" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P18" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2620, 197)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 110
 
-[node name="P19" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P19" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2655, 197)
-script = ExtResource("19")
 art = 0
 warten = false
 naehe = 120
 
-[node name="P20" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P20" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2765, 198)
-script = ExtResource("19")
 art = 1
 warten = true
 naehe = 120
 
-[node name="P21" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P21" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(2845, 198)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 100
 
-[node name="P22" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P22" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(3062, 199)
-script = ExtResource("19")
 art = 2
 warten = false
 naehe = 120
 
-[node name="P23" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P23" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(3130, 200)
-script = ExtResource("19")
 art = 0
 warten = true
 naehe = 110
 
-[node name="P24" type="Marker2D" parent="Figuren/Katzenweg"]
+[node name="P24" type="Wegpunkt" parent="Figuren/Katzenweg"]
 position = Vector2(3330, 201)
-script = ExtResource("19")
 art = 0
 warten = false
 naehe = 120
@@ -549,3 +501,5 @@ naehe = 120
 [node name="Katze" parent="Figuren" node_paths=PackedStringArray("weg") instance=ExtResource("22")]
 position = Vector2(186, 200)
 weg = NodePath("../Katzenweg")
+
+[node name="Ablauf" type="Wald" parent="."]

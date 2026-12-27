@@ -1,4 +1,7 @@
-.godot/
+# Godots Zwischenspeicher. Nur die Liste der Erweiterungen kommt mit, sonst bricht der erste Start ab.
+/.godot/*
+!/.godot/extension_list.cfg
 builds/
+/rust/target/
 __pycache__/
 *.tmp

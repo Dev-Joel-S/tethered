@@ -1,27 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://gebiete/haeuser.gd" id="1"]
 [ext_resource type="Resource" path="res://daten/farben/haeuser.tres" id="2"]
-[ext_resource type="Script" path="res://gebiete/ebene.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/fern.png" id="4"]
-[ext_resource type="Script" path="res://gebiete/nebel.gd" id="5"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/mitte.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/vorn.png" id="7"]
-[ext_resource type="Script" path="res://gebiete/schwebeteilchen.gd" id="8"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="9"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/zaun.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/briefkasten.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/haus2.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/haus1.png" id="13"]
-[ext_resource type="Script" path="res://gebiete/umstossbar.gd" id="14"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/muelltonne.png" id="15"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/laterne.png" id="16"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/schaukel.png" id="17"]
-[ext_resource type="Script" path="res://gebiete/schaukel.gd" id="18"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/brett.png" id="19"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/haus3.png" id="20"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/kiste.png" id="21"]
-[ext_resource type="Script" path="res://gebiete/hindernis.gd" id="22"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/wrack.png" id="23"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/haus4.png" id="24"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/haltestelle.png" id="25"]
@@ -34,7 +26,6 @@
 blend_mode = 1
 
 [node name="Haeuser" instance=ExtResource("27")]
-script = ExtResource("1")
 palette = ExtResource("2")
 breite = 2600
 umgebungston = "haeuser_schleife"
@@ -42,55 +33,47 @@ schritt_ton = "schritt_stein"
 danach = "stadt"
 hereinlaufen = true
 
-[node name="Fern" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Fern" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.14, 0.39)
 textur = ExtResource("4")
 rolle = 1
 
-[node name="NebelFern" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelFern" type="Nebel" parent="Hintergrund"]
 dichte = 0.42
 tiefe = 0.15
 beginn = 0.3
 voll = 0.78
 ueberall = 0.06
 
-[node name="Mitte" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Mitte" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.44, 0.69)
 textur = ExtResource("6")
 rolle = 2
 
-[node name="NebelMitte" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelMitte" type="Nebel" parent="Hintergrund"]
 dichte = 0.34
 tiefe = 0.44
 beginn = 0.4
 voll = 0.82
 
-[node name="Vorn" type="Parallax2D" parent="Vordergrund"]
-script = ExtResource("3")
+[node name="Vorn" type="Ebene" parent="Vordergrund"]
 scroll_scale = Vector2(1.3, 1.1)
 textur = ExtResource("7")
 rolle = 4
 
-[node name="NebelVorn" type="ColorRect" parent="Vordergrund"]
-script = ExtResource("5")
+[node name="NebelVorn" type="Nebel" parent="Vordergrund"]
 dichte = 0.08
 tiefe = 1.1
 beginn = 0.6
 voll = 0.9
 tempo = 0.01
 
-[node name="Staub" type="Node2D" parent="Vordergrund"]
-script = ExtResource("8")
+[node name="Staub" type="Schwebeteilchen" parent="Vordergrund"]
 anzahl = 16
 drift = Vector2(-10, 6)
 farbe = Color(0.9255, 0.902, 0.7765, 0.32)
 
-[node name="Boden" type="StaticBody2D" parent="Welt"]
-script = ExtResource("9")
+[node name="Boden" type="Boden" parent="Welt"]
 profil = PackedVector2Array(-80, 200, 900, 200, 1100, 202, 1700, 202, 1900, 200, 2700, 200)
 tiefe = 300
 kante = 3
@@ -126,10 +109,9 @@ texture = ExtResource("13")
 centered = false
 offset = Vector2(-75, -186)
 
-[node name="Tonne1" type="RigidBody2D" parent="Welt"]
+[node name="Tonne1" type="Umstossbar" parent="Welt"]
 position = Vector2(372, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
@@ -152,17 +134,15 @@ scale = Vector2(1.7, 0.5)
 farbe = Color(0.9412, 0.8627, 0.5882, 0.16)
 aussetzer = true
 
-[node name="Tonne2" type="RigidBody2D" parent="Welt"]
+[node name="Tonne2" type="Umstossbar" parent="Welt"]
 position = Vector2(575, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
-[node name="Tonne3" type="RigidBody2D" parent="Welt"]
+[node name="Tonne3" type="Umstossbar" parent="Welt"]
 position = Vector2(598, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
@@ -194,10 +174,9 @@ texture = ExtResource("17")
 centered = false
 offset = Vector2(-35, -78)
 
-[node name="Schaukel1" type="Node2D" parent="Welt"]
+[node name="Schaukel1" type="Schaukel" parent="Welt"]
 position = Vector2(735, 127)
 z_index = -2
-script = ExtResource("18")
 schwung = 0.2
 
 [node name="Brett" type="Sprite2D" parent="Welt/Schaukel1"]
@@ -205,10 +184,9 @@ texture = ExtResource("19")
 centered = false
 offset = Vector2(-8, 0)
 
-[node name="Schaukel2" type="Node2D" parent="Welt"]
+[node name="Schaukel2" type="Schaukel" parent="Welt"]
 position = Vector2(757, 127)
 z_index = -2
-script = ExtResource("18")
 schwung = 0.08
 
 [node name="Brett" type="Sprite2D" parent="Welt/Schaukel2"]
@@ -223,16 +201,14 @@ texture = ExtResource("20")
 centered = false
 offset = Vector2(-85, -176)
 
-[node name="Kiste1" type="RigidBody2D" parent="Welt"]
+[node name="Kiste1" type="Umstossbar" parent="Welt"]
 position = Vector2(1072, 202)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("21")
 ton = "holz_splittern"
 
-[node name="Wrack1" type="StaticBody2D" parent="Welt"]
+[node name="Wrack1" type="Hindernis" parent="Welt"]
 position = Vector2(1190, 203)
-script = ExtResource("22")
 textur = ExtResource("23")
 formen = Array[Rect2]([Rect2(-42, -17, 84, 17), Rect2(-17, -31, 34, 14)])
 
@@ -250,10 +226,9 @@ texture = ExtResource("16")
 centered = false
 offset = Vector2(-9, -104)
 
-[node name="Tonne4" type="RigidBody2D" parent="Welt"]
+[node name="Tonne4" type="Umstossbar" parent="Welt"]
 position = Vector2(1450, 202)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
@@ -280,17 +255,15 @@ centered = false
 offset = Vector2(-23, -24)
 modulate = Color(0.6627, 0.6902, 0.6824, 1)
 
-[node name="Tonne5" type="RigidBody2D" parent="Welt"]
+[node name="Tonne5" type="Umstossbar" parent="Welt"]
 position = Vector2(1690, 202)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
-[node name="Kiste2" type="RigidBody2D" parent="Welt"]
+[node name="Kiste2" type="Umstossbar" parent="Welt"]
 position = Vector2(1716, 202)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("21")
 ton = "holz_splittern"
 
@@ -302,10 +275,9 @@ centered = false
 offset = Vector2(-75, -186)
 flip_h = true
 
-[node name="Briefkasten2" type="RigidBody2D" parent="Welt"]
+[node name="Briefkasten2" type="Umstossbar" parent="Welt"]
 position = Vector2(1882, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("11")
 ton = "blech"
 
@@ -334,17 +306,15 @@ centered = false
 offset = Vector2(-63, -190)
 flip_h = true
 
-[node name="Tonne6" type="RigidBody2D" parent="Welt"]
+[node name="Tonne6" type="Umstossbar" parent="Welt"]
 position = Vector2(2072, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
-[node name="Tonne7" type="RigidBody2D" parent="Welt"]
+[node name="Tonne7" type="Umstossbar" parent="Welt"]
 position = Vector2(2092, 200)
 z_index = 4
-script = ExtResource("14")
 textur = ExtResource("15")
 ton = "blech"
 
@@ -426,3 +396,5 @@ spiegeln = false
 
 [node name="Held" parent="Figuren" index="0"]
 position = Vector2(16, 200)
+
+[node name="Ablauf" type="Haeuser" parent="."]

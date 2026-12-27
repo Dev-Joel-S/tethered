@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 			_ende(0)
 			return
 	var held := get_tree().get_first_node_in_group("held") as Held
-	if held != null and (held.zustand == Held.Zustand.GESTOSSEN) != _lag:
+	if held != null and (held.zustand == Held.GESTOSSEN) != _lag:
 		_lag = not _lag
 		if _lag:
 			print("[%6.1f s] Held umgestoßen bei x=%.0f" % [_zeit, held.global_position.x])

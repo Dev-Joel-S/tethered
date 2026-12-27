@@ -1,6 +1,6 @@
 # Tethered
 
-Der spielbare Anfang eines atmosphärischen 2D-Pixel-Spiels in Godot 4 mit GDScript.
+Der spielbare Anfang eines atmosphärischen 2D-Pixel-Spiels in Godot 4, geschrieben in Rust.
 Der Arbeitstitel war „Roter Faden“. Der Titel ist Englisch, alles andere im Spiel ist Deutsch.
 
 ## Konzept
@@ -81,7 +81,7 @@ duckt der Held nicht; laufen kann er weiter.
 }
 ```
 
-Alle Felder erklärt der Kopf von `spiel/dialog.gd`. Mit `straff` zieht sich beim Zögern der
+Alle Felder erklärt der Kopf von `rust/src/spiel/dialog.rs`. Mit `straff` zieht sich beim Zögern der
 Faden der Figur straff, danach kehrt sie zu ihrer Haltung zurück.
 
 Ein Prüfskript kontrolliert: Alle Sprünge existieren, jede Frage bietet Schweigen an, und
@@ -89,30 +89,38 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 
 ## Technik
 
-- Godot 4.7.2, Standard-Version (ohne .NET), nur GDScript
+- Godot 4.7.2, Standard-Version (ohne .NET)
+- Der Spielcode ist Rust und läuft als GDExtension ([godot-rust](https://godot-rust.github.io)).
+  GDScript gibt es nur noch in den Prüfungen (`tests/`) und in `werkzeuge/pruefe_farben.gd`.
 - Viewport 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
 - Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde auf Intel HD 620
 - Fäden außerhalb des Bildes werden nicht berechnet.
 - Export-Presets für Linux und Windows
 - Keine Netzwerkzugriffe, keine externen Dienste
-- Platzhalter-Grafik (PNG) und -Sounds (WAV) erzeugen Skripte in `werkzeuge/`. Zum Ersetzen
-  legst du eine Datei mit gleichem Namen hin; vorhandene Dateien überschreiben die Skripte nicht.
+- Platzhalter-Grafik (PNG) und -Sounds (WAV) liegen fertig im Repo. Entstanden sind sie mit den
+  Python-Skripten in `werkzeuge/`, die du zum Spielen und Bauen nicht brauchst. Zum Ersetzen
+  legst du eine Datei mit gleichem Namen hin, vorhandene Dateien überschreiben die Skripte nicht.
 
 ## Szenenstruktur
 
 ```
+rust/src/    der ganze Spielcode, geordnet wie die Ordner hier
+bin/         der gebaute Code für Linux (.so) und Windows (.dll)
 spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
 figuren/     held, katze, vogel, hund, npc, verrueckter
 kamera/      kamera.tscn
 gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
-ui/          sprechblase, antworten, pause, ende, thema.tres
+ui/          pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
-werkzeuge/   erzeugt Platzhalter-Grafik und -Sounds
+werkzeuge/   bauen.sh, Farbprüfung, Skripte für Platzhalter-Grafik und -Sounds
 tests/       automatische Durchläufe und Prüfungen
 ```
+
+Jede Rust-Klasse ist in Godot ein eigener Knotentyp. Ein Boden ist also ein Knoten vom Typ
+`Boden`, ein Skript hängt nicht mehr daran. Seine Werte stellst du wie gewohnt im Inspektor ein.
 
 Aufbau eines Gebiets:
 
@@ -124,11 +132,12 @@ Gebiet
 ├─ Figuren       Held, Katze, NPCs
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
-└─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
+├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser oder Stadt)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das ist auf
-schwacher Grafik billiger. Den Übergang ins nächste Gebiet löst das Skript des Gebiets aus.
+schwacher Grafik billiger. Den Übergang ins nächste Gebiet löst das Gebiet selbst aus.
 
 Die Klippe steckt als Unterszene im Wald, damit dazwischen nicht geladen wird.
 
@@ -153,7 +162,7 @@ verblasst.
 
 Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
 Tiere haben keinen Faden. Der Faden des Helden ist zwei Spielpixel breit, die der anderen sind
-schmaler (`hauchduenn`): `spiel/bild.gd` rechnet das Bild dafür doppelt oder dreifach so fein, alles
+schmaler (`hauchduenn`): `rust/src/spiel/bild.rs` rechnet das Bild dafür doppelt oder dreifach so fein, alles
 andere bleibt im Raster von 480x270.
 
 Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
@@ -235,8 +244,28 @@ godot --headless --path . -s werkzeuge/pruefe_farben.gd
 | Texte | `daten/dialoge/` | Danach die Prüfung laufen lassen. |
 | Farben | `daten/farben/` | Eine Palette pro Gebiet. |
 
+## Code ändern und bauen
+
+Zum Spielen und für alles in der Tabelle oben brauchst du das nicht. Für Änderungen am Code
+installierst du einmal Rust und den Compiler für die Windows-Fassung, hier für Ubuntu und Debian:
+
+```bash
+sudo apt install build-essential gcc-mingw-w64-x86-64
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup target add x86_64-pc-windows-gnu
+```
+
+Danach baut ein Skript beide Fassungen nach `bin/`. Godot vorher schließen, es lädt den Code nur
+beim Start.
+
+```bash
+werkzeuge/bauen.sh           # Linux und Windows, fertige Fassung
+werkzeuge/bauen.sh schnell   # nur Linux, für zwischendurch
+```
+
 ## Fertige Programme bauen
 
 In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. Beim
 ersten Mal bietet Godot dort die Exportvorlagen zum Herunterladen an. Die Programme landen in
-`builds/`, das nicht ins Repo kommt.
+`builds/`, das nicht ins Repo kommt. Neben dem Programm liegt jeweils die Bibliothek aus `bin/`,
+die beiden gehören zusammen.

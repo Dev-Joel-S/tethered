@@ -1,0 +1,172 @@
+//! Folgt dem Helden mit Vorausblick, bleibt in den Grenzen des Gebiets und rastet auf ganze Pixel ein.
+
+use godot::classes::camera_2d::Camera2DProcessCallback;
+use godot::classes::{Camera2D, CharacterBody2D, ICamera2D, Node2D};
+use godot::prelude::*;
+
+use crate::hilfe::{hin_zu, lebt, lerp, zufall};
+
+#[derive(GodotClass)]
+#[class(init, base = Camera2D)]
+pub struct Kamera {
+    /// So weit schaut die Kamera in Laufrichtung voraus.
+    #[export]
+    #[init(val = 46.0)]
+    pub vorausblick: f32,
+    /// Abstand der Bildmitte über den Füßen des Ziels.
+    #[export]
+    #[init(val = 62.0)]
+    pub hoehe: f32,
+    #[export]
+    #[init(val = 2.6)]
+    pub traegheit_x: f32,
+    #[export]
+    #[init(val = 3.4)]
+    pub traegheit_y: f32,
+    #[export]
+    pub grenze_links: f32,
+    #[export]
+    #[init(val = 2000.0)]
+    pub grenze_rechts: f32,
+    #[export]
+    #[init(val = -400.0)]
+    pub grenze_oben: f32,
+    #[export]
+    #[init(val = 400.0)]
+    pub grenze_unten: f32,
+
+    #[var]
+    pub ziel: Option<Gd<Node2D>>,
+
+    lage: Vector2,
+    voraus: f32,
+    boden_y: f32,
+    fokus: Vector2,
+    blick: Blende,
+    staerke: f32,
+    #[init(val = 1.0)]
+    abklingen: f32,
+
+    base: Base<Camera2D>,
+}
+
+/// Weicher Übergang eines Werts, der sich jederzeit umlenken lässt.
+#[derive(Default)]
+struct Blende {
+    wert: f32,
+    von: f32,
+    nach: f32,
+    zeit: f32,
+    dauer: f32,
+}
+
+impl Blende {
+    fn richte(&mut self, nach: f32, dauer: f32) {
+        if (nach - self.nach).abs() < 0.001 {
+            return;
+        }
+        (self.von, self.nach, self.zeit, self.dauer) = (self.wert, nach, 0.0, dauer.max(0.01));
+    }
+
+    fn weiter(&mut self, delta: f32) {
+        if self.zeit < self.dauer {
+            self.zeit += delta;
+            let t = (self.zeit / self.dauer).min(1.0);
+            self.wert = lerp(self.von, self.nach, 0.5 - 0.5 * (std::f32::consts::PI * t).cos());
+        }
+    }
+}
+
+#[godot_api]
+impl ICamera2D for Kamera {
+    fn ready(&mut self) {
+        let mut ich = self.base_mut();
+        ich.set_process_callback(Camera2DProcessCallback::PHYSICS);
+        ich.set_physics_process_priority(100);
+        ich.set_position_smoothing_enabled(false);
+        ich.make_current();
+    }
+
+    fn physics_process(&mut self, delta: f64) {
+        let delta = delta as f32;
+        self.blick.weiter(delta);
+        let Some(ziel) = lebt(&self.ziel) else {
+            return;
+        };
+        let ort = ziel.get_global_position();
+        let (tempo, am_boden) = match ziel.try_cast::<CharacterBody2D>() {
+            Ok(koerper) => ((koerper.get_velocity().x / 60.0).clamp(-1.0, 1.0), koerper.is_on_floor()),
+            Err(_) => (0.0, true),
+        };
+        self.voraus = lerp(self.voraus, tempo * self.vorausblick, 1.0 - (-1.6 * delta).exp());
+        // Beim Springen bleibt das Bild ruhig, erst bei großem Höhenunterschied geht es mit.
+        if am_boden || ort.y > self.boden_y || ort.y < self.boden_y - 46.0 {
+            self.boden_y = ort.y;
+        }
+        let soll = Vector2::new(ort.x + self.voraus, self.boden_y - self.hoehe);
+        let soll = self.begrenzt(soll.lerp(self.fokus, self.blick.wert));
+        self.lage.x = lerp(self.lage.x, soll.x, 1.0 - (-self.traegheit_x * delta).exp());
+        self.lage.y = lerp(self.lage.y, soll.y, 1.0 - (-self.traegheit_y * delta).exp());
+        let mut aus = self.lage;
+        if self.staerke > 0.05 {
+            aus += Vector2::new(zufall(-1.0, 1.0), zufall(-1.0, 1.0)) * self.staerke;
+            self.staerke = hin_zu(self.staerke, 0.0, delta * self.abklingen);
+        }
+        self.setzen(aus);
+    }
+}
+
+#[godot_api]
+impl Kamera {
+    /// Springt sofort zum Ziel, zum Beispiel nach einem Gebietswechsel.
+    #[func]
+    pub fn springen(&mut self) {
+        let Some(ziel) = lebt(&self.ziel) else {
+            return;
+        };
+        let ort = ziel.get_global_position();
+        self.boden_y = ort.y;
+        self.voraus = 0.0;
+        self.lage = self.begrenzt(Vector2::new(ort.x, self.boden_y - self.hoehe));
+        self.setzen(self.lage);
+    }
+
+    /// Zieht den Blick zu einem Punkt. staerke 0 bis 1.
+    #[func]
+    pub fn schaue_auf(&mut self, punkt: Vector2, #[opt(default = 0.6)] staerke: f32, #[opt(default = 1.5)] dauer: f32) {
+        self.fokus = punkt;
+        self.blick.richte(staerke, dauer);
+    }
+
+    #[func]
+    pub fn schaue_zurueck(&mut self, #[opt(default = 1.5)] dauer: f32) {
+        self.blick.richte(0.0, dauer);
+    }
+
+    #[func]
+    pub fn wackeln(&mut self, staerke: f32, #[opt(default = 0.4)] dauer: f32) {
+        self.staerke = staerke;
+        self.abklingen = staerke / dauer.max(0.05);
+    }
+
+    /// Doppelt so nah, für stille Momente. Ganzzahlig, damit die Pixel sauber bleiben.
+    #[func]
+    pub fn nah(&mut self, an: bool) {
+        self.base_mut().set_zoom(if an { Vector2::new(2.0, 2.0) } else { Vector2::ONE });
+        self.hoehe = if an { 26.0 } else { 62.0 };
+        self.springen();
+    }
+
+    fn setzen(&mut self, punkt: Vector2) {
+        let mut ich = self.base_mut();
+        ich.set_global_position(punkt.round());
+        ich.force_update_scroll();
+    }
+
+    fn begrenzt(&self, p: Vector2) -> Vector2 {
+        let halb = self.base().get_viewport_rect().size / 2.0 / self.base().get_zoom();
+        let rechts = (self.grenze_links + halb.x).max(self.grenze_rechts - halb.x);
+        let unten = (self.grenze_oben + halb.y).max(self.grenze_unten - halb.y);
+        Vector2::new(p.x.clamp(self.grenze_links + halb.x, rechts), p.y.clamp(self.grenze_oben + halb.y, unten))
+    }
+}

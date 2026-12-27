@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/testraum_faden.gd" id="1"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="2"]
 [ext_resource type="PackedScene" path="res://figuren/held.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="4"]
 
@@ -20,8 +19,7 @@ offset_right = 480
 offset_bottom = 270
 color = Color(0.5412, 0.5882, 0.6196, 1)
 
-[node name="Boden" type="StaticBody2D" parent="."]
-script = ExtResource("2")
+[node name="Boden" type="Boden" parent="."]
 profil = PackedVector2Array(0, -60, 4, -60, 4, 200, 956, 200, 956, -60, 960, -60)
 kante = 1
 farbe = Color(0.06667, 0.08627, 0.1098, 1)

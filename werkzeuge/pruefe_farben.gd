@@ -1,12 +1,14 @@
 extends SceneTree
-## Prüft, dass nur der Faden rot ist: Grafiken, Farbpaletten und Farbwerte in Szenen und Skripten.
+## Prüft, dass nur der Faden rot ist: Grafiken, Farbpaletten und Farbwerte in Szenen und Rust-Code.
 ##
 ## godot --headless --path . -s werkzeuge/pruefe_farben.gd
 
 ## Ab hier behandelt die Nachbearbeitung eine Farbe als Faden.
 const GRENZE := 0.14
-const ERLAUBT: Array[String] = ["faden/faden.gd", "cutscenes/faden_nah.gd", "assets/grafik/icon.png"]
-const ENDUNGEN: Array[String] = ["tres", "tscn", "gd"]
+const ERLAUBT: Array[String] = ["rust/src/faden.rs", "rust/src/cutscenes/faden_nah.rs", "assets/grafik/icon.png"]
+const ENDUNGEN: Array[String] = ["tres", "tscn", "gd", "rs"]
+## Hier liegen keine eigenen Farben.
+const UEBERGEHEN: Array[String] = ["tests", "rust/target", "builds"]
 
 var _treffer := 0
 
@@ -24,15 +26,16 @@ func _initialize() -> void:
 	quit(1 if _treffer > 0 else 0)
 
 
-## Alle Dateien mit diesen Endungen, auch in Unterordnern. Versteckte Ordner und tests/ zählen nicht.
+## Alle Dateien mit diesen Endungen, auch in Unterordnern. Versteckte Ordner zählen nicht.
 func _sammle(ordner: String, endungen: Array[String], aus: Array[String]) -> void:
 	for datei in DirAccess.get_files_at(ordner):
 		var pfad := ordner.path_join(datei)
 		if datei.get_extension() in endungen and _kurz(pfad) not in ERLAUBT:
 			aus.append(pfad)
 	for unter in DirAccess.get_directories_at(ordner):
-		if not unter.begins_with(".") and unter != "tests":
-			_sammle(ordner.path_join(unter), endungen, aus)
+		var pfad := ordner.path_join(unter)
+		if not unter.begins_with(".") and _kurz(pfad) not in UEBERGEHEN:
+			_sammle(pfad, endungen, aus)
 
 
 func _kurz(pfad: String) -> String:
@@ -65,7 +68,7 @@ func _pruefe_bild(pfad: String) -> void:
 
 
 func _pruefe_text(pfad: String) -> void:
-	var muster := RegEx.create_from_string("Color\\(([\\d.]+), ([\\d.]+), ([\\d.]+)")
+	var muster := RegEx.create_from_string("Color(?:::from_rgba?)?\\(\\s*([\\d.]+),\\s*([\\d.]+),\\s*([\\d.]+)")
 	for fund in muster.search_all(FileAccess.get_file_as_string(pfad)):
 		var r := fund.get_string(1).to_float()
 		var g := fund.get_string(2).to_float()

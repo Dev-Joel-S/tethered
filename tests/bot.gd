@@ -24,8 +24,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	_setze("rechts", true)
-	_setze("hochziehen", held.zustand == Held.Zustand.HAENGT or held.zustand == Held.Zustand.GEFUEHRT)
-	if held.zustand != Held.Zustand.FREI:
+	_setze("hochziehen", held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT)
+	if held.zustand != Held.FREI:
 		_setze("ducken", false)
 		return
 	var tief_belegt := _belegt(held, -5.0, 15.0)
@@ -40,7 +40,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Lässt sich kurz Zeit, wählt dann nach antwortart und bestätigt.
 func _antworten() -> void:
-	var anzahl := Dialog.offene_antworten()
+	var anzahl: int = Dialog.offene_antworten()
 	_setze("auswahl_runter", false)
 	_setze("bestaetigen", false)
 	if anzahl == 0:

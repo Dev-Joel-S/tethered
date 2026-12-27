@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/testraum_dialog.gd" id="1"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="2"]
 [ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://figuren/held.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="5"]
@@ -14,8 +13,7 @@ z_index = -50
 color = Color(0.498, 0.5843, 0.6118, 1)
 polygon = PackedVector2Array(-800, -400, 1600, -400, 1600, 400, -800, 400)
 
-[node name="Boden" type="StaticBody2D" parent="."]
-script = ExtResource("2")
+[node name="Boden" type="Boden" parent="."]
 profil = PackedVector2Array(-600, 200, 1400, 200)
 kante = 3
 farbe = Color(0.1255, 0.1569, 0.1647, 1)

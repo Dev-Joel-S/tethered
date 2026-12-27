@@ -1,14 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://gebiete/stadt.gd" id="1"]
 [ext_resource type="Resource" path="res://daten/farben/stadt.tres" id="2"]
-[ext_resource type="Script" path="res://gebiete/ebene.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/fern.png" id="4"]
-[ext_resource type="Script" path="res://gebiete/nebel.gd" id="5"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/mitte.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/vorn.png" id="7"]
-[ext_resource type="Script" path="res://gebiete/schwebeteilchen.gd" id="8"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="9"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/haus4.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/haus1.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/haus5.png" id="12"]
@@ -27,62 +22,52 @@
 [ext_resource type="PackedScene" path="res://gebiete/licht.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="27"]
-[ext_resource type="Script" path="res://gebiete/stoerungen.gd" id="28"]
-[ext_resource type="Script" path="res://gebiete/bewegt.gd" id="29"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/pferd.png" id="30"]
 
 [sub_resource type="CanvasItemMaterial" id="u1"]
 blend_mode = 1
 
 [node name="Stadt" instance=ExtResource("24")]
-script = ExtResource("1")
 palette = ExtResource("2")
 breite = 2120
 umgebungston = "stadt_schleife"
 schritt_ton = "schritt_stein"
 hereinlaufen = true
 
-[node name="Fern" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Fern" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.14, 0.39)
 textur = ExtResource("4")
 rolle = 1
 
-[node name="NebelFern" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelFern" type="Nebel" parent="Hintergrund"]
 dichte = 0.38
 tiefe = 0.15
 beginn = 0.3
 voll = 0.8
 ueberall = 0.05
 
-[node name="Mitte" type="Parallax2D" parent="Hintergrund"]
-script = ExtResource("3")
+[node name="Mitte" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.46, 0.71)
 textur = ExtResource("6")
 rolle = 2
 
-[node name="NebelMitte" type="ColorRect" parent="Hintergrund"]
-script = ExtResource("5")
+[node name="NebelMitte" type="Nebel" parent="Hintergrund"]
 dichte = 0.28
 tiefe = 0.46
 beginn = 0.4
 voll = 0.84
 
-[node name="Vorn" type="Parallax2D" parent="Vordergrund"]
-script = ExtResource("3")
+[node name="Vorn" type="Ebene" parent="Vordergrund"]
 scroll_scale = Vector2(1.3, 1.1)
 textur = ExtResource("7")
 rolle = 4
 
-[node name="Staub" type="Node2D" parent="Vordergrund"]
-script = ExtResource("8")
+[node name="Staub" type="Schwebeteilchen" parent="Vordergrund"]
 anzahl = 14
 drift = Vector2(-7, 4)
 farbe = Color(1, 0.949, 0.7843, 0.4)
 
-[node name="Boden" type="StaticBody2D" parent="Welt"]
-script = ExtResource("9")
+[node name="Boden" type="Boden" parent="Welt"]
 profil = PackedVector2Array(-80, 200, 2300, 200)
 tiefe = 300
 kante = 3
@@ -291,10 +276,9 @@ position = Vector2(2004, 94)
 scale = Vector2(0.4, 0.4)
 farbe = Color(1, 0.8784, 0.5412, 0.4)
 
-[node name="Pferd" type="Sprite2D" parent="Welt"]
+[node name="Pferd" type="Bewegt" parent="Welt"]
 position = Vector2(1226, 202)
 z_index = -1
-script = ExtResource("29")
 texture = ExtResource("30")
 centered = false
 offset = Vector2(-15, -27)
@@ -432,5 +416,6 @@ spiegeln = false
 [node name="Held" parent="Figuren" index="0"]
 position = Vector2(16, 200)
 
-[node name="Stoerungen" type="Node" parent="."]
-script = ExtResource("28")
+[node name="Stoerungen" type="Stoerungen" parent="."]
+
+[node name="Ablauf" type="Stadt" parent="."]

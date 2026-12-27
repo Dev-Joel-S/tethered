@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/testraum_bewegung.gd" id="1"]
-[ext_resource type="Script" path="res://gebiete/boden.gd" id="2"]
-[ext_resource type="Script" path="res://gebiete/hindernis.gd" id="3"]
 [ext_resource type="PackedScene" path="res://figuren/held.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="5"]
 
@@ -17,26 +15,22 @@ offset_right = 480
 offset_bottom = 270
 color = Color(0.4275, 0.4784, 0.5255, 1)
 
-[node name="Boden" type="StaticBody2D" parent="."]
-script = ExtResource("2")
+[node name="Boden" type="Boden" parent="."]
 profil = PackedVector2Array(0, 200, 420, 200, 420, 186, 470, 186, 470, 200, 760, 200, 900, 160, 1000, 160, 1120, 200, 1500, 200, 1500, 154, 1700, 154, 1700, 200, 1900, 200, 1900, 176, 1960, 176, 1960, 152, 2020, 152, 2020, 200, 2400, 200)
 kante = 1
 farbe = Color(0.06667, 0.08627, 0.1098, 1)
 licht = Color(0.298, 0.3451, 0.3882, 1)
 
-[node name="Stamm" type="StaticBody2D" parent="."]
+[node name="Stamm" type="Hindernis" parent="."]
 position = Vector2(1280, 200)
-script = ExtResource("3")
 formen = Array[Rect2]([Rect2(-30, -60, 60, 41)])
 
-[node name="WandLinks" type="StaticBody2D" parent="."]
+[node name="WandLinks" type="Hindernis" parent="."]
 position = Vector2(-4, 200)
-script = ExtResource("3")
 formen = Array[Rect2]([Rect2(-10, -400, 14, 400)])
 
-[node name="WandRechts" type="StaticBody2D" parent="."]
+[node name="WandRechts" type="Hindernis" parent="."]
 position = Vector2(2404, 200)
-script = ExtResource("3")
 formen = Array[Rect2]([Rect2(-4, -400, 14, 400)])
 
 [node name="Held" parent="." instance=ExtResource("4")]

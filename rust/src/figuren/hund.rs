@@ -1,0 +1,49 @@
+//! Liegt da. Hebt den Kopf, wenn jemand vorbeikommt, und legt ihn wieder ab.
+
+use godot::prelude::*;
+
+use crate::figuren::held::Held;
+use crate::figuren::koerper::Koerper;
+use crate::hilfe;
+
+#[derive(GodotClass)]
+#[class(init, base = Node2D)]
+pub struct Hund {
+    #[export]
+    #[init(val = 90.0)]
+    pub naehe: f32,
+    #[export]
+    pub spiegeln: bool,
+
+    wach: bool,
+    #[init(node = "Koerper")]
+    koerper: OnReady<Gd<Koerper>>,
+    #[init(val = OnReady::manual())]
+    held: OnReady<Gd<Held>>,
+
+    base: Base<Node2D>,
+}
+
+#[godot_api]
+impl INode2D for Hund {
+    fn ready(&mut self) {
+        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
+        self.held.init(held);
+        let spiegeln = self.spiegeln;
+        self.koerper.bind_mut().zeige("liegen", 1.0);
+        self.koerper.set_flip_h(spiegeln);
+    }
+
+    fn physics_process(&mut self, _delta: f64) {
+        let weg = (self.held.get_global_position().x - self.base().get_global_position().x).abs();
+        if !self.wach && weg < self.naehe {
+            self.wach = true;
+            self.koerper.bind_mut().spiele_neu("heben", 1.0);
+        } else if self.wach && weg > self.naehe + 40.0 {
+            self.wach = false;
+            self.koerper.bind_mut().zeige("liegen", 1.0);
+        } else if self.wach && !self.koerper.is_playing() {
+            self.koerper.bind_mut().zeige("wach", 1.0);
+        }
+    }
+}

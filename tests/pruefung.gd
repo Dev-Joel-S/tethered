@@ -100,7 +100,7 @@ func _dialoge() -> void:
 	var dateien := DirAccess.get_files_at("res://daten/dialoge")
 	pruefe(dateien.size() > 0, "keine Dialoge gefunden")
 	for datei in dateien:
-		var d := Dialog.lies(datei.get_basename())
+		var d: Dictionary = Dialog.lies(datei.get_basename())
 		pruefe(not d.is_empty(), datei + " ist kein gültiges JSON")
 		if d.is_empty():
 			continue
@@ -174,13 +174,13 @@ func _gespraeche() -> void:
 	# Kein Zeitlimit: zehn Sekunden warten ändert nichts.
 	await _bilder(600)
 	pruefe(Dialog.offene_antworten() > 0, "die Auswahl verschwindet von selbst")
-	var vorher: String = Dialog.get("_knoten")
+	var vorher: String = Dialog.knoten
 	held.global_position.x = npc.global_position.x + 300.0
 	await _bilder(30)
 	pruefe(Dialog.pausiert and not held.auswahl_offen, "Weglaufen pausiert das Gespräch nicht")
 	held.global_position.x = npc.global_position.x - 40.0
 	await _bis_antwort()
-	pruefe(Dialog.get("_knoten") == vorher, "nach der Rückkehr geht es nicht an derselben Stelle weiter")
+	pruefe(Dialog.knoten == vorher, "nach der Rückkehr geht es nicht an derselben Stelle weiter")
 	var runden := 0
 	while Dialog.laeuft() and runden < 30:
 		runden += 1
@@ -294,7 +294,7 @@ func _viertel() -> void:
 		await _bilder(24)
 		Input.action_release("springen")
 		await _bilder(24)
-	pruefe(held.global_position.x < mauer and held.zustand == Held.Zustand.FREI, "die Mauer geht auch ohne Wagen")
+	pruefe(held.global_position.x < mauer and held.zustand == Held.FREI, "die Mauer geht auch ohne Wagen")
 	Input.action_release("rechts")
 	# Von rechts nach links und wieder zurück: Er bleibt in seinen Grenzen, der Held kommt immer vorbei.
 	Input.action_press("links")

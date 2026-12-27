@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://cutscenes/einstellung.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/01_ast.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/02_fall.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/02_figur.png" id="4"]
@@ -11,19 +10,16 @@
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/05_nah.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/06_oben.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/06_figur.png" id="11"]
-[ext_resource type="Script" path="res://cutscenes/sturz.gd" id="12"]
 [ext_resource type="PackedScene" path="res://cutscenes/cutscene.tscn" id="13"]
 
-[sub_resource type="Resource" id="u1"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u1"]
 bild = ExtResource("2")
 dauer = 1
 von = Vector2(0, 0)
 bis = Vector2(0, -4)
 wackeln = 1.2
 
-[sub_resource type="Resource" id="u2"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u2"]
 bild = ExtResource("3")
 dauer = 2.3
 von = Vector2(0, -60)
@@ -37,8 +33,7 @@ figur_drehung_bis = 0.35
 ton = "fallen"
 ton_db = -3
 
-[sub_resource type="Resource" id="u3"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u3"]
 bild = ExtResource("5")
 dauer = 2.4
 von = Vector2(0, 0)
@@ -56,8 +51,7 @@ faden_sichtbar_bis = 1
 faden_spannung_von = 0
 faden_spannung_bis = 0.45
 
-[sub_resource type="Resource" id="u4"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u4"]
 bild = ExtResource("7")
 dauer = 2.7
 von = Vector2(0, 0)
@@ -76,8 +70,7 @@ faden_spannung_bis = 1
 ton = "faden_dehnen"
 ton_db = -3
 
-[sub_resource type="Resource" id="u5"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u5"]
 bild = ExtResource("9")
 dauer = 4.3
 faden_nah = true
@@ -87,8 +80,7 @@ ton_db = 0
 ton_ab = 2.33
 wackeln = 0.5
 
-[sub_resource type="Resource" id="u6"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u6"]
 bild = ExtResource("10")
 dauer = 1.15
 wackeln = 1.5
@@ -100,8 +92,7 @@ figur_drehung_bis = 0.5
 figur_groesse_von = 1
 figur_groesse_bis = 0.3
 
-[sub_resource type="Resource" id="u7"]
-script = ExtResource("1")
+[sub_resource type="Einstellung" id="u7"]
 dauer = 1.9
 ton = "aufprall"
 ton_db = 0
@@ -109,7 +100,7 @@ ton_ab = 0.12
 umgebung = "wind_schleife"
 
 [node name="Sturz" instance=ExtResource("13")]
-script = ExtResource("12")
-einstellungen = Array[ExtResource("1")]([SubResource("u1"), SubResource("u2"), SubResource("u3"), SubResource("u4"), SubResource("u5"), SubResource("u6"), SubResource("u7")])
+befreit = true
+einstellungen = Array[Einstellung]([SubResource("u1"), SubResource("u2"), SubResource("u3"), SubResource("u4"), SubResource("u5"), SubResource("u6"), SubResource("u7")])
 danach = "aufprall"
 schluss_rein = 3

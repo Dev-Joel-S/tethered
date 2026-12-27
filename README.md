@@ -5,7 +5,7 @@ der Heimweg wird länger als gedacht.
 
 | | |
 |---|---|
-| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Wellblechhütten, eine Krähe auf einem Pfahl](doku/verfall.png) |
+| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
 | ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Bunte Häuser am Abend, ein Gespräch vor der Wäscheleine](doku/stadt.png) |
 
 Das hier ist der spielbare Anfang, etwa sechs Minuten am Stück und länger, wenn man sich Zeit
@@ -22,7 +22,8 @@ git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethe
 ```
 
 Danach `project.godot` in Godot öffnen und F5 drücken. Das Spiel ist für Linux und Windows
-gedacht und auf schwache Grafik wie die Intel HD 620 ausgelegt.
+gedacht und auf schwache Grafik wie die Intel HD 620 ausgelegt. Es ist in Rust geschrieben, der
+fertig gebaute Code liegt in `bin/`. Rust brauchst du nur, wenn du ihn ändern willst.
 
 Für ein eigenständiges Programm gibt es in Godot unter „Projekt > Exportieren“ fertige
 Einstellungen für beide Systeme.
@@ -48,6 +49,9 @@ Antwort.
 - Alle Texte liegen als JSON in `daten/dialoge/`, die Farben jedes Gebiets in `daten/farben/`.
 - Eine neue Grafik oder ein neuer Sound kommt unter gleichem Namen in `assets/`.
 - Startet man aus Godot, springen die Tasten 1 bis 9 direkt zu den einzelnen Stellen.
+
+- Der Code steckt in `rust/src/`. `werkzeuge/bauen.sh` baut ihn neu, was dafür installiert sein
+  muss, steht in [PROJEKT.md](PROJEKT.md#code-ändern-und-bauen).
 
 Nach Änderungen lohnen sich die Prüfungen. Die erste testet Eingaben, Faden und Dialoge, in der
 zweiten spielt ein Bot alles einmal durch:
