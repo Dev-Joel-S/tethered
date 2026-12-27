@@ -1,0 +1,34 @@
+@tool
+class_name Licht
+extends Sprite2D
+## Weicher Lichtschein, wird zum Bild addiert.
+
+@export var farbe := Color(0.9, 0.75, 0.4, 0.3):
+	set(wert):
+		farbe = wert
+		self_modulate = farbe
+## 0 ruhig, 1 flackert stark.
+@export_range(0.0, 1.0) var flackern := 0.0
+## Fällt ab und zu ganz aus, wie eine sterbende Laterne.
+@export var aussetzer := false
+
+var _zeit := 0.0
+var _aus := 0.0
+
+
+func _ready() -> void:
+	self_modulate = farbe
+	_zeit = randf() * 50.0
+	set_process(not Engine.is_editor_hint() and (flackern > 0.0 or aussetzer))
+
+
+func _process(delta: float) -> void:
+	_zeit += delta
+	var s := 1.0 + flackern * (0.24 * sin(_zeit * 9.0) + 0.17 * sin(_zeit * 23.7 + 1.0))
+	if aussetzer:
+		_aus -= delta
+		if _aus < -3.0 and randf() < delta * 0.6:
+			_aus = randf_range(0.1, 0.9)
+		if _aus > 0.0:
+			s *= 0.12 if fmod(_zeit * 11.0, 1.0) < 0.7 else 0.8
+	self_modulate = Color(farbe, farbe.a * s)

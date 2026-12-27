@@ -71,6 +71,8 @@ func _farbkraft() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_farbkraft()
+	if held.global_position.x < 10.0 and held.zustand != Held.Zustand.GEFUEHRT:
+		held.global_position.x = 10.0
 	if not danach.is_empty() and not verlassen and held.global_position.x > breite - 14.0:
 		verlassen = true
 		held.steuerbar = false

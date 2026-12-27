@@ -1,0 +1,640 @@
+"""Zeichnet Verfallsviertel, verlassene Häuser und Stadt: Ebenen, Fassaden, Gegenstände.
+
+Rot kommt hier nirgends vor, es gehört dem Faden.
+"""
+import math
+import random
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from gemeinsam import GRAFIK, hexfarbe, speichern
+from landschaft import BODEN, Ebene, ast, busch, g, huegel
+
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + .5) / 16
+
+
+def c(h, m=1.0):
+    r = hexfarbe(h) if isinstance(h, str) else h[:3]
+    return tuple(int(max(0, min(255, v * m))) for v in r) + (255,)
+
+
+def schattieren(im, oben=1.06, unten=.78, seite=.9):
+    """Weicher Schatten nach unten und rechts, in groben Stufen gerastert."""
+    a = np.asarray(im).astype(float)
+    h, b = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:b]
+    f = oben + (unten - oben) * y / h
+    f *= 1 + (seite - 1) * (x / b)
+    m = np.tile(BAYER, (h // 4 + 1, b // 4 + 1))[:h, :b]
+    f = np.floor(f * 14 + m) / 14
+    a[..., :3] = np.clip(a[..., :3] * f[..., None], 0, 255)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+
+class Blatt:
+    def __init__(self, b, h):
+        self.b, self.h = b, h
+        self.im = Image.new("RGBA", (b, h), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.im)
+
+    def kasten(self, x, y, b, h, f):
+        if b < 1 or h < 1:
+            return
+        self.d.rectangle([x, y, x + b - 1, y + h - 1], fill=f)
+
+    def linie(self, p, f, w=1):
+        self.d.line([tuple(q) for q in p], fill=f, width=w)
+
+    def flaeche(self, p, f):
+        self.d.polygon([tuple(q) for q in p], fill=f)
+
+    def oval(self, x, y, rx, ry, f):
+        self.d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=f)
+
+
+# ------------------------------------------------------------------ Verfallsviertel
+
+def wellblech(bl, z, x, y, b, h, f):
+    bl.kasten(x, y, b, h, c(f))
+    for i in range(0, b, 3):
+        bl.linie([(x + i, y), (x + i, y + h - 1)], c(f, .82))
+    for _ in range(max(1, b * h // 260)):
+        rx, ry = x + z.randint(0, b - 1), y + z.randint(0, h - 2)
+        bl.linie([(rx, ry), (rx, min(y + h - 1, ry + z.randint(2, 9)))], c("#8f7f55", z.uniform(.7, 1)))
+
+
+def bretter(bl, z, x, y, b, h, f, quer=False):
+    bl.kasten(x, y, b, h, c(f, .6))
+    if quer:
+        yy = y
+        while yy < y + h:
+            hh = min(z.randint(4, 6), y + h - yy)
+            bl.kasten(x + z.randint(0, 1), yy, b - z.randint(0, 2), hh - 1, c(f, z.uniform(.82, 1.12)))
+            yy += hh
+    else:
+        xx = x
+        while xx < x + b:
+            bb = min(z.randint(4, 7), x + b - xx)
+            bl.kasten(xx, y + z.randint(0, 3), bb - 1, h, c(f, z.uniform(.82, 1.12)))
+            xx += bb
+    for _ in range(b * h // 160):
+        px, py = x + z.randint(0, b - 1), y + z.randint(0, h - 1)
+        bl.im.putpixel((min(bl.b - 1, px), min(bl.h - 1, py)), c(f, .5))
+
+
+def huette(name, b, h, saat, stoffe, licht=False, rohr=True):
+    z = random.Random(saat)
+    bl = Blatt(b, h)
+    teile = z.randint(2, 3)
+    x = 6
+    oben = h
+    for i in range(teile):
+        tb = (b - 12) // teile + z.randint(-6, 6)
+        tb = min(tb, b - 6 - x)
+        th = z.randint(int(h * .48), int(h * .72))
+        f = stoffe[(i + saat) % len(stoffe)]
+        y = h - th
+        oben = min(oben, y)
+        if z.random() < .55:
+            bretter(bl, z, x, y, tb, th, f, z.random() < .4)
+        else:
+            wellblech(bl, z, x, y, tb, th, f)
+        neig = z.randint(-5, 5)
+        dach = [(x - 5, y - 3 + neig), (x + tb + 5, y - 3 - neig), (x + tb + 5, y + 1 - neig), (x - 5, y + 1 + neig)]
+        bl.flaeche(dach, c("#5b6468", z.uniform(.7, .95)))
+        for k in range(0, tb + 8, 3):
+            t = k / (tb + 8)
+            yy = y - 3 + neig - 2 * neig * t
+            bl.linie([(x - 4 + k, yy), (x - 4 + k, yy + 3)], c("#3f474b"))
+        if i == saat % teile:
+            db = 15
+            dx = x + (tb - db) // 2
+            bl.kasten(dx, h - 31, db, 31, c("#14181a"))
+            bl.linie([(dx - 1, h - 32), (dx + db, h - 32)], c("#8c835f"))
+            bl.flaeche([(dx, h - 31), (dx + 6, h - 31), (dx + 4, h - 3), (dx, h)], c("#8a8357", .85))
+        elif th > 40:
+            fx, fy = x + tb // 2 - 6, y + 12
+            bl.kasten(fx - 1, fy - 1, 14, 12, c("#3a3a30"))
+            bl.kasten(fx, fy, 12, 10, c("#d8bd62") if licht else c("#1a2023"))
+            bl.linie([(fx + 6, fy), (fx + 6, fy + 9)], c("#3a3a30"))
+            if not licht:
+                bl.linie([(fx - 2, fy + 8), (fx + 13, fy + 1)], c("#7f7752"), 2)
+        x += tb - z.randint(0, 4)
+    if rohr:
+        rx = z.randint(12, b - 16)
+        bl.kasten(rx, max(0, oben - 16), 4, 20, c("#50585b"))
+        bl.kasten(rx - 1, max(0, oben - 18), 6, 3, c("#3b4245"))
+    speichern(schattieren(bl.im, 1.04, .72), GRAFIK / f"verfall/{name}.png")
+
+
+def verfall():
+    z = random.Random(31)
+    e = Ebene(900)
+    huegel(e, z, 12, 5, g(.94))
+    for i in range(34):
+        x, b, h = z.uniform(0, 900), z.randint(18, 52), z.randint(12, 40)
+        y = BODEN - 8 - h
+        e.kasten(x, y, b, h + 20, g(z.uniform(.88, 1)))
+        n = z.randint(-4, 4)
+        e.flaeche([(x - 3, y + n), (x + b + 3, y - n), (x + b + 3, y - n + 3), (x - 3, y + n + 3)], g(.86))
+        if z.random() < .3:
+            e.linie([(x + b / 2, y), (x + b / 2, y - z.randint(6, 18))], g(.9))
+    for i in range(6):
+        x = i * 150 + z.uniform(-30, 30)
+        e.linie([(x, BODEN), (x + z.uniform(-5, 5), BODEN - z.uniform(70, 110))], g(.95), 2)
+    speichern(e.fertig(), GRAFIK / "verfall/fern.png")
+
+    e = Ebene(1100)
+    huegel(e, z, 3, 3, g(1))
+    maste = []
+    for i in range(17):
+        x, b, h = i * 65 + z.uniform(-14, 14), z.randint(34, 78), z.randint(28, 74)
+        y = BODEN - h
+        t = z.uniform(.86, 1)
+        e.kasten(x, y, b, h + 10, g(t))
+        n = z.randint(-6, 6)
+        e.flaeche([(x - 5, y + n - 1), (x + b + 5, y - n - 1), (x + b + 5, y - n + 3), (x - 5, y + n + 3)], g(t * .82))
+        for k in range(int(x), int(x + b), 4):
+            e.linie([(k, y + 5), (k, BODEN)], g(t * .94))
+        if z.random() < .7:
+            e.kasten(x + b * .3, y + h * .3, 9, 9, g(t * .62))
+        if z.random() < .5:
+            rx = x + z.uniform(4, b - 4)
+            e.kasten(rx, y - 16, 3, 18, g(t * .85))
+        if z.random() < .4:
+            e.kasten(x + b * .2, y - 18, b * .55, 18, g(t * .92))
+    for i in range(5):
+        x = i * 220 + z.uniform(-40, 40)
+        top = BODEN - z.uniform(120, 150)
+        e.linie([(x, BODEN), (x + 4, top)], g(.8), 3)
+        e.linie([(x - 9, top + 8), (x + 17, top + 6)], g(.8), 2)
+        maste.append((x + 4, top + 7))
+    for i in range(5):
+        (x0, y0), (x1, y1) = maste[i], maste[(i + 1) % 5]
+        if i == 4:
+            x1 += 1100
+        for v in (0, 5):
+            pts = [(x0 + (x1 - x0) * t / 16, y0 + (y1 - y0) * t / 16 + math.sin(math.pi * t / 16) * (20 + v)) for t in range(17)]
+            e.linie(pts, g(.82))
+    speichern(e.fertig(), GRAFIK / "verfall/mitte.png")
+
+    e = Ebene(1700)
+    for x in (140, 900, 1380):
+        e.linie([(x, BODEN + 80), (x + z.uniform(-8, 8), -10)], g(1), 9)
+        for k in range(3):
+            y0 = 20 + k * 13
+            pts = [(x + 420 * t / 20, y0 + math.sin(math.pi * t / 20) * 38) for t in range(21)]
+            e.linie(pts, g(1))
+    for x in (420, 1130):
+        e.flaeche([(x, BODEN + 80), (x + 4, BODEN + 32), (x + 78, BODEN + 26), (x + 90, BODEN + 80)], g(1))
+        for k in range(6):
+            e.linie([(x + k * 14, BODEN + 30), (x + k * 14 + z.uniform(-9, 9), BODEN + 12)], g(1), 2)
+    speichern(e.fertig(), GRAFIK / "verfall/vorn.png")
+
+    stoffe = ["#7d7452", "#66757a", "#8a7f5a", "#59676a", "#736d57", "#6d7a66"]
+    huette("huette1", 128, 96, 1, stoffe)
+    huette("huette2", 150, 112, 5, stoffe, True)
+    huette("huette3", 104, 84, 9, stoffe)
+    huette("huette4", 170, 104, 14, stoffe, True)
+
+    bl = Blatt(26, 34)                                  # Tonne mit Glut
+    bl.kasten(3, 8, 20, 26, c("#4c565a"))
+    for y in (8, 16, 25, 33):
+        bl.linie([(2, y), (23, y)], c("#333b3e"))
+    for x, y in ((8, 20), (15, 22), (11, 29), (18, 13)):
+        bl.kasten(x, y, 2, 2, c("#e8c25a"))
+    bl.oval(12.5, 8, 10, 2, c("#f0d780"))
+    speichern(schattieren(bl.im, 1.05, .8), GRAFIK / "verfall/tonne.png")
+
+    bl = Blatt(24, 17)
+    bretter(bl, z, 0, 0, 24, 17, "#7a7050", True)
+    bl.linie([(0, 0), (23, 16)], c("#8f8560"), 2)
+    speichern(schattieren(bl.im), GRAFIK / "verfall/kiste.png")
+    bl = Blatt(56, 36)
+    bretter(bl, z, 2, 18, 26, 18, "#776d4e", True)
+    bretter(bl, z, 29, 19, 25, 17, "#6a6a58", True)
+    bretter(bl, z, 12, 0, 27, 18, "#837953", True)
+    bl.linie([(12, 0), (38, 17)], c("#948a62"), 2)
+    speichern(schattieren(bl.im), GRAFIK / "verfall/kisten.png")
+
+    bl = Blatt(150, 120)                                # eingestürztes Dach zum Ducken
+    for x in (10, 134):
+        bl.kasten(x, 60, 5, 60, c("#4e4c3a"))
+    wellblech(bl, z, 14, 0, 122, 74, "#5f6c70")
+    bretter(bl, z, 22, 62, 108, 30, "#6f6749", True)
+    bl.flaeche([(4, 84), (146, 90), (146, 99), (4, 95)], c("#56605f"))
+    for k in range(6, 146, 4):
+        bl.linie([(k, 86 + k // 30), (k, 95 + k // 40)], c("#434c4c"))
+    for _ in range(9):
+        x = z.randint(12, 138)
+        bl.linie([(x, 95), (x + z.randint(-2, 2), 95 + z.randint(2, 6))], c("#434c4c"))
+    speichern(schattieren(bl.im, 1.02, .75), GRAFIK / "verfall/dach.png")
+
+    bl = Blatt(16, 170)                                 # Mast
+    bl.linie([(8, 170), (7, 4)], c("#3f4140"), 4)
+    bl.linie([(0, 14), (15, 12)], c("#3f4140"), 2)
+    for x in (1, 14):
+        bl.kasten(x - 1, 9, 2, 4, c("#7f8f92"))
+    speichern(bl.im, GRAFIK / "verfall/mast.png")
+
+    bl = Blatt(9, 46)                                   # Pfahl
+    bl.flaeche([(2, 46), (3, 1), (6, 0), (7, 46)], c("#4a4a3c"))
+    bl.linie([(3, 4), (3, 44)], c("#66654c"))
+    speichern(bl.im, GRAFIK / "verfall/pfahl.png")
+
+    bl = Blatt(150, 46)                                 # Wäscheleine
+    leine = lambda x: 4 + math.sin(math.pi * x / 150) * 7
+    bl.linie([(x, leine(x)) for x in range(0, 151, 5)], c("#3a4144"))
+    for x, b, h, f in ((14, 16, 22, "#a89a5e"), (36, 12, 15, "#7d9096"), (54, 20, 26, "#c0bd9d"), (80, 11, 13, "#5f7f78"),
+                       (97, 17, 21, "#8f8b6a"), (120, 13, 17, "#74868f")):
+        y = leine(x + b / 2)
+        bl.flaeche([(x, y), (x + b, y), (x + b - 1, y + h), (x + b * .5, y + h - 2), (x + 1, y + h + 1)], c(f))
+        bl.linie([(x + b - 3, y + 2), (x + b - 3, y + h - 2)], c(f, .82))
+    speichern(bl.im, GRAFIK / "verfall/leine.png")
+
+    bl = Blatt(64, 26)                                  # Schrotthaufen
+    for _ in range(46):
+        x = z.gauss(32, 13)
+        y = 26 - abs(z.gauss(0, 1)) * 10 * max(.1, 1 - abs(x - 32) / 34)
+        w = z.uniform(0, 3.14)
+        l = z.uniform(4, 11)
+        bl.linie([(x - math.cos(w) * l, min(25, y + math.sin(w) * l * .5)), (x + math.cos(w) * l, min(25, y - math.sin(w) * l * .5))],
+                 c(z.choice(("#5a666a", "#746c4d", "#434c50", "#857c57"))), 2)
+    speichern(bl.im, GRAFIK / "verfall/schrott.png")
+
+
+# ------------------------------------------------------------------ Fassaden
+
+def fenster(bl, z, x, y, b, h, art, rahmen, laden=None):
+    if laden:
+        for sx in (x - b // 2 - 1, x + b + 1):
+            bl.kasten(sx, y - 1, b // 2, h + 2, c(laden))
+            for k in range(y, y + h, 2):
+                bl.linie([(sx, k), (sx + b // 2 - 1, k)], c(laden, .8))
+    bl.kasten(x - 1, y - 1, b + 2, h + 2, c(rahmen))
+    if art == "licht":
+        bl.kasten(x, y, b, h, c("#e3c86c"))
+        bl.kasten(x, y, b, max(1, h // 4), c("#f0dc95"))
+        if z.random() < .5:
+            bl.flaeche([(x, y), (x + b * .4, y), (x, y + h - 1)], c("#c2a655"))
+            bl.flaeche([(x + b - 1, y), (x + b * .6, y), (x + b - 1, y + h - 1)], c("#c2a655"))
+    elif art == "loch":
+        bl.kasten(x, y, b, h, c("#12171b"))
+        for _ in range(3):
+            px = x + z.randint(0, b - 1)
+            if z.random() < .5:
+                bl.flaeche([(px, y), (px + 3, y), (px + 1, y + z.randint(2, 6))], c("#6e7f86"))
+            else:
+                bl.flaeche([(px, y + h - 1), (px + 3, y + h - 1), (px + 1, y + h - z.randint(3, 7))], c("#6e7f86"))
+    elif art == "bretter":
+        bl.kasten(x, y, b, h, c("#12171b"))
+        for k in range(3):
+            yy = y + 1 + k * (h // 3)
+            n = z.randint(-2, 2)
+            bl.linie([(x - 2, yy + n), (x + b + 1, yy - n)], c("#8b815c", z.uniform(.8, 1.05)), 2)
+    else:
+        bl.kasten(x, y, b, h, c("#2c3a44"))
+        bl.flaeche([(x + 1, y + h * .55), (x + b * .55, y), (x + b * .85, y), (x + 1, y + h * .85)], c("#42545f"))
+    if art not in ("bretter",):
+        bl.linie([(x + b // 2, y), (x + b // 2, y + h - 1)], c(rahmen, .9))
+        if h > 12 and art != "loch":
+            bl.linie([(x, y + h // 2 - 1), (x + b - 1, y + h // 2 - 1)], c(rahmen, .9))
+    bl.kasten(x - 2, y + h + 1, b + 4, 2, c(rahmen, 1.08))
+
+
+def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), dach="giebel", laden=None, tuer=None,
+         kaputt=0.0, laden_unten=None, rahmen="#a9aba0", sockel="#5c625f", dachhoehe=38):
+    """Fassade mit Dach. tuer: (Spalte, Farbe), laden_unten: (Farbe der Markise, Schaufensterlicht)."""
+    z = random.Random(saat)
+    bl = Blatt(b, h)
+    m = 7
+    wy = dachhoehe
+    if dach == "giebel":
+        bl.flaeche([(m, wy + 1), (b // 2, 3), (b - m - 1, wy + 1)], c(wand, .94))
+        for s in (-1, 1):
+            x0 = b // 2
+            x1 = 0 if s < 0 else b - 1
+            bl.flaeche([(x0, 0), (x1, wy + 1), (x1, wy + 6), (x0, 6)], c(dachfarbe))
+            bl.linie([(x0, 0), (x1, wy + 1)], c(dachfarbe, 1.25))
+        fenster(bl, z, b // 2 - 4, int(wy * .48), 8, 10, z.choice(arten), rahmen)
+    else:
+        n = 9 if dach == "walm" else 2
+        bl.flaeche([(n + 2, 6), (b - n - 3, 6), (b - 1, wy + 1), (0, wy + 1)], c(dachfarbe))
+        for y in range(9, wy, 4):
+            t = (y - 6) / (wy - 5)
+            l, r = (n + 2) * (1 - t), b - 1 - (n + 2) * (1 - t)
+            bl.linie([(l, y), (r, y)], c(dachfarbe, .82))
+            for x in range(int(l) + (y % 8) // 2 * 2, int(r), 7):
+                bl.linie([(x, y - 3), (x, y)], c(dachfarbe, .88))
+        bl.linie([(n + 2, 6), (b - n - 3, 6)], c(dachfarbe, 1.25))
+        if b > 110:
+            for gx in (b // 3 - 7, 2 * b // 3 - 7):
+                bl.kasten(gx - 2, wy - 24, 18, 22, c(wand, .95))
+                bl.flaeche([(gx - 5, wy - 24), (gx + 7, wy - 33), (gx + 18, wy - 24)], c(dachfarbe, 1.12))
+                fenster(bl, z, gx + 2, wy - 19, 10, 12, z.choice(arten), rahmen)
+    kx = z.choice((b // 4, 3 * b // 4))
+    ky = 4 if dach != "giebel" else int(wy * .28)
+    unter = bl.im.copy()
+    k = Blatt(b, h)
+    k.kasten(kx, max(0, ky - 8), 9, 26, c(sockel, .95))
+    k.kasten(kx - 1, max(0, ky - 9), 11, 3, c(sockel, 1.2))
+    k.im.alpha_composite(unter)
+    bl.im, bl.d = k.im, k.d
+    bl.kasten(m, wy, b - 2 * m, h - wy, c(wand))
+    bl.kasten(m - 2, wy, b - 2 * m + 4, 4, c(rahmen, .95))
+    bl.kasten(m, wy + 4, b - 2 * m, 1, c(wand, .72))
+    # Putz
+    for _ in range(int(b * h / 210)):
+        x, y = z.randint(m, b - m - 2), z.randint(wy + 6, h - 14)
+        bl.linie([(x, y), (x + z.randint(1, 4), y)], c(wand, z.choice((.93, 1.05))))
+    if kaputt:
+        for _ in range(int(3 + kaputt * 7)):
+            x, y, r = z.randint(m + 6, b - m - 8), z.randint(wy + 10, h - 16), z.randint(4, 12)
+            pts = [(max(m, min(b - m - 1, x + math.cos(w) * r * z.uniform(.6, 1.3))), max(wy + 5, y + math.sin(w) * r * z.uniform(.5, 1))) for w in np.linspace(0, 5.6, 9)]
+            bl.flaeche(pts, c("#77766a", z.uniform(.82, 1)))
+            for q in range(int(min(p[1] for p in pts)) + 2, int(max(p[1] for p in pts)), 4):
+                bl.linie([(x - r * .5, q), (x + r * .5, q)], c("#5f5e55"))
+        for _ in range(4):
+            x, y = z.randint(m + 4, b - m - 4), wy + 6
+            for _ in range(9):
+                nx, ny = x + z.randint(-3, 3), y + z.randint(3, 8)
+                bl.linie([(x, y), (nx, ny)], c(wand, .62))
+                x, y = nx, ny
+        for _ in range(int(kaputt * 3)):
+            x, y = z.randint(14, b - 24), z.randint(12, max(13, wy - 12))
+            bl.flaeche([(x, y), (x + 9, y - 2), (x + 12, y + 5), (x + 4, y + 8)], c("#171c1f"))
+    sh = 9
+    bl.kasten(m, h - sh, b - 2 * m, sh, c(sockel))
+    bl.linie([(m, h - sh), (b - m - 1, h - sh)], c(sockel, 1.2))
+    # Fenster
+    rh = (h - wy - 12) / reihen
+    sb = (b - 2 * m) / spalten
+    for r in range(reihen):
+        for s in range(spalten):
+            fx = int(m + sb * (s + .5)) - 6
+            fy = int(wy + 11 + r * rh)
+            unterste = r == reihen - 1
+            if unterste and tuer and tuer[0] == s:
+                tx = fx - 2
+                bl.kasten(tx - 2, h - 35, 20, 35, c(rahmen))
+                if kaputt > .4 and z.random() < .6:
+                    bl.kasten(tx, h - 33, 16, 33, c("#0f1316"))
+                    bl.flaeche([(tx, h - 33), (tx + 5, h - 31), (tx + 5, h - 3), (tx, h)], c(tuer[1], .8))
+                else:
+                    bl.kasten(tx, h - 33, 16, 33, c(tuer[1]))
+                    for ky in (h - 29, h - 15):
+                        bl.kasten(tx + 3, ky, 4, 10, c(tuer[1], .8))
+                        bl.kasten(tx + 9, ky, 4, 10, c(tuer[1], .8))
+                    bl.kasten(tx + 13, h - 17, 1, 2, c("#d8c67a"))
+                bl.kasten(tx - 4, h - 3, 24, 3, c(sockel, 1.25))
+                continue
+            if unterste and laden_unten:
+                continue
+            fenster(bl, z, fx, fy, 12, min(17, int(rh - 11)), z.choice(arten), rahmen, laden)
+    if laden_unten:
+        mf, licht = laden_unten
+        tx0 = m + 5
+        breite = b - 2 * m - 10 - (24 if tuer else 0)
+        if tuer and tuer[0] == 0:
+            tx0 += 24
+        bl.kasten(tx0 - 2, h - 36, breite + 4, 29, c(rahmen))
+        bl.kasten(tx0, h - 34, breite, 25, c("#d9bd68") if licht else c("#2c3a44"))
+        if licht:
+            bl.kasten(tx0, h - 34, breite, 6, c("#eed68b"))
+        for q in range(tx0 + 4, tx0 + breite - 6, 11):
+            hh = z.randint(5, 11)
+            bl.kasten(q, h - 9 - hh, 8, hh, c(z.choice(("#5b6c50", "#7a7048", "#4f6673", "#8b8455"))))
+        bl.linie([(tx0 + breite // 2, h - 34), (tx0 + breite // 2, h - 10)], c(rahmen))
+        for q in range(0, breite + 10, 6):
+            f = mf if (q // 6) % 2 == 0 else "#cfd0bf"
+            x = tx0 - 5 + q
+            bl.flaeche([(x + 1, h - 47), (x + 6, h - 47), (x + 5, h - 36), (x - 1, h - 36)], c(f))
+            bl.oval(x + 2, h - 36, 2.6, 2, c(f, .9))
+    speichern(schattieren(bl.im, 1.05, .8, .92), GRAFIK / f"{pfad}.png")
+
+
+# ------------------------------------------------------------------ Verlassene Häuser
+
+def skyline(e, z, n, hoehen, breiten, ton, fensterton, giebel=.6, dy=0):
+    x = 0
+    while x < e.b:
+        b, h = z.randint(*breiten), z.randint(*hoehen)
+        t = z.uniform(*ton)
+        y = BODEN + dy - h
+        e.kasten(x, y, b, h + 40, g(t))
+        if z.random() < giebel:
+            e.flaeche([(x - 2, y + 1), (x + b / 2, y - b * z.uniform(.3, .5)), (x + b + 2, y + 1)], g(t * .97))
+        else:
+            e.flaeche([(x - 2, y + 1), (x + 5, y - 9), (x + b - 5, y - 9), (x + b + 2, y + 1)], g(t * .97))
+        if z.random() < .7:
+            kx = x + z.uniform(4, b - 8)
+            e.kasten(kx, y - b * .32, 4, b * .32, g(t * .94))
+        for wy in range(int(y) + 7, BODEN + dy - 8, 15):
+            for wx in range(int(x) + 6, int(x + b) - 7, 12):
+                if z.random() < .8:
+                    e.kasten(wx, wy, 5, 7, g(t * (fensterton if z.random() < .85 else 1.0)))
+        x += b + z.choice((0, 0, 0, z.randint(3, 16)))
+
+
+def haeuser():
+    z = random.Random(41)
+    e = Ebene(980)
+    huegel(e, z, 4, 3, g(.95))
+    skyline(e, z, 0, (34, 78), (30, 56), (.9, 1), .88, dy=-4)
+    speichern(e.fertig(), GRAFIK / "haeuser/fern.png")
+    e = Ebene(1240)
+    huegel(e, z, 0, 2, g(1))
+    skyline(e, z, 0, (70, 128), (56, 92), (.9, 1), .7, .7)
+    for _ in range(5):
+        x = z.uniform(0, 1240)
+        ast(e, z, x, BODEN, -math.pi / 2, z.uniform(70, 110), 5, g(.85))
+    speichern(e.fertig(), GRAFIK / "haeuser/mitte.png")
+    e = Ebene(1750)
+    for x in (260, 1180):
+        e.kasten(x, 40, 6, BODEN + 60, g(1))
+        e.flaeche([(x - 14, 44), (x + 20, 44), (x + 13, 34), (x - 7, 34)], g(1))
+    for x in range(560, 900, 9):
+        h = z.randint(24, 34)
+        e.kasten(x, BODEN + 80 - h, 5, h, g(1))
+    e.kasten(556, BODEN + 58, 348, 3, g(1))
+    for _ in range(12):
+        busch(e, z, z.uniform(900, 1750), z.uniform(30, 70), z.uniform(14, 30), g(1), BODEN + 64)
+    speichern(e.fertig(), GRAFIK / "haeuser/vorn.png")
+
+    L = ("loch", "loch", "bretter", "dunkel")
+    haus("haeuser/haus1", 150, 186, "#7e8f7c", "#4a5457", 3, 3, 2, L, "walm", None, (1, "#5d6a58"), .9)
+    haus("haeuser/haus2", 118, 168, "#7f93a0", "#454f56", 8, 2, 2, L, "giebel", "#5e7480", (0, "#4f6470"), .7)
+    haus("haeuser/haus3", 170, 176, "#a39a72", "#4e5553", 12, 4, 2, L, "walm", "#6d7a5c", (2, "#6b6a4c"), 1.0)
+    haus("haeuser/haus4", 126, 190, "#6f8a8a", "#424c50", 17, 2, 3, L, "giebel", None, (1, "#4c6262"), .8)
+
+    bl = Blatt(20, 28)
+    bl.kasten(2, 5, 16, 22, c("#4f6660"))
+    bl.kasten(0, 3, 20, 4, c("#3f544f"))
+    bl.kasten(7, 0, 6, 3, c("#3f544f"))
+    for x in (6, 10, 14):
+        bl.linie([(x, 9), (x, 24)], c("#435852"))
+    speichern(bl.im, GRAFIK / "haeuser/muelltonne.png")
+    bl = Blatt(12, 34)
+    bl.kasten(5, 12, 2, 22, c("#3d454a"))
+    bl.kasten(0, 2, 12, 11, c("#7f8a4e"))
+    bl.kasten(0, 0, 12, 3, c("#6c763f"))
+    bl.linie([(2, 6), (9, 6)], c("#2d3338"))
+    speichern(bl.im, GRAFIK / "haeuser/briefkasten.png")
+    bl = Blatt(18, 104)
+    bl.kasten(8, 14, 3, 90, c("#39434a"))
+    bl.kasten(6, 96, 7, 8, c("#2f383e"))
+    bl.flaeche([(2, 14), (16, 14), (13, 5), (5, 5)], c("#2f383e"))
+    bl.kasten(5, 14, 8, 4, c("#e6d490"))
+    bl.kasten(8, 1, 2, 4, c("#2f383e"))
+    speichern(bl.im, GRAFIK / "haeuser/laterne.png")
+    bl = Blatt(20, 62)
+    bl.kasten(9, 10, 2, 52, c("#4a545a"))
+    bl.oval(9.5, 9, 9, 9, c("#8d9a55"))
+    bl.oval(9.5, 9, 6.5, 6.5, c("#c9c79c"))
+    bl.linie([(6, 6), (6, 13)], c("#4d5a3a"), 1)
+    bl.linie([(12, 6), (12, 13)], c("#4d5a3a"), 1)
+    bl.linie([(6, 9), (12, 9)], c("#4d5a3a"), 1)
+    bl.kasten(4, 26, 12, 16, c("#8f9a98"))
+    speichern(bl.im, GRAFIK / "haeuser/haltestelle.png")
+    bl = Blatt(96, 26)
+    for x in range(1, 95, 8):
+        if z.random() < .16:
+            continue
+        n, h = z.randint(-1, 1), z.randint(20, 25)
+        bl.flaeche([(x + n, 26 - h), (x + 2 + n, 24 - h), (x + 5 + n, 26 - h), (x + 5, 26), (x, 26)], c("#8d9184", z.uniform(.8, 1)))
+    bl.linie([(0, 9), (95, 11)], c("#7a7e72"), 2)
+    bl.linie([(0, 19), (95, 18)], c("#7a7e72"), 2)
+    speichern(bl.im, GRAFIK / "haeuser/zaun.png")
+    bl = Blatt(70, 78)                                  # Schaukelgestell, das Brett kommt extra
+    for x0, x1 in ((4, 14), (24, 14), (46, 56), (66, 56)):
+        bl.linie([(x0, 77), (x1, 3)], c("#4b5a5c"), 2)
+    bl.linie([(10, 3), (60, 3)], c("#4b5a5c"), 3)
+    speichern(bl.im, GRAFIK / "haeuser/schaukel.png")
+    bl = Blatt(17, 54)
+    bl.linie([(2, 0), (2, 50)], c("#5f6e70"))
+    bl.linie([(14, 0), (14, 50)], c("#5f6e70"))
+    bl.kasten(0, 50, 17, 3, c("#8a8256"))
+    speichern(bl.im, GRAFIK / "haeuser/brett.png")
+    bl = Blatt(92, 34)                                  # Wrack
+    bl.flaeche([(4, 26), (6, 16), (22, 13), (32, 3), (60, 3), (72, 13), (88, 16), (90, 26)], c("#5f7479"))
+    bl.flaeche([(26, 13), (34, 5), (45, 5), (45, 13)], c("#14191c"))
+    bl.flaeche([(48, 5), (59, 5), (67, 13), (48, 13)], c("#14191c"))
+    bl.linie([(6, 19), (89, 19)], c("#4d6065"))
+    for x in (20, 72):
+        bl.oval(x, 27, 7, 6, c("#20272a"))
+        bl.oval(x, 27, 3, 3, c("#566265"))
+    for _ in range(16):
+        x, y = z.randint(8, 86), z.randint(15, 24)
+        bl.linie([(x, y), (x + z.randint(1, 5), y)], c("#8d835a", z.uniform(.8, 1)))
+    speichern(schattieren(bl.im), GRAFIK / "haeuser/wrack.png")
+
+
+# ------------------------------------------------------------------ Stadt
+
+def stadt():
+    z = random.Random(51)
+    e = Ebene(1040)
+    huegel(e, z, 6, 2, g(.96))
+    skyline(e, z, 0, (46, 104), (28, 52), (.9, 1), .9, .5, -4)
+    for x, h in ((300, 158), (820, 140)):          # Türme
+        e.kasten(x, BODEN - h, 24, h, g(.95))
+        e.flaeche([(x - 3, BODEN - h), (x + 12, BODEN - h - 38), (x + 27, BODEN - h)], g(.93))
+        e.oval(x + 12, BODEN - h + 14, 5, 5, g(.8))
+    speichern(e.fertig(), GRAFIK / "stadt/fern.png")
+    e = Ebene(1360)
+    skyline(e, z, 0, (92, 150), (50, 86), (.88, 1), 1.28, .5)
+    speichern(e.fertig(), GRAFIK / "stadt/mitte.png")
+    e = Ebene(2100)
+    for x in (380, 1500):
+        e.kasten(x, 30, 7, BODEN + 70, g(1))
+        e.linie([(x + 3, 36), (x + 34, 30)], g(1), 3)
+        e.flaeche([(x + 24, 34), (x + 46, 34), (x + 40, 26), (x + 30, 26)], g(1))
+    for x in (900, 1900):
+        for k in range(5):
+            ast(e, z, x + z.uniform(-10, 10), -4, math.pi / 2 + z.uniform(-.9, .9), z.uniform(40, 80), 3, g(1))
+    speichern(e.fertig(), GRAFIK / "stadt/vorn.png")
+
+    A = ("licht", "dunkel", "dunkel", "licht")
+    haus("stadt/haus1", 142, 188, "#c2a552", "#4c5f6a", 2, 3, 3, A, "walm", None, (0, "#3f6f6c"), rahmen="#d3cfb8")
+    haus("stadt/haus2", 116, 196, "#5f8fa8", "#4a5a52", 5, 2, 3, A, "giebel", "#3d6076", (1, "#c0a24a"), rahmen="#d0d4cf")
+    haus("stadt/haus3", 168, 182, "#8fa872", "#54625f", 9, 4, 3, A, "walm", None, (3, "#4a5f7d"), 0, ("#c9a23c", True), rahmen="#d6d6c2")
+    haus("stadt/haus4", 124, 200, "#cfc49a", "#56656f", 13, 2, 3, A, "giebel", "#6b8a63", (0, "#5b7a52"), rahmen="#a7a88f")
+    haus("stadt/haus5", 156, 190, "#7c86a8", "#474f63", 19, 3, 3, A, "walm", None, (2, "#c2a552"), 0, ("#3f8f8a", True), rahmen="#d2d4d2")
+    haus("stadt/haus6", 132, 178, "#6fa396", "#4b5a5e", 23, 3, 2, A, "walm", "#c4b06a", (1, "#46557a"), rahmen="#d8d6c0")
+    haus("stadt/heim", 120, 172, "#a9b4b0", "#465562", 29, 2, 2, ("dunkel",), "giebel", "#4f6f86", (0, "#34506b"), rahmen="#dcdcd0")
+
+    bl = Blatt(46, 24)
+    for y in (6, 11):
+        bl.kasten(2, y, 42, 3, c("#8a8455"))
+    bl.kasten(0, 15, 46, 3, c("#98915f"))
+    for x in (5, 38):
+        bl.kasten(x, 5, 2, 19, c("#38444c"))
+    speichern(bl.im, GRAFIK / "stadt/bank.png")
+    bl = Blatt(24, 112)
+    bl.kasten(10, 20, 3, 92, c("#34434c"))
+    bl.kasten(8, 102, 7, 10, c("#2b3840"))
+    bl.oval(11.5, 14, 6, 7, c("#f0dda0"))
+    bl.oval(11.5, 14, 3, 4, c("#fbf3cf"))
+    bl.kasten(6, 20, 12, 2, c("#2b3840"))
+    bl.kasten(8, 5, 7, 2, c("#2b3840"))
+    speichern(bl.im, GRAFIK / "stadt/laterne.png")
+    bl = Blatt(110, 66)                                 # Brunnen
+    bl.flaeche([(4, 48), (106, 48), (98, 66), (12, 66)], c("#8b9896"))
+    bl.kasten(0, 44, 110, 5, c("#a7b2ae"))
+    bl.kasten(6, 46, 98, 2, c("#5f9bb0"))
+    bl.kasten(50, 14, 10, 32, c("#8b9896"))
+    bl.flaeche([(32, 18), (78, 18), (66, 27), (44, 27)], c("#9aa6a3"))
+    bl.oval(55, 9, 6, 6, c("#a7b2ae"))
+    for x in (34, 40, 70, 76):
+        bl.linie([(x, 20), (x + (-3 if x < 55 else 3), 45)], c("#a9ccd6"))
+    speichern(schattieren(bl.im, 1.05, .85), GRAFIK / "stadt/brunnen.png")
+    bl = Blatt(78, 48)                                  # Marktstand
+    for x in (4, 71):
+        bl.kasten(x, 10, 3, 38, c("#6f6a4c"))
+    bl.kasten(0, 30, 78, 18, c("#8c8254"))
+    for x in range(0, 78, 8):
+        bl.linie([(x, 31), (x, 47)], c("#746c46"))
+    for i in range(12):
+        bl.oval(5 + i * 6, 28, 3, 2.6, c(("#c9b13c", "#7f9a4a", "#d2c27a", "#5f8a55")[i // 3]))
+    for q in range(0, 78, 6):
+        bl.flaeche([(q, 0), (q + 6, 0), (q + 6, 12), (q, 12)], c("#3f8f8a" if (q // 6) % 2 else "#d6d6c2"))
+        bl.oval(q + 2.5, 12, 3, 2.4, c("#3f8f8a" if (q // 6) % 2 else "#d6d6c2", .92))
+    speichern(schattieren(bl.im, 1.04, .84), GRAFIK / "stadt/stand.png")
+    bl = Blatt(150, 58)                                 # Wäscheleine der Nachbarin
+    for x in (3, 145):
+        bl.kasten(x, 4, 2, 54, c("#6c6a50"))
+        bl.kasten(x - 3, 4, 8, 2, c("#6c6a50"))
+    leine = lambda x: 6 + math.sin(math.pi * x / 150) * 4
+    bl.linie([(x, leine(x)) for x in range(4, 147, 4)], c("#4b545a"))
+    for x, b, h, f in ((14, 26, 30, "#d8dad0"), (44, 13, 17, "#c0a552"), (61, 22, 27, "#b9c9cf"), (118, 18, 21, "#7fa39a")):
+        y = leine(x + b / 2)
+        bl.flaeche([(x, y), (x + b, y), (x + b, y + h), (x + b * .5, y + h + 1), (x, y + h)], c(f))
+        for k in (.3, .7):
+            bl.linie([(x + b * k, y + 3), (x + b * k, y + h - 2)], c(f, .88))
+        for k in (1, b - 2):
+            bl.kasten(int(x + k), int(y) - 2, 1, 4, c("#6c6a50"))
+    speichern(bl.im, GRAFIK / "stadt/leine.png")
+    bl = Blatt(26, 20)
+    bl.kasten(1, 6, 24, 14, c("#9a9058"))
+    for y in range(8, 20, 3):
+        bl.linie([(1, y), (24, y)], c("#7f7647"))
+    bl.oval(12, 6, 10, 4, c("#cfd3cb"))
+    speichern(bl.im, GRAFIK / "stadt/korb.png")
+    bl = Blatt(70, 116)                                 # Straßenbaum
+    for w in range(15):
+        bl.oval(35 + z.gauss(0, 13), 36 + z.gauss(0, 13), z.uniform(8, 15), z.uniform(7, 13), c("#5f8456", z.uniform(.78, 1.12)))
+    bl.linie([(35, 116), (34, 56)], c("#4b4c3c"), 5)
+    bl.linie([(34, 72), (22, 48)], c("#4b4c3c"), 2)
+    bl.linie([(34, 66), (48, 44)], c("#4b4c3c"), 2)
+    for _ in range(60):
+        x, y = 35 + z.gauss(0, 15), 34 + z.gauss(0, 13)
+        if 0 < x < 69 and 0 < y < 70:
+            bl.linie([(x, y), (x + 2, y)], c("#86a86a", z.uniform(.8, 1.1)))
+    speichern(bl.im, GRAFIK / "stadt/baum.png")
+
+
+if __name__ == "__main__":
+    verfall()
+    haeuser()
+    stadt()

@@ -9,6 +9,8 @@ const SZENEN: Array[Dictionary] = [
 	{"name": "sturz", "pfad": "res://cutscenes/sturz.tscn"},
 	{"name": "aufprall", "pfad": "res://gebiete/leere.tscn"},
 	{"name": "leere", "pfad": "res://gebiete/leere.tscn", "einstieg": "leere"},
+	{"name": "verfall", "pfad": "res://gebiete/verfall.tscn"},
+	{"name": "haeuser", "pfad": "res://gebiete/haeuser.tscn"},
 ]
 
 @export var start := "wald"
