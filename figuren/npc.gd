@@ -33,7 +33,7 @@ var _nummer := 0
 var _zeit := 0.0
 var _bis := 0.0
 var _richtung := 1.0
-var _spannung := 0.12
+var _spannung := 0.73
 var _im_gespraech := false
 var _redet := false
 var _straff := 0.0
@@ -49,7 +49,8 @@ func _ready() -> void:
 	koerper.flip_h = spiegeln
 	koerper.zeige(bewegungen[0])
 	faden.laenge = faden_laenge
-	_spannung = randf_range(0.06, 0.2)
+	# Fast gerade. Ganz straff wird er erst, wenn etwas an ihm zieht.
+	_spannung = randf_range(0.7, 0.75)
 	faden.spannung = _spannung
 	_bis = randf_range(wechsel_min, wechsel_max)
 	if _geht():

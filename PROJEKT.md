@@ -147,6 +147,8 @@ verblasst.
 | `spannung` | 0 hängt locker, 1 ist straff |
 | `sichtbarkeit` | 0 unsichtbar, 1 voll sichtbar |
 | `riss` | Stelle, an der er reißt (0 bis 1) |
+| `schein` | weicher Rand, 0 ist nur die feine Linie |
+| `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
 Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
 Dieselbe Szene nutzen NPCs, Tiere, die Cutscene und das abgerissene Stück in der Hand.

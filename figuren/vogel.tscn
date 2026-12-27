@@ -13,5 +13,9 @@ script = ExtResource("2")
 blattname = "kraehe"
 
 [node name="Faden" parent="." instance=ExtResource("3")]
+schein = 0.0
+mitgehen = 0.6
+wind = 0.35
+spannung = 0.73
 z_index = -1
 laenge = 230

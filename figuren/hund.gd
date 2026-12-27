@@ -28,5 +28,5 @@ func _physics_process(delta: float) -> void:
 	elif _wach and not koerper.is_playing():
 		koerper.zeige(&"wach")
 	# Kurz bevor er den Kopf hebt, strafft sich der Faden.
-	faden.spannung = move_toward(faden.spannung, 0.75 if weg < naehe + 26.0 and weg > naehe - 30.0 else 0.1, delta * 1.6)
+	faden.spannung = move_toward(faden.spannung, 0.95 if weg < naehe + 26.0 and weg > naehe - 30.0 else 0.73, delta * 1.6)
 	faden.position = koerper.position + koerper.kopf()

@@ -37,7 +37,11 @@ signal riss_passiert(punkt: Vector2)
 @export_range(4, 60) var abschnitte := 22
 @export var farbe := Color(0.8, 0.06, 0.1)
 @export var dicke := 1.0
+## Weicher Schein um den Faden. 0 lässt nur die feine Linie übrig.
+@export_range(0.0, 1.0) var schein := 0.16
 @export var wind := 1.0
+## Wie sehr der ganze Faden waagerecht mit dem Kopf wandert: 0 schleppt nach, 1 bleibt senkrecht.
+@export_range(0.0, 1.0) var mitgehen := 0.0
 ## Ab diesem Anteil der Länge verblasst er nach oben.
 @export_range(0.0, 1.0) var verblassen_ab := 0.45
 ## Kein Anker oben: ein loses Stück.
@@ -156,6 +160,13 @@ func _physics_process(delta: float) -> void:
 			_alt[i] += sprung
 		if not anker_fest:
 			anker += sprung
+	elif mitgehen > 0.0 and not gerissen and not oben_frei:
+		var mit := Vector2(sprung.x * mitgehen, 0.0)
+		for i in _p.size():
+			_p[i] += mit
+			_alt[i] += mit
+		if not anker_fest:
+			anker += mit
 	_letzter_kopf = kopf
 	if not anker_fest and not gerissen:
 		anker.x = lerpf(anker.x, kopf.x, 1.0 - exp(-lerpf(1.1, 7.0, spannung) * delta))
@@ -244,7 +255,7 @@ func _zeichne(von: int, bis: int, staerke: float) -> void:
 		return
 	var linie := PackedVector2Array()
 	var farben := PackedColorArray()
-	var schein := PackedColorArray()
+	var rand := PackedColorArray()
 	var hier := global_position
 	for i in range(von, bis + 1):
 		linie.append(_p[i] - hier)
@@ -252,9 +263,11 @@ func _zeichne(von: int, bis: int, staerke: float) -> void:
 		if not oben_frei:
 			a *= 1.0 - smoothstep(verblassen_ab, 1.0, float(i) / abschnitte)
 		farben.append(Color(farbe, a))
-		schein.append(Color(farbe, a * 0.16))
-	draw_polyline_colors(linie, schein, dicke + 2.0)
-	draw_polyline_colors(linie, farben, dicke)
+		rand.append(Color(farbe, a * schein))
+	if schein > 0.0:
+		draw_polyline_colors(linie, rand, dicke + 2.0)
+	# Bei einem Pixel zeichnet -1 die feinste Linie, auch wenn sie schräg läuft.
+	draw_polyline_colors(linie, farben, dicke if dicke > 1.0 or schein > 0.0 else -1.0)
 
 
 ## Aktuelle Punkte in Weltkoordinaten, zum Beispiel für Cutscenes und Prüfungen.
