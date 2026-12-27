@@ -37,6 +37,8 @@ signal riss_passiert(punkt: Vector2)
 @export_range(4, 60) var abschnitte := 22
 @export var farbe := Color(0.8, 0.06, 0.1)
 @export var dicke := 1.0
+## So fein, wie der Bildschirm es hergibt, schmaler als ein Spielpixel (siehe Bild).
+@export var hauchduenn := false
 ## Weicher Schein um den Faden. 0 lässt nur die feine Linie übrig.
 @export_range(0.0, 1.0) var schein := 0.0
 @export var wind := 1.0
@@ -266,8 +268,10 @@ func _zeichne(von: int, bis: int, staerke: float) -> void:
 		rand.append(Color(farbe, a * schein))
 	if schein > 0.0:
 		draw_polyline_colors(linie, rand, dicke + 2.0)
-	# Bei einem Pixel zeichnet -1 die feinste Linie, auch wenn sie schräg läuft.
-	draw_polyline_colors(linie, farben, dicke if dicke > 1.0 or schein > 0.0 else -1.0)
+	# -1 zeichnet die feinste Linie, die das Bild hergibt. Ohne feineres Bild ist das ein Spielpixel.
+	var fein := hauchduenn or (Bild.feinheit == 1 and dicke <= 1.0)
+	# Auch wenn die Kamera heranfährt, bleibt er gleich breit.
+	draw_polyline_colors(linie, farben, -1.0 if fein else dicke / get_canvas_transform().get_scale().x)
 
 
 ## Aktuelle Punkte in Weltkoordinaten, zum Beispiel für Cutscenes und Prüfungen.

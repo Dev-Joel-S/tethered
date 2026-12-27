@@ -101,7 +101,7 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 ## Szenenstruktur
 
 ```
-spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Spielstand, Klang, Dialog
+spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
 figuren/     held, katze, vogel, hund, npc, verrueckter
 kamera/      kamera.tscn
@@ -147,11 +147,16 @@ verblasst.
 | `spannung` | 0 hängt locker, 1 ist straff |
 | `sichtbarkeit` | 0 unsichtbar, 1 voll sichtbar |
 | `riss` | Stelle, an der er reißt (0 bis 1) |
+| `hauchduenn` | schmaler als ein Spielpixel, für alle außer dem Helden |
 | `schein` | weicher Rand, 0 ist nur die feine Linie |
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
 Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
-Tiere haben keinen Faden. Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
+Tiere haben keinen Faden. Der Faden des Helden ist einen Spielpixel breit, die der anderen sind
+schmaler (`hauchduenn`): `spiel/bild.gd` rechnet das Bild dafür doppelt oder dreifach so fein, alles
+andere bleibt im Raster von 480x270.
+
+Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
 
 ## Meilensteine
 

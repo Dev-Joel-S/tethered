@@ -20,6 +20,7 @@ config/icon="res://assets/grafik/icon.png"
 
 [autoload]
 
+Bild="*res://spiel/bild.gd"
 Spielstand="*res://spiel/spielstand.gd"
 Klang="*res://spiel/klang.gd"
 Dialog="*res://spiel/dialog.gd"
