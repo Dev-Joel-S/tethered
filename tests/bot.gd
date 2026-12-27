@@ -66,7 +66,11 @@ func _belegt(held: Held, hoehe: float, weite: float) -> bool:
 	var von := held.global_position + Vector2(0, hoehe)
 	var frage := PhysicsRayQueryParameters2D.create(von, von + Vector2(weite, 0), 1, [held.get_rid()])
 	var treffer := held.get_world_2d().direct_space_state.intersect_ray(frage)
-	return not treffer.is_empty() and absf((treffer["normal"] as Vector2).x) > 0.75
+	if treffer.is_empty():
+		return false
+	# Was sich noch schieben lässt, wird geschoben und nicht übersprungen.
+	var last := treffer["collider"] as Schiebbar
+	return (last == null or not last.frei(1.0)) and absf((treffer["normal"] as Vector2).x) > 0.75
 
 
 func _belegt_ueber(held: Held) -> bool:

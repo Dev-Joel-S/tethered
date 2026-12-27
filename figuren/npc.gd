@@ -44,6 +44,8 @@ var _straff := 0.0
 var _ruck := 0.0
 var _still := 0.0
 var _takt := 0.0
+var _abgewandt := false
+var _weicht := 0.0
 
 @onready var koerper: Koerper = $Koerper
 @onready var faden: Faden = $Faden
@@ -87,6 +89,12 @@ func anspannen(staerke: float) -> void:
 		Klang.spiele("faden_dehnen", -25.0, 1.5)
 
 
+## Aufruf aus dem Gespräch: geht ein paar Schritte weg vom Helden und dreht ihm den Rücken zu.
+func ausweichen(weite := 24.0) -> void:
+	_weicht = weite
+	_abgewandt = true
+
+
 ## Kurzer Zug am Faden, ohne dass die Figur etwas davon merkt.
 func ruck(dauer := 0.7) -> void:
 	_ruck = dauer
@@ -124,7 +132,7 @@ func _physics_process(delta: float) -> void:
 	_takt = maxf(0.0, _takt - delta)
 	_ruck = maxf(0.0, _ruck - delta)
 	if _im_gespraech:
-		_sprechen()
+		_sprechen(delta)
 	elif not gespraech.is_empty() and not gesprochen and _nah() and Dialog.beginne(gespraech, self):
 		gesprochen = true
 		_im_gespraech = true
@@ -141,8 +149,19 @@ func _nah() -> bool:
 	return absf(_held.global_position.x - global_position.x) < ansprechweite and _held.is_on_floor()
 
 
-func _sprechen() -> void:
+func _sprechen(delta: float) -> void:
 	var weg := _held.global_position.x - global_position.x
+	if _abgewandt and not Dialog.pausiert:
+		if _weicht > 0.0:
+			var schritt := minf(_weicht, 26.0 * delta)
+			_weicht -= schritt
+			koerper.flip_h = weg > 0.0
+			koerper.zeige(&"laufen", 0.8)
+			global_position.x -= signf(weg) * schritt
+			_auf_den_boden()
+		else:
+			koerper.zeige(&"reden" if _redet else &"stehen")
+		return
 	if absf(weg) > 6.0 and not Dialog.pausiert:
 		koerper.flip_h = weg < 0.0
 	if Dialog.pausiert:
@@ -162,8 +181,9 @@ func _gespraech_zu_ende(_welches: String) -> void:
 	if not _im_gespraech:
 		return
 	_im_gespraech = false
+	_weicht = 0.0
 	_zeit = -0.8
-	if not _geht():
+	if not _geht() and not _abgewandt:
 		koerper.flip_h = spiegeln
 	koerper.zeige(&"stehen")
 

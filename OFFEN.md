@@ -21,3 +21,6 @@ neutral.
 | Warum der Verrückte keinen Faden hat | Es wird nicht erklärt. |
 | Wer in seinem Haus Licht gemacht hat | Die Nachbarin erwähnt es, das Gespräch endet davor. |
 | Warum mit der Glocke ein Zug durch alle Fäden geht | Es passiert in der Stadt, niemand bemerkt es. |
+| Was mit den Leuten im Verfallsviertel passiert ist | Man sieht nur, was sie liegen gelassen haben. |
+| Warum das Schaukelpferd von dort heil in der Stadt steht | Es steht einfach da. |
+| Was die drei Störungen in der Stadt sind | Niemand reagiert darauf. |

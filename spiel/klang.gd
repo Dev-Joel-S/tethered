@@ -70,6 +70,16 @@ func spiele(tonname: String, lautstaerke_db := 0.0, hoehe := 1.0, streuung := 0.
 	return s
 
 
+## Ton an einer Stelle der Welt: leiser, je weiter sie vom Bild weg ist, und still ab reichweite.
+func spiele_bei(ort: Node2D, tonname: String, lautstaerke_db: float, reichweite: float, streuung := 0.0) -> void:
+	var kamera := ort.get_viewport().get_camera_2d()
+	if kamera == null:
+		return
+	var weg := absf(ort.global_position.x - kamera.global_position.x) / reichweite
+	if weg < 1.0:
+		spiele(tonname, lautstaerke_db - 18.0 * weg * weg, 1.0, streuung)
+
+
 ## Blendet zur neuen Umgebung über. Leerer Name blendet nur aus.
 func umgebung(tonname: String, dauer := 2.0, lautstaerke_db := 0.0) -> void:
 	if tonname == _umgebung_name:
@@ -111,6 +121,7 @@ func still() -> void:
 	for s: AudioStreamPlayer in _stimmen + _umgebung:
 		s.stop()
 		s.stream = null
+	get_tree().call_group("tonquelle", "still")
 	_umgebung_name = ""
 	_speicher.clear()
 	# Der Tonfaden braucht einen Moment, bis er alles losgelassen hat.

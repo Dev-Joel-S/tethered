@@ -35,6 +35,8 @@ var auswahl_offen := false
 var zustand := Zustand.FREI
 var blick := 1.0
 var geduckt := false
+## Schiebt gerade etwas vor sich her.
+var schiebt := false
 
 var _luftzeit := 0.0
 var _sprungwunsch := 0.0
@@ -43,6 +45,7 @@ var _kante := Vector2.ZERO
 var _haenge_sperre := 0.0
 var _zugzeit := 0.0
 var _zug_start := Vector2.ZERO
+var _abstand_zur_last := 0.0
 
 @onready var koerper: Koerper = $Koerper
 @onready var form: CollisionShape2D = $Form
@@ -116,6 +119,9 @@ func _bewegen(delta: float) -> void:
 		_ducken(will_ducken)
 
 	var ziel := x * _tempo() * (DUCK_TEMPO if geduckt else 1.0)
+	var last := _schiebbar_vor(x) if am_boden and not geduckt else null
+	if last != null:
+		ziel = clampf(ziel, -last.tempo, last.tempo)
 	var kraft := BESCHLEUNIGUNG if absf(ziel) > 1.0 else BREMSE
 	kraft *= lerpf(1.0, 0.42, zaehigkeit)
 	if not am_boden:
@@ -130,6 +136,11 @@ func _bewegen(delta: float) -> void:
 		Klang.spiele("sprung", -12.0, 1.0, 0.08)
 	elif velocity.y < -40.0 and frei_waehlbar and not Input.is_action_pressed("springen"):
 		velocity.y += _schwerkraft * 0.9 * delta   # kurzer Druck, kleiner Sprung
+
+	schiebt = last != null and velocity.x * x > 0.0
+	if schiebt:
+		# Erst die kleine Lücke schließen, dann geht beides gleich schnell.
+		last.schiebe(signf(x) * maxf(0.0, absf(velocity.x) * delta - maxf(0.0, _abstand_zur_last - 0.5)))
 
 	var fall := velocity.y
 	move_and_slide()
@@ -146,6 +157,19 @@ func _bewegen(delta: float) -> void:
 		_bild_waehlen()
 
 
+## Was direkt vor ihm steht und sich in diese Richtung noch schieben lässt.
+func _schiebbar_vor(x: float) -> Schiebbar:
+	if absf(x) < 0.1:
+		return null
+	var d := signf(x)
+	var treffer := _strahl(Vector2(0, -8), Vector2(d * 8.0, -8))
+	if treffer.is_empty() or not treffer["collider"] is Schiebbar:
+		return null
+	_abstand_zur_last = absf((treffer["position"] as Vector2).x - global_position.x) - 4.0
+	var last := treffer["collider"] as Schiebbar
+	return last if last.frei(d) else null
+
+
 func _bild_waehlen() -> void:
 	var v := absf(velocity.x)
 	if not is_on_floor() and _luftzeit > 0.06:
@@ -155,6 +179,8 @@ func _bild_waehlen() -> void:
 			koerper.zeige(&"schleichen", v / 34.0)
 		else:
 			koerper.zeige(&"ducken")
+	elif schiebt:
+		koerper.zeige(&"schieben", clampf(v / 30.0, 0.4, 1.2))
 	elif v > 7.0:
 		if Spielstand.verletzung > 0.55:
 			koerper.zeige(&"humpeln", clampf(v / 44.0, 0.5, 1.3))
@@ -299,7 +325,7 @@ func _bei_bildwechsel() -> void:
 		return
 	var a := koerper.animation
 	var f := koerper.frame
-	if a in [&"laufen", &"laufen_schwer", &"humpeln", &"humpeln_leicht"] and (f == 3 or f == 7):
+	if a in [&"laufen", &"laufen_schwer", &"humpeln", &"humpeln_leicht", &"schieben"] and (f == 3 or f == 7):
 		var laut := -13.0
 		var hoehe := lerpf(1.0, 0.78, zaehigkeit)
 		if a.begins_with("humpeln") and f == 3:

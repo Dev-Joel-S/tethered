@@ -34,9 +34,9 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 3 | Cutscene | Der Ast bricht. Der Faden wird sichtbar, dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
 | 4 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
 | 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
-| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Eine Krähe fliegt auf. | erstes Ocker |
+| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Er schiebt einen Wagen an eine Mauer und klettert über den Bus. Am Rand reißt der Nebel auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
 | 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
-| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Ende nach dem ersten längeren Gespräch. | klar farbig |
+| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Einer weicht aus, wenn der Held sagt, woher er kommt. Das kaputte Schaukelpferd aus dem Viertel steht hier heil vor einem Haus. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Ende nach dem ersten längeren Gespräch. | klar farbig |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 

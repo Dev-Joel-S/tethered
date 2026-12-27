@@ -335,6 +335,7 @@ def held_bewegungen():
         "hochkommen": (folge([pose(lean=-76, kopf=30, tv=84, th=74, kv=42, kh=70, av=-24, ah=-16, ev=10, eh=12),
                               pose(lean=-30, kopf=20, tv=96, th=84, kv=96, kh=110, av=-40, ah=-20, ev=6, eh=16),
                               HOCKE, STEH], 8), 9, False),
+        "schieben": (gehzyklus(8, weite=24, knie=36, lean=27, kopf=-10, av=62, ah=56, ev=12, eh=16), 8, True),
     }
 
 

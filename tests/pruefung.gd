@@ -12,6 +12,8 @@ func _ready() -> void:
 	_dialoge()
 	await _gespraeche()
 	await _stoerungen()
+	await _viertel()
+	await _ausweichen()
 	await _neustart()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
 	await Klang.still()
@@ -271,5 +273,80 @@ func _stoerungen() -> void:
 			bilder[n.koerper.frame] = true
 		pruefe(bilder.size() == 1, "die Passanten gehen nicht im gleichen Takt")
 	stadt.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+## Der Wagen lässt sich schieben, ohne dass man sich festfährt, und ohne ihn kommt man nicht hoch.
+func _viertel() -> void:
+	Spielstand.frei = true
+	var viertel: Gebiet = (load("res://gebiete/verfall.tscn") as PackedScene).instantiate()
+	add_child(viertel)
+	await _bilder(80)
+	var held := viertel.held
+	var wagen: Schiebbar = viertel.get_node("Welt/Wagen")
+	var mauer := 1990.0
+	# Gesund und mit Anlauf: Die Mauer allein ist zu hoch.
+	held.global_position = Vector2(mauer - 8.0, 203.0)
+	Input.action_press("rechts")
+	for i in 6:
+		Input.action_press("springen")
+		await _bilder(24)
+		Input.action_release("springen")
+		await _bilder(24)
+	pruefe(held.global_position.x < mauer and held.zustand == Held.Zustand.FREI, "die Mauer geht auch ohne Wagen")
+	Input.action_release("rechts")
+	# Von rechts nach links und wieder zurück: Er bleibt in seinen Grenzen, der Held kommt immer vorbei.
+	Input.action_press("links")
+	await _bilder(420)
+	pruefe(is_equal_approx(wagen.global_position.x, wagen.von), "nach links geschoben steht er bei %.1f statt %.1f" % [wagen.global_position.x, wagen.von])
+	pruefe(held.global_position.x > wagen.global_position.x, "der Held steckt im Wagen")
+	Input.action_release("links")
+	held.global_position = Vector2(wagen.von - 60.0, 203.0)
+	Input.action_press("rechts")
+	await _bilder(120)
+	pruefe(held.schiebt and held.koerper.animation == &"schieben", "der Held schiebt nicht")
+	await _bilder(420)
+	pruefe(is_equal_approx(wagen.global_position.x, wagen.bis), "nach rechts geschoben steht er bei %.1f statt %.1f" % [wagen.global_position.x, wagen.bis])
+	pruefe(not held.schiebt, "am Anschlag schiebt er weiter")
+	# Verletzt wie auf dem Heimweg: über den Wagen und an der Mauer hoch.
+	Spielstand.verletzung = 0.75
+	for i in 12:
+		if held.global_position.y < 130.0 and held.is_on_floor():
+			break
+		Input.action_press("springen")
+		Input.action_press("hochziehen")
+		await _bilder(26)
+		Input.action_release("springen")
+		await _bilder(20)
+	pruefe(held.global_position.y < 130.0, "mit Wagen kommt der verletzte Held nicht auf die Mauer")
+	Input.action_release("rechts")
+	Input.action_release("hochziehen")
+	viertel.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+## Erzählt der Held, woher er kommt, geht der alte Mann auf Abstand und dreht sich weg.
+func _ausweichen() -> void:
+	var raum: Node2D = (load("res://tests/testraum_dialog.tscn") as PackedScene).instantiate()
+	add_child(raum)
+	var held: Held = raum.get_node("Held")
+	var npc: Npc = raum.get_node("Nachbarin")
+	npc.gespraech = "alter_mann"
+	await _bilder(5)
+	held.global_position.x = npc.global_position.x - 50.0
+	var vorher := npc.global_position.x
+	await _bilder(5)
+	await _bis_antwort()
+	pruefe(Dialog.gespraech == "alter_mann" and npc.global_position.x == vorher, "er weicht schon aus, bevor der Held etwas sagt")
+	await _bilder(20)
+	await _druck("bestaetigen")
+	await _bilder(20)
+	await _bis_antwort()
+	pruefe(npc.global_position.x > vorher + 20.0, "er weicht nicht aus")
+	pruefe(not npc.koerper.flip_h, "er wendet sich nicht ab")
+	Dialog.abbrechen()
+	raum.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()

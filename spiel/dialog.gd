@@ -8,6 +8,7 @@ extends CanvasLayer
 ##       saetze:    mehrere Fassungen desselben Satzes, eine wird gewählt
 ##       zoegern:   Sekunden mit Pünktchen davor
 ##       straff:    wahr, wenn sich beim Zögern der Faden der Figur strafft
+##       weicht_aus: wahr, wenn die Figur sich dabei abwendet und ein paar Schritte weggeht
 ##       antworten: [{ text, weiter }]   und dazu immer   schweigen: { weiter }
 ##       weiter:    nächster Knoten, wenn es keine Antworten gibt
 ##   } }
@@ -111,7 +112,15 @@ func _betrete(knoten: String) -> void:
 			_person.call("anspannen", 1.0)
 		_neue_phase(Phase.ZOEGERN, dauer)
 	else:
-		_sprich(_waehle(gespraech + "/" + knoten, k["saetze"]))
+		_sagen()
+
+
+## Der Satz des Knotens, und was die Figur dabei tut.
+func _sagen() -> void:
+	var k := _k()
+	if k.get("weicht_aus", false):
+		_person.call("ausweichen")
+	_sprich(_waehle(gespraech + "/" + _knoten, k["saetze"]))
 
 
 func _k() -> Dictionary:
@@ -176,7 +185,7 @@ func _physics_process(delta: float) -> void:
 		Phase.ZOEGERN:
 			if _zeit >= _dauer:
 				_person.call("anspannen", 0.0)
-				_sprich(_waehle(gespraech + "/" + _knoten, _k()["saetze"]))
+				_sagen()
 		Phase.SPRICHT:
 			if druck_ohne_sprung and _zeit > 0.15:
 				_blase_person.sofort()

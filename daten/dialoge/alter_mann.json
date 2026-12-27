@@ -1,0 +1,50 @@
+{
+ "person": "Alter Mann am Brunnen, füttert Tauben",
+ "haltung": "Hinter der Stadt ist nichts. Davon will er nichts hören, also redet er von den Tauben.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 0.84,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Na, Junge. Wo kommst du denn jetzt her?", "Abend, Junge. Von wo kommst du denn, so spät?"],
+   "antworten": [
+    {"text": "Von drüben. Aus den Hütten.", "weiter": "huetten"},
+    {"text": "Aus dem Wald.", "weiter": "wald"}
+   ],
+   "schweigen": {"weiter": "still"}
+  },
+  "huetten": {
+   "saetze": ["Schau, die Graue da. Die humpelt seit gestern.", "Die Dicke da vorn frisst den anderen wieder alles weg."],
+   "zoegern": 1.8,
+   "straff": true,
+   "weicht_aus": true,
+   "antworten": [
+    {"text": "Da steht noch Essen auf dem Tisch.", "weiter": "essen"},
+    {"text": "Wo sind die Leute von da?", "weiter": "leute"}
+   ],
+   "schweigen": {"weiter": "zaehlen"}
+  },
+  "essen": {
+   "saetze": ["Brot. Genau, Brot muss ich noch holen.", "Um sechs wird gegessen. Da muss ich hier fertig sein."],
+   "zoegern": 1.2,
+   "straff": true,
+   "weicht_aus": true,
+   "weiter": "zaehlen"
+  },
+  "leute": {
+   "saetze": ["Fünf Stück sind es heute. Gestern waren es auch fünf.", "Fünf. Es sind immer fünf, da kannst du zählen, wie du willst."],
+   "zoegern": 1.5,
+   "straff": true,
+   "weicht_aus": true
+  },
+  "zaehlen": {
+   "saetze": ["Eins, zwei … jetzt hast du mich rausgebracht.", "So, jetzt muss ich noch mal von vorn zählen."]
+  },
+  "wald": {
+   "saetze": ["Nimm nächstes Mal eine Jacke mit. Abends zieht es da.", "Im Wald, so so. Die Tauben mögen den Wald auch nicht."]
+  },
+  "still": {
+   "saetze": ["Auch gut. Die hier reden auch nicht viel.", "Musst ja nichts sagen. Machen die Tauben auch nicht."]
+  }
+ }
+}

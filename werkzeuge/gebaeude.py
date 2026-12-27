@@ -8,7 +8,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from gemeinsam import GRAFIK, hexfarbe, speichern
+from gemeinsam import GRAFIK, hexfarbe, speichern, verkleinern
 from landschaft import BODEN, Ebene, ast, busch, g, huegel
 
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + .5) / 16
@@ -262,6 +262,355 @@ def verfall():
         bl.linie([(x - math.cos(w) * l, min(25, y + math.sin(w) * l * .5)), (x + math.cos(w) * l, min(25, y - math.sin(w) * l * .5))],
                  c(z.choice(("#5a666a", "#746c4d", "#434c50", "#857c57"))), 2)
     speichern(bl.im, GRAFIK / "verfall/schrott.png")
+
+
+# ------------------------------------------------------------------ Spuren von Leben
+
+def grob(b, h, malen, f=8):
+    """Zeichnet achtmal so groß und rechnet auf harte Pixel herunter."""
+    im = Image.new("RGBA", (b * f, h * f), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    p = lambda pts: [(x * f, y * f) for x, y in pts]
+    malen(d, p, f)
+    return verkleinern(im, f, .42)
+
+
+def pferd(heil):
+    """Schaukelpferd: in der Stadt neu, im Viertel zerbrochen. Gleiche Form, gleiche Flecken."""
+    m = (lambda h, k=1.0: c(h, k)) if heil else (lambda h, k=1.0: tuple(int(v * .62 + w * .38) for v, w in zip(c(h, k * .86)[:3], (104, 102, 88))) + (255,))
+    leib, dunkel, sattel, hell, holz = m("#3f9a94"), m("#2f7672"), m("#d9b63f"), m("#e4e2d2"), m("#a98a52")
+
+    def malen(d, p, f):
+        kufe = [(2, 21.5), (6, 24), (11, 25.2), (17, 25.4), (23, 24.6), (28, 22), (30, 19.5)]
+        if not heil:
+            kufe = kufe[2:]
+        d.line(p(kufe), fill=holz, width=int(1.7 * f), joint="curve")
+        for a, b in (((9, 16), (6.5, 24.4)), ((20, 16), (24, 24.2))):
+            d.line(p([a, b]), fill=dunkel, width=int(2.2 * f))
+        for a, b in (((11, 16), (11, 25)), ((18.5, 16), (19.5, 25))):
+            d.line(p([a, b]), fill=leib, width=int(2.4 * f))
+        if heil:
+            d.polygon(p([(7, 11), (3, 13), (2, 19), (4.5, 18), (6, 14.5), (8.5, 13.5)]), fill=hell)
+        d.ellipse(p([(6.5, 9.5), (22.5, 18.5)])[0] + p([(6.5, 9.5), (22.5, 18.5)])[1], fill=leib)
+        d.polygon(p([(17, 11), (21, 3.5), (25.5, 5), (22.5, 16)]), fill=leib)
+        d.polygon(p([(20.5, 3.5), (25, 2.8), (30, 7.4), (28.6, 10), (24.5, 8.6)]), fill=leib)
+        if heil:
+            d.polygon(p([(21, 4), (21.6, .2), (24, 3.4)]), fill=leib)
+        d.polygon(p([(16, 11.5), (19.6, 3.2), (21.6, 3.4), (18.8, 12)]), fill=hell)
+        d.polygon(p([(10, 9.2), (17, 9.2), (17, 11), (15.6, 14.5), (11.4, 14.5)]), fill=sattel)
+        for x, y in ((8.6, 13.4), (19.6, 14.6), (22.2, 10.4)):
+            d.ellipse([(x - 1) * f, (y - 1) * f, (x + 1) * f, (y + 1) * f], fill=hell)
+        d.ellipse([25 * f, 5 * f, 26.2 * f, 6.2 * f], fill=c("#1c2328"))
+        if not heil:
+            d.line(p([(12, 9), (13.4, 13), (12.4, 18.6)]), fill=c("#22282a"), width=f)
+    im = grob(31, 27, malen)
+    if not heil:
+        gross = Image.new("RGBA", (37, 37), (0, 0, 0, 0))
+        gross.alpha_composite(im, (3, 5))
+        im = gross.rotate(24, Image.NEAREST)
+        im = im.crop(im.getbbox())
+    return im
+
+
+def spuren():
+    """Alles, was die Leute liegen gelassen haben."""
+    z = random.Random(77)
+    ziel = GRAFIK / "verfall"
+    speichern(pferd(False), ziel / "pferd.png")
+    speichern(pferd(True), GRAFIK / "stadt/pferd.png")
+
+    # Fahrrad, zum Flicken auf den Kopf gestellt. Das vordere Rad ist ein eigenes Bild und dreht sich.
+    bl = Blatt(42, 27)
+    rahmen, grau = c("#2f5a60"), c("#565d5c")
+    bl.d.ellipse([2, 1, 16, 15], outline=c("#1f2526"))
+    for w in np.linspace(0, math.pi, 4)[:-1]:
+        bl.linie([(9 - 6 * math.cos(w), 8 - 6 * math.sin(w)), (9 + 6 * math.cos(w), 8 + 6 * math.sin(w))], grau)
+    bl.linie([(9, 8), (18, 13), (14, 21), (9, 8)], rahmen, 2)
+    bl.linie([(14, 21), (28, 20), (18, 13)], rahmen, 2)
+    bl.linie([(31, 8), (28, 20), (27, 24)], rahmen, 2)
+    bl.kasten(9, 23, 10, 3, c("#2a2b26"))
+    bl.linie([(14, 21), (14, 24)], grau)
+    bl.linie([(27, 24), (33, 25), (34, 23)], c("#3a3b34"), 1)
+    bl.oval(18, 13, 1.6, 1.6, c("#a5a894"))
+    bl.linie([(18, 13), (21, 9)], grau)
+    speichern(bl.im, ziel / "fahrrad.png")
+    bl = Blatt(15, 15)
+    bl.d.ellipse([0, 0, 14, 14], outline=c("#1f2526"))
+    for w in np.linspace(0, math.pi, 4)[:-1]:
+        bl.linie([(7 - 6 * math.cos(w), 7 - 6 * math.sin(w)), (7 + 6 * math.cos(w), 7 + 6 * math.sin(w))], grau)
+    bl.kasten(10, 6, 2, 2, c("#e0c25c"))
+    speichern(bl.im, ziel / "speichenrad.png")
+    bl = Blatt(26, 9)                                   # Werkzeug
+    bl.kasten(0, 3, 13, 6, c("#6d6a4a"))
+    bl.linie([(2, 3), (4, 0), (9, 0), (11, 3)], c("#4b4a38"))
+    bl.linie([(16, 8), (24, 7)], c("#98a1a2"))
+    bl.kasten(23, 6, 3, 3, c("#98a1a2"))
+    speichern(bl.im, ziel / "werkzeug.png")
+
+    # Wäsche: Die Hälfte hängt, beim letzten Stück fehlt die zweite Klammer.
+    bl = Blatt(172, 62)
+    for x in (3, 166):
+        bl.kasten(x, 3, 2, 59, c("#57543f"))
+        bl.kasten(x - 3, 3, 8, 2, c("#57543f"))
+    leine = lambda x: 5 + math.sin(math.pi * x / 172) * 5
+    bl.linie([(x, leine(x)) for x in range(4, 169, 4)], c("#3a4144"))
+    for x, b, h, f in ((12, 24, 29, "#b7b7a2"), (39, 12, 16, "#7d9096"), (54, 12, 16, "#7d9096"), (70, 21, 25, "#a89a5e")):
+        y = leine(x + b / 2)
+        bl.flaeche([(x, y), (x + b, y), (x + b - 1, y + h), (x + b * .5, y + h - 1), (x + 1, y + h + 1)], c(f))
+        for k in (.35, .72):
+            bl.linie([(x + b * k, y + 3), (x + b * k, y + h - 3)], c(f, .86))
+        for k in (1, b - 2):
+            bl.kasten(int(x + k), int(y) - 2, 1, 4, c("#c9b98a"))
+    for x in (126, 133, 141, 152):
+        bl.kasten(x, int(leine(x)) - 1, 1, 4, c("#c9b98a"))
+    speichern(bl.im, ziel / "waesche.png")
+    bl = Blatt(16, 34)                                  # hängt nur noch an einer Ecke
+    bl.flaeche([(2, 1), (4, 0), (14, 17), (12, 27), (7, 33), (3, 24), (1, 10)], c("#c3c6bb"))
+    bl.linie([(4, 5), (9, 19), (8, 29)], c("#c3c6bb", .82))
+    bl.linie([(3, 8), (5, 22)], c("#c3c6bb", .88))
+    bl.kasten(2, 0, 1, 4, c("#c9b98a"))
+    speichern(bl.im, ziel / "waesche_lose.png")
+    bl = Blatt(30, 17)                                  # Korb, ein Ärmel hängt heraus
+    bl.oval(13, 5, 10, 4, c("#b7b7a2"))
+    bl.oval(17, 4, 6, 3, c("#7d9096"))
+    bl.kasten(1, 6, 24, 11, c("#7d7550"))
+    for y in range(8, 17, 3):
+        bl.linie([(1, y), (24, y)], c("#665f40"))
+    bl.flaeche([(21, 5), (27, 7), (29, 14), (26, 15), (24, 9), (20, 8)], c("#a89a5e"))
+    speichern(bl.im, ziel / "korb.png")
+
+    # Offene Stube: gedeckt für vier, niemand da.
+    bl = Blatt(176, 100)
+    bretter(bl, z, 8, 14, 160, 86, "#4d4a3a", False)
+    bl.kasten(8, 90, 160, 10, c("#38362b"))
+    for x in range(8, 168, 13):
+        bl.linie([(x, 90), (x - 4, 99)], c("#2b2a22"))
+    bl.kasten(20, 34, 30, 2, c("#77704e"))              # Regal
+    for x, hh, f in ((22, 6, "#8d9a92"), (27, 4, "#c1b98e"), (32, 7, "#6f8a90"), (38, 4, "#c1b98e"), (43, 5, "#8d9a92")):
+        bl.kasten(x, 34 - hh, 4, hh, c(f))
+    bl.kasten(136, 30, 16, 14, c("#7b7454"))            # Kalender
+    bl.kasten(137, 31, 14, 12, c("#c8c5ad"))
+    for q in range(3):
+        for s in range(4):
+            if q * 4 + s < 7:
+                bl.linie([(138 + s * 3, 35 + q * 3), (139 + s * 3, 34 + q * 3)], c("#5e6668"))
+    bl.kasten(118, 40, 1, 3, c("#c1b98e"))              # Haken mit Jacke
+    bl.flaeche([(115, 42), (122, 42), (124, 60), (113, 60)], c("#5f7480"))
+    bl.linie([(118, 43), (118, 59)], c("#4b5d67"))
+    bl.linie([(86, 14), (86, 33)], c("#22231d"))        # Lampe
+    bl.flaeche([(80, 38), (92, 38), (88, 33), (84, 33)], c("#8a8357"))
+    bl.kasten(84, 38, 5, 2, c("#f0dc95"))
+    tuch = c("#c4c2ac")
+    bl.kasten(60, 78, 2, 16, c("#5d5639"))              # Tisch mit Tuch
+    bl.kasten(110, 78, 2, 16, c("#5d5639"))
+    bl.kasten(56, 76, 60, 2, tuch)
+    bl.flaeche([(56, 78), (115, 78), (113, 84), (104, 82), (92, 85), (78, 82), (66, 85), (58, 83)], c("#c4c2ac", .86))
+    for x in (59, 71, 95, 107):                         # vier Teller, vier Becher
+        bl.kasten(x, 75, 7, 1, c("#e6e6da"))
+        bl.kasten(x + 1, 74, 5, 1, c("#b99f55"))
+        bl.kasten(x - 2, 73, 2, 3, c("#7f9ea6"))
+    bl.kasten(81, 69, 11, 7, c("#5b686c"))              # Topf
+    bl.kasten(79, 70, 15, 1, c("#8b999b"))
+    bl.linie([(88, 69), (93, 62)], c("#a5a894"))
+    stuhl(bl, 45, 94, 1)
+    stuhl(bl, 128, 94, -1)
+    bl.flaeche([(140, 94), (142, 89), (157, 90), (158, 94)], c("#6f6747"))   # einer ist umgefallen
+    bl.linie([(142, 89), (141, 84), (151, 85), (152, 89)], c("#6f6747"))
+    for x in (6, 166):
+        bl.kasten(x, 12, 5, 88, c("#5a5540"))
+    bl.flaeche([(11, 16), (24, 16), (17, 44), (14, 88), (11, 90)], c("#6d7a66"))    # Vorhang zur Seite
+    bl.linie([(16, 18), (13, 80)], c("#58644f"))
+    bl.flaeche([(0, 10), (175, 5), (175, 11), (0, 16)], c("#5b6468"))
+    for k in range(2, 175, 4):
+        bl.linie([(k, 11 - k / 35), (k, 15 - k / 35)], c("#454e52"))
+    speichern(bl.im, ziel / "stube.png")
+    bl = Blatt(32, 5)                                   # vier Paar Schuhe, eins davon klein
+    for x, b, f in ((0, 4, "#3a3a34"), (9, 4, "#6a5d3f"), (18, 4, "#4c5a62"), (27, 3, "#8a7d45")):
+        for k in (0, 3):
+            bl.kasten(x + k, 3, b, 2, c(f, 1 if k else .8))
+            bl.kasten(x + k, 1, 2, 2, c(f, 1 if k else .8))
+    speichern(bl.im, ziel / "schuhe.png")
+
+    bl = Blatt(20, 21)                                  # Radio
+    bl.linie([(15, 9), (18, 0)], c("#9aa3a3"))
+    bl.kasten(1, 9, 18, 12, c("#6e6545"))
+    bl.kasten(1, 9, 18, 1, c("#8d835a"))
+    for y in range(12, 19, 2):
+        bl.linie([(3, y), (9, y)], c("#3c3a2c"))
+    bl.kasten(12, 12, 5, 3, c("#efd987"))
+    bl.kasten(12, 17, 2, 2, c("#b9b7a0"))
+    bl.kasten(15, 17, 2, 2, c("#b9b7a0"))
+    speichern(bl.im, ziel / "radio.png")
+    bl = Blatt(14, 22)
+    stuhl(bl, 7, 21, 1)
+    speichern(bl.im, ziel / "stuhl.png")
+    speichern(bl.im.rotate(-90, Image.NEAREST, expand=True).crop((0, 0, 22, 14)), ziel / "stuhl_liegt.png")
+    bl = Blatt(11, 5)
+    bl.flaeche([(0, 4), (2, 1), (8, 1), (10, 4)], c("#7d8f95"))
+    bl.kasten(2, 0, 7, 2, c("#8a7a50"))
+    speichern(bl.im, ziel / "napf.png")
+    bl = Blatt(5, 5)
+    bl.kasten(0, 0, 4, 5, c("#7f9ea6"))
+    bl.kasten(4, 1, 1, 2, c("#7f9ea6"))
+    speichern(bl.im, ziel / "becher.png")
+
+    # Handwagen zum Schieben
+    bl = Blatt(50, 20)
+    bretter(bl, z, 2, 5, 46, 10, "#837953", True)
+    bl.kasten(0, 4, 50, 2, c("#98906a"))
+    for x in (2, 24, 46):
+        bl.kasten(x, 4, 2, 11, c("#5f593f"))
+    bl.oval(14, 4, 8, 3, c("#7d9096"))
+    bl.oval(33, 4, 9, 3, c("#a89a5e"))
+    bl.kasten(0, 3, 50, 2, c("#98906a"))
+    speichern(schattieren(bl.im), ziel / "wagen.png")
+    bl = Blatt(13, 13)
+    bl.d.ellipse([0, 0, 12, 12], fill=c("#33362f"), outline=c("#20231f"))
+    bl.d.ellipse([2, 2, 10, 10], fill=(0, 0, 0, 0))
+    bl.linie([(1, 6), (11, 6)], c("#77704e"))
+    bl.linie([(6, 1), (6, 11)], c("#77704e"))
+    bl.kasten(5, 5, 3, 3, c("#98906a"))
+    speichern(bl.im, ziel / "wagenrad.png")
+    bl = Blatt(34, 90)                                  # Stützmauer
+    y = 0
+    while y < 90:
+        hh = z.randint(7, 11)
+        x = -z.randint(0, 12)
+        while x < 34:
+            bb = z.randint(11, 19)
+            bl.kasten(max(0, x), y, min(34, x + bb) - max(0, x) - 1, hh - 1, c("#4c5148", z.uniform(.72, 1.02)))
+            x += bb
+        y += hh
+    for k in range(34):                                 # rechts läuft sie in die Erde aus
+        for y in range(90):
+            if k > 10 and (k - 10) / 24 > BAYER[y % 4][k % 4] * 1.02:
+                bl.im.putpixel((k, y), (0, 0, 0, 0))
+    bl.kasten(0, 0, 30, 3, c("#7d7a5c"))
+    bl.kasten(0, 3, 26, 1, c("#2b2e28"))
+    speichern(bl.im, ziel / "mauer.png")
+
+    bl = Blatt(100, 46)                                 # Bretterzaun
+    bretter(bl, z, 2, 3, 96, 43, "#4a4e47", False)
+    for y in (10, 36):
+        bl.kasten(0, y, 100, 3, c("#3a3d37"))
+    speichern(schattieren(bl.im, 1.04, .8), ziel / "zaun.png")
+
+    # Kinderzeichnung aus Kreide. Die vierte Figur ist nicht fertig.
+    bl = Blatt(52, 30)
+    w, gelb, blau = c("#d3d6cd"), c("#d6c062"), c("#8db0bf")
+    bl.linie([(2, 27), (12, 26), (30, 27), (49, 26)], w)
+    bl.linie([(4, 26), (4, 15), (15, 15), (15, 26)], w)
+    bl.linie([(2, 15), (9, 7), (17, 15)], blau)
+    bl.linie([(8, 26), (8, 20), (11, 20), (11, 26)], w)
+    bl.linie([(12, 10), (12, 6)], w)
+    for q in ((13, 4), (15, 2), (18, 1)):
+        bl.im.putpixel(q, w)
+    bl.d.ellipse([42, 1, 48, 7], outline=gelb)
+    for a, b in (((40, 4), (39, 4)), ((45, 9), (45, 10)), ((41, 8), (40, 9)), ((50, 4), (51, 4)), ((49, 8), (50, 9))):
+        bl.linie([a, b], gelb)
+    for x, hoch, f in ((21, 14, w), (28, 13, blau), (35, 9, gelb)):
+        y = 26 - hoch
+        bl.d.ellipse([x - 1, y - 1, x + 1, y + 1], outline=f)
+        bl.linie([(x, y + 2), (x, y + hoch - 4)], f)
+        bl.linie([(x - 3, y + 4), (x + 3, y + 4)], f)
+        bl.linie([(x, y + hoch - 4), (x - 2, 26)], f)
+        bl.linie([(x, y + hoch - 4), (x + 2, 26)], f)
+    bl.d.ellipse([41, 15, 43, 17], outline=w)
+    bl.linie([(42, 18), (42, 20)], w)
+    speichern(bl.im, ziel / "kreidebild.png")
+    bl = Blatt(8, 3)
+    bl.kasten(0, 1, 4, 2, c("#d3d6cd"))
+    bl.kasten(6, 2, 2, 1, c("#d6c062"))
+    speichern(bl.im, ziel / "kreide.png")
+
+    # Bus. Steht mitten auf dem Weg, die Tür ist offen.
+    bl = Blatt(168, 58)
+    lack, hell = "#5f7f7c", "#b9b594"
+    bl.flaeche([(4, 6), (8, 1), (156, 1), (163, 8), (166, 30), (167, 50), (2, 50), (2, 12)], c(lack))
+    bl.flaeche([(4, 6), (8, 1), (156, 1), (163, 8), (164, 14), (2, 14), (2, 12)], c(hell))
+    bl.kasten(8, 0, 146, 2, c("#8d8c74"))
+    bl.kasten(2, 32, 164, 2, c(hell, .9))
+    for i in range(6):
+        x = 9 + i * 19
+        bl.kasten(x, 14, 16, 14, c("#262d2f"))
+        bl.flaeche([(x + 1, 27), (x + 9, 14), (x + 12, 14), (x + 4, 27)], c("#354145"))
+        bl.kasten(x + 3, 22, 6, 6, c("#4a4a3c"))        # Lehne
+    bl.kasten(69, 19, 5, 3, c("#6f7a5c"))               # ein Hut liegt auf der Lehne
+    bl.kasten(67, 21, 9, 1, c("#6f7a5c"))
+    bl.kasten(125, 12, 16, 40, c("#15191a"))            # offene Tür
+    bl.kasten(123, 11, 2, 41, c(hell, .8))
+    bl.kasten(141, 11, 2, 41, c(hell, .8))
+    bl.kasten(125, 48, 16, 2, c("#6c6a55"))
+    bl.kasten(127, 43, 12, 2, c("#4c4b3e"))
+    bl.flaeche([(146, 13), (160, 13), (163, 28), (146, 28)], c("#262d2f"))
+    bl.flaeche([(148, 27), (154, 13), (157, 13), (152, 27)], c("#354145"))
+    bl.kasten(160, 37, 5, 5, c("#f0dc95"))              # Scheinwerfer
+    bl.kasten(161, 33, 4, 2, c("#d8b24a"))              # Blinker
+    bl.kasten(2, 35, 2, 4, c("#d8b24a"))
+    bl.kasten(0, 47, 168, 3, c("#3a3f3e"))
+    for x in (34, 108):
+        bl.oval(x, 49, 10, 10, c("#22282a"))
+        bl.oval(x, 49, 7.4, 7.4, c("#15191a"))
+        bl.oval(x, 49, 3, 3, c("#8b8d80"))
+    for _ in range(46):                                 # Staub und Rost
+        x, y = z.randint(3, 162), z.randint(34, 46)
+        if not 121 < x < 145:
+            bl.linie([(x, y), (x + z.randint(1, 5), y)], c(z.choice(("#8a8258", "#4f6b69", "#77714f"))))
+    speichern(schattieren(bl.im, 1.06, .74, .95), ziel / "bus.png")
+    bl = Blatt(40, 21)                                  # Koffer, noch nicht eingeladen
+    bl.kasten(1, 8, 24, 13, c("#7a6c46"))
+    bl.kasten(1, 13, 24, 1, c("#5c5034"))
+    bl.kasten(5, 8, 2, 13, c("#988a5c"))
+    bl.kasten(19, 8, 2, 13, c("#988a5c"))
+    bl.kasten(26, 5, 13, 16, c("#5a6f7a"))
+    bl.kasten(26, 5, 13, 1, c("#7c929d"))
+    bl.kasten(31, 3, 4, 2, c("#3c4a51"))
+    bl.kasten(3, 1, 20, 7, c("#8a8f6a"))
+    bl.kasten(3, 1, 20, 1, c("#a5aa82"))
+    bl.kasten(11, 0, 5, 1, c("#5c5f45"))
+    speichern(schattieren(bl.im), ziel / "koffer.png")
+
+    # Die Stadt in der Ferne: dieselben Türme wie später im Hintergrund der Stadt.
+    # Unten löst sie sich im Dunst auf, nur die Lichter kommen durch.
+    e, an = Ebene(680, 130), Ebene(680, 130)
+    b0 = 130
+    x = 120
+    while x < 570:
+        b = z.randint(8, 17)
+        nah = math.exp(-((x - 345) / 150) ** 2)
+        h = int(z.uniform(16, 26) + 26 * nah)
+        t = z.uniform(.95, 1.04)
+        e.kasten(x, b0 - h, b, h, c("#5a6f7b", t))
+        e.flaeche([(x - 1, b0 - h), (x + b / 2, b0 - h - b * .4), (x + b, b0 - h)], c("#526773", t))
+        for wy in range(b0 - h + 3, b0 - 3, 4):
+            for wx in range(x + 1, x + b - 1, 3):
+                if z.random() < .2 + .36 * nah:
+                    an.kasten(wx, wy, 1, 1, c(z.choice(("#f8dd6c", "#f0d264", "#fdf0b4"))))
+        x += b + z.choice((0, 0, 1, 3))
+    for x, h in ((282, 66), (398, 58)):
+        e.kasten(x, b0 - h, 8, h, c("#50656f"))
+        an.loesche(x, b0 - h, 8, h)
+        e.flaeche([(x - 2, b0 - h), (x + 4, b0 - h - 19), (x + 10, b0 - h)], c("#4a5f6a"))
+        an.kasten(x + 3, b0 - h + 5, 2, 3, c("#fdf0b4"))
+    a = np.asarray(e.fertig()).copy()
+    for y in range(130):
+        dunst = min(1.0, max(0.0, (130 - y) / 58)) ** .8
+        a[y, :, 3] = np.where(a[y, :, 3] > 0, int(40 + 190 * round(dunst * 12) / 12), 0)
+    im = Image.fromarray(a, "RGBA")
+    im.alpha_composite(an.fertig())
+    speichern(im, ziel / "lichter.png")
+
+
+def stuhl(bl, x, y, blick):
+    """Stuhl von der Seite, Füße auf y. blick 1: Lehne links."""
+    f, d = c("#7b7250"), c("#5f583d")
+    l = x - 5 * blick
+    bl.kasten(min(x - 5, x + 4), y - 9, 11, 2, f)
+    for k in (x - 5, x + 4):
+        bl.kasten(k, y - 7, 1, 8, d)
+    bl.kasten(l, y - 20, 1, 12, f)
+    bl.kasten(l - (1 if blick < 0 else 0), y - 20, 2, 2, f)
+    bl.kasten(l - (1 if blick < 0 else 0), y - 15, 2, 2, f)
 
 
 # ------------------------------------------------------------------ Fassaden
@@ -650,3 +999,4 @@ if __name__ == "__main__":
     verfall()
     haeuser()
     stadt()
+    spuren()

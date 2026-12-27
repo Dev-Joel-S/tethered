@@ -136,6 +136,11 @@ def schleifen():
     for _ in range(3):
         streuen(x, glocke(196, 3.0), Z.random() * s, .05)
     schreiben("stadt_schleife", x, .4)
+    s = 14.0                      # Radio ohne Sender
+    x = band(rausch(s), 700, 5200) * (.8 + .2 * boeen(s, ((1, .5), (3, .4), (7, .2))))
+    x += .5 * band(rausch(s) * (Z.random(len(x)) > .9985), 1200, 7000) * 6
+    x += .05 * ton(1240, s) * (.5 + .5 * np.sin(2 * np.pi * 2 * zeit(s) / s))
+    schreiben("radio_schleife", x, .3)
     s = 10.0
     schreiben("faden_summen_schleife", flaeche(s, [110, 110.6, 165, 220.4, 330.2], 2) + .1 * band(rausch(s), 1500, 2600), .3)
 
@@ -212,6 +217,11 @@ def einzeln():
         i = int(w * R)
         x[i:i + len(gl)] += (gl * l)[:len(x) - i]
     schreiben("gloeckchen", x, .3)
+    x = knarren(.42, 520, 40) + .5 * band(rausch(.42), 90, 260)      # Karrenrad
+    schreiben("karren", x, .4)
+    n = int(R * .05)
+    schreiben("speiche", band(rausch(.05), 1800, 5200) * huelle(n, .0005, .006), .3)
+    schreiben("blinker", band(rausch(.05), 500, 2600) * huelle(n, .0005, .009), .4)
     n = int(R * .5)
     t = zeit(.5)
     schreiben("fluegel", band(rausch(.5), 300, 2200) * np.maximum(0, np.sin(2 * np.pi * 11 * t)) ** 2 * (1 - t / .5), .45)
