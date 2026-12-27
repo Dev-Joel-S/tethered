@@ -230,5 +230,6 @@ python3 werkzeuge/pruefe_farben.py
 
 ## Fertige Programme bauen
 
-In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. Die Exportvorlagen
-lädt Godot beim ersten Mal selbst. Die Programme landen in `builds/`, das nicht ins Repo kommt.
+In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. Beim
+ersten Mal bietet Godot dort die Exportvorlagen zum Herunterladen an. Die Programme landen in
+`builds/`, das nicht ins Repo kommt.

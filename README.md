@@ -1,1 +1,61 @@
-# tethered
+# Tethered
+
+Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand folgt seiner Katze in den Wald, und
+der Heimweg wird länger als gedacht.
+
+| | |
+|---|---|
+| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Wellblechhütten, eine Krähe auf einem Pfahl, über ihr ein roter Faden](doku/verfall.png) |
+| ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Bunte Häuser am Abend, ein Gespräch vor der Wäscheleine](doku/stadt.png) |
+
+Das hier ist der spielbare Anfang, etwa sechs Minuten am Stück und länger, wenn man sich Zeit
+lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
+
+Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
+
+## Spielen
+
+Du brauchst [Godot 4.7](https://godotengine.org/download) in der Standard-Version, ohne .NET.
+
+```bash
+git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethered.git
+```
+
+Danach `project.godot` in Godot öffnen und F5 drücken. Das Spiel ist für Linux und Windows
+gedacht und auf schwache Grafik wie die Intel HD 620 ausgelegt.
+
+Für ein eigenständiges Programm gibt es in Godot unter „Projekt > Exportieren“ fertige
+Einstellungen für beide Systeme.
+
+## Steuerung
+
+| | Tastatur | Gamepad |
+|---|---|---|
+| Laufen | A und D oder ← und → | linker Stick, Steuerkreuz |
+| Springen | Leertaste | A |
+| Ducken | S oder ↓ | nach unten |
+| Hochziehen, Greifen | W oder ↑ | nach oben |
+| Antwort wählen | W und S oder ↑ und ↓ | nach oben, nach unten |
+| Antwort bestätigen | E, Enter oder Leertaste | A |
+| Pause | Esc | Start |
+| Vollbild | F11 | |
+
+In Gesprächen gibt es kein Zeitlimit. Man kann dabei weiterlaufen, und Schweigen ist auch eine
+Antwort.
+
+## Mitbauen
+
+- Alle Texte liegen als JSON in `daten/dialoge/`, die Farben jedes Gebiets in `daten/farben/`.
+- Eine neue Grafik oder ein neuer Sound kommt unter gleichem Namen in `assets/`.
+- Startet man aus Godot, springen die Tasten 1 bis 9 direkt zu den einzelnen Stellen.
+
+Nach Änderungen lohnen sich die Prüfungen. Die erste testet Eingaben, Faden und Dialoge, in der
+zweiten spielt ein Bot alles einmal durch:
+
+```bash
+godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
+```
+
+Mehr steht in [PROJEKT.md](PROJEKT.md) (Konzept, Aufbau, Austauschen, **verrät die ganze
+Geschichte**) und in [OFFEN.md](OFFEN.md) (was noch nicht entschieden ist, verrät auch einiges).
