@@ -1,0 +1,189 @@
+# Tethered
+
+Der spielbare Anfang eines atmosphärischen 2D-Pixel-Spiels in Godot 4 mit GDScript.
+Der Arbeitstitel war „Roter Faden“. Der Titel ist Englisch, alles andere im Spiel ist Deutsch.
+
+## Konzept
+
+Jedes Wesen hat einen roten Faden am Kopf, der nach oben ins Nichts führt. Darüber
+kontrolliert ein Gott alle und schränkt ihre Entscheidungen ein. Der Faden des Helden reißt
+bei einem Sturz, und er überlebt. Ab da ist er frei und sieht die Fäden der anderen.
+
+Ein einziger NPC hat ebenfalls keinen Faden: der Verrückte. Er taucht unberechenbar auf,
+greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, kein Endgegner.
+
+**Ton und Look**
+
+- Seitenansicht, Stimmung wie Limbo und Inside: Nebel, Silhouetten, Parallax-Ebenen, wenig Licht
+- Mysteriös und psychologisch wie Serial Experiments Lain und Matrix, viel Metapher
+- Eigene Figuren und Grafiken, nichts aus den Vorbildern
+
+**Regeln, die überall gelten**
+
+- Das Spiel erklärt Faden und Gott nie, auch nicht in Dialogen.
+- Rot gehört nur dem Faden.
+- Farben beginnen blass und kühl und werden pro Gebiet lebendiger, nie als Aura um den Helden.
+- Keine Tutorial-Texte, keine Anzeigen am Bildschirmrand.
+
+## Ablauf
+
+| # | Gebiet | Was passiert | Farbe |
+|---|---|---|---|
+| 1 | Wald | Der Held folgt seiner Katze und lernt dabei die Steuerung. Die Bewegung wird zäher, Nebel zieht auf. Der Faden ist unsichtbar. | blass, kühl |
+| 2 | Klippe | Er rutscht ab, hängt an der Kante und will sich an einem Ast hochziehen. | blass, kühl |
+| 3 | Cutscene | Der Ast bricht. Der Faden wird sichtbar, dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
+| 4 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
+| 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
+| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Er sieht den ersten fremden Faden. | erstes Ocker |
+| 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
+| 8 | Stadt | Seine Stadt, die fremd wirkt. Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Ende nach dem ersten längeren Gespräch. | klar farbig |
+
+Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
+
+## Steuerung (Godot Input Map)
+
+| Aktion | Tastatur | Gamepad |
+|---|---|---|
+| Laufen | A/D, ←/→ | linker Stick, Steuerkreuz |
+| Springen | Leertaste | A |
+| Ducken | S, ↓ | Stick/Kreuz unten |
+| Hochziehen, Greifen | W, ↑ | Stick/Kreuz oben |
+| Antwort wählen | W/S, ↑/↓ | Stick/Kreuz oben, unten |
+| Antwort bestätigen | E, Enter, Leertaste | A |
+| Pause | Esc | Start |
+| Vollbild | F11 | – |
+
+Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
+durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
+duckt der Held nicht; laufen kann er weiter.
+
+## Dialoge
+
+- Sprechblasen, während man läuft
+- Mehrere Antworten oder Schweigen; Schweigen ist ein eigener Eintrag, den man auswählt
+- Kein Zeitlimit. Läuft man weg, pausiert das Gespräch und geht beim Zurückkommen weiter.
+- NPCs zögern und variieren ihre Sätze, ihre Haltung bleibt gleich.
+- Texte liegen als JSON in `daten/dialoge/` (Ausschnitt):
+
+```json
+{
+  "person": "nachbarin",
+  "haltung": "Es soll alles bleiben, wie es ist.",
+  "start": "gruss",
+  "knoten": {
+    "gruss": {
+      "saetze": ["Da bist du ja.", "Ach. Du."],
+      "zoegern": 0.8,
+      "antworten": [{ "text": "Ich war im Wald.", "weiter": "wald" }],
+      "schweigen": { "weiter": "still" }
+    }
+  }
+}
+```
+
+Ein Prüfskript kontrolliert: Alle Sprünge existieren, jede Frage bietet Schweigen an, und
+Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
+
+## Technik
+
+- Godot 4.7.2, Standard-Version (ohne .NET), nur GDScript
+- Viewport 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
+- Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde auf Intel HD 620
+- Fäden außerhalb des Bildes werden nicht berechnet.
+- Export-Presets für Linux und Windows
+- Keine Netzwerkzugriffe, keine externen Dienste
+- Platzhalter-Grafik (PNG) und -Sounds (WAV) erzeugen Skripte in `werkzeuge/`. Zum Ersetzen
+  legst du eine Datei mit gleichem Namen hin; vorhandene Dateien überschreiben die Skripte nicht.
+
+## Szenenstruktur
+
+```
+spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Spielstand, Klang, Dialog
+faden/       faden.tscn, der wiederverwendbare Faden
+figuren/     held, katze, npc, verrueckter
+kamera/      kamera.tscn
+gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere, verfall, haeuser, stadt
+cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
+ui/          sprechblase, antworten, pause, ende
+daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
+assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
+werkzeuge/   erzeugt Platzhalter-Grafik und -Sounds
+tests/       automatische Durchläufe und Prüfungen
+```
+
+Aufbau eines Gebiets:
+
+```
+Gebiet
+├─ Hintergrund   Himmel und Silhouetten als Parallax2D-Ebenen
+├─ Nebel
+├─ Welt          Boden, Hindernisse, Kollision
+├─ Figuren       Held, Katze, NPCs
+├─ Vordergrund   Parallax2D
+├─ Licht         CanvasModulate, wenige PointLight2D
+└─ Auslöser      Area2D für Ereignisse und Übergänge
+```
+
+Die Klippe steckt als Unterszene im Wald, damit dazwischen nicht geladen wird.
+
+**Cutscenes** spielen eine Liste von Einstellungen ab: Bild, Dauer, Kamerafahrt, Ton. Die
+Platzhalterbilder ersetzt du später durch gezeichnete. Der Faden liegt als eigene Ebene
+darüber und lässt sich abschalten, falls er in den Zeichnungen schon enthalten ist.
+
+## Der Faden
+
+`faden/faden.tscn` ist eine Verlet-Kette, die vom Kopf nach oben aus dem Bild führt und dort
+verblasst.
+
+| Parameter | Wirkung |
+|---|---|
+| `laenge` | Länge in Pixeln |
+| `spannung` | 0 hängt locker, 1 ist straff |
+| `sichtbarkeit` | 0 unsichtbar, 1 voll sichtbar |
+| `riss` | Stelle, an der er reißt (0 bis 1) |
+
+Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
+Dieselbe Szene nutzen NPCs, Tiere, die Cutscene und das abgerissene Stück in der Hand.
+
+## Meilensteine
+
+| # | Meilenstein | Inhalt | Du testest |
+|---|---|---|---|
+| 1 | Bewegung und Kamera | Projekt, Input Map, Export-Presets, Held (laufen, springen, ducken, hochziehen), Kamera mit Vorausblick, Testraum | Tastatur, Gamepad, Kameragefühl, Vollbild |
+| 2 | Faden | Faden-Szene mit allen Parametern, Testraum mit Tasten dafür | wie er schwingt und reißt |
+| 3 | Wald und Klippe | Katze, Steuerung ohne Text, zähe Bewegung, Nebel, Abrutschen, Hängen, Ast | ob alles ohne Erklärung verständlich ist |
+| 4 | Cutscene | Sturz als Bilderfolge, Aufprall, Aufwachen, Fadenstück | Timing und Wirkung der Stille |
+| 5 | Heimweg | Humpeln und Heilung, Leere, Verfallsviertel, verlassene Häuser, Farbverlauf | Streckenlängen und Stimmung |
+| 6 | Dialogsystem | Sprechblasen, Antworten, Schweigen, JSON, Prüfskript, eigene Pixelschrift mit Umlauten | Lesbarkeit, Wählen beim Laufen |
+| 7 | Stadt | NPCs mit Fäden, Grüße, erstes längeres Gespräch, Ende | ob die Stadt fremd wirkt, wie die Sätze klingen |
+| 8 | Verrückter | kurzer Auftritt im verlassenen Gebiet, Durchlauf am Stück | den ganzen Abschnitt |
+
+**Fertig** ist ein Meilenstein, wenn Godot ohne Fehler und ohne Warnungen aus dem Projekt
+importiert und startet, ein Skript den neuen Teil mit simulierten Eingaben durchspielt und die
+Bildschirmfotos aus dem Compatibility-Renderer stimmen.
+
+Meine Testumgebung hat keine Grafikkarte, keinen Ton und kein Gamepad. Spielgefühl, Klang,
+Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
+
+## Vorschläge von mir (gelten mit deinem Okay)
+
+- Im Wald sinkt das Tempo bis auf etwa 60 %.
+- Das Humpeln heilt in etwa 3 Minuten Spielzeit.
+- Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“ und „Beenden“.
+- Der Verrückte stößt den Helden nur um.
+- Das erste längere Gespräch führt der Held mit einer älteren Nachbarin vor seinem Haus.
+- Am Ende blendet das Bild ab und zeigt den Titel.
+- In Testversionen springen die Zifferntasten direkt zu den Gebieten.
+
+Was ich bewusst nicht entscheide, steht in [OFFEN.md](OFFEN.md).
+
+## So testest du (ab Meilenstein 1)
+
+Godot 4.7 (Standard) von godotengine.org laden. Projekt einmal holen:
+
+```bash
+git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethered.git
+```
+
+Nach jedem Meilenstein im Ordner `git pull`, dann `project.godot` in Godot öffnen und F5
+drücken.
