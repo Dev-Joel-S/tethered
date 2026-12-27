@@ -13,7 +13,7 @@ script = ExtResource("2")
 blattname = "junger_mann"
 
 [node name="Faden" parent="." instance=ExtResource("3")]
-schein = 0.0
+sichtbarkeit = 0.75
 mitgehen = 0.9
 wind = 0.35
 spannung = 0.73

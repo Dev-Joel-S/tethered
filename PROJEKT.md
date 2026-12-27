@@ -5,7 +5,7 @@ Der Arbeitstitel war „Roter Faden“. Der Titel ist Englisch, alles andere im 
 
 ## Konzept
 
-Jedes Wesen hat einen roten Faden am Kopf, der nach oben ins Nichts führt. Darüber
+Jeder Mensch hat einen roten Faden am Kopf, der nach oben ins Nichts führt. Darüber
 kontrolliert ein Gott alle und schränkt ihre Entscheidungen ein. Der Faden des Helden reißt
 bei einem Sturz, und er überlebt. Ab da ist er frei und sieht die Fäden der anderen.
 
@@ -34,9 +34,9 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 3 | Cutscene | Der Ast bricht. Der Faden wird sichtbar, dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
 | 4 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
 | 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
-| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Er sieht den ersten fremden Faden. | erstes Ocker |
+| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Eine Krähe fliegt auf. | erstes Ocker |
 | 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
-| 8 | Stadt | Seine Stadt, die fremd wirkt. Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Ende nach dem ersten längeren Gespräch. | klar farbig |
+| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Ende nach dem ersten längeren Gespräch. | klar farbig |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 
@@ -151,7 +151,7 @@ verblasst.
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
 Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
-Dieselbe Szene nutzen NPCs, Tiere, die Cutscene und das abgerissene Stück in der Hand.
+Tiere haben keinen Faden. Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
 
 ## Meilensteine
 

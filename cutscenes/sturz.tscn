@@ -55,7 +55,6 @@ faden_sichtbar_von = 0
 faden_sichtbar_bis = 1
 faden_spannung_von = 0
 faden_spannung_bis = 0.45
-faden_dicke = 2
 
 [sub_resource type="Resource" id="u4"]
 script = ExtResource("1")
@@ -74,7 +73,6 @@ faden_zeigen = true
 faden_kopf = Vector2(129, 125)
 faden_spannung_von = 0.8
 faden_spannung_bis = 1
-faden_dicke = 2
 ton = "faden_dehnen"
 ton_db = -3
 

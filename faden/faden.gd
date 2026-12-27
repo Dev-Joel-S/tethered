@@ -38,7 +38,7 @@ signal riss_passiert(punkt: Vector2)
 @export var farbe := Color(0.8, 0.06, 0.1)
 @export var dicke := 1.0
 ## Weicher Schein um den Faden. 0 lässt nur die feine Linie übrig.
-@export_range(0.0, 1.0) var schein := 0.16
+@export_range(0.0, 1.0) var schein := 0.0
 @export var wind := 1.0
 ## Wie sehr der ganze Faden waagerecht mit dem Kopf wandert: 0 schleppt nach, 1 bleibt senkrecht.
 @export_range(0.0, 1.0) var mitgehen := 0.0

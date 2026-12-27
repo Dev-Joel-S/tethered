@@ -1,6 +1,6 @@
 class_name Vogel
 extends Node2D
-## Krähe oder Taube. Sitzt, pickt und fliegt auf, wenn der Held zu nah kommt. Der Faden fliegt mit.
+## Krähe oder Taube. Sitzt, pickt und fliegt auf, wenn der Held zu nah kommt.
 
 signal aufgeflogen
 
@@ -18,7 +18,6 @@ var _zeit := 0.0
 var _bis := 2.0
 
 @onready var koerper: Koerper = $Koerper
-@onready var faden: Faden = $Faden
 @onready var _held: Held = get_tree().get_first_node_in_group("held")
 
 
@@ -27,7 +26,6 @@ func _ready() -> void:
 	koerper.flip_h = spiegeln
 	koerper.frame = randi() % 3
 	_bis = randf_range(0.5, 3.0)
-	_faden_setzen()
 
 
 func _physics_process(delta: float) -> void:
@@ -46,7 +44,6 @@ func _physics_process(delta: float) -> void:
 		var weg := _held.global_position - global_position
 		if absf(weg.x) < scheu and absf(weg.y) < 90.0:
 			auffliegen(-signf(weg.x))
-	_faden_setzen()
 
 
 func auffliegen(richtung: float) -> void:
@@ -63,7 +60,3 @@ func auffliegen(richtung: float) -> void:
 	if ruft:
 		Klang.spiele("kraehe", -9.0, 1.0, 0.06)
 	aufgeflogen.emit()
-
-
-func _faden_setzen() -> void:
-	faden.position = koerper.position + koerper.kopf()

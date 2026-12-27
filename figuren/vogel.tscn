@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://figuren/vogel.gd" id="1"]
 [ext_resource type="Script" path="res://figuren/koerper.gd" id="2"]
-[ext_resource type="PackedScene" path="res://faden/faden.tscn" id="3"]
 
 [node name="Vogel" type="Node2D"]
 z_index = 9
@@ -11,11 +10,3 @@ script = ExtResource("1")
 [node name="Koerper" type="AnimatedSprite2D" parent="."]
 script = ExtResource("2")
 blattname = "kraehe"
-
-[node name="Faden" parent="." instance=ExtResource("3")]
-schein = 0.0
-mitgehen = 0.6
-wind = 0.35
-spannung = 0.73
-z_index = -1
-laenge = 230

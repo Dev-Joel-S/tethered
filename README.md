@@ -5,7 +5,7 @@ der Heimweg wird länger als gedacht.
 
 | | |
 |---|---|
-| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Wellblechhütten, eine Krähe auf einem Pfahl, über ihr ein roter Faden](doku/verfall.png) |
+| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Wellblechhütten, eine Krähe auf einem Pfahl](doku/verfall.png) |
 | ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Bunte Häuser am Abend, ein Gespräch vor der Wäscheleine](doku/stadt.png) |
 
 Das hier ist der spielbare Anfang, etwa sechs Minuten am Stück und länger, wenn man sich Zeit

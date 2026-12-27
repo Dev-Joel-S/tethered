@@ -1,6 +1,6 @@
 class_name Verrueckter
 extends Node2D
-## Trägt als Einziger außer dem Helden keinen Faden. Taucht auf, schlägt auf alles ein, haut wieder ab.
+## Trägt als einziger Mensch außer dem Helden keinen Faden. Taucht auf, schlägt auf alles ein, haut wieder ab.
 ## Wen und was er wann trifft, ist jedes Mal anders.
 
 signal weg
