@@ -32,7 +32,7 @@ extends Resource
 @export var faden_sichtbar_bis := 1.0
 @export var faden_spannung_von := 0.2
 @export var faden_spannung_bis := 0.2
-@export var faden_dicke := 1.0
+@export var faden_dicke := 2.0
 ## Zeigt den Faden formatfüllend aus der Nähe.
 @export var faden_nah := false
 ## Sekunde, in der er reißt. Kleiner als 0: gar nicht.

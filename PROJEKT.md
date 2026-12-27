@@ -152,7 +152,7 @@ verblasst.
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
 Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
-Tiere haben keinen Faden. Der Faden des Helden ist einen Spielpixel breit, die der anderen sind
+Tiere haben keinen Faden. Der Faden des Helden ist zwei Spielpixel breit, die der anderen sind
 schmaler (`hauchduenn`): `spiel/bild.gd` rechnet das Bild dafür doppelt oder dreifach so fein, alles
 andere bleibt im Raster von 480x270.
 

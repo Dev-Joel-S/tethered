@@ -45,6 +45,7 @@ func _aufwachen() -> void:
 	_stueck = (load("res://faden/faden.tscn") as PackedScene).instantiate()
 	_stueck.oben_frei = true
 	_stueck.laenge = 14.0
+	_stueck.dicke = 2.0
 	_stueck.abschnitte = 7
 	_stueck.wind = 2.0
 	_stueck.boden_y = 199.0
