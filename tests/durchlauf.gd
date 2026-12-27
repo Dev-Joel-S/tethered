@@ -56,6 +56,10 @@ func _process(delta: float) -> void:
 		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, held.global_position.x])
 		_ende(0)
 		return
+	# Nur kurz vor einem Bild wird gezeichnet, das spart viel Zeit.
+	# Braucht --fixed-fps und fällt weg, falls das Spiel je GPU-Partikel bekommt.
+	if not _bilder.is_empty():
+		RenderingServer.render_loop_enabled = _zeit - _letztes_bild >= _abstand - 0.1
 	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
 		_letztes_bild = _zeit
 		_foto(held)
@@ -74,7 +78,8 @@ func _foto(held: Held) -> void:
 
 func _ende(wert: int) -> void:
 	set_process(false)
+	RenderingServer.render_loop_enabled = true
 	_bot.aktiv = false
 	_bot.alles_los()
-	await get_tree().process_frame
+	await Klang.still()
 	get_tree().quit(wert)

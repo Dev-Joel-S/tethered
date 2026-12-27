@@ -4,10 +4,11 @@ extends Node
 
 ## Reihenfolge des Abschnitts. In Testversionen springen die Zifferntasten hierher.
 const SZENEN: Array[Dictionary] = [
-	{"name": "testraum", "pfad": "res://tests/testraum_bewegung.tscn"},
+	{"name": "wald", "pfad": "res://gebiete/wald.tscn"},
+	{"name": "klippe", "pfad": "res://gebiete/wald.tscn", "einstieg": "klippe"},
 ]
 
-@export var start := "testraum"
+@export var start := "wald"
 
 var aktuell: Node
 var aktueller_name := ""
@@ -19,6 +20,8 @@ var _wechselt := false
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	_pause.beenden_gewaehlt.connect(beenden)
 	_fenster_anpassen()
 	_blende.color = Color.BLACK
 	_wechseln(start, Color.BLACK, 0.0, 2.5)
@@ -36,6 +39,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var nummer := (event as InputEventKey).physical_keycode - KEY_1
 		if nummer >= 0 and nummer < SZENEN.size():
 			_testsprung(nummer)
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_CLOSE_REQUEST:
+		beenden()
+
+
+## Erst Ruhe, dann zu: So bleibt beim Beenden nichts offen.
+func beenden() -> void:
+	await Klang.still()
+	get_tree().quit()
 
 
 ## Das Fenster startet dreifach, auf kleinen Bildschirmen entsprechend kleiner.
@@ -62,19 +76,21 @@ func _testsprung(nummer: int) -> void:
 	_wechseln(SZENEN[nummer]["name"], Color.BLACK, 0.3, 0.6)
 
 
-func _pfad(szenenname: String) -> String:
+func _eintrag(szenenname: String) -> Dictionary:
 	for s in SZENEN:
 		if s["name"] == szenenname:
-			return s["pfad"]
-	push_error("Unbekannte Szene: " + szenenname)
-	return ""
+			return s
+	return {}
 
 
 ## Wechselt mit einer Blende in der angegebenen Farbe zur nächsten Szene.
 func _wechseln(szenenname: String, farbe: Color, raus: float, rein: float) -> void:
+	var eintrag := _eintrag(szenenname)
+	if eintrag.is_empty():
+		push_error("Unbekannte Szene: " + szenenname)
+		return
 	_wechselt = true
-	var pfad := _pfad(szenenname)
-	ResourceLoader.load_threaded_request(pfad)
+	var pfad: String = eintrag["pfad"]
 	if raus > 0.0:
 		_blende.color = Color(farbe, _blende.color.a)
 		var t := create_tween()
@@ -85,11 +101,11 @@ func _wechseln(szenenname: String, farbe: Color, raus: float, rein: float) -> vo
 	if aktuell != null:
 		aktuell.queue_free()
 		await aktuell.tree_exited
-	while ResourceLoader.load_threaded_get_status(pfad) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await get_tree().process_frame
-	var szene: PackedScene = ResourceLoader.load_threaded_get(pfad)
+	var szene: PackedScene = load(pfad)
 	aktuell = szene.instantiate()
 	aktueller_name = szenenname
+	if eintrag.has("einstieg"):
+		aktuell.set("einstieg", eintrag["einstieg"])
 	if aktuell.has_signal("weiter"):
 		aktuell.connect("weiter", _bei_weiter)
 	_buehne.add_child(aktuell)
@@ -102,7 +118,7 @@ func _wechseln(szenenname: String, farbe: Color, raus: float, rein: float) -> vo
 func _bei_weiter(szenenname: String, farbe: Color, raus: float, rein: float) -> void:
 	if _wechselt:
 		return
-	if szenenname == "anfang":
+	if szenenname == "anfang" or _eintrag(szenenname).is_empty():
 		Spielstand.neu_beginnen()
 		szenenname = start
 	_wechseln(szenenname, farbe, raus, rein)

@@ -101,3 +101,19 @@ func _blende(nummer: int, ziel_db: float, dauer: float, danach_aus: bool) -> voi
 	t.tween_property(s, "volume_db", ziel_db, dauer)
 	if danach_aus:
 		t.tween_callback(s.stop)
+
+
+## Alles aus und Dateien loslassen, vor dem Beenden.
+func still() -> void:
+	for t in _blenden:
+		if t != null:
+			t.kill()
+	for s: AudioStreamPlayer in _stimmen + _umgebung:
+		s.stop()
+		s.stream = null
+	_umgebung_name = ""
+	_speicher.clear()
+	# Der Tonfaden braucht einen Moment, bis er alles losgelassen hat.
+	for i in 8:
+		OS.delay_msec(15)
+		await get_tree().process_frame

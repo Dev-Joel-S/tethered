@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gebiete/klippe.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/tiefe.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/klippenbaum.png" id="3"]
+[ext_resource type="Script" path="res://gebiete/boden.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/felswand.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/grafik/schein.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/ast.png" id="7"]
+
+[sub_resource type="RectangleShape2D" id="u1"]
+size = Vector2(30, 60)
+
+[node name="Klippe" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Abgrund" type="Polygon2D" parent="."]
+z_index = -45
+polygon = PackedVector2Array(-230, -420, 30, -420, 900, -420, 900, 700, 30, 700, -230, 700)
+
+[node name="Tiefe" type="Sprite2D" parent="."]
+z_index = -44
+position = Vector2(50, -50)
+texture = ExtResource("2")
+centered = false
+
+[node name="Baum" type="Sprite2D" parent="."]
+z_index = -4
+position = Vector2(-72, 2)
+texture = ExtResource("3")
+offset = Vector2(0, -120)
+
+[node name="Boden" type="StaticBody2D" parent="."]
+script = ExtResource("4")
+profil = PackedVector2Array(-300, -6, -120, -3, -40, 0, 0, 0)
+tiefe = 640
+kante = 1
+saat = 9
+farbe = Color(0.05882, 0.07843, 0.102, 1)
+licht = Color(0.2902, 0.3373, 0.3804, 1)
+
+[node name="Felswand" type="Sprite2D" parent="."]
+z_index = 1
+position = Vector2(-240, 14)
+texture = ExtResource("5")
+centered = false
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="Wand" type="Polygon2D" parent="."]
+color = Color(0.05882, 0.07843, 0.102, 1)
+polygon = PackedVector2Array(-30, 30, 0, 34, 3, 52, 1, 74, 9, 96, 5, 128, 16, 150, 12, 190, 24, 214, 17, 262, 34, 300, 28, 380, 46, 460, 40, 640, -30, 640)
+
+[node name="Nebelbank" type="Node2D" parent="."]
+z_index = 41
+
+[node name="Bank1" type="Sprite2D" parent="Nebelbank"]
+position = Vector2(-30, 6)
+scale = Vector2(3.6, 1.7)
+texture = ExtResource("6")
+flip_h = false
+
+[node name="Bank2" type="Sprite2D" parent="Nebelbank"]
+position = Vector2(50, 0)
+scale = Vector2(3.8, 2)
+texture = ExtResource("6")
+flip_h = true
+
+[node name="Bank3" type="Sprite2D" parent="Nebelbank"]
+position = Vector2(130, -10)
+scale = Vector2(4.2, 2.6)
+texture = ExtResource("6")
+flip_h = false
+
+[node name="Bank4" type="Sprite2D" parent="Nebelbank"]
+position = Vector2(10, 50)
+scale = Vector2(3.4, 1.9)
+texture = ExtResource("6")
+flip_h = true
+
+[node name="Bank5" type="Sprite2D" parent="Nebelbank"]
+position = Vector2(-70, 30)
+scale = Vector2(2.6, 1.2)
+texture = ExtResource("6")
+flip_h = false
+
+[node name="Ast" type="Node2D" parent="."]
+position = Vector2(-44, -27)
+z_index = 12
+
+[node name="Bild" type="Sprite2D" parent="Ast"]
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -13)
+
+[node name="AstStueck" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(20, -24)
+z_index = 12
+texture = ExtResource("7")
+region_enabled = true
+region_rect = Rect2(16, 0, 76, 28)
+
+[node name="Rutschstelle" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+position = Vector2(-8, -30)
+
+[node name="Form" type="CollisionShape2D" parent="Rutschstelle"]
+shape = SubResource("u1")
+
+[node name="Steine" type="CPUParticles2D" parent="."]
+position = Vector2(2, 2)
+emitting = false
+amount = 14
+one_shot = true
+explosiveness = 0.7
+lifetime = 1.6
+emission_shape = 3
+emission_rect_extents = Vector2(12, 2)
+direction = Vector2(1, -0.4)
+spread = 40
+gravity = Vector2(0, 520)
+initial_velocity_min = 18
+initial_velocity_max = 60
+scale_amount_min = 1
+scale_amount_max = 3
+color = Color(0.1647, 0.2, 0.2353, 1)
+
+[node name="Laub" type="CPUParticles2D" parent="."]
+position = Vector2(6, -26)
+emitting = false
+amount = 8
+one_shot = true
+explosiveness = 0.8
+lifetime = 1.8
+emission_shape = 3
+emission_rect_extents = Vector2(22, 3)
+gravity = Vector2(-10, 70)
+initial_velocity_max = 14
+scale_amount_max = 2
+color = Color(0.2235, 0.2667, 0.302, 1)

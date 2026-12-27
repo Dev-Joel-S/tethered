@@ -2,6 +2,8 @@ class_name Pause
 extends CanvasLayer
 ## Schlichtes Pausemenü.
 
+signal beenden_gewaehlt
+
 var _wahl := 0
 
 @onready var _eintraege: Array[Label] = [$Mitte/Weiter, $Mitte/Beenden]
@@ -37,7 +39,7 @@ func _input(event: InputEvent) -> void:
 		if _wahl == 0:
 			schliessen()
 		else:
-			get_tree().quit()
+			beenden_gewaehlt.emit()
 	elif event.is_action("vollbild"):
 		return
 	get_viewport().set_input_as_handled()
