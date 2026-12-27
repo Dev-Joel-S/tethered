@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gebiete/leere.gd" id="1"]
+[ext_resource type="Resource" path="res://daten/farben/leere.tres" id="2"]
+[ext_resource type="Script" path="res://gebiete/ebene.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/grafik/leere/fern.png" id="4"]
+[ext_resource type="Script" path="res://gebiete/nebel.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/grafik/leere/mitte.png" id="6"]
+[ext_resource type="Script" path="res://gebiete/schwebeteilchen.gd" id="7"]
+[ext_resource type="Script" path="res://gebiete/boden.gd" id="8"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/felswand.png" id="9"]
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="10"]
+
+[node name="Leere" instance=ExtResource("10")]
+script = ExtResource("1")
+palette = ExtResource("2")
+breite = 1700
+schritt_ton = "schritt_erde"
+danach = "verfall"
+
+[node name="Fern" type="Parallax2D" parent="Hintergrund"]
+script = ExtResource("3")
+scroll_scale = Vector2(0.08, 0.33)
+textur = ExtResource("4")
+rolle = 1
+
+[node name="NebelFern" type="ColorRect" parent="Hintergrund"]
+script = ExtResource("5")
+dichte = 0.35
+tiefe = 0.1
+beginn = 0.5
+voll = 0.75
+
+[node name="Mitte" type="Parallax2D" parent="Hintergrund"]
+script = ExtResource("3")
+scroll_scale = Vector2(0.4, 0.65)
+textur = ExtResource("6")
+rolle = 2
+
+[node name="Staub" type="Node2D" parent="Vordergrund"]
+script = ExtResource("7")
+anzahl = 14
+drift = Vector2(-26, 3)
+schwanken = 3
+farbe = Color(0.8745, 0.902, 0.9098, 0.3)
+
+[node name="Boden" type="StaticBody2D" parent="Welt"]
+script = ExtResource("8")
+profil = PackedVector2Array(-80, 200, 500, 200, 760, 197, 1050, 201, 1800, 200)
+tiefe = 300
+kante = 0
+saat = 12
+farbe = Color(0.1098, 0.1412, 0.1725, 1)
+licht = Color(0.4, 0.4588, 0.498, 1)
+
+[node name="Klippenfuss" type="Polygon2D" parent="Welt"]
+z_index = -2
+color = Color(0.1098, 0.1412, 0.1725, 1)
+polygon = PackedVector2Array(-40, -500, 18, -500, 10, -420, 30, -350, 22, -270, 44, -190, 36, -110, 56, -30, 50, 40, 66, 96, 62, 140, 80, 176, 100, 204, -40, 204)
+
+[node name="Fels" type="Sprite2D" parent="Welt"]
+z_index = -1
+position = Vector2(-190, -220)
+texture = ExtResource("9")
+centered = false
+modulate = Color(1, 1, 1, 0.7)
+
+[node name="Lider" type="CanvasLayer" parent="."]
+layer = 60
+
+[node name="Flaeche" type="ColorRect" parent="Lider"]
+offset_right = 480
+offset_bottom = 270
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.035, 0)
+
+[node name="Held" parent="Figuren" index="0"]
+position = Vector2(170, 200)

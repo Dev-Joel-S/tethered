@@ -276,7 +276,7 @@ func stossen(richtung: float, wucht := 130.0) -> void:
 	velocity = Vector2(signf(richtung) * wucht, -95.0)
 	koerper.spiele_neu(&"gestossen")
 	Klang.spiele("stoss", -2.0)
-	await get_tree().create_timer(1.5, false).timeout
+	await create_tween().tween_interval(1.5).finished
 	koerper.spiele_neu(&"hochkommen")
 	await koerper.animation_finished
 	freigeben()

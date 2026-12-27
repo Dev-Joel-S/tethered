@@ -34,9 +34,9 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["leere", "verfall", "haeuser", "stadt"]:
+	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = 1.0 if _start == "leere" else 0.5
+		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	add_child(_haupt)

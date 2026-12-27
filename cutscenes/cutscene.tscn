@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cutscenes/cutscene.gd" id="1"]
+[ext_resource type="PackedScene" path="res://faden/faden.tscn" id="2"]
+[ext_resource type="Script" path="res://cutscenes/faden_nah.gd" id="3"]
+[ext_resource type="Shader" path="res://gebiete/shader/nachbearbeitung.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="nach"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/vignette = 0.55
+
+[node name="Cutscene" type="Node"]
+script = ExtResource("1")
+
+[node name="Leinwand" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Bild" type="Sprite2D" parent="Leinwand"]
+centered = false
+
+[node name="Figur" type="Sprite2D" parent="Leinwand"]
+
+[node name="Faden" parent="Leinwand" instance=ExtResource("2")]
+z_index = 1
+verblassen_ab = 1.0
+
+[node name="FadenNah" type="Node2D" parent="Leinwand"]
+visible = false
+script = ExtResource("3")
+
+[node name="Blende" type="ColorRect" parent="Leinwand"]
+z_index = 5
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Nachbearbeitung" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="Flaeche" type="ColorRect" parent="Nachbearbeitung"]
+material = SubResource("nach")
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2

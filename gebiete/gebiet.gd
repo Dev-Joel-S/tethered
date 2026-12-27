@@ -81,7 +81,12 @@ func _physics_process(_delta: float) -> void:
 func _hereinlaufen() -> void:
 	held.steuerbar = false
 	held.automatik = 1.0
-	await get_tree().create_timer(1.1, false).timeout
+	await warte(1.1)
 	if not verlassen:
 		held.automatik = 0.0
 		held.steuerbar = true
+
+
+## Wartet Spielzeit. Endet still, wenn das Gebiet vorher verschwindet.
+func warte(sekunden: float) -> Signal:
+	return create_tween().tween_interval(sekunden).finished

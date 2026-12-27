@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cutscenes/einstellung.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/01_ast.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/02_fall.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/02_figur.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/03_naeher.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/03_figur.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/04_ruck.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/04_figur.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/05_nah.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/06_oben.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/cutscenes/sturz/06_figur.png" id="11"]
+[ext_resource type="Script" path="res://cutscenes/sturz.gd" id="12"]
+[ext_resource type="PackedScene" path="res://cutscenes/cutscene.tscn" id="13"]
+
+[sub_resource type="Resource" id="u1"]
+script = ExtResource("1")
+bild = ExtResource("2")
+dauer = 1
+von = Vector2(0, 0)
+bis = Vector2(0, -4)
+wackeln = 1.2
+
+[sub_resource type="Resource" id="u2"]
+script = ExtResource("1")
+bild = ExtResource("3")
+dauer = 2.3
+von = Vector2(0, -60)
+bis = Vector2(0, -790)
+auslaufen = -0.5
+figur = ExtResource("4")
+figur_von = Vector2(170, 30)
+figur_bis = Vector2(182, 92)
+figur_drehung_von = -0.1
+figur_drehung_bis = 0.35
+ton = "fallen"
+ton_db = -3
+
+[sub_resource type="Resource" id="u3"]
+script = ExtResource("1")
+bild = ExtResource("5")
+dauer = 2.4
+von = Vector2(0, 0)
+bis = Vector2(0, -480)
+figur = ExtResource("6")
+figur_von = Vector2(118, 18)
+figur_bis = Vector2(112, 26)
+figur_drehung_von = -0.12
+figur_drehung_bis = -0.02
+wackeln = 0.6
+faden_zeigen = true
+faden_kopf = Vector2(108, 132)
+faden_sichtbar_von = 0
+faden_sichtbar_bis = 1
+faden_spannung_von = 0
+faden_spannung_bis = 0.45
+faden_dicke = 2
+
+[sub_resource type="Resource" id="u4"]
+script = ExtResource("1")
+bild = ExtResource("7")
+dauer = 2.7
+von = Vector2(0, 0)
+bis = Vector2(0, -130)
+auslaufen = 1
+figur = ExtResource("8")
+figur_von = Vector2(112, -40)
+figur_bis = Vector2(112, 22)
+figur_drehung_von = -0.05
+figur_drehung_bis = 0.03
+wackeln = 1
+faden_zeigen = true
+faden_kopf = Vector2(129, 125)
+faden_spannung_von = 0.8
+faden_spannung_bis = 1
+faden_dicke = 2
+ton = "faden_dehnen"
+ton_db = -3
+
+[sub_resource type="Resource" id="u5"]
+script = ExtResource("1")
+bild = ExtResource("9")
+dauer = 3.2
+faden_nah = true
+riss_bei = 2.35
+ton = "faden_riss"
+ton_db = 0
+ton_ab = 2.33
+wackeln = 0.5
+
+[sub_resource type="Resource" id="u6"]
+script = ExtResource("1")
+bild = ExtResource("10")
+dauer = 1.15
+wackeln = 1.5
+figur = ExtResource("11")
+figur_von = Vector2(208, 103)
+figur_bis = Vector2(210, 106)
+figur_drehung_von = 0
+figur_drehung_bis = 0.5
+figur_groesse_von = 1
+figur_groesse_bis = 0.3
+
+[sub_resource type="Resource" id="u7"]
+script = ExtResource("1")
+dauer = 1.9
+ton = "aufprall"
+ton_db = 0
+ton_ab = 0.12
+umgebung = "wind_schleife"
+
+[node name="Sturz" instance=ExtResource("13")]
+script = ExtResource("12")
+einstellungen = Array[ExtResource("1")]([SubResource("u1"), SubResource("u2"), SubResource("u3"), SubResource("u4"), SubResource("u5"), SubResource("u6"), SubResource("u7")])
+danach = "aufprall"
+schluss_rein = 3

@@ -71,7 +71,7 @@ func _setzen(punkt: Vector2) -> void:
 
 
 func _begrenzt(p: Vector2) -> Vector2:
-	var halb := get_viewport_rect().size / 2.0
+	var halb := get_viewport_rect().size / 2.0 / zoom
 	var rechts := maxf(grenze_links + halb.x, grenze_rechts - halb.x)
 	var unten := maxf(grenze_oben + halb.y, grenze_unten - halb.y)
 	return Vector2(clampf(p.x, grenze_links + halb.x, rechts), clampf(p.y, grenze_oben + halb.y, unten))
@@ -97,3 +97,10 @@ func _fokus_blenden(staerke: float, dauer: float) -> void:
 func wackeln(staerke: float, dauer := 0.4) -> void:
 	_wackeln = staerke
 	_wackel_dauer = staerke / maxf(0.05, dauer)
+
+
+## Doppelt so nah, für stille Momente. Ganzzahlig, damit die Pixel sauber bleiben.
+func nah(an: bool) -> void:
+	zoom = Vector2(2, 2) if an else Vector2.ONE
+	hoehe = 26.0 if an else 62.0
+	springen()

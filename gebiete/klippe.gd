@@ -123,5 +123,5 @@ func _brechen() -> void:
 	t.tween_property(_held, "global_position:y", _held.global_position.y + 170.0, 0.62)
 	t.tween_property(stueck, "position:y", stueck.position.y + 190.0, 0.62)
 	t.tween_property(stueck, "rotation", 1.1, 0.62)
-	await get_tree().create_timer(0.34, false).timeout
+	await create_tween().tween_interval(0.34).finished
 	abgestuerzt.emit()

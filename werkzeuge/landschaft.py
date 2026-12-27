@@ -303,6 +303,18 @@ def walddinge():
     speichern(e.fertig(), GRAFIK / "wald/tiefe.png")
 
 
+# ------------------------------------------------------------------ Leere
+
+def leere():
+    z = random.Random(2)
+    e = Ebene(1200)
+    huegel(e, z, 9, 4, g(1), (1, 2))
+    speichern(e.fertig(), GRAFIK / "leere/fern.png")
+    e = Ebene(1500)
+    huegel(e, z, 2, 2, g(1), (1, 3))
+    speichern(e.fertig(), GRAFIK / "leere/mitte.png")
+
+
 # ------------------------------------------------------------------ Allgemeines
 
 def rauschen():
@@ -344,3 +356,4 @@ if __name__ == "__main__":
     rauschen()
     wald()
     walddinge()
+    leere()

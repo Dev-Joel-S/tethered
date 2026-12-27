@@ -6,6 +6,9 @@ extends Node
 const SZENEN: Array[Dictionary] = [
 	{"name": "wald", "pfad": "res://gebiete/wald.tscn"},
 	{"name": "klippe", "pfad": "res://gebiete/wald.tscn", "einstieg": "klippe"},
+	{"name": "sturz", "pfad": "res://cutscenes/sturz.tscn"},
+	{"name": "aufprall", "pfad": "res://gebiete/leere.tscn"},
+	{"name": "leere", "pfad": "res://gebiete/leere.tscn", "einstieg": "leere"},
 ]
 
 @export var start := "wald"
