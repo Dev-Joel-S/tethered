@@ -349,7 +349,65 @@ def einzeln():
     schreiben("piep", x, .25)
 
 
+def neubau():
+    """Das Viertel hinter der Terrasse: sehr still, dafür hört man jede Kleinigkeit."""
+    s = 24.0
+    ruhe = .8 * norm(band(rausch(s), 90, 420, .7) * (.5 + .5 * boeen(s)), 1) + .18 * flaeche(s, (110, 164.8, 220.2), 2)
+    schreiben("neubau_schleife", ruhe, .34)
+
+    def klick(f, laenge=.05, ab=.012):
+        n = int(R * laenge)
+        return band(Z.standard_normal(n), f * .7, f * 1.5) * huelle(n, .001, ab)
+
+    x = np.zeros(int(R * .9))
+    for wann, laut in ((0, 1), (.09, .5), (.2, .7)):
+        k = klick(2400)
+        x[int(wann * R):int(wann * R) + len(k)] += k * laut * 3
+    t = zeit(.9)
+    x += .16 * sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((100, 200, 300, 500))) * huelle(len(t), .12, .3)
+    schreiben("lampe_an", x, .5)
+
+    x = np.zeros(int(R * .5))
+    for wann, f, laut in ((0, 700, .5), (.13, 260, 1.0), (.14, 1500, .6)):
+        k = klick(f, .2, .035)
+        x[int(wann * R):int(wann * R) + len(k)] += norm(k, laut)
+    schreiben("schalter", x, .7)
+
+    n = int(R * .34)
+    x = norm(band(Z.standard_normal(n), 240, 900) * huelle(n, .002, .035), 1) + .5 * norm(band(Z.standard_normal(n), 1500, 3400) * huelle(n, .001, .02), 1)
+    schreiben("stein", x, .7)
+
+    x = knarren(.6, 260, 34) + .25 * norm(band(rausch(.6), 700, 2200) * huelle(int(R * .6), .1, .2), .5)
+    schreiben("seil", x, .5)
+
+    s = 5.0
+    b = band(rausch(s), 900, 5200, .5) * (.6 + .4 * boeen(s, ((7, .5), (13, .4), (29, .3))))
+    x = norm(b, 1) * np.minimum(1, zeit(s) / .9) * np.minimum(1, (s - zeit(s)) / 1.8)
+    schreiben("wasser", x, .45)
+
+    # Der erste Morgen: ein Akkord, der langsam aufgeht, dann ein paar Vögel.
+    s = 19.0
+    t = zeit(s)
+    x = np.zeros(len(t))
+    for f, an in ((110, 0), (164.81, 1.5), (220, 3), (277.18, 5.5), (329.63, 7.5), (440, 9.5), (554.37, 11), (659.26, 12.5)):
+        auf = np.clip((t - an) / 4.5, 0, 1) ** 1.5
+        zittern = 1 + .0022 * np.sin(2 * np.pi * 4.3 * t + an)
+        klang = np.sin(2 * np.pi * f * t * zittern) + .35 * np.sin(4 * np.pi * f * t + .4) + .12 * np.sin(6 * np.pi * f * t)
+        x += klang * auf / (1 + f / 420)
+    x *= np.clip((s - t) / 4.0, 0, 1)
+    x = norm(x, .75)
+    for _ in range(16):
+        an, f, l = Z.uniform(6, 16.5), Z.uniform(2300, 3600), Z.uniform(.06, .16)
+        for k in range(Z.integers(2, 5)):
+            tt = zeit(l)
+            ruf = np.sin(2 * np.pi * (f * tt + Z.uniform(-1, 1) * 2600 * tt ** 2)) * np.sin(np.pi * tt / l) ** 2
+            i = int((an + k * l * 1.35) * R)
+            x[i:i + len(ruf)] += ruf * .09
+    schreiben("morgen", x, .6)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
     fenstermusik()
+    neubau()

@@ -1,8 +1,8 @@
-//! Seine Stadt. Alle gehen ihrem Tag nach. Nach dem Gespräch mit der Nachbarin geht die Treppe auf, und
-//! auf der Bank ganz oben endet der Abschnitt.
+//! Seine Stadt. Alle gehen ihrem Tag nach. Nach dem Gespräch mit der Nachbarin geht die Treppe auf. Setzt er
+//! sich oben auf die Bank, vergehen eine Nacht und ein Tag, und unten fängt derselbe Abend von vorn an.
 
 use godot::classes::canvas_item::TextureFilter;
-use godot::classes::{AnimatedSprite2D, CanvasItem, INode, Input, Node, Shader, ShaderMaterial, Sprite2D};
+use godot::classes::{AnimatedSprite2D, CanvasItem, Engine, INode, Input, Node, Shader, ShaderMaterial, Sprite2D};
 use godot::prelude::*;
 
 use crate::figuren::held::{Held, Zustand};
@@ -11,9 +11,10 @@ use crate::gebiete::abendgang::Abendgang;
 use crate::gebiete::ball::Ball;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::stoerungen::Stoerungen;
+use crate::gebiete::tageszeit::sonne_um;
 use crate::gebiete::treppe::Treppe;
 use crate::hilfe::{self, Weg, blende, vorzeichen, warte};
-use crate::spiel::{dialog, klang};
+use crate::spiel::{dialog, klang, spielstand};
 
 /// So nah an der Bank kann er sich setzen.
 const SITZWEITE: f32 = 17.0;
@@ -46,9 +47,26 @@ pub struct Stadt {
     #[init(val = 6.0)]
     pub totale_stille: f32,
 
+    /// Nacht und Tag über der Stadt: Sekunden, und wievielmal schneller alles läuft.
+    #[export_group(name = "Zeitraffer")]
+    #[export]
+    #[init(val = 17.0)]
+    pub raffer_dauer: f32,
+    #[export]
+    #[init(val = 5.0)]
+    pub raffer_tempo: f32,
+    /// Sekunden, bis die Kamera danach wieder beim Helden ist.
+    #[export]
+    #[init(val = 9.0)]
+    pub raffer_rueckweg: f32,
+
     #[init(val = 9.0)]
     bis_glocke: f32,
     sitzt: bool,
+    /// Er darf aufstehen, sobald er will.
+    wach: bool,
+    /// Vergangene Spielzeit im Zeitraffer.
+    raffer: Option<f32>,
     oben: bool,
 
     #[init(node = "..")]
@@ -76,9 +94,18 @@ impl INode for Stadt {
         self.gebiet.signals().bereit().connect_other(&*self, Self::bereit);
     }
 
+    fn exit_tree(&mut self) {
+        Engine::singleton().set_time_scale(1.0);
+    }
+
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
+        self.raffen(delta);
         if self.sitzt {
+            if self.wach && will_weiter() {
+                self.wach = false;
+                self.starte(Self::aufstehen(self.to_gd()));
+            }
             return;
         }
         self.bis_glocke -= delta;
@@ -97,11 +124,35 @@ impl INode for Stadt {
 
 #[godot_api]
 impl Stadt {
-    /// Mitten hinein, nur für Testsprünge: Das Gespräch ist schon vorbei.
     fn bereit(&mut self) {
-        if self.gebiet.bind().einstieg != "treppe" {
-            return;
+        let einstieg = self.gebiet.bind().einstieg.to_string();
+        match einstieg.as_str() {
+            "treppe" => self.an_der_treppe(),
+            "wieder" => {
+                self.stoerungen.bind_mut().ueberspringen();
+                self.auf_der_bank();
+                self.starte(Self::nacht_und_tag(self.to_gd()));
+            }
+            "terrasse" => {
+                self.stoerungen.bind_mut().ueberspringen();
+                self.treppe.bind_mut().offen = true;
+                self.held.set_global_position(Vector2::new(3104.0, 72.0));
+                self.held.bind_mut().blick = -1.0;
+                self.gebiet.bind().kamera.clone().bind_mut().springen();
+            }
+            _ => {}
         }
+    }
+
+    fn starte(&mut self, ablauf: impl Future<Output = Result<(), Weg>> + 'static) {
+        let _frei = self.base_mut();
+        godot::task::spawn(async move {
+            let _ = ablauf.await;
+        });
+    }
+
+    /// Mitten hinein, nur für Testsprünge: Das Gespräch ist schon vorbei.
+    fn an_der_treppe(&mut self) {
         self.held.set_global_position(Vector2::new(2040.0, 200.0));
         self.gebiet.bind().kamera.clone().bind_mut().springen();
         self.stoerungen.bind_mut().ueberspringen();
@@ -155,11 +206,100 @@ impl Stadt {
         drop(held);
         self.sitzt = true;
         self.gebiet.bind_mut().verlassen = true;
-        let ich = self.to_gd();
-        let _frei = self.base_mut();
-        godot::task::spawn(async move {
-            let _ = Self::schluss(ich).await;
-        });
+        self.starte(Self::schluss(self.to_gd()));
+    }
+
+    /// Er sitzt noch genauso da wie vorhin.
+    fn auf_der_bank(&mut self) {
+        self.sitzt = true;
+        self.treppe.bind_mut().offen = true;
+        let bank = self.bank.get_global_position();
+        self.held.set_global_position(Vector2::new(bank.x, bank.y - 1.0));
+        self.held.set_z_index(-2);
+        let mut held = self.held.bind_mut();
+        held.steuerbar = false;
+        held.fuehren();
+        held.koerper.bind_mut().zeige("sitzen", 1.0);
+        drop(held);
+        self.gebiet.bind_mut().verlassen = true;
+        self.gebiet.bind().kamera.clone().bind_mut().springen();
+    }
+
+    /// Himmel und Licht laufen einmal durch, alles darunter beeilt sich.
+    fn raffen(&mut self, delta: f32) {
+        let Some(vorbei) = &mut self.raffer else {
+            return;
+        };
+        *vorbei += delta;
+        let zeit = *vorbei / (self.raffer_dauer * self.raffer_tempo);
+        if zeit >= 1.0 {
+            self.raffer = None;
+            Engine::singleton().set_time_scale(1.0);
+            self.gebiet.bind_mut().tageszeit_aus();
+            self.signals().derselbe_abend().emit();
+        } else {
+            self.gebiet.bind_mut().tageszeit(zeit, sonne_um(zeit, 104.0));
+        }
+    }
+
+    #[signal]
+    fn derselbe_abend();
+
+    async fn nacht_und_tag(mut ich: Gd<Self>) -> Result<(), Weg> {
+        // Erst wenn alles einmal gezeichnet ist, weiß die Totale, wo sie steht.
+        warte(&ich, 0.2).await?;
+        let gebiet = ich.bind().gebiet.clone();
+        let mut kamera = gebiet.bind().kamera.clone();
+        Self::totale(&ich, &gebiet, 0.1);
+        klang::umgebung("wind_schleife", 3.0, -12.0);
+        warte(&ich, 4.0).await?;
+        {
+            let mut stadt = ich.bind_mut();
+            Engine::singleton().set_time_scale(stadt.raffer_tempo as f64);
+            stadt.raffer = Some(0.0);
+        }
+        ich.signals().derselbe_abend().to_fallible_future().await.map_err(|_| Weg)?;
+        hilfe::noch_da(&ich)?;
+        // Die Uhr schlägt wie gestern.
+        ich.bind_mut().bis_glocke = 0.0;
+        klang::spiele("stadt_glocke", -13.0, 1.0, 0.0);
+        warte(&ich, 1.5).await?;
+        let rueckweg = ich.bind().raffer_rueckweg;
+        kamera.bind_mut().fahre_heran(rueckweg);
+        warte(&ich, rueckweg as f64 + 0.2).await?;
+        for mut b in bewohner(&ich.clone().upcast()) {
+            let mut b = b.bind_mut();
+            let laenge = b.faden_laenge;
+            b.faden.bind_mut().set_laenge(laenge);
+        }
+        ich.bind_mut().wach = true;
+        Ok(())
+    }
+
+    async fn aufstehen(mut ich: Gd<Self>) -> Result<(), Weg> {
+        let mut held = ich.bind().held.clone();
+        let mut koerper = held.bind().koerper.clone();
+        koerper.bind_mut().rueckwaerts("hinsetzen");
+        koerper.signals().animation_finished().to_fallible_future().await.map_err(|_| Weg)?;
+        hilfe::noch_da(&ich)?;
+        held.set_z_index(0);
+        held.bind_mut().steuerbar = true;
+        held.bind_mut().freigeben();
+        let mut stadt = ich.bind_mut();
+        stadt.sitzt = false;
+        stadt.gebiet.bind_mut().verlassen = false;
+        Ok(())
+    }
+
+    /// Fährt zurück, bis man die ganze Stadt sieht.
+    fn totale(ich: &Gd<Self>, gebiet: &Gd<Gebiet>, dauer: f32) {
+        let (mitte, zoom) = (ich.bind().totale_mitte, ich.bind().totale_zoom);
+        verkleinerbar(&gebiet.clone().upcast());
+        for mut b in bewohner(&ich.clone().upcast()) {
+            // Weit weg wirken die Fäden sonst zu kurz.
+            b.bind_mut().faden.bind_mut().set_laenge(420.0);
+        }
+        gebiet.bind().kamera.clone().bind_mut().fahre_zurueck(mitte, zoom, dauer);
     }
 
     async fn schluss(ich: Gd<Self>) -> Result<(), Weg> {
@@ -171,19 +311,15 @@ impl Stadt {
 
         warte(&ich, 2.6).await?;
         ich.bind().abendgang.clone().bind_mut().leise = true;
-        let (mitte, zoom, dauer, stille) = {
-            let s = ich.bind();
-            (s.totale_mitte, s.totale_zoom, s.totale_dauer, s.totale_stille)
-        };
-        verkleinerbar(&gebiet.clone().upcast());
-        for mut b in bewohner(&ich.clone().upcast()) {
-            // Weit weg wirken die Fäden sonst zu kurz.
-            b.bind_mut().faden.bind_mut().set_laenge(420.0);
-        }
-        gebiet.bind().kamera.clone().bind_mut().fahre_zurueck(mitte, zoom, dauer);
+        let (dauer, stille) = (ich.bind().totale_dauer, ich.bind().totale_stille);
+        Self::totale(&ich, &gebiet, dauer);
         klang::umgebung("", dauer * 0.8, 0.0);
         warte(&ich, (dauer + stille) as f64).await?;
-        gebiet.signals().weiter().emit("ende", Color::from_rgb(0.03, 0.035, 0.045), 3.5, 1.6);
+        let mut stand = spielstand::spielstand();
+        let erstes_mal = stand.bind().abende == 0;
+        stand.bind_mut().abende += 1;
+        let wohin = if erstes_mal { "titel" } else { "wieder" };
+        gebiet.signals().weiter().emit(wohin, Color::from_rgb(0.03, 0.035, 0.045), 3.5, 1.6);
         Ok(())
     }
 
@@ -209,6 +345,12 @@ impl Stadt {
         koerper.bind_mut().zeige("sitzen", 1.0);
         Ok(())
     }
+}
+
+/// Drückt er etwas, womit er sonst laufen, springen oder aufstehen würde?
+fn will_weiter() -> bool {
+    let input = Input::singleton();
+    ["links", "rechts", "springen", "hochziehen", "bestaetigen"].iter().any(|a| input.is_action_just_pressed(*a))
 }
 
 /// Alle, die in der Stadt leben.

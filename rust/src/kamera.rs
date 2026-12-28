@@ -58,6 +58,8 @@ struct Fahrt {
     zoom: f32,
     zeit: f32,
     dauer: f32,
+    /// Es geht wieder heran, dorthin, wo sie losgefahren ist.
+    heran: bool,
 }
 
 /// Weicher Übergang eines Werts, der sich jederzeit umlenken lässt.
@@ -182,9 +184,24 @@ impl Kamera {
     #[func]
     pub fn fahre_zurueck(&mut self, mitte: Vector2, zoom: f32, dauer: f32) {
         let von = self.base().get_global_position();
-        self.fahrt = Some(Fahrt { von, nach: mitte, zoom: zoom.clamp(0.05, 0.95), zeit: 0.0, dauer: dauer.max(0.1) });
+        self.fahrt = Some(Fahrt {
+            von,
+            nach: mitte,
+            zoom: zoom.clamp(0.05, 0.95),
+            zeit: 0.0,
+            dauer: dauer.max(0.1),
+            heran: false,
+        });
         // Im Raster der Spielpixel würde die Fahrt ruckeln.
         self.einrasten(false);
+    }
+
+    /// Fährt den Weg der letzten Fahrt wieder zurück und folgt danach wie sonst dem Ziel.
+    #[func]
+    pub fn fahre_heran(&mut self, dauer: f32) {
+        if let Some(f) = &mut self.fahrt {
+            (f.zeit, f.dauer, f.heran) = (0.0, dauer.max(0.1), true);
+        }
     }
 
     /// Zoom, bei dem die laufende Fahrt endet.
@@ -203,7 +220,16 @@ impl Kamera {
             return;
         };
         f.zeit += delta;
-        let zoom = (f.zoom.ln() * sanft(0.0, f.dauer, f.zeit)).exp();
+        let weit = sanft(0.0, f.dauer, f.zeit);
+        if f.heran && f.zeit >= f.dauer {
+            self.lage = f.von;
+            self.fahrt = None;
+            self.base_mut().set_zoom(Vector2::ONE);
+            self.einrasten(true);
+            self.setzen(self.lage);
+            return;
+        }
+        let zoom = (f.zoom.ln() * if f.heran { 1.0 - weit } else { weit }).exp();
         // So bleibt während der Fahrt immer derselbe Punkt an seiner Stelle.
         let ort = f.von.lerp(f.nach, (1.0 / zoom - 1.0) / (1.0 / f.zoom - 1.0));
         let mut ich = self.base_mut();

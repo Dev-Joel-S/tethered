@@ -91,6 +91,7 @@ shader = ExtResource("63")
 [node name="Stadt" instance=ExtResource("24")]
 palette = ExtResource("2")
 breite = 3160
+danach = "neubau"
 umgebungston = "stadt_schleife"
 schritt_ton = "schritt_stein"
 links = -1040

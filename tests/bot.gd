@@ -1,7 +1,8 @@
 class_name Bot
 extends Node
 ## Spielt mit simulierten Eingaben: läuft nach rechts, springt, duckt sich, zieht sich hoch, antwortet.
-## In der Stadt schaut er sich erst links und dann rechts alles an und geht zuletzt die Treppe hoch.
+## In der Stadt schaut er sich erst links und dann rechts alles an und geht zuletzt die Treppe hoch. Am zweiten
+## Abend steht er von der Bank auf und geht über die Terrasse weiter. Im Neubau holt er die Steine für den Aufzug.
 
 ## Was welches Gerät für eine Aktion schickt: eine Taste (Zahl), ein Knopf ("b0") oder eine Achse ("a1+").
 const GERAETE := {
@@ -59,6 +60,21 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	var gebiet := held.get_node_or_null("../..") as Gebiet
+	if gebiet != null and gebiet.has_node("Welt/Aufzug"):
+		_neubau(gebiet, held)
+		return
+	if gebiet != null and gebiet.einstieg in ["wieder", "terrasse"]:
+		var fuss := (gebiet.get_node("Welt/Treppe") as Treppe).global_position.x - held.global_position.x
+		_setze("springen", false)
+		_setze("ducken", false)
+		if held.zustand == Held.FREI and held.global_position.y > 199.0:
+			# Er ist heruntergelaufen und muss die Treppe wieder hinauf.
+			_laufe(1 if fuss > -4.0 else -1)
+			_setze("hochziehen", absf(fuss) < 12.0)
+			return
+		_laufe(1 if held.zustand == Held.FREI or _takt % 40 < 5 else 0)
+		_setze("hochziehen", false)
+		return
 	if gebiet != null and gebiet.frei:
 		_stadt(gebiet, held)
 		return
@@ -109,6 +125,57 @@ func _stadt(gebiet: Gebiet, held: Held) -> void:
 		var weg := treppe.global_position.x - x
 		_laufe(0 if absf(weg) < 8.0 and not treppe.offen else (1 if weg > -4.0 else -1))
 		_setze("hochziehen", treppe.offen and absf(weg) < 12.0)
+
+
+## Schaut sich alles an, legt Steine in den Korb, bis es reicht, und fährt hoch.
+func _neubau(gebiet: Gebiet, held: Held) -> void:
+	_setze("springen", false)
+	_setze("ducken", false)
+	_setze("hochziehen", held.zustand == Held.HAENGT)
+	if held.zustand != Held.FREI:
+		return
+	var vor := _etwas_vor_ihm(held)
+	if vor != null and gebiet.verlassen == false:
+		_bilder_davor += 1
+		_laufe(0)
+		_setze("hochziehen", vor.anlass == 2 and _takt % 30 < 2)
+		return
+	_bilder_davor = 0
+	var aufzug := gebiet.get_node("Welt/Aufzug") as Aufzug
+	var x := held.global_position.x
+	var korb := aufzug.global_position.x - 48.0
+	var ziel := INF
+	# Steht er unten und sie ist oben, holt er sie.
+	if aufzug.stand > 0.0 and held.global_position.y > 180.0 and x > aufzug.global_position.x - 50.0 and x < aufzug.global_position.x + 32.0:
+		_laufe(1 if x < aufzug.global_position.x - 24.0 else 0)
+		_setze("hochziehen", _takt % 30 < 2)
+		return
+	var stein := aufzug.naechster_stein()
+	var tiefer := false
+	if x < aufzug.global_position.x + 32.0 and x > minf(stein.x, aufzug.global_position.x) - 60.0:
+		if aufzug.traegt_stein():
+			ziel = korb
+		elif aufzug.steine_im_korb() < 3:
+			ziel = stein.x
+			# Liegt er unten an der Wand, muss er zu ihm hinunter.
+			tiefer = stein.y > 180.0 and stein.x > aufzug.global_position.x - 62.0 and held.global_position.y < 160.0
+			if tiefer:
+				ziel = maxf(ziel, aufzug.global_position.x - 40.0)
+		elif aufzug.stand < aufzug.hoehe:
+			ziel = aufzug.global_position.x
+	if ziel == INF:
+		_laufe(1)
+		return
+	var weg := ziel - x
+	var da := absf(weg) < 6.0 and not tiefer
+	# Auf der Bühne wartet er, bis sie steht.
+	if aufzug.stand > 0.0 and aufzug.auf_der_buehne():
+		_laufe(0)
+		return
+	_laufe(0 if da else (1 if weg > 0.0 else -1))
+	# Aus dem Schacht kommt er nur mit einem Sprung an die Kante.
+	_setze("springen", weg < 0.0 and x > aufzug.global_position.x - 50.0 and held.global_position.y > 190.0 and _takt % 40 < 20)
+	_setze("hochziehen", da and _takt % 30 < 2)
 
 
 ## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.

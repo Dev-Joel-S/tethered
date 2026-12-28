@@ -647,10 +647,15 @@ def fenster(bl, z, x, y, b, h, art, rahmen, laden=None):
             yy = y + 1 + k * (h // 3)
             n = z.randint(-2, 2)
             bl.linie([(x - 2, yy + n), (x + b + 1, yy - n)], c("#8b815c", z.uniform(.8, 1.05)), 2)
+    elif art == "neu":                          # nie benutzt, das Klebeband vom Einbau ist noch dran
+        bl.kasten(x, y, b, h, c("#35505f"))
+        bl.flaeche([(x + 1, y + h * .55), (x + b * .55, y), (x + b * .85, y), (x + 1, y + h * .85)], c("#5b7d8c"))
+        for p in ([(x + 2, y + 2), (x + b - 3, y + h - 3)], [(x + b - 3, y + 2), (x + 2, y + h - 3)]):
+            bl.linie(p, c("#d9dccb"))
     else:
         bl.kasten(x, y, b, h, c("#2c3a44"))
         bl.flaeche([(x + 1, y + h * .55), (x + b * .55, y), (x + b * .85, y), (x + 1, y + h * .85)], c("#42545f"))
-    if art not in ("bretter",):
+    if art not in ("bretter", "neu"):
         bl.linie([(x + b // 2, y), (x + b // 2, y + h - 1)], c(rahmen, .9))
         if h > 12 and art != "loch":
             bl.linie([(x, y + h // 2 - 1), (x + b - 1, y + h // 2 - 1)], c(rahmen, .9))
@@ -757,7 +762,10 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
         bl.kasten(tx0, h - 34, breite, 25, c("#d9bd68") if licht else c("#2c3a44"))
         if licht:
             bl.kasten(tx0, h - 34, breite, 6, c("#eed68b"))
-        for q in range(tx0 + 4, tx0 + breite - 6, 11):
+        if not licht:                           # noch nichts eingeräumt
+            for y in (h - 26, h - 17):
+                bl.kasten(tx0 + 3, y, breite - 6, 1, c("#5b7d8c"))
+        for q in range(tx0 + 4, tx0 + breite - 6, 11) if licht else ():
             hh = z.randint(5, 11)
             bl.kasten(q, h - 9 - hh, 8, hh, c(z.choice(("#5b6c50", "#7a7048", "#4f6673", "#8b8455"))))
         bl.linie([(tx0 + breite // 2, h - 34), (tx0 + breite // 2, h - 10)], c(rahmen))

@@ -1,7 +1,8 @@
-//! Der Titel am Ende des Abschnitts, danach „Von vorn“ und „Beenden“.
+//! Der Titel. Nach dem ersten Abend steht er nur kurz da, dann geht es weiter. Am Schluss kommen „Von vorn“ und
+//! „Beenden“ dazu, und der lose Buchstabe ist nicht mehr an seinem Platz.
 
 use godot::classes::tween::{EaseType, TransitionType};
-use godot::classes::{CanvasLayer, ICanvasLayer, Input, Label, VBoxContainer};
+use godot::classes::{CanvasLayer, ColorRect, ICanvasLayer, Input, Label, VBoxContainer};
 use godot::prelude::*;
 
 use crate::faden::Faden;
@@ -12,13 +13,19 @@ use crate::ui::{schrift, textbreite};
 const TITEL: &str = "Tethered";
 const GROSS: i32 = 40;
 const HELL: Color = Color::from_rgb(0.92, 0.94, 0.93);
-const MATT: Color = Color::from_rgb(0.46, 0.52, 0.56);
+/// Am Schluss ist es Morgen, und die Schrift steht dunkel davor.
+const MORGEN: Color = Color::from_rgb(0.9, 0.88, 0.78);
+const DUNKEL: Color = Color::from_rgb(0.12, 0.16, 0.21);
+const MATT: Color = Color::from_rgb(0.56, 0.58, 0.56);
 /// Dieser Buchstabe hängt an nichts.
 const LOSE: usize = 4;
 
 #[derive(GodotClass)]
 #[class(init, base = CanvasLayer)]
 pub struct Ende {
+    /// „mitte“ zeigt nur den Titel und geht dann weiter.
+    #[var]
+    pub einstieg: GString,
     /// 0 = Von vorn, 1 = Beenden
     wahl: usize,
     offen: bool,
@@ -33,6 +40,9 @@ pub struct Ende {
 #[godot_api]
 impl ICanvasLayer for Ende {
     fn ready(&mut self) {
+        if !self.mitte() {
+            self.base().get_node_as::<ColorRect>("Grund").set_color(MORGEN);
+        }
         klang::umgebung("wind_schleife", 5.0, -8.0);
         klang::spiele("schluss", -6.0, 1.0, 0.0);
         self.titel_bauen();
@@ -69,13 +79,23 @@ impl Ende {
     fn weiter(szenenname: GString, farbe: Color, raus: f32, rein: f32);
 
     async fn oeffnen(mut ich: Gd<Self>) -> Result<(), Weg> {
+        if ich.bind().mitte() {
+            warte(&ich, 7.5).await?;
+            ich.signals().weiter().emit("wieder", Color::BLACK, 2.2, 3.0);
+            return Ok(());
+        }
         warte(&ich, 4.0).await?;
         ich.bind_mut().offen = true;
         let auswahl = ich.bind().auswahl.clone();
         blende(&ich, &auswahl, "modulate:a", 1.0.to_variant(), 1.2).await
     }
 
+    fn mitte(&self) -> bool {
+        self.einstieg == "mitte"
+    }
+
     fn titel_bauen(&mut self) {
+        let farbe = if self.mitte() { HELL } else { DUNKEL };
         let schrift = schrift();
         let mut x = (240.0 - textbreite(&schrift, TITEL, GROSS) / 2.0).round();
         for (i, zeichen) in TITEL.chars().enumerate() {
@@ -84,11 +104,13 @@ impl Ende {
             b.set_text(&text);
             b.add_theme_font_override("font", &schrift);
             b.add_theme_font_size_override("font_size", GROSS);
-            b.add_theme_color_override("font_color", HELL);
+            b.add_theme_color_override("font_color", farbe);
             b.set_position(Vector2::new(x, 84.0));
             self.titel.add_child(&b);
-            if i == LOSE {
+            if i == LOSE && self.mitte() {
                 self.fallen(&b);
+            } else if i == LOSE {
+                b.set_position(Vector2::new(434.0, 214.0));
             } else {
                 let mut f = lade_szene("res://faden/faden.tscn").cast::<Faden>();
                 {
@@ -120,7 +142,7 @@ impl Ende {
     fn zeigen(&mut self) {
         for (i, k) in self.auswahl.get_children().iter_shared().enumerate() {
             if let Ok(mut zeile) = k.try_cast::<Label>() {
-                zeile.set_modulate(if i == self.wahl { HELL } else { MATT });
+                zeile.set_modulate(if i == self.wahl { DUNKEL } else { MATT });
             }
         }
     }

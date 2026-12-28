@@ -19,6 +19,9 @@ pub struct SpielstandKnoten {
     /// 1 = frisch verletzt, 0 = vollständig geheilt.
     #[var]
     pub verletzung: f32,
+    /// So oft hat er oben auf der Bank gesessen. Der Titel kommt nur beim ersten Mal.
+    #[var]
+    pub abende: i32,
     /// Zuletzt gesagte Sätze, damit sich niemand direkt wiederholt.
     pub letzte_saetze: HashMap<String, String>,
 
@@ -34,6 +37,7 @@ impl SpielstandKnoten {
     pub fn neu_beginnen(&mut self) {
         self.frei = false;
         self.verletzung = 0.0;
+        self.abende = 0;
         self.letzte_saetze.clear();
     }
 

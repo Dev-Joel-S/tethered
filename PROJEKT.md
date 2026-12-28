@@ -37,7 +37,9 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Er schiebt einen Wagen an eine Mauer und klettert über den Bus. Am Rand reißt der Nebel auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
 | 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
 | 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
-| 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann der Titel. | klar farbig |
+| 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
+| 10 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
+| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie war jemand hier. Kein Mensch, kein Faden. Der Held hinterlässt die ersten Spuren im Staub, schaltet das Licht ein und fährt mit einem Bauaufzug über den Rohbau. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf. | am kräftigsten |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 
@@ -97,6 +99,26 @@ echte Straße. Die 536 Fäden darin sind einfache Linien ohne Physik, sie werden
 nur noch gezeichnet. Wo sie anfangen, steht in `panorama.json`. Bildmitte, Zoom, Dauer und Stille stellst
 du in `gebiete/stadt.tscn` am Knoten `Ablauf` ein.
 
+## Hinter der Terrasse
+
+**Wieder derselbe Abend.** Der Zeitraffer läuft auf der Totalen, `gebiete/tageszeit.rs` kennt Himmel und
+Licht zu jeder Tageszeit. Danach darf der Held die ganze Straße noch einmal ablaufen. Setzt er sich wieder
+auf die Bank, läuft der Tag noch einmal durch. Der Titel kommt nur beim ersten Mal.
+
+**Der Staub.** Wo der Held geht, bleiben seine Abdrücke, solange er im Viertel ist (Knoten `Spuren`).
+Ein Stück weit liegen dort schon fremde.
+
+**Die Laternen.** Sie brennen erst, wenn er den Schaltkasten bedient. Das Licht läuft dann von Laterne zu
+Laterne. Er muss es nicht tun. Der Verrückte schlägt nach ihnen, eine geht dabei meistens kaputt.
+
+**Der Aufzug.** Im Korb des Gegengewichts liegt ein Stein, für einen Menschen braucht es drei. Links davon
+liegen noch drei weitere. Er trägt immer nur einen, auch beim Klettern. Löst er auf der Bühne den Haken und
+der Korb ist zu leicht, ruckt sie nur kurz. Festsetzen kann er sich nicht: Aus dem Schacht kommt er mit
+einem Sprung an die Kante, und eine leere Bühne holt er von unten zurück.
+
+**Der Morgen.** Die Zeit hängt am Weg, stehen bleiben hält sie an, umkehren dreht sie nicht zurück. Die
+Werte stehen in `gebiete/neubau.tscn` am Knoten `Ablauf`.
+
 ## Dialoge
 
 - Sprechblasen, während man läuft
@@ -150,7 +172,7 @@ spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Spielstand, 
 faden/       faden.tscn, der wiederverwendbare Faden
 figuren/     held, katze, vogel, hund, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt
+gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt, neubau
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
@@ -173,7 +195,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser oder Stadt)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser, Stadt oder Neubau)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das ist auf
@@ -256,7 +278,8 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 2 | Klippe | 7 | Verlassene Häuser |
 | 3 | Sturz | 8 | Stadt |
 | 4 | Aufprall | 9 | Treppe, das Gespräch ist schon vorbei |
-| 5 | Leere | 0 | Titel am Ende |
+| 5 | Leere | 0 | der erste Titel |
+| ß | Zeitraffer, wieder Abend | ´ | Neubauviertel |
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.
@@ -264,7 +287,7 @@ Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_fa
 **Automatische Prüfungen**
 
 ```bash
-# Eingaben, Faden, Dialoge, Ball, Treppe, Neustart
+# Eingaben, Faden, Dialoge, Ball, Treppe, Aufzug, Neustart
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 # Nur einzelne Teile davon
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dialoge,ohne_fuehrung
@@ -273,6 +296,10 @@ godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dial
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende --geraet=stick
 # Eine halbe Stunde planlos durch die Stadt bummeln
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=stadt --bis=ende --bummeln=ja --max=1800
+# Vier Minuten planlos durchs Neubauviertel, danach muss der Bot trotzdem ans Ende kommen
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=neubau --bis=ende --bummelzeit=240
+# Einzelne Stellen eines Gebiets fotografieren, braucht einen Bildschirm
+godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau "--bei=80,200;600,200" --bilder=/pfad
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
 # Nur der Faden ist rot
 godot --headless --path . -s werkzeuge/pruefe_farben.gd

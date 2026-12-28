@@ -78,6 +78,15 @@ impl Koerper {
         self.starte(bewegung);
     }
 
+    /// Spielt eine Bewegung einmal rückwärts.
+    pub fn rueckwaerts(&mut self, bewegung: &str) {
+        self.jetzt = bewegung.to_string();
+        let mut ich = self.base_mut();
+        ich.set_speed_scale(1.0);
+        ich.stop();
+        ich.play_backwards_ex().name(bewegung).done();
+    }
+
     pub fn bewegung(&self) -> &str {
         &self.jetzt
     }

@@ -27,6 +27,9 @@ neutral.
 | Warum die Fäden an bestimmten Stellen straff werden | Das Kind und der alte Mann kommen nicht weiter. Beide nehmen es hin. |
 | Warum das Kind seinen Ball nicht wiedererkennt | Es schaut ihn an und spielt ohne ihn weiter. |
 | Wer die Bank dort oben hingestellt hat | Sie steht da, und nie hat jemand darauf gesessen. |
+| Warum nach Nacht und Tag wieder derselbe Abend ist | Auf der Bank sieht der Held es einmal, niemand spricht darüber. |
+| Wer das Viertel hinter der Terrasse gebaut hat und für wen | Alles ist fertig und unbenutzt, auf den Schildern steht nichts. |
+| Von wem die Fußspuren dort sind | Sie laufen kreuz und quer und hören mitten auf der Straße auf. |
 
 ## Zurückgestellt
 

@@ -11,7 +11,7 @@ func _ready() -> void:
 	var teile := {
 		"eingaben": _eingaben, "faden": _faden, "dialoge": _dialoge, "gespraeche": _gespraeche, "stoerungen": _stoerungen,
 		"viertel": _viertel, "ausweichen": _ausweichen, "ohne_fuehrung": _ohne_fuehrung, "stadtrand": _stadtrand,
-		"neustart": _neustart,
+		"neubau": _neubau, "neustart": _neustart,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -507,11 +507,140 @@ func _stadtrand() -> void:
 	await _bilder(600)
 	pruefe(held.koerper.animation == &"sitzen" and stadt.kamera.zoom.x < 0.95, "die Kamera fährt nicht zurück")
 	await _bilder(900)
-	pruefe(is_equal_approx(stadt.kamera.zoom.x, 0.32) and enden == (["ende"] as Array[String]), "die Totale endet nicht: Zoom %.2f, %s" % [stadt.kamera.zoom.x, enden])
+	pruefe(is_equal_approx(stadt.kamera.zoom.x, 0.32) and enden == (["titel"] as Array[String]), "die Totale endet nicht: Zoom %.2f, %s" % [stadt.kamera.zoom.x, enden])
 	stadt.queue_free()
 	await _bilder(3)
 	pruefe(get_viewport().snap_2d_transforms_to_pixel, "nach der Totalen fehlt das Pixelraster")
 	Spielstand.neu_beginnen()
+
+
+## Der Aufzug, die Laternen und die Tageszeit im neuen Viertel.
+func _neubau() -> void:
+	Spielstand.frei = true
+	var gebiet: Gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+	add_child(gebiet)
+	await _bilder(90)
+	var held := gebiet.held
+	var aufzug: Aufzug = gebiet.get_node("Welt/Aufzug")
+	var ablauf: Neubau = gebiet.get_node("Ablauf")
+	var mitte := aufzug.global_position.x
+	pruefe(gebiet.find_children("*", "Npc", true, false).is_empty(), "im neuen Viertel ist jemand")
+	pruefe(gebiet.find_children("*", "Faden", true, false).size() <= 1, "im neuen Viertel hängt ein fremder Faden")
+	# Mit einem Stein ruckt der Aufzug nur und kommt zurück.
+	held.global_position = Vector2(mitte, 199.0)
+	await _bilder(20)
+	pruefe(aufzug.auf_der_buehne() and aufzug.steine_im_korb() == 1, "der Held steht nicht auf der Bühne")
+	await _druck("hochziehen")
+	var hoch := 0.0
+	for i in 180:
+		await get_tree().physics_frame
+		hoch = maxf(hoch, aufzug.stand)
+	pruefe(hoch > 2.0 and hoch < 20.0 and aufzug.stand == 0.0, "mit einem Stein steigt der Aufzug bis %.0f und bleibt bei %.0f" % [hoch, aufzug.stand])
+	# Von dort kommt er ohne Hilfe wieder auf das Podest.
+	await _hinauf(held, mitte - 65.0)
+	pruefe(held.global_position.x < mitte - 50.0 and held.global_position.y < 170.0, "er kommt nicht aus dem Schacht, x=%.0f y=%.0f" % [held.global_position.x, held.global_position.y])
+	var stein := aufzug.naechster_stein().x
+	await _gehe(held, stein)
+	await _hin(held, stein)
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe(aufzug.traegt_stein(), "er hebt den Stein auf dem Podest nicht auf")
+	# Wirft er ihn in den Schacht, ist er nicht verloren.
+	await _gehe(held, mitte)
+	await _hin(held, mitte)
+	await _druck("hochziehen")
+	await _bilder(40)
+	pruefe(not aufzug.traegt_stein() and absf(aufzug.naechster_stein().x - held.global_position.x) < 12.0, "der abgelegte Stein ist weg")
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe(aufzug.traegt_stein(), "er hebt den Stein im Schacht nicht wieder auf")
+	await _hinauf(held, mitte - 58.0)
+	await _hin(held, mitte - 52.0)
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe(aufzug.steine_im_korb() == 2, "der Stein landet nicht im Korb")
+	await _gehe(held, aufzug.naechster_stein().x)
+	await _hin(held, aufzug.naechster_stein().x)
+	await _druck("hochziehen")
+	await _gehe(held, mitte - 52.0)
+	await _hin(held, mitte - 52.0)
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe(aufzug.steine_im_korb() == 3, "es sind %d Steine im Korb" % aufzug.steine_im_korb())
+	await _gehe(held, mitte)
+	await _hin(held, mitte)
+	await _druck("hochziehen")
+	for i in 600:
+		await get_tree().physics_frame
+		if aufzug.stand >= aufzug.hoehe:
+			break
+	await _bilder(10)
+	pruefe(aufzug.stand == aufzug.hoehe and aufzug.auf_der_buehne() and held.global_position.y < 80.0, "der Aufzug bringt ihn nicht hinauf")
+	# Und wieder hinunter.
+	await _druck("hochziehen")
+	for i in 600:
+		await get_tree().physics_frame
+		if aufzug.stand <= 0.0:
+			break
+	await _bilder(10)
+	pruefe(aufzug.stand == 0.0 and held.global_position.y > 195.0, "der Aufzug bringt ihn nicht wieder hinunter")
+	# Springt er unterwegs ab, holt er die Bühne von unten zurück.
+	await _druck("hochziehen")
+	await _bilder(30)
+	held.global_position = Vector2(mitte - 30.0, 199.0)
+	await _bilder(420)
+	pruefe(aufzug.stand == aufzug.hoehe and held.global_position.y > 195.0, "der Aufzug fährt nicht allein weiter")
+	await _gehe(held, mitte)
+	await _druck("hochziehen")
+	for i in 420:
+		await get_tree().physics_frame
+	pruefe(aufzug.stand == 0.0 and aufzug.auf_der_buehne(), "der Aufzug lässt sich von unten nicht holen: Stand %.0f, Held %s" % [aufzug.stand, held.global_position])
+	# Es wird nur später, auch wenn er umkehrt.
+	var zeit := ablauf.tageszeit()
+	held.global_position = Vector2(300.0, 199.0)
+	await _bilder(10)
+	pruefe(ablauf.tageszeit() >= zeit, "die Zeit läuft rückwärts")
+	var lampen := get_tree().get_nodes_in_group("lampe")
+	pruefe(lampen.size() >= 5 and lampen.all(func(l: Strassenlampe) -> bool: return l.hell() == 0.0), "Laternen brennen schon vor dem Schaltkasten")
+	var kasten: Kleinigkeit = gebiet.get_node("Welt/Schaltkasten")
+	held.global_position = Vector2(kasten.global_position.x, 199.0)
+	await _bilder(20)
+	await _druck("hochziehen")
+	await _bilder(600)
+	var heil := lampen.filter(func(l: Strassenlampe) -> bool: return l.hell() > 0.0).size()
+	pruefe(heil >= lampen.size() - 1, "nur %d von %d Laternen gehen an" % [heil, lampen.size()])
+	gebiet.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+## Springt an eine Kante und zieht sich hoch, bis diese Stelle erreicht ist.
+func _hinauf(held: Held, x: float) -> void:
+	var richtung := "rechts" if x > held.global_position.x else "links"
+	Input.action_press(richtung)
+	for i in 900:
+		await get_tree().physics_frame
+		if i % 40 == 0 or held.zustand == Held.HAENGT and i % 10 == 0:
+			Input.action_press("springen")
+		elif i % 10 == 5:
+			Input.action_release("springen")
+		if (held.global_position.x >= x) == (richtung == "rechts") and held.zustand == Held.FREI:
+			break
+	Input.action_release("springen")
+	Input.action_release(richtung)
+	await _bilder(40)
+
+
+## Stellt sich in kleinen Schritten genau an eine Stelle.
+func _hin(held: Held, x: float) -> void:
+	for i in 40:
+		if absf(held.global_position.x - x) < 5.0:
+			break
+		var richtung := "rechts" if x > held.global_position.x else "links"
+		Input.action_press(richtung)
+		await _bilder(3)
+		Input.action_release(richtung)
+		await _bilder(8)
 
 
 ## Läuft bis zu dieser Stelle, wenn nichts im Weg ist.

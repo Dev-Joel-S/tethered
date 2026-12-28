@@ -4,6 +4,7 @@ extends Node
 ## godot --path . res://tests/durchlauf.tscn --fixed-fps 60 -- --start=wald --bis=ende --bilder=/pfad --abstand=2
 ## Mit --geraet=wasd, pfeile, kreuz oder stick drückt der Bot echte Tasten und Knöpfe.
 ## Mit --bummeln=ja läuft er in der Stadt planlos herum, --max begrenzt dann die Sekunden.
+## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
 var _start := ""
 var _bis := ""
@@ -13,10 +14,14 @@ var _hoechstens := 1200.0
 var _antwort := "zufall"
 var _geraet := ""
 var _bummelt := false
+## Ob er in diesem Gebiet gebummelt hat. Dann darf er etwas übersehen.
+var _hier_gebummelt := false
+var _bummelzeit := INF
 var _raum := ""
 var _lag := false
 var _er_da := false
 var _auftritte := 0
+var _auftritte_neubau := 0
 var _stoerungen: Array[String] = []
 ## Was es in der Stadt zu entdecken gibt und der Bot noch nicht gefunden hat.
 var _uebrig: Array[String] = []
@@ -46,14 +51,17 @@ func _ready() -> void:
 			"antwort": _antwort = teile[1]
 			"geraet": _geraet = teile[1]
 			"bummeln": _bummelt = teile[1] == "ja"
+			"bummelzeit":
+				_bummelzeit = float(teile[1])
+				_bummelt = true
 			"raum": _raum = teile[1]
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe"]:
+	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "terrasse"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1}.get(_start, 1.0)
+		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
@@ -74,18 +82,25 @@ func _process(delta: float) -> void:
 			print("FEHLER: Der Verrückte war nicht genau einmal da")
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and _stoerungen != (["fenster", "stillstand", "takt"] as Array[String]):
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "titel" and _stoerungen != (["fenster", "stillstand", "takt"] as Array[String]):
 			print("FEHLER: Störungen unvollständig: ", _stoerungen)
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and not _uebrig.is_empty() and not _bummelt:
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "titel" and not _uebrig.is_empty() and not _bummelt:
 			print("FEHLER: nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
+		if _letzte_szene == "neubau" and _haupt.aktueller_name == "ende" and not _hier_gebummelt and (_auftritte_neubau != 1 or not _uebrig.is_empty()):
+			print("FEHLER: Neubau, Auftritte: %d, nicht entdeckt: %s" % [_auftritte_neubau, _uebrig])
+			_ende(1)
+			return
+		_auftritte_neubau = 0
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
+		if _letzte_szene in ["stadt", "treppe", "neubau"]:
 			_uebrig.clear()
+			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):
 				var k := n as Kleinigkeit
 				if k != null:
@@ -103,6 +118,7 @@ func _process(delta: float) -> void:
 	if (get_tree().get_first_node_in_group("verrueckter") != null) != _er_da:
 		_er_da = not _er_da
 		_auftritte += 1 if _er_da else 0
+		_auftritte_neubau += 1 if _er_da else 0
 		print("[%6.1f s] Der Verrückte %s, Held bei x=%.0f" % [_zeit, "ist da" if _er_da else "ist weg", held.global_position.x if held != null else 0.0])
 	if _bis.is_valid_float() and held != null and held.global_position.x >= float(_bis):
 		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, held.global_position.x])
@@ -115,7 +131,11 @@ func _process(delta: float) -> void:
 	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
 		_letztes_bild = _zeit
 		_foto(held)
-	if _bummelt and _letzte_szene == "stadt" and held != null:
+	if _bummelt and _zeit > _bummelzeit:
+		_bummelt = false
+		_bot.bummelt = false
+		print("[%6.1f s] Schluss mit Bummeln in %s" % [_zeit, _letzte_szene])
+	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau"] and held != null:
 		_von = minf(_von, held.global_position.x)
 		_weit = maxf(_weit, held.global_position.x)
 		if held.global_position.y > 215.0:
@@ -128,6 +148,10 @@ func _process(delta: float) -> void:
 			return
 	if _zeit > _hoechstens:
 		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
+		var aufzug := get_tree().root.find_child("Aufzug", true, false) as Aufzug
+		if aufzug != null:
+			print("Zustand %d, steuerbar %s, gedrückt %s" % [held.zustand, held.steuerbar, _bot._gedrueckt])
+			print("Aufzug: Stand %.0f, %d Steine im Korb, trägt einen: %s, nächster bei %s" % [aufzug.stand, aufzug.steine_im_korb(), aufzug.traegt_stein(), aufzug.naechster_stein()])
 		_ende(1)
 
 

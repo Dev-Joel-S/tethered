@@ -5,9 +5,13 @@ use godot::prelude::*;
 
 use crate::daten::Palette;
 use crate::figuren::held::{Held, Zustand};
+use crate::gebiete::tageszeit::stimmung_um;
 use crate::hilfe::{Weg, lerp, warte};
 use crate::kamera::Kamera;
 use crate::spiel::{dialog, klang};
+
+/// So viele Laternen kennt der Shader der Nachbearbeitung.
+const LAMPEN: usize = 10;
 
 #[derive(GodotClass)]
 #[class(init, base = Node2D)]
@@ -34,6 +38,9 @@ pub struct Gebiet {
     /// Dorthin geht es am rechten Rand weiter. Leer lassen, wenn das Gebiet anders endet.
     #[export]
     pub danach: GString,
+    /// Und dorthin am linken Rand. Leer heißt, dort ist Schluss.
+    #[export]
+    pub davor: GString,
     /// Läuft der Held von links ins Bild?
     #[export]
     pub hereinlaufen: bool,
@@ -50,6 +57,7 @@ pub struct Gebiet {
     #[var]
     #[init(node = "Kamera")]
     pub kamera: OnReady<Gd<Kamera>>,
+    himmel: Option<Gd<ShaderMaterial>>,
     nach: Option<Gd<ShaderMaterial>>,
     /// Wie weit er schon links und rechts war (x).
     gesehen: Option<(f32, f32)>,
@@ -97,17 +105,15 @@ impl INode2D for Gebiet {
         let gefuehrt = self.held.bind().zustand == Zustand::Gefuehrt;
         let rechter_rand = self.breite - 10.0;
         let linker_rand = self.links + 10.0;
-        if ort.x < linker_rand && !gefuehrt {
+        if !self.davor.is_empty() && !self.verlassen && !gefuehrt && ort.x < self.links + 14.0 {
+            self.gehen(self.davor.clone(), -1.0);
+        } else if ort.x < linker_rand && !gefuehrt && !self.verlassen {
             self.held.set_global_position(Vector2::new(linker_rand, ort.y));
         } else if self.danach.is_empty() && ort.x > rechter_rand {
             self.held.set_global_position(Vector2::new(rechter_rand, ort.y));
         }
         if !self.danach.is_empty() && !self.verlassen && ort.x > self.breite - 14.0 {
-            self.verlassen = true;
-            self.fuehre_nach_rechts(true);
-            let nebel = self.palette.as_ref().map_or(Color::BLACK, |p| p.bind().nebel);
-            let danach = self.danach.clone();
-            self.signals().weiter().emit(&danach, nebel.darkened(0.35), 1.1, 1.4);
+            self.gehen(self.danach.clone(), 1.0);
         }
     }
 }
@@ -133,17 +139,70 @@ impl Gebiet {
         (weit / weite).clamp(0.0, 1.0)
     }
 
+    /// Er läuft aus dem Bild, dann kommt die nächste Szene.
+    fn gehen(&mut self, wohin: GString, richtung: f32) {
+        self.verlassen = true;
+        self.fuehre(richtung);
+        let nebel = self.palette.as_ref().map_or(Color::BLACK, |p| p.bind().nebel);
+        self.signals().weiter().emit(&wohin, nebel.darkened(0.35), 1.1, 1.4);
+    }
+
+    /// Himmel und Licht zu einer Tageszeit, siehe tageszeit.rs. `sonne`: Mitte und Halbmesser im Bild.
+    pub fn tageszeit(&mut self, zeit: f32, sonne: Vector3) {
+        let s = stimmung_um(zeit);
+        if let Some(himmel) = &mut self.himmel {
+            himmel.set_shader_parameter("oben", &s.oben.to_variant());
+            himmel.set_shader_parameter("unten", &s.unten.to_variant());
+            himmel.set_shader_parameter("licht", &s.licht.to_variant());
+            himmel.set_shader_parameter("sterne", &s.sterne.to_variant());
+            himmel.set_shader_parameter("sonne", &sonne.to_variant());
+        }
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("ton", &Vector3::new(s.ton.r, s.ton.g, s.ton.b).to_variant());
+        }
+    }
+
+    /// Verschiebt den hellen Fleck am Himmel.
+    pub fn lichtfleck(&mut self, ort: Vector2) {
+        if let Some(himmel) = &mut self.himmel {
+            himmel.set_shader_parameter("licht_ort", &ort.to_variant());
+        }
+    }
+
+    /// Himmel und Licht wieder wie in der Palette.
+    pub fn tageszeit_aus(&mut self) {
+        self.einfaerben();
+        if let Some(himmel) = &mut self.himmel {
+            himmel.set_shader_parameter("sterne", &0.0.to_variant());
+            himmel.set_shader_parameter("sonne", &Vector3::ZERO.to_variant());
+        }
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("ton", &Vector3::ONE.to_variant());
+        }
+    }
+
+    /// Laternen, die nachts hell bleiben: Ort im Bild, Halbmesser, Stärke. Höchstens zehn. Fenster leuchten
+    /// dann nicht mehr von selbst.
+    pub fn lampen(&mut self, lampen: &[Vector4]) {
+        let mut alle = lampen.to_vec();
+        alle.resize(LAMPEN, Vector4::ZERO);
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("lampen", &PackedVector4Array::from(alle).to_variant());
+            nach.set_shader_parameter("fenster_hell", &0.0.to_variant());
+            nach.set_shader_parameter("lampen_zahl", &(lampen.len().min(LAMPEN) as i32).to_variant());
+        }
+    }
+
     fn einfaerben(&mut self) {
         let palette = self.palette.clone().expect("Das Gebiet hat keine Palette.");
-        let himmel = self.base().get_node_as::<ColorRect>("Himmel/Flaeche").get_material();
-        self.nach = self
-            .base()
-            .get_node_as::<ColorRect>("Nachbearbeitung/Flaeche")
-            .get_material()
-            .and_then(|m| m.try_cast().ok());
+        let material = |pfad: &str| {
+            let flaeche = self.base().get_node_as::<ColorRect>(pfad);
+            flaeche.get_material().and_then(|m| m.try_cast::<ShaderMaterial>().ok())
+        };
+        (self.himmel, self.nach) = (material("Himmel/Flaeche"), material("Nachbearbeitung/Flaeche"));
         {
             let p = palette.bind();
-            if let Some(mut himmel) = himmel.and_then(|m| m.try_cast::<ShaderMaterial>().ok()) {
+            if let Some(himmel) = &mut self.himmel {
                 himmel.set_shader_parameter("oben", &p.himmel_oben.to_variant());
                 himmel.set_shader_parameter("unten", &p.himmel_unten.to_variant());
                 himmel.set_shader_parameter("licht", &p.licht.to_variant());
@@ -168,18 +227,19 @@ impl Gebiet {
         }
     }
 
-    fn fuehre_nach_rechts(&mut self, an: bool) {
+    /// Lässt ihn von allein laufen, bei 0 hat ihn wieder der Spieler.
+    fn fuehre(&mut self, richtung: f32) {
         let mut held = self.held.bind_mut();
-        held.steuerbar = !an;
-        held.automatik = if an { 1.0 } else { 0.0 };
+        held.steuerbar = richtung == 0.0;
+        held.automatik = richtung;
     }
 
     async fn herein(mut ich: Gd<Self>) -> Result<(), Weg> {
-        ich.bind_mut().fuehre_nach_rechts(true);
+        ich.bind_mut().fuehre(1.0);
         warte(&ich, 1.1).await?;
         let mut gebiet = ich.bind_mut();
         if !gebiet.verlassen {
-            gebiet.fuehre_nach_rechts(false);
+            gebiet.fuehre(0.0);
         }
         Ok(())
     }
