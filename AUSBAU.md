@@ -1,6 +1,6 @@
 # Ausbau
 
-Der Plan für das größere Spiel. **Gebaut ist davon das Verfallsviertel**, mit Hunden, Losen, Schlafplatz und Speichern.
+Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Losen, Schlafplatz und Speichern.
 Alles Weitere wartet, bis du es gespielt hast.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
@@ -46,11 +46,9 @@ Drei Häuser stehen offen. Im ersten kann man schlafen, dort liegt auch ein Stoc
 großen führen drei Wege: oben über Balkon und Bretter, durch den mittleren Stock, oder unten zwischen Scherben und
 Wasser. Wer still ist, wird nicht gehört. Bevor das Tier springt, klickt es und duckt sich.
 
-### Offenes Land: die ersten Losen
+### Offenes Land
 
-**Hier trifft er die ersten Losen** unter freiem Himmel. Im Verfallsviertel ist das nächste Dach nie weit, hier gibt es
-nur Felsen und einen umgestürzten Baum. Man sieht sie schon von Weitem über den Hügeln herunterkommen. Die Pferde
-grasen einfach weiter.
+Bleibt, wie es ist. **Dort gibt es keine Losen.**
 
 ## Nach dem See
 
@@ -91,7 +89,7 @@ Dach ist man sicher. Wer erwischt wird, läuft ohne Steuerung Richtung Stadt und
 So läuft es ab:
 
 1. Von weit her schlägt einmal die Glocke. Der Wind hört auf, die Krähen sind still.
-2. Etwa zwanzig Sekunden bleiben, um ein Dach zu finden.
+2. Etwa dreißig Sekunden bleiben, um ein Dach zu finden.
 3. Die Losen kommen aus den Wolken. Rot, gerade und dünn wie bei den Leuten in der Stadt, nur dass unten ein loses Ende
    pendelt. Sie sinken langsam, treiben ein Stück und schleifen kurz über den Boden.
 4. Nach knapp einer Minute heben sie sich wieder.
@@ -167,4 +165,4 @@ Gut spielt es sich, wenn
 - jedes Erwischtwerden vorher zu sehen oder zu hören war,
 - und du nach dem Spielen Lust hast weiterzugehen.
 
-Als Nächstes kommen die Losen im offenen Land, dann Gebiet für Gebiet, was hinter dem See liegt.
+Als Nächstes kommt Gebiet für Gebiet, was hinter dem See liegt.
