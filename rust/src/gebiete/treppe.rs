@@ -11,7 +11,7 @@ use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::spiel::klang;
 
 /// Kollisionsebene 4, siehe Projekteinstellungen.
-const EBENE: i32 = 4;
+pub const EBENE: i32 = 4;
 /// So weit steht der Kasten einer Figur über ihrer Mitte vor.
 const HALBE_BREITE: f32 = 4.0;
 /// So nah am Fuß zählt der Druck nach oben.

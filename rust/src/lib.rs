@@ -10,13 +10,23 @@ mod kamera;
 mod spiel;
 mod ui;
 
-use godot::init::InitStage;
+use godot::init::{InitLevel, InitStage};
 use godot::prelude::*;
 
 struct Tethered;
 
 #[gdextension(entry_symbol = tethered_start)]
 unsafe impl ExtensionLibrary for Tethered {
+    fn min_level() -> InitLevel {
+        InitLevel::Core
+    }
+
+    fn on_stage_init(stage: InitStage) {
+        if stage == InitStage::Core {
+            spiel::eingabe::linker_joycon();
+        }
+    }
+
     fn on_stage_deinit(stage: InitStage) {
         if stage == InitStage::Scene {
             figuren::blatt::Blatt::vergessen();

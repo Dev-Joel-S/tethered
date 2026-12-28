@@ -7,7 +7,7 @@ use godot::global::Key;
 use godot::prelude::*;
 
 use crate::hilfe::{self, Weg, blende, lade_szene, mit_alpha};
-use crate::spiel::{klang, spielstand};
+use crate::spiel::{eingabe, klang, spielstand};
 use crate::ui::pause::Pause;
 
 struct Eintrag {
@@ -22,12 +22,14 @@ const fn eintrag(name: &'static str, pfad: &'static str, einstieg: &'static str)
 }
 
 /// Reihenfolge des Abschnitts. In Testversionen springen die Zifferntasten hierher.
-const SZENEN: [Eintrag; 16] = [
+const SZENEN: [Eintrag; 18] = [
+    eintrag("aufbruch", "res://gebiete/aufbruch.tscn", ""),
     eintrag("wald", "res://gebiete/wald.tscn", ""),
     eintrag("klippe", "res://gebiete/wald.tscn", "klippe"),
     eintrag("sturz", "res://cutscenes/sturz.tscn", ""),
     eintrag("aufprall", "res://gebiete/leere.tscn", ""),
     eintrag("leere", "res://gebiete/leere.tscn", "leere"),
+    eintrag("forst", "res://gebiete/forst.tscn", ""),
     eintrag("verfall", "res://gebiete/verfall.tscn", ""),
     eintrag("haeuser", "res://gebiete/haeuser.tscn", ""),
     eintrag("stadt", "res://gebiete/stadt.tscn", ""),
@@ -42,14 +44,14 @@ const SZENEN: [Eintrag; 16] = [
 ];
 
 /// Ab hier ist die Hauptperson frei und verletzt.
-const NACH_DEM_STURZ: usize = 3;
+const NACH_DEM_STURZ: usize = 4;
 
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Haupt {
     /// Szene, mit der es losgeht.
     #[export]
-    #[init(val = "wald".into())]
+    #[init(val = "aufbruch".into())]
     pub start: GString,
 
     #[var]
@@ -78,6 +80,12 @@ impl INode for Haupt {
         let fenster = baum.get_root();
         fenster.signals().close_requested().connect_other(&*self, |ich: &mut Self| ich.beenden());
         self.pause.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
+        // Ist der Controller der Katze weg, wartet das Spiel.
+        eingabe::eingabe().signals().verloren().connect_other(&*self, |ich: &mut Self| {
+            if !ich.wechselt && !ich.pause.is_visible() {
+                ich.pause.bind_mut().oeffnen();
+            }
+        });
         fenster_anpassen();
         // Gespielt wird mit Tasten oder Gamepad, der Zeiger stünde nur im Bild.
         Input::singleton().set_mouse_mode(MouseMode::HIDDEN);

@@ -38,8 +38,8 @@ profil = PackedVector2Array(-300, -6, -120, -3, -40, 0, 0, 0)
 tiefe = 640
 kante = 1
 saat = 9
-farbe = Color(0.05882, 0.07843, 0.102, 1)
-licht = Color(0.2902, 0.3373, 0.3804, 1)
+farbe = Color(0.08, 0.11, 0.115, 1)
+licht = Color(0.32, 0.4, 0.39, 1)
 
 [node name="Felswand" type="Polygon2D" parent="."]
 z_index = 1
@@ -90,6 +90,34 @@ position = Vector2(-70, 30)
 scale = Vector2(2.6, 1.2)
 texture = ExtResource("6")
 flip_h = false
+
+[node name="Bank6" type="Sprite2D" parent="Nebelbank"]
+material = SubResource("schwade")
+position = Vector2(-14, 112)
+scale = Vector2(4.6, 3.2)
+texture = ExtResource("6")
+flip_h = false
+
+[node name="Bank7" type="Sprite2D" parent="Nebelbank"]
+material = SubResource("schwade")
+position = Vector2(70, 120)
+scale = Vector2(4.4, 3.4)
+texture = ExtResource("6")
+flip_h = true
+
+[node name="Bank8" type="Sprite2D" parent="Nebelbank"]
+material = SubResource("schwade")
+position = Vector2(-60, 150)
+scale = Vector2(3.6, 2.4)
+texture = ExtResource("6")
+flip_h = false
+
+[node name="Bank9" type="Sprite2D" parent="Nebelbank"]
+material = SubResource("schwade")
+position = Vector2(30, -24)
+scale = Vector2(4.4, 2.2)
+texture = ExtResource("6")
+flip_h = true
 
 [node name="Ast" type="Node2D" parent="."]
 position = Vector2(-44, -27)

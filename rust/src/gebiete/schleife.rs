@@ -132,7 +132,7 @@ impl Schleife {
             let da = self.vogel_da(i);
             let vogel = &mut self.kaefige[i as usize].1;
             vogel.set_visible(da);
-            vogel.set_process(da);
+            vogel.set_physics_process(da);
         }
     }
 

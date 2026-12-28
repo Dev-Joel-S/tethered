@@ -4,6 +4,7 @@ use godot::classes::Font;
 use godot::prelude::*;
 
 use crate::hilfe::{hin_zu, lebt};
+use crate::spiel::bild::raste;
 use crate::ui::{SCHRIFTGROESSE, schrift, textbreite};
 
 const ZEILE: f32 = 14.0;
@@ -45,7 +46,7 @@ impl INode2D for Antworten {
         let punkt = fenster.get_canvas_transform() * figur.get_global_position();
         let x = (punkt.x - self.breite / 2.0).min(474.0 - self.breite).max(6.0);
         let y = (punkt.y + 9.0).min(266.0 - self.hoehe());
-        self.base_mut().set_position(Vector2::new(x, y).round());
+        self.base_mut().set_position(raste(Vector2::new(x, y)));
     }
 
     fn draw(&mut self) {

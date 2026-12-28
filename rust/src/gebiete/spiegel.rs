@@ -118,7 +118,7 @@ impl INode2D for Spiegel {
         let kopf = fuss + bild.kopf * MASS;
         if glas.contains_point(kopf) {
             let oben = Vector2::new(kopf.x, glas.position.y);
-            auf.draw_line_ex(kopf, oben, mit_alpha(faden::FARBE, FADEN)).width(-1.0).done();
+            auf.draw_line_ex(kopf, oben, mit_alpha(faden::FARBE, FADEN)).width(faden::HAUCHDUENN).done();
         }
         bild.zeichne(&mut auf, fuss, MASS, glas, TON);
     }

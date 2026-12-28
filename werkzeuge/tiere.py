@@ -66,7 +66,7 @@ def blatt(name, b, h, bewegungen):
 
 
 # ------------------------------------------------------------------ Katze
-F, D, HELL, AUGE, SCHELLE = "#12161d", "#0b0e13", "#c9cfd2", "#dfe6cf", "#d6c06a"
+F, D, HELL, AUGE, SCHELLE, MAUL = "#12161d", "#0b0e13", "#c9cfd2", "#dfe6cf", "#d6c06a", "#a98a86"
 
 
 def katzenkopf(l, x, y, blick=1):
@@ -190,13 +190,90 @@ def katze():
         l.punkte = [q for q in l.punkte if q[2] != AUGE]
         return l, k
 
+    def miauen(i, n):
+        """Hebt den Kopf und macht das Maul auf."""
+        auf = [0, .6, 1, 1, .5][i]
+        l = Leinwand(w, 28)
+        l.linie([(-3.5, 1), (-7, 1.2), (-9.4, 3.4), (-9 + auf, 6.6)], .9, F)
+        l.pixel(-9 + auf, 7.2, HELL)
+        l.oval(-1.5, 3.6, 3.8, 3.7, F)
+        l.oval(.6, 6.5, 2.5, 4, F)
+        l.linie([(2, 5), (2.2, .8)], .95, F)
+        l.linie([(.6, 5), (.8, .8)], .95, D)
+        l.pixel(2.2, .5, HELL)
+        katzenkopf(l, 1.8 + .5 * auf, 11.6 + auf)
+        if auf > .5:
+            l.punkte = [q for q in l.punkte if q[2] != AUGE]
+            l.pixel(4.6, 10.8 + auf, MAUL)
+            l.pixel(4.6, 9.8 + auf, MAUL)
+        return l, (1.5, 14.5)
+
+    def fallen(i, n):
+        """Alle vier Beine nach unten, der Schwanz weht hinterher."""
+        l = Leinwand(w, 28)
+        a = math.sin(2 * math.pi * i / n)
+        y = 7.5
+        for x, dx, c in ((-4, -1.4, D), (4.4, 1.6, D), (-5.4, -2.2, F), (5.6, 2.4, F)):
+            l.linie([(x, y), (x + dx * .5, y - 3), (x + dx, y - 5.6 + .4 * a)], .85, c)
+        l.pixel(8, 1.6 + .4 * a, HELL)
+        l.oval(0, y + .8, 7, 2.5, F)
+        l.linie([(-6, y + 1.4), (-8.6, y + 5), (-9 + .8 * a, y + 9.5)], .85, F)
+        l.pixel(-9 + .8 * a, y + 10, HELL)
+        katzenkopf(l, 8.2, y + 3)
+        return l, (8.2, y + 6.4)
+
+    def kauern(i, n):
+        """Flach am Boden, nur die Schwanzspitze zuckt."""
+        l = Leinwand(w, 28)
+        zuck = [0, 0, .9, 1.6, .4, 0][i]
+        y = 2.7
+        l.linie([(-5.5, y), (-9, 1), (-11.6, 1 + zuck)], .8, F)
+        l.pixel(-12.2, 1.3 + zuck, HELL)
+        l.oval(-1, y + .5, 6.8, 2.7, F)
+        l.linie([(4, 2), (7.6, .8)], .85, D)
+        l.linie([(3, 2), (6.4, .8)], .85, F)
+        l.pixel(6.8, .5, HELL)
+        katzenkopf(l, 6.4, y + 2.5)
+        return l, (6.4, y + 6)
+
+    def stupsen(i, n):
+        """Ein Hieb mit der Vorderpfote."""
+        l = Leinwand(w, 28)
+        weit = [0, .5, 1, .8, .3][i]
+        hoch = [0, 5, 3.4, 1, .4][i]
+        y = 5.4
+        for x, c in ((-4.5, D), (4, D), (-5.5, F)):
+            l.linie([(x, y), (x, .8)], .85, c)
+        l.oval(0, y + .9, 7, 2.6, F)
+        l.oval(4, y + 1.2, 3, 2.6, F)
+        l.linie([(5, y), (7 + 3 * weit, y * .5 + hoch), (7.6 + 6 * weit, .8 + hoch)], .85, F)
+        l.pixel(8 + 6 * weit, .8 + hoch, HELL)
+        l.linie([(-6, y + 1.5), (-9, y + 2.6), (-11, y + 4), (-11, y + 7)], .8, F)
+        l.pixel(-11, y + 7.4, HELL)
+        katzenkopf(l, 8.2, y + 3.4)
+        return l, (8.2, y + 7)
+
+    def getragen(i, n):
+        """Quer über seiner Schulter. Der Schwanz hängt am Rücken herunter."""
+        l = Leinwand(w, 28)
+        a = math.sin(2 * math.pi * i / n)
+        l.linie([(-4.6, 10.5), (-6.8, 7.6), (-6.6 + .5 * a, 4), (-7.6 + 1.3 * a, 1.6)], .8, F)
+        l.pixel(-7.8 + 1.5 * a, 1.1, HELL)
+        l.oval(-2.2, 10.6 + .15 * a, 4.4, 2.5, F)
+        l.linie([(.6, 10), (2.8, 6.8)], .8, F)
+        l.pixel(3, 6.3, HELL)
+        katzenkopf(l, -3.4, 15 + .3 * a)
+        return l, (-3.4, 18.4)
+
     blatt("katze", w, 28, {
         "sitzen": (sitzen, 6, 4, True), "zurueckblicken": (zurueck, 6, 4, True),
         "stehen": (gang(5.4, 0, 3.6, 3), 2, 2, True),
         "laufen": (gang(5.4, 4.2, 3.4, 3), 8, 13, True), "schleichen": (gang(3.6, 3.4, 1.6, -.5), 6, 9, True),
         "springen": (sprung, 2, 3, False),
         "kommen": (freudig(5.4, 3.6, 3.6, 0), 8, 13, True), "schmiegen": (schmiegen, 8, 8, True),
-        "blinzeln": (blinzeln, 6, 4, False), "putzen": (putzen, 6, 6, True)})
+        "blinzeln": (blinzeln, 6, 4, False), "putzen": (putzen, 6, 6, True),
+        "miauen": (miauen, 5, 8, False), "fallen": (fallen, 4, 9, True), "kauern": (kauern, 6, 4, True),
+        "stupsen": (stupsen, 5, 14, False), "getragen": (getragen, 6, 4, True)})
 
 
 # ------------------------------------------------------------------ Krähe, Taube

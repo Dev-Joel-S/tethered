@@ -24,5 +24,5 @@ position = Vector2(0, -32)
 
 [node name="Faden" parent="Kopf" instance=ExtResource("3")]
 dicke = 2.0
-sichtbarkeit = 0.0
-spannung = 0.0
+spannung = 0.12
+verblassen_ab = 0.8

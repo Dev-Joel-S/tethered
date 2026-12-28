@@ -73,6 +73,8 @@ func _physics_process(_delta: float) -> void:
 	var gebiet := hauptperson.get_node_or_null("../..") as Gebiet
 	if _strecke(hauptperson):
 		return
+	if neugierig and _im_forst(gebiet, hauptperson):
+		return
 	if gebiet != null and gebiet.has_node("Welt/Aufzug"):
 		_neubau(gebiet, hauptperson)
 		return
@@ -167,6 +169,9 @@ func _strecke(hauptperson: Hauptperson) -> bool:
 		var hoch := p.mitte().y
 		if ort.x < wo.x - 34.0 or ort.x > wo.y + 2.0:
 			continue
+		if p.durchlaessig and ort.y > hoch + 14.0:
+			_drueck(1)
+			return true
 		if ort.y > hoch + 30.0:
 			_drueck(-1 if ort.x > wo.x else 1)
 			return true
@@ -198,6 +203,28 @@ func _last_holen(hauptperson: Hauptperson) -> bool:
 			_drueck(-1, _takt % 50 < 26)
 			return true
 	return false
+
+
+## Sammelt, was am Weg wächst, macht das Feuer an, kocht und isst. Danach geht er weiter.
+func _im_forst(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
+	var ort := hauptperson.global_position
+	for n in get_tree().get_nodes_in_group("sammelbar"):
+		var s := n as Sammelbar
+		if not s.genommen and absf(s.global_position.x - ort.x) < 9.0 and absf(s.global_position.y - ort.y) < 12.0:
+			_drueck(0, false, false, _takt % 20 < 3)
+			return true
+	var k := gebiet.get_node_or_null("Welt/Kochstelle") as Kochstelle
+	if k == null or absf(k.global_position.x - ort.x) > 40.0:
+		return false
+	if k.gegessen > 0:
+		if k.sitzt():
+			_drueck(1 if _takt % 20 < 10 else 0)
+		return k.sitzt()
+	if k.drin > 0 and not k.fertig():
+		_drueck(0)
+	else:
+		_drueck(0, false, false, _takt % 50 < 3)
+	return true
 
 
 func _schleicht(hauptperson: Hauptperson) -> bool:

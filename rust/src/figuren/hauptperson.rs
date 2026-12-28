@@ -89,6 +89,10 @@ pub struct Hauptperson {
     #[export]
     pub faden_bremst: bool,
 
+    /// Er jagt etwas hinterher und rennt auch, solange der Faden noch dran ist.
+    #[var]
+    pub jagt: bool,
+
     /// Läuft ohne Eingabe in diese Richtung (-1 bis 1), zum Beispiel beim Gebietswechsel.
     #[var]
     pub automatik: f32,
@@ -163,6 +167,8 @@ pub struct Hauptperson {
     #[init(val = 11.0)]
     naechste_geste: f32,
     geste: bool,
+    /// So lange greift er noch nach etwas und bleibt dabei stehen.
+    greift: f32,
     /// Drei Staubwolken im Wechsel, damit die nächste die letzte nicht verschluckt.
     staub: Vec<Gd<CpuParticles2D>>,
 
@@ -289,7 +295,7 @@ impl Hauptperson {
     }
 
     fn anlaufen(&mut self, x: f32, delta: f32, am_boden: bool) {
-        let kann = spielstand::frei()
+        let kann = (spielstand::frei() || self.jagt)
             && spielstand::verletzung() < RENNT_BIS
             && self.zaehigkeit < 0.05
             && self.automatik == 0.0
@@ -308,7 +314,8 @@ impl Hauptperson {
     fn bewegen(&mut self, delta: f32) {
         let input = Input::singleton();
         self.landepause = (self.landepause - delta).max(0.0);
-        let x = if self.landepause > 0.0 { 0.0 } else { self.eingabe_x() };
+        self.greift = (self.greift - delta).max(0.0);
+        let x = if self.landepause > 0.0 || self.greift > 0.0 { 0.0 } else { self.eingabe_x() };
         let am_boden = self.base().is_on_floor();
         let frei_waehlbar = self.steuerbar && self.automatik == 0.0 && !self.auswahl_offen && self.landepause == 0.0;
         let rannte = self.rennt();
@@ -468,6 +475,7 @@ impl Hauptperson {
             && !self.auswahl_offen
             && !self.geduckt
             && !self.haende_voll
+            && self.greift == 0.0
             && verletzung <= 0.3;
         if !ruht {
             (self.stillstand, self.geste) = (0.0, false);
@@ -483,6 +491,20 @@ impl Hauptperson {
             self.geste = true;
             self.koerper.bind_mut().spiele_neu(GESTEN[hilfe::zufallszahl(GESTEN.len())], 1.0);
         }
+    }
+
+    /// Er nimmt etwas in die Hand, vor sich ("greifen") oder vom Boden ("pfluecken").
+    pub fn greife(&mut self, wie: &str, wohin: f32) {
+        if self.geduckt || self.haende_voll {
+            return;
+        }
+        if (wohin - self.base().get_global_position().x).abs() > 3.0 {
+            self.blick = vorzeichen(wohin - self.base().get_global_position().x);
+        }
+        self.greift = if wie == "greifen" { 0.5 } else { 0.8 };
+        self.geste = false;
+        self.anlauf = 0.0;
+        self.koerper.bind_mut().spiele_neu(wie, 1.0);
     }
 
     /// Ein bisschen Staub an den Füßen.
@@ -507,7 +529,7 @@ impl Hauptperson {
         // Drückt er gegen etwas, zuckt sein Tempo jedes zweite Bild. Von der Stelle kommt er nicht, also steht er.
         let gegen_wand = self.base().is_on_wall() && tempo.x.abs() < 12.0;
         let v = if gegen_wand { 0.0 } else { tempo.x.abs() };
-        if self.geste {
+        if self.geste || self.greift > 0.0 {
             return;
         }
         if self.landepause > 0.0 {

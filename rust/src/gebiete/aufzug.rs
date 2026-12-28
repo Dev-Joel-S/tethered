@@ -300,7 +300,7 @@ impl Aufzug {
             b.set_position(Vector2::new(0.0, -stand));
         }
         if let Some(k) = &mut self.korb_bild {
-            k.set_position((korb + Vector2::new(0.0, wippt)).round());
+            k.set_position(korb + Vector2::new(0.0, wippt));
         }
     }
 

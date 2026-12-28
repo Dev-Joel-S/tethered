@@ -4,6 +4,7 @@ use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
+use crate::figuren::spielkatze::naeherer;
 use crate::hilfe;
 
 #[derive(GodotClass)]
@@ -35,7 +36,8 @@ impl INode2D for Hund {
     }
 
     fn physics_process(&mut self, _delta: f64) {
-        let weg = (self.hauptperson.get_global_position().x - self.base().get_global_position().x).abs();
+        let hier = self.base().get_global_position();
+        let weg = (naeherer(hier, self.hauptperson.get_global_position()).x - hier.x).abs();
         if !self.wach && weg < self.naehe {
             self.wach = true;
             self.koerper.bind_mut().spiele_neu("heben", 1.0);

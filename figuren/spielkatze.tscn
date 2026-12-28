@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="Spielkatze" type="Spielkatze" groups=["spielkatze"]]
+z_index = 11
+collision_layer = 0
+collision_mask = 1
+floor_max_angle = 0.87
+floor_snap_length = 5.0
+
+[node name="Form" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4.5)
+
+[node name="Koerper" type="Koerper" parent="."]
+blattname = "katze"

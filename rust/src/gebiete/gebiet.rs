@@ -5,8 +5,9 @@ use godot::prelude::*;
 
 use crate::daten::Palette;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
+use crate::gebiete::begleitung::Begleitung;
 use crate::gebiete::tageszeit::{Stimmung, stimmung_um};
-use crate::hilfe::{Weg, hin_zu, lerp, warte};
+use crate::hilfe::{Weg, hin_zu, lerp, sanft, warte};
 use crate::kamera::Kamera;
 use crate::spiel::{dialog, klang};
 
@@ -18,6 +19,12 @@ const LAMPEN: usize = 10;
 pub struct Gebiet {
     #[export]
     pub palette: Option<Gd<Palette>>,
+    /// Bis dahin wandeln sich die Farben, während er durch das Gebiet geht. Leer heißt, sie bleiben.
+    #[export]
+    pub palette_ende: Option<Gd<Palette>>,
+    /// Von hier bis dort geschieht das (x).
+    #[export]
+    pub wandel: Vector2,
     #[export]
     #[init(val = 2000.0)]
     pub breite: f32,
@@ -57,6 +64,11 @@ pub struct Gebiet {
     #[var]
     #[init(node = "Kamera")]
     pub kamera: OnReady<Gd<Kamera>>,
+    /// Die zweite Person mit der Katze, siehe begleitung.rs.
+    #[var]
+    pub begleitung: Option<Gd<Begleitung>>,
+    /// Wie weit die Farben gerade gewandelt sind, 0 bis 1.
+    gewandelt: f32,
     himmel: Option<Gd<ShaderMaterial>>,
     nach: Option<Gd<ShaderMaterial>>,
     /// Wie bedrohlich es gerade ist, 0 bis 1. Der Ablauf des Gebiets setzt es, das Bild und der Ton gehen langsam mit.
@@ -93,6 +105,10 @@ impl INode2D for Gebiet {
                 let _ = Self::herein(ich).await;
             });
         }
+        let mut begleitung = Begleitung::new_alloc();
+        begleitung.set_name("Begleitung");
+        self.base_mut().add_child(&begleitung);
+        self.begleitung = Some(begleitung);
         self.signals().bereit().emit();
     }
 
@@ -104,9 +120,16 @@ impl INode2D for Gebiet {
 
     fn physics_process(&mut self, delta: f64) {
         self.anspannen(delta as f32);
+        let ecke = self.kamera.get_screen_center_position() - Vector2::new(240.0, 135.0);
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("ecke", &ecke.to_variant());
+        }
         let ort = self.hauptperson.get_global_position();
         let (von, bis) = self.gesehen.unwrap_or((ort.x, ort.x));
         self.gesehen = Some((von.min(ort.x), bis.max(ort.x)));
+        if (self.wandlung() - self.gewandelt).abs() > 0.008 {
+            self.einfaerben();
+        }
         self.farbkraft();
         let gefuehrt = self.hauptperson.bind().zustand == Zustand::Gefuehrt;
         let rechter_rand = self.breite - 10.0;
@@ -153,7 +176,7 @@ impl Gebiet {
         let tempo = if self.spannung > self.spuerbar { 0.9 } else { 0.35 };
         self.spuerbar = hin_zu(self.spuerbar, self.spannung, tempo * delta);
         klang::spannung(self.spuerbar);
-        let vignette = self.palette.as_ref().map_or(0.4, |p| p.bind().vignette);
+        let vignette = self.farben().bind().vignette;
         if let Some(nach) = &mut self.nach {
             nach.set_shader_parameter("vignette", &(vignette + 0.3 * self.spuerbar).to_variant());
         }
@@ -163,8 +186,15 @@ impl Gebiet {
     fn gehen(&mut self, wohin: GString, richtung: f32) {
         self.verlassen = true;
         self.fuehre(richtung);
-        let nebel = self.palette.as_ref().map_or(Color::BLACK, |p| p.bind().nebel);
+        let nebel = self.farben().bind().nebel;
         self.signals().weiter().emit(&wohin, nebel.darkened(0.35), 1.1, 1.4);
+    }
+
+    /// Darf jetzt eine gespielte Katze dabei sein?
+    pub fn katze_darf(&mut self, an: bool) {
+        if let Some(begleitung) = &mut self.begleitung {
+            begleitung.bind_mut().darf = an;
+        }
     }
 
     /// Himmel und Licht zu einer Tageszeit, siehe tageszeit.rs. `sonne`: Mitte und Halbmesser im Bild.
@@ -216,8 +246,25 @@ impl Gebiet {
         }
     }
 
-    fn einfaerben(&mut self) {
+    fn wandlung(&self) -> f32 {
+        if self.palette_ende.is_none() {
+            return 0.0;
+        }
+        sanft(self.wandel.x, self.wandel.y, self.hauptperson.get_global_position().x)
+    }
+
+    /// Die Farben, wie sie hier und jetzt gelten.
+    fn farben(&self) -> Gd<Palette> {
         let palette = self.palette.clone().expect("Das Gebiet hat keine Palette.");
+        match &self.palette_ende {
+            Some(ende) => palette.bind().misch(&ende.bind(), self.gewandelt),
+            None => palette,
+        }
+    }
+
+    fn einfaerben(&mut self) {
+        self.gewandelt = self.wandlung();
+        let palette = self.farben();
         let material = |pfad: &str| {
             let flaeche = self.base().get_node_as::<ColorRect>(pfad);
             flaeche.get_material().and_then(|m| m.try_cast::<ShaderMaterial>().ok())
@@ -238,9 +285,7 @@ impl Gebiet {
     }
 
     fn farbkraft(&mut self) {
-        let Some(palette) = &self.palette else {
-            return;
-        };
+        let palette = self.farben();
         let kraft = {
             let p = palette.bind();
             lerp(p.farbkraft_anfang, p.farbkraft_ende, self.fortschritt())

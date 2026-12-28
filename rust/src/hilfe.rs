@@ -1,5 +1,6 @@
 //! Kleine Helfer, die überall gebraucht werden.
 
+use godot::classes::tween::TweenProcessMode;
 use godot::classes::{
     Node, Object, PackedScene, PhysicsRayQueryParameters2D, ProjectSettings, ResourceLoader, World2D,
 };
@@ -153,6 +154,8 @@ pub async fn blende<T: Inherits<Node>, Z: Inherits<Object>>(
     }
     let fertig = {
         let mut tween = knoten.clone().upcast::<Node>().create_tween();
+        // Im selben Takt wie alles andere, sonst ruckelt es beim Zeichnen.
+        tween.set_process_mode(TweenProcessMode::PHYSICS);
         tween.tween_property(&ziel.clone().upcast::<Object>(), eigenschaft, &wert, dauer);
         tween.signals().finished().to_fallible_future()
     };

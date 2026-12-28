@@ -1,0 +1,609 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="1"]
+[ext_resource type="Resource" path="res://daten/farben/forst_ende.tres" id="2"]
+[ext_resource type="Resource" path="res://daten/farben/forst.tres" id="3"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/fern.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/mitte.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/nah.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/vorn.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/farn.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/busch.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/stapel.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/wurzel.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/tritt1.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/tritt2.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/hochsitz.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/grafik/haeuser/sprosse.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/beutel.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/pilze.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/kraut.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/stamm.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/hohler_baum.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/plane.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/reisig.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/decke.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/napf.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kiste.png" id="25"]
+[ext_resource type="PackedScene" path="res://gebiete/kochstelle.tscn" id="26"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/sitzstamm.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/haengestamm.png" id="28"]
+[ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="29"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mast.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schrott.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/zaun.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/fels.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/pilze.png" id="34"]
+[ext_resource type="Shader" path="res://gebiete/shader/regen.gdshader" id="35"]
+
+[sub_resource type="ShaderMaterial" id="regen"]
+resource_local_to_scene = true
+shader = ExtResource("35")
+
+[node name="Forst" instance=ExtResource("1")]
+palette = ExtResource("3")
+breite = 3640
+umgebungston = "waldregen_schleife"
+umgebung_db = -7.0
+schritt_ton = "schritt_laub"
+danach = "verfall"
+wandel = Vector2(2500, 3450)
+palette_ende = ExtResource("2")
+
+[node name="Fern" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.1, 0.35)
+textur = ExtResource("4")
+rolle = 1
+
+[node name="NebelFern" type="Nebel" parent="Hintergrund"]
+dichte = 0.32
+tiefe = 0.1
+beginn = 0.45
+voll = 0.8
+
+[node name="Mitte" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.32, 0.6)
+textur = ExtResource("5")
+rolle = 2
+
+[node name="NebelMitte" type="Nebel" parent="Hintergrund"]
+dichte = 0.26
+tiefe = 0.35
+beginn = 0.5
+voll = 0.85
+
+[node name="Nah" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.62, 0.85)
+textur = ExtResource("6")
+rolle = 3
+versatz = Vector2(210, 0)
+
+[node name="Vorn" type="Ebene" parent="Vordergrund"]
+scroll_scale = Vector2(1.35, 1.1)
+textur = ExtResource("7")
+rolle = 4
+versatz = Vector2(700, 9)
+
+[node name="NebelVorn" type="Nebel" parent="Vordergrund"]
+unten_frei = 0.8
+dichte = 0.16
+tiefe = 1.1
+beginn = 0.55
+voll = 0.9
+tempo = 0.012
+
+[node name="Boden" type="Boden" parent="Welt"]
+profil = PackedVector2Array(-80, 200, 420, 200, 560, 206, 700, 206, 718, 218, 846, 218, 864, 206, 1010, 200, 1180, 196, 1420, 197, 1520, 206, 1700, 207, 1840, 200, 2330, 200, 2520, 196, 2664, 197, 2706, 237, 2794, 237, 2836, 197, 3060, 199, 3300, 203, 3480, 200, 3760, 200)
+tiefe = 300
+kante = 0
+saat = 31
+farbe = Color(0.07, 0.1, 0.095, 1)
+licht = Color(0.32, 0.41, 0.37, 1)
+farbe_rechts = Color(0.11, 0.12, 0.1, 1)
+licht_rechts = Color(0.46, 0.47, 0.37, 1)
+wandel = Vector2(2500, 3500)
+
+[node name="Farn1" type="Sprite2D" parent="Welt"]
+position = Vector2(96, 203)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn2" type="Sprite2D" parent="Welt"]
+position = Vector2(238, 203)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn3" type="Sprite2D" parent="Welt"]
+position = Vector2(390, 203)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn4" type="Sprite2D" parent="Welt"]
+position = Vector2(604, 209)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn5" type="Sprite2D" parent="Welt"]
+position = Vector2(668, 209)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn6" type="Sprite2D" parent="Welt"]
+position = Vector2(908, 207)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn7" type="Sprite2D" parent="Welt"]
+position = Vector2(1052, 202)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn8" type="Sprite2D" parent="Welt"]
+position = Vector2(1340, 200)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn9" type="Sprite2D" parent="Welt"]
+position = Vector2(1450, 203)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn10" type="Sprite2D" parent="Welt"]
+position = Vector2(1662, 210)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn11" type="Sprite2D" parent="Welt"]
+position = Vector2(1790, 205)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn12" type="Sprite2D" parent="Welt"]
+position = Vector2(1930, 203)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn13" type="Sprite2D" parent="Welt"]
+position = Vector2(2392, 202)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn14" type="Sprite2D" parent="Welt"]
+position = Vector2(2480, 200)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn15" type="Sprite2D" parent="Welt"]
+position = Vector2(2604, 200)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn16" type="Sprite2D" parent="Welt"]
+position = Vector2(2902, 201)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn17" type="Sprite2D" parent="Welt"]
+position = Vector2(3010, 202)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Farn18" type="Sprite2D" parent="Welt"]
+position = Vector2(3180, 204)
+z_index = -2
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-23, -30)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch1" type="Sprite2D" parent="Welt"]
+position = Vector2(150, 203)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch2" type="Sprite2D" parent="Welt"]
+position = Vector2(520, 207)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch3" type="Sprite2D" parent="Welt"]
+position = Vector2(1010, 203)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch4" type="Sprite2D" parent="Welt"]
+position = Vector2(1560, 209)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch5" type="Sprite2D" parent="Welt"]
+position = Vector2(1880, 203)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch6" type="Sprite2D" parent="Welt"]
+position = Vector2(2440, 201)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch7" type="Sprite2D" parent="Welt"]
+position = Vector2(2950, 201)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Busch8" type="Sprite2D" parent="Welt"]
+position = Vector2(3120, 203)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-30, -26)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Stapel1" type="Sprite2D" parent="Welt"]
+position = Vector2(330, 203)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-22, -22)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Stapel2" type="Sprite2D" parent="Welt"]
+position = Vector2(1835, 203)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-22, -22)
+flip_h = true
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Stapel3" type="Sprite2D" parent="Welt"]
+position = Vector2(2560, 199)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-22, -22)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Wurzel1" type="Hindernis" parent="Welt"]
+position = Vector2(470, 204)
+z_index = 1
+textur = ExtResource("11")
+formen = Array[Rect2]([Rect2(-21, -15, 42, 15)])
+
+[node name="Bach" type="Wasser" parent="Welt"]
+position = Vector2(706, 207)
+z_index = 13
+groesse = Vector2(152, 13)
+farbe = Color(0.17, 0.27, 0.29, 1)
+spiegelung = 0.4
+klar = 0.6
+unruhe = 1.2
+fliesst = 20
+ufer = 1.2
+watbar = true
+
+[node name="Bachton" type="Tonquelle" parent="Welt"]
+position = Vector2(782, 205)
+tonname = "bach_schleife"
+volume_db = -9.0
+max_distance = 430.0
+
+[node name="Trittstein1" type="Sprite2D" parent="Welt"]
+position = Vector2(744, 221)
+z_index = 2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-15, -19)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Trittstein2" type="Sprite2D" parent="Welt"]
+position = Vector2(812, 221)
+z_index = 2
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-12, -17)
+self_modulate = Color(0.62, 0.74, 0.7, 1)
+
+[node name="Hochsitz" type="Sprite2D" parent="Welt"]
+position = Vector2(1210, 197)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-42, -134)
+
+[node name="Podest" type="Hindernis" parent="Welt"]
+position = Vector2(1210, 196)
+z_index = 1
+formen = Array[Rect2]([Rect2(-30, -80, 66, 5)])
+
+[node name="Hochsitzleiter" type="Leiter" parent="Welt"]
+position = Vector2(1174, 196)
+z_index = 1
+hoehe = 80
+richtung = 1.0
+textur = ExtResource("15")
+
+[node name="Beutel" type="Sammelbar" parent="Welt"]
+position = Vector2(1234, 116)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-7, -13)
+hframes = 2
+
+[node name="Pilze1" type="Sammelbar" parent="Welt"]
+position = Vector2(556, 206)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-10, -12)
+hframes = 2
+
+[node name="Pilze2" type="Sammelbar" parent="Welt"]
+position = Vector2(1600, 207)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-10, -12)
+hframes = 2
+
+[node name="Kraut1" type="Sammelbar" parent="Welt"]
+position = Vector2(930, 204)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-10, -15)
+hframes = 2
+
+[node name="Kraut2" type="Sammelbar" parent="Welt"]
+position = Vector2(1882, 200)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-10, -15)
+hframes = 2
+
+[node name="Stamm1" type="Hindernis" parent="Welt"]
+position = Vector2(1480, 204)
+z_index = 1
+textur = ExtResource("19")
+formen = Array[Rect2]([Rect2(-68, -18, 60, 18), Rect2(-8, -17, 60, 17), Rect2(52, -11, 20, 11)])
+tonung = Color(0.62, 0.74, 0.7, 1)
+
+[node name="HohlerBaum" type="Sprite2D" parent="Welt"]
+position = Vector2(1752, 208)
+z_index = -6
+texture = ExtResource("20")
+centered = false
+offset = Vector2(-55, -270)
+
+[node name="Hoehle" type="Versteck" parent="Welt"]
+position = Vector2(1752, 204)
+breite = 26.0
+
+[node name="Plane" type="Sprite2D" parent="Welt"]
+position = Vector2(2090, 203)
+z_index = -4
+texture = ExtResource("21")
+centered = false
+offset = Vector2(-68, -74)
+
+[node name="Reisig" type="Sprite2D" parent="Welt"]
+position = Vector2(2170, 202)
+z_index = -2
+texture = ExtResource("22")
+centered = false
+offset = Vector2(-24, -20)
+
+[node name="Decke" type="Sprite2D" parent="Welt"]
+position = Vector2(2030, 201)
+z_index = -3
+texture = ExtResource("23")
+centered = false
+offset = Vector2(-22, -10)
+
+[node name="Napf" type="Sprite2D" parent="Welt"]
+position = Vector2(2060, 201)
+z_index = 2
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-5, -5)
+
+[node name="Kiste" type="Sprite2D" parent="Welt"]
+position = Vector2(2142, 201)
+z_index = -3
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-12, -17)
+
+[node name="Kochstelle" parent="Welt" instance=ExtResource("26")]
+position = Vector2(2098, 200)
+z_index = 1
+
+[node name="Sitz" type="Sprite2D" parent="Welt"]
+position = Vector2(2064, 201)
+z_index = 0
+texture = ExtResource("27")
+centered = false
+offset = Vector2(-19, -13)
+
+[node name="Schlamm" type="Wasser" parent="Welt"]
+position = Vector2(2694, 226)
+z_index = 13
+groesse = Vector2(112, 12)
+farbe = Color(0.2, 0.22, 0.17, 1)
+spiegelung = 0.25
+klar = 0.3
+unruhe = 0.4
+ufer = 1.2
+watbar = true
+
+[node name="Haengestamm" type="Pendel" parent="Welt"]
+position = Vector2(2750, -84)
+z_index = 2
+textur = ExtResource("28")
+breite = 52.0
+laenge = 287.0
+ausschlag = 56.0
+durchlaessig = true
+dauer = 8.5
+seil = Color(0.35, 0.36, 0.3, 1)
+
+[node name="Kraehe1" parent="Figuren" instance=ExtResource("29")]
+position = Vector2(2410, 198)
+scheu = 80
+ruft = true
+
+[node name="Kraehe2" parent="Figuren" instance=ExtResource("29")]
+position = Vector2(2432, 198)
+scheu = 92
+ruft = true
+
+[node name="Kraehe3" parent="Figuren" instance=ExtResource("29")]
+position = Vector2(3240, 202)
+scheu = 76
+ruft = true
+
+[node name="Mast1" type="Sprite2D" parent="Welt"]
+position = Vector2(3150, 206)
+z_index = -6
+texture = ExtResource("30")
+centered = false
+offset = Vector2(-8, -170)
+self_modulate = Color(1, 1, 1, 0.55)
+rotation = -0.12
+
+[node name="Mast2" type="Sprite2D" parent="Welt"]
+position = Vector2(3420, 205)
+z_index = -5
+texture = ExtResource("30")
+centered = false
+offset = Vector2(-8, -170)
+self_modulate = Color(1, 1, 1, 0.85)
+rotation = 0.06
+
+[node name="Schrott1" type="Sprite2D" parent="Welt"]
+position = Vector2(3330, 204)
+z_index = -2
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-32, -26)
+
+[node name="Zaun1" type="Sprite2D" parent="Welt"]
+position = Vector2(3530, 202)
+z_index = -3
+texture = ExtResource("32")
+centered = false
+offset = Vector2(-50, -46)
+
+[node name="Fels1" type="Hindernis" parent="Welt"]
+position = Vector2(3060, 201)
+z_index = 1
+textur = ExtResource("33")
+formen = Array[Rect2]([Rect2(-30, -18, 58, 18)])
+
+[node name="Pilze3" type="Sprite2D" parent="Welt"]
+position = Vector2(2478, 199)
+z_index = 3
+texture = ExtResource("34")
+centered = false
+offset = Vector2(-13, -14)
+
+[node name="Regen" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Flaeche" type="ColorRect" parent="Regen"]
+material = SubResource("regen")
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+
+[node name="Hauptperson" parent="Figuren" index="0"]
+position = Vector2(40, 200)
+
+[node name="Ablauf" type="Forst" parent="."]

@@ -1,0 +1,12 @@
+{
+ "person": "Nachbarin, hängt Wäsche auf",
+ "haltung": "Ein guter Morgen. Sie grüßt nebenbei und hängt weiter auf.",
+ "stimme": "stimme_hoch",
+ "stimmhoehe": 0.86,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Morgen. Heute trocknet alles in einer Stunde.", "Guten Morgen. Bei der Sonne wird die Wäsche ja von allein trocken."]
+  }
+ }
+}

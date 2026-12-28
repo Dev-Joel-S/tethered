@@ -47,7 +47,7 @@ impl ISprite2D for Kaefigvogel {
         }
     }
 
-    fn process(&mut self, delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         if self.fliegt {
             self.fliegen(delta);

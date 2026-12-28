@@ -4,6 +4,7 @@ use godot::classes::Font;
 use godot::prelude::*;
 
 use crate::hilfe::{hin_zu, lebt, vorzeichen};
+use crate::spiel::bild::raste;
 use crate::spiel::klang;
 use crate::ui::{SCHRIFTGROESSE, schrift, textbreite};
 
@@ -230,7 +231,7 @@ impl Sprechblase {
         let punkt = fenster.get_canvas_transform() * kopf;
         let x = if self.seite > 0.0 { punkt.x + 5.0 } else { punkt.x - 5.0 - self.groesse.x };
         let ecke = Vector2::new(x.min(475.0 - self.groesse.x).max(5.0), (punkt.y - self.groesse.y - 9.0).max(5.0));
-        let ecke = ecke.round();
+        let ecke = raste(ecke);
         self.base_mut().set_position(ecke);
         let spitze = (punkt - ecke).round();
         if spitze != self.spitze {

@@ -53,6 +53,10 @@ class Ebene:
 
 # ------------------------------------------------------------------ Wald
 
+# Solange hier eine Liste steht, merkt sich ast() seine Enden. Daran hängt später das Laub.
+SPITZEN = None
+
+
 def ast(e, z, x, y, winkel, laenge, dicke, f, tiefe=0):
     """Verzweigter kahler Ast."""
     pts = [(x, y)]
@@ -65,6 +69,9 @@ def ast(e, z, x, y, winkel, laenge, dicke, f, tiefe=0):
         pts.append((x, y))
     for i in range(n):
         e.linie(pts[i:i + 2], f, max(1, round(dicke * (1 - i / n * .75))))
+    if SPITZEN is not None:
+        SPITZEN.append((x, y))
+        SPITZEN.append(pts[n // 2])
     if tiefe < 3 and laenge > 12:
         for _ in range(2 + (tiefe == 0)):
             i = z.randint(1, n)
@@ -135,14 +142,36 @@ def huegel(e, z, hoehe, amp, f, wellen=(2, 3, 5)):
     return pts
 
 
+def laub(name, b, r, hoch, dach, saat):
+    """Blätter zu einer Baumebene, an denselben Ästen und oben als Dach. Im Spiel werden sie zur Klippe hin lichter."""
+    z = random.Random(saat)
+    e = Ebene(b)
+    ballen = [(x, y, r * z.uniform(.7, 1.3)) for x, y in SPITZEN if y < hoch]
+    for i in range(dach):
+        x = b * i / dach + z.uniform(-r, r)
+        ballen.append((x, 78 + 13 * math.sin(2 * math.pi * x / b * 3) + 9 * math.sin(2 * math.pi * x / b * 7 + 2) + z.uniform(-34, 8), r * z.uniform(1.1, 1.9)))
+        ballen.append((x + z.uniform(-r, r), z.uniform(-6, 66), r * 2))
+    for ton, dx, dy, k in ((.72, 1, 3, 1.05), (.86, 0, 0, .95), (1, -2, -3, .62)):
+        for x, y, q in ballen:
+            for _ in range(int(q * 2.6)):
+                w, l = z.uniform(0, 6.28), math.sqrt(z.random()) * q * k
+                s = z.uniform(1.1, 1.1 + r * .22)
+                e.oval((x + dx + math.cos(w) * l * 1.25) % b, y + dy + math.sin(w) * l * .8, s * 1.3, s, g(ton * z.uniform(.94, 1.04)))
+    speichern(e.fertig(), GRAFIK / f"wald/{name}.png")
+
+
 def wald():
+    global SPITZEN
+    SPITZEN = []
     z = random.Random(11)
     e = Ebene(720)
     huegel(e, z, 14, 7, g(.92))
     for i in range(30):
         baum(e, z, i * 24 + z.uniform(-9, 9), z.uniform(2, 5), g(z.uniform(.88, 1)), 3, BODEN - z.randint(2, 14))
     speichern(e.fertig(), GRAFIK / "wald/fern.png")
+    laub("laub_fern", 720, 6, 215, 46, 21)
 
+    SPITZEN = []
     e = Ebene(960)
     huegel(e, z, 6, 5, g(.95))
     for i in range(13):
@@ -150,7 +179,9 @@ def wald():
     for i in range(9):
         busch(e, z, z.uniform(0, 960), z.uniform(24, 60), z.uniform(10, 22), g(.95), BODEN - 3)
     speichern(e.fertig(), GRAFIK / "wald/mitte.png")
+    laub("laub_mitte", 960, 8, 190, 40, 22)
 
+    SPITZEN = []
     e = Ebene(1280)
     huegel(e, z, -2, 3, g(1))
     for i in range(7):
@@ -162,6 +193,8 @@ def wald():
         else:
             farn(e, z, x, BODEN, z.uniform(14, 24), g(1))
     speichern(e.fertig(), GRAFIK / "wald/nah.png")
+    laub("laub_nah", 1280, 11, 150, 26, 23)
+    SPITZEN = None
 
     e = Ebene(1900)
     for x, d in ((310, 58), (1290, 74)):

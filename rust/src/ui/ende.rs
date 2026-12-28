@@ -1,6 +1,7 @@
 //! Der Titel. Nach dem ersten Abend steht er nur kurz da, dann geht es weiter. Am Schluss kommen „Von vorn“ und
 //! „Beenden“ dazu, und der lose Buchstabe ist nicht mehr an seinem Platz.
 
+use godot::classes::tween::TweenProcessMode;
 use godot::classes::tween::{EaseType, TransitionType};
 use godot::classes::{
     CanvasLayer, ColorRect, FileAccess, ICanvasLayer, Input, Json, Label, Sprite2D, Texture2D, VBoxContainer,
@@ -62,11 +63,11 @@ impl ICanvasLayer for Ende {
             return;
         }
         let input = Input::singleton();
-        if input.is_action_just_pressed("auswahl_hoch") || input.is_action_just_pressed("auswahl_runter") {
+        if input.is_action_just_pressed("menue_hoch") || input.is_action_just_pressed("menue_runter") {
             self.wahl = 1 - self.wahl;
             self.zeigen();
             klang::spiele("auswahl", -14.0, 1.0, 0.0);
-        } else if input.is_action_just_pressed("bestaetigen") {
+        } else if input.is_action_just_pressed("menue_ok") {
             self.offen = false;
             klang::spiele("gewaehlt", -12.0, 1.0, 0.0);
             let wohin = if self.wahl == 0 { "anfang" } else { "beenden" };
@@ -148,6 +149,7 @@ impl Ende {
         f.bind_mut().loslassen();
         let unten = b.get_position().y + 7.0;
         let mut t = b.create_tween();
+        t.set_process_mode(TweenProcessMode::PHYSICS);
         let mut fall = t.tween_property(&b, "position:y", &unten.to_variant(), 0.35);
         fall.set_trans(TransitionType::BOUNCE);
         fall.set_ease(EaseType::OUT);

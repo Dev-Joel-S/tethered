@@ -63,6 +63,8 @@ impl Leere {
             klang::umgebung("leere_schleife", 3.0, 0.0);
             return;
         }
+        // Dort unten ist er erst einmal allein.
+        self.gebiet.bind_mut().katze_darf(false);
         let ich = self.to_gd();
         let _frei = self.base_mut();
         godot::task::spawn(async move {
@@ -119,6 +121,7 @@ impl Leere {
         Self::spiele(&ich, &mut koerper, "aufstehen").await?;
         hauptperson.bind_mut().freigeben();
         klang::umgebung("leere_schleife", 9.0, 0.0);
+        ich.bind().gebiet.clone().bind_mut().katze_darf(true);
         Ok(())
     }
 

@@ -5,9 +5,11 @@ shader_type canvas_item;
 uniform sampler2D bild : hint_screen_texture, filter_nearest;
 uniform float farbkraft = 0.3;
 uniform float vignette = 0.5;
-uniform float korn = 0.018;
+uniform float korn = 0.006;
 // Licht der Tageszeit. Am Tag 1, nachts dunkel und blau.
 uniform vec3 ton = vec3(1.0);
+// Linke obere Bildecke in der Welt. Daran hängt das Raster der Laternen.
+uniform vec2 ecke = vec2(0.0);
 // Laternen im Bild: Ort in Bildpunkten, Halbmesser, Stärke. Dort bleibt es auch nachts hell.
 uniform vec4 lampen[10];
 uniform int lampen_zahl = 0;
@@ -37,11 +39,11 @@ void fragment() {
 	vec2 p = floor(UV * vec2(480.0, 270.0));
 	float hell = 0.0;
 	for (int i = 0; i < lampen_zahl; i++) {
-		vec2 weg = (p - lampen[i].xy) / lampen[i].z;
+		vec2 weg = (UV * vec2(480.0, 270.0) - lampen[i].xy) / lampen[i].z;
 		float s = clamp(1.0 - length(weg), 0.0, 1.0);
 		hell += s * (2.0 - s) * lampen[i].w;
 	}
-	hell = clamp(floor(hell * 7.0 + bayer(p)) / 7.0, 0.0, 1.0);
+	hell = clamp(floor(hell * 20.0 + bayer(floor(UV * vec2(480.0, 270.0) + ecke))) / 20.0, 0.0, 1.0);
 	// Erleuchtete Fenster leuchten auch nachts.
 	float fenster = smoothstep(0.74, 0.86, f.r) * smoothstep(0.18, 0.3, f.r - f.b);
 	vec3 schein = mix(ton, vec3(1.0, 0.97, 0.86), max(hell, fenster * fenster_hell));

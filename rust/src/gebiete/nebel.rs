@@ -97,8 +97,8 @@ impl Nebel {
             ich.set_global_position(ecke);
             ich.set_visible(sichtbar);
         }
-        let (dichte, versatz) = (self.dichte, (ecke * self.tiefe).round());
+        let (dichte, tiefe) = (self.dichte, self.tiefe);
         self.material.set_shader_parameter("dichte", &dichte.to_variant());
-        self.material.set_shader_parameter("versatz", &versatz.to_variant());
+        self.material.set_shader_parameter("tiefe", &tiefe.to_variant());
     }
 }

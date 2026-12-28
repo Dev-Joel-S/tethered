@@ -3,6 +3,7 @@
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
+use crate::figuren::spielkatze;
 use crate::hilfe;
 
 /// Abstand zwischen zwei Abdrücken und wie breit einer ist.
@@ -35,6 +36,8 @@ pub struct Spuren {
     pub vom_verrueckten: bool,
 
     eigene: Vec<Vector2>,
+    /// Die Pfoten der Katze, wenn jemand sie spielt.
+    pfoten: Vec<Vector2>,
     /// Kommt der Verrückte durch, bleibt auch von ihm etwas zurück.
     seine: Vec<Vector2>,
     #[init(val = OnReady::manual())]
@@ -55,6 +58,13 @@ impl INode2D for Spuren {
             if let Ok(er) = er.try_cast::<Node2D>() {
                 self.auftreten(er.get_global_position().round(), true);
             }
+        }
+        if let Some(sie) = spielkatze::sie().filter(|s| s.am_boden)
+            && let Some(y) = self.staub_bei(sie.ort)
+            && self.pfoten.last().is_none_or(|p| (p.x - sie.ort.x).abs() >= 5.0 || (p.y - y).abs() > 2.0)
+        {
+            self.pfoten.push(Vector2::new(sie.ort.x.round(), y));
+            self.base_mut().queue_redraw();
         }
         if !self.hauptperson.is_on_floor() || self.hauptperson.bind().zustand != Zustand::Frei {
             return;
@@ -94,6 +104,9 @@ impl INode2D for Spuren {
             ziele.push((Rect2::from_components(von, ort.y - 1.0, SOHLE, 2.0), abdruck));
             ziele.push((Rect2::from_components(von - 1.0, ort.y - 2.0, 1.0, 1.0), staub));
         }
+        for p in &self.pfoten {
+            ziele.push((Rect2::from_components(p.x, p.y - 1.0, 2.0, 1.0), abdruck));
+        }
         for (flaeche, farbe) in ziele {
             self.base_mut().draw_rect(flaeche, farbe);
         }
@@ -123,6 +136,11 @@ impl Spuren {
     #[func]
     fn seine(&self) -> PackedVector2Array {
         PackedVector2Array::from(self.seine.as_slice())
+    }
+
+    #[func]
+    fn pfoten(&self) -> i32 {
+        self.pfoten.len() as i32
     }
 
     #[func]

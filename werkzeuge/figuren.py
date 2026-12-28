@@ -514,6 +514,18 @@ def laken(d, g, glied, flaeche, kreis, F, wann):
         flaeche([(x + 1.2, y), (x + 3.4, y - .4), (x + 3.0, y + 10), (x + 1.6, y + 10.2)], F["papier_dunkel"])
 
 
+def loeffel(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        glied((x - 1, y - 2), (x + 4, y + 6), .5, F["holz"])
+
+
+def schale(d, g, glied, flaeche, kreis, F, wann):
+    if wann == "vor_arm":
+        x, y = g["handh"]
+        flaeche([(x - 2, y - 2), (x + 5, y - 2), (x + 4, y + 1.4), (x - 1, y + 1.4)], F["holz"])
+
+
 def rohr(d, g, glied, flaeche, kreis, F, wann):
     if wann == "vor_arm":
         (ex, ey), (x, y) = g["ellv"], g["handv"]
@@ -589,10 +601,25 @@ def farben(stoff, arm, dunkel, hose, hose_dunkel, haar, haut="#b9b6b0", haut_dun
 
 def hauptperson():
     f = farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
-               haut_dunkel="#8d949b", kragen="#8fa0ad")
+               haut_dunkel="#8d949b", kragen="#8fa0ad", holz="#a59a7b")
     b = hauptperson_bewegungen()
     b["hinsetzen"] = ([von_hinten(f, t) for t in (0, 0, .3, .75, 1)], 6, False)
     b["sitzen"] = ([von_hinten(f, 1, w) for w in (0, .5, 1.1, .6)], 1.6, True)
+    # Am Feuer und wenn er etwas in die Hand nimmt.
+    hin = pose(lean=20, kopf=4, tv=10, th=-8, kv=10, kh=6, av=58, ah=-4, ev=14, eh=18)
+    tief = dict(HOCKE, lean=50, kopf=-4, av=26, ev=8, ah=30, eh=30)
+    blasen = dict(HOCKE, lean=54, kopf=-26, av=40, ev=10, ah=34, eh=12)
+    holen = dict(blasen, lean=47, kopf=-30)
+    b["greifen"] = (folge([STEH, hin, hin, STEH], 7), 13, False)
+    b["pfluecken"] = (folge([STEH, HOCKE, tief, tief, HOCKE, STEH], 10), 12, False)
+    b["pusten"] = (folge([STEH, HOCKE, holen, blasen, blasen, holen, blasen, blasen, HOCKE, STEH], 22), 8, False)
+    warm = [dict(p, lean=12 + math.sin(i * math.pi / 2), kopf=14, av=52, ah=46, ev=26, eh=30) for i, p in enumerate(sitzen(4))]
+    b["am_feuer"] = (warm, 2.5, True)
+    b["ruehren"] = ([dict(warm[0], lean=20 + 2 * math.sin(i * math.pi / 4), av=66 + 8 * math.cos(i * math.pi / 4),
+                          ev=16 + 12 * math.sin(i * math.pi / 4)) for i in range(8)], 9, True, loeffel)
+    loeffeln = folge([dict(warm[0], av=34, ev=62, ah=40, eh=70, kopf=18), dict(warm[0], av=52, ev=108, ah=40, eh=70, kopf=8),
+                      dict(warm[0], av=52, ev=108, ah=40, eh=70, kopf=4), dict(warm[0], av=34, ev=62, ah=40, eh=70, kopf=18)], 10)
+    b["essen"] = (loeffeln, 8, True, schale)
     blatt("hauptperson", Puppe(f, mantel=6.5), b)
 
 

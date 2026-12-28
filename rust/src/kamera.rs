@@ -1,10 +1,14 @@
-//! Folgt der Hauptperson mit Vorausblick, bleibt in den Grenzen des Gebiets und rastet auf ganze Pixel ein.
+//! Folgt der Hauptperson mit Vorausblick und bleibt in den Grenzen des Gebiets.
 
 use godot::classes::camera_2d::Camera2DProcessCallback;
 use godot::classes::{Camera2D, CharacterBody2D, ICamera2D, Node2D};
 use godot::prelude::*;
 
 use crate::hilfe::{hin_zu, lebt, lerp, sanft};
+
+/// So stark und so weit zieht ein Begleiter das Bild zu sich.
+const ZUG: f32 = 0.35;
+const ZUG_WEITE: f32 = 48.0;
 
 #[derive(GodotClass)]
 #[class(init, base = Camera2D)]
@@ -37,6 +41,10 @@ pub struct Kamera {
 
     #[var]
     pub ziel: Option<Gd<Node2D>>,
+
+    /// Wer noch dabei ist. Zu ihm rückt das Bild nur ein kleines Stück.
+    pub begleiter: Option<Gd<Node2D>>,
+    neben: f32,
 
     lage: Vector2,
     voraus: f32,
@@ -93,6 +101,11 @@ impl Blende {
     }
 }
 
+/// Nähert sich an und kommt am Ende wirklich an, statt ewig zu kriechen.
+fn folge(jetzt: f32, soll: f32, schritt: f32) -> f32 {
+    if (soll - jetzt).abs() < 0.04 { soll } else { lerp(jetzt, soll, 1.0 - (-schritt).exp()) }
+}
+
 #[godot_api]
 impl ICamera2D for Kamera {
     fn ready(&mut self) {
@@ -101,12 +114,6 @@ impl ICamera2D for Kamera {
         ich.set_physics_process_priority(100);
         ich.set_position_smoothing_enabled(false);
         ich.make_current();
-    }
-
-    fn exit_tree(&mut self) {
-        if self.fahrt.is_some() {
-            self.einrasten(true);
-        }
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -129,10 +136,12 @@ impl ICamera2D for Kamera {
         if am_boden || ort.y > self.boden_y || ort.y < self.boden_y - 46.0 {
             self.boden_y = ort.y;
         }
-        let soll = Vector2::new(ort.x + self.voraus, self.boden_y - self.hoehe);
+        let neben = lebt(&self.begleiter).map_or(0.0, |b| (b.get_global_position().x - ort.x) * ZUG);
+        self.neben = lerp(self.neben, neben.clamp(-ZUG_WEITE, ZUG_WEITE), 1.0 - (-1.8 * delta).exp());
+        let soll = Vector2::new(ort.x + self.voraus + self.neben, self.boden_y - self.hoehe);
         let soll = self.begrenzt(soll.lerp(self.fokus, self.blick.wert));
-        self.lage.x = lerp(self.lage.x, soll.x, 1.0 - (-self.traegheit_x * delta).exp());
-        self.lage.y = lerp(self.lage.y, soll.y, 1.0 - (-self.traegheit_y * delta).exp());
+        self.lage.x = folge(self.lage.x, soll.x, self.traegheit_x * delta);
+        self.lage.y = folge(self.lage.y, soll.y, self.traegheit_y * delta);
         let mut aus = self.lage;
         if self.unruhe > 0.0 {
             self.zeit += delta;
@@ -156,8 +165,13 @@ impl Kamera {
         let ort = ziel.get_global_position();
         self.boden_y = ort.y;
         self.voraus = 0.0;
+        self.neben = 0.0;
         self.lage = self.begrenzt(Vector2::new(ort.x, self.boden_y - self.hoehe));
         self.setzen(self.lage);
+        // Nach einem Sprung soll nichts dorthin gleiten, wo es schon ist.
+        if let Some(mut gebiet) = self.base().get_parent() {
+            gebiet.reset_physics_interpolation();
+        }
     }
 
     /// Zieht den Blick zu einem Punkt. staerke 0 bis 1.
@@ -200,8 +214,6 @@ impl Kamera {
             dauer: dauer.max(0.1),
             heran: false,
         });
-        // Im Raster der Spielpixel würde die Fahrt ruckeln.
-        self.einrasten(false);
     }
 
     /// Fährt den Weg der letzten Fahrt wieder zurück und folgt danach wie sonst dem Ziel.
@@ -217,12 +229,6 @@ impl Kamera {
         self.fahrt.as_ref().map_or(0.5, |f| f.zoom)
     }
 
-    fn einrasten(&self, an: bool) {
-        if let Some(mut bild) = self.base().get_viewport() {
-            bild.set_snap_2d_transforms_to_pixel(an);
-        }
-    }
-
     fn fahren(&mut self, delta: f32) {
         let Some(f) = &mut self.fahrt else {
             return;
@@ -233,7 +239,6 @@ impl Kamera {
             self.lage = f.von;
             self.fahrt = None;
             self.base_mut().set_zoom(Vector2::ONE);
-            self.einrasten(true);
             self.setzen(self.lage);
             return;
         }
@@ -248,7 +253,7 @@ impl Kamera {
 
     fn setzen(&mut self, punkt: Vector2) {
         let mut ich = self.base_mut();
-        ich.set_global_position(punkt.round());
+        ich.set_global_position(punkt);
         ich.force_update_scroll();
     }
 

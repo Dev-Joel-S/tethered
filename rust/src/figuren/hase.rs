@@ -4,6 +4,7 @@ use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
+use crate::figuren::spielkatze::naeherer;
 use crate::hilfe;
 use crate::spiel::klang;
 
@@ -40,7 +41,7 @@ impl INode2D for Hase {
     fn physics_process(&mut self, delta: f64) {
         let mut ort = self.base().get_global_position();
         let Some(seit) = &mut self.laeuft else {
-            let weg = ort.x - self.hauptperson.get_global_position().x;
+            let weg = ort.x - naeherer(ort, self.hauptperson.get_global_position()).x;
             if weg.abs() < self.scheu {
                 self.richtung = hilfe::vorzeichen(weg);
                 self.laeuft = Some(0.0);

@@ -9,7 +9,7 @@ use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::katze::Katze;
 use crate::gebiete::gebiet::Gebiet;
 use crate::hilfe::{hin_zu, lade_szene, vorzeichen};
-use crate::spiel::{dialog, klang, spielstand};
+use crate::spiel::{dialog, eingabe, klang, spielstand};
 
 /// So nah kommt sie an die Beine heran, und so weit streicht sie daran vorbei.
 const NAH: f32 = 12.0;
@@ -74,12 +74,14 @@ impl INode for Katzenbesuch {
         let delta = delta as f32;
         self.zeit += delta;
         if self.phase == Phase::Bald {
-            if self.zeit > self.pause && self.passt() {
+            if eingabe::zu_zweit() {
+                self.phase = Phase::Vorbei;
+            } else if self.zeit > self.pause && self.passt() {
                 self.auftauchen();
             }
             return;
         }
-        let Some(mut katze) = self.katze.clone().filter(|k| k.is_instance_valid()) else {
+        let Some(mut katze) = self.katze.clone().filter(|k| k.is_instance_valid() && k.is_visible()) else {
             self.phase = Phase::Vorbei;
             return;
         };
@@ -161,7 +163,7 @@ impl INode for Katzenbesuch {
 impl Katzenbesuch {
     #[func]
     pub fn beginnen(&mut self) {
-        if self.phase == Phase::Weg && !spielstand::spielstand().bind().katze_war_da {
+        if self.phase == Phase::Weg && !eingabe::zu_zweit() && !spielstand::spielstand().bind().katze_war_da {
             self.weiter(Phase::Bald);
         }
     }

@@ -5,6 +5,7 @@ use godot::classes::{Shader, ShaderMaterial, Texture2D};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
+use crate::figuren::spielkatze;
 use crate::gebiete::boden::Boden;
 use crate::gebiete::wind::wind;
 use crate::hilfe;
@@ -67,6 +68,9 @@ impl INode2D for Gras {
             m.set_shader_parameter("boe", &w.boe.to_variant());
             m.set_shader_parameter("front", &w.front.to_variant());
             m.set_shader_parameter("er", &er.x.to_variant());
+            let (sie, ihr_druck) = spielkatze::druck();
+            m.set_shader_parameter("sie", &sie.to_variant());
+            m.set_shader_parameter("ihr_druck", &(if self.weicht { ihr_druck } else { 0.0 }).to_variant());
             m.set_shader_parameter("druck", &(if self.weicht { self.druck } else { 0.0 }).to_variant());
         }
     }

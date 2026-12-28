@@ -61,6 +61,10 @@ pub struct Npc {
     #[export]
     #[init(val = 230.0)]
     pub faden_laenge: f32,
+    /// Sieht man ihn? Solange die Hauptperson an ihrem eigenen hängt, sieht sie die der anderen nicht.
+    #[export]
+    #[init(val = true)]
+    pub faden_zu_sehen: bool,
 
     #[var]
     pub gesprochen: bool,
@@ -112,6 +116,7 @@ impl INode2D for Npc {
         self.koerper.bind_mut().set_blattname(blattname);
         self.koerper.set_flip_h(spiegeln);
         self.zeige_tun(0);
+        let zu_sehen = self.faden_zu_sehen;
         // Fast gerade. Ganz straff wird er erst, wenn etwas an ihm zieht.
         self.spannung = zufall(0.7, 0.75);
         let spannung = self.spannung;
@@ -119,6 +124,7 @@ impl INode2D for Npc {
             let mut faden = self.faden.bind_mut();
             faden.set_laenge(laenge);
             faden.spannung = spannung;
+            faden.sichtbarkeit = if zu_sehen { 1.0 } else { 0.0 };
         }
         self.bis = zufall(self.wechsel_min, self.wechsel_max);
         if self.geht() {

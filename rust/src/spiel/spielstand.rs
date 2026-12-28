@@ -40,6 +40,9 @@ pub struct SpielstandKnoten {
     /// War die Katze schon da? Sie kommt nur einmal.
     #[var]
     pub katze_war_da: bool,
+    /// Was er im Wald zum Kochen gesammelt hat.
+    #[var]
+    pub zutaten: i32,
     /// Wie weit er im offenen Land schon war, und wie spät es dort ist.
     pub im_land: Option<ImLand>,
     /// Wo er war, als eine Störung kam (x). Beim nächsten Mal kommt sie genau dort wieder.
@@ -66,6 +69,7 @@ impl SpielstandKnoten {
         self.abende = 0;
         self.vogel_frei = false;
         self.katze_war_da = false;
+        self.zutaten = 0;
         self.im_land = None;
         self.stoerungen_bei.clear();
         self.stoerungen_heute.clear();
@@ -95,6 +99,13 @@ pub fn heilen(delta: f32) {
     let mut stand = spielstand();
     let mut stand = stand.bind_mut();
     stand.verletzung = (stand.verletzung - delta / HEILZEIT).max(0.0);
+}
+
+/// Auf einmal, zum Beispiel durch etwas Warmes im Bauch.
+pub fn staerken(wieviel: f32) {
+    let mut stand = spielstand();
+    let mut stand = stand.bind_mut();
+    stand.verletzung = (stand.verletzung - wieviel).max(0.0);
 }
 
 /// Er hat hier etwas bewirkt.

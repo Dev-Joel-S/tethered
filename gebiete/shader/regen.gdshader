@@ -10,11 +10,11 @@ float zufall(vec2 p) {
 }
 
 void fragment() {
-	vec2 p = floor(UV * vec2(480.0, 270.0));
 	float a = 0.0;
 	for (int i = 0; i < 3; i++) {
 		float nah = float(i);
-		float x = p.x + floor(p.y * schraeg) + floor(kamera * (0.5 + 0.35 * nah));
+		vec2 p = floor(UV * vec2(480.0, 270.0) + vec2(kamera * (0.5 + 0.35 * nah), 0.0));
+		float x = p.x + floor(p.y * schraeg);
 		float spalte = floor(x / 3.0);
 		float z = zufall(vec2(spalte, nah + 1.0));
 		float weit = 90.0 + 130.0 * zufall(vec2(nah, spalte));

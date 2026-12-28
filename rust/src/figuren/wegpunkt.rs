@@ -10,6 +10,7 @@ pub enum Art {
     Laufen,
     Springen,
     Schleichen,
+    Rennen,
 }
 
 #[derive(GodotClass)]

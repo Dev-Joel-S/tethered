@@ -71,7 +71,7 @@ impl INode2D for Schwebeteilchen {
                 let ort = ecke + Vector2::new(q.x.rem_euclid(500.0), q.y.rem_euclid(290.0));
                 let breit = if tiefe < 1.1 { self.groesse } else { self.groesse + 1.0 };
                 let deckung = self.farbe.a * (0.5 + 0.5 * (self.zeit * 0.7 + t.phase).sin());
-                (Rect2::new(ort.round() - hier, Vector2::new(breit, hoch)), mit_alpha(self.farbe, deckung))
+                (Rect2::new(ort - hier, Vector2::new(breit, hoch)), mit_alpha(self.farbe, deckung))
             })
             .collect();
         let mut ich = self.base_mut();

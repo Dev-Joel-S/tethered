@@ -50,7 +50,7 @@ impl ISprite2D for Bewegt {
         self.zeit = wurf() * 10.0;
     }
 
-    fn process(&mut self, delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         self.zeit += delta;
         if self.drehung == 0.0 {

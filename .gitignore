@@ -5,3 +5,4 @@ builds/
 /rust/target/
 __pycache__/
 *.tmp
+tests/controller/attrappe.so

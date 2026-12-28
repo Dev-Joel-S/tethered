@@ -2,12 +2,13 @@ extends Node
 ## Fotografiert eine Szene an bestimmten Stellen, ohne dass jemand hinlaufen muss.
 ##
 ## godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau --bei=80,200;600,200 --bilder=/pfad
-## Mit --vogel=ja hat die Hauptperson den Käfig aufgemacht.
+## Mit --vogel=ja hat die Hauptperson den Käfig aufgemacht, mit --frei=nein hängt sie noch am Faden.
 
 var _szene := "stadt"
 var _bei: Array[Vector2] = []
 var _bilder := "/tmp"
 var _warte := 1.5
+var _frei := true
 
 
 func _ready() -> void:
@@ -20,11 +21,12 @@ func _ready() -> void:
 			"bilder": _bilder = teile[1]
 			"warte": _warte = float(teile[1])
 			"saat": seed(int(teile[1]))
+			"frei": _frei = teile[1] == "ja"
 			"vogel": Spielstand.vogel_frei = teile[1] == "ja"
 			"bei":
 				for paar in teile[1].split(";"):
 					_bei.append(Vector2(float(paar.get_slice(",", 0)), float(paar.get_slice(",", 1))))
-	Spielstand.frei = true
+	Spielstand.frei = _frei
 	var haupt := (load("res://spiel/haupt.tscn") as PackedScene).instantiate() as Haupt
 	haupt.start = _szene
 	add_child(haupt)

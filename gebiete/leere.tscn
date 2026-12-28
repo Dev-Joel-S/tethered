@@ -11,7 +11,7 @@
 palette = ExtResource("2")
 breite = 1700
 schritt_ton = "schritt_erde"
-danach = "verfall"
+danach = "forst"
 
 [node name="Fern" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.08, 0.33)

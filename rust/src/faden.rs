@@ -11,6 +11,8 @@ use crate::spiel::bild;
 
 /// Das Rot, das im ganzen Spiel nur die Fäden haben.
 pub const FARBE: Color = Color::from_rgb(0.8, 0.06, 0.1);
+/// Breite bei allen anderen, in Spielpixeln.
+pub const HAUCHDUENN: f32 = 0.5;
 const DURCHGAENGE: usize = 7;
 const RAND: f32 = 60.0;
 
@@ -49,7 +51,7 @@ pub struct Faden {
     #[export]
     #[init(val = 1.0)]
     pub dicke: f32,
-    /// So fein, wie der Bildschirm es hergibt, schmaler als ein Spielpixel (siehe spiel/bild.rs).
+    /// Nur halb so breit wie ein Spielpixel, wie bei allen anderen Menschen.
     #[export]
     pub hauchduenn: bool,
     /// Weicher Schein um den Faden. 0 lässt nur die feine Linie übrig.
@@ -383,10 +385,10 @@ impl Faden {
             if self.oben_frei { a } else { a * (1.0 - sanft(self.verblassen_ab, 1.0, i as f32 / ganz)) }
         };
         let farben: PackedColorArray = (von..=bis).map(|i| mit_alpha(self.farbe, deckung(i))).collect();
-        // -1 zeichnet die feinste Linie, die das Bild hergibt. Ohne feineres Bild ist das ein Spielpixel.
-        let fein = self.hauchduenn || (bild::feinheit() == 1 && self.dicke <= 1.0);
-        // Auch wenn die Kamera heranfährt, bleibt er gleich breit.
-        let breite = if fein { -1.0 } else { self.dicke / self.base().get_canvas_transform().scale().x };
+        // Feiner als ein Bildpunkt geht nicht. Auch wenn die Kamera heranfährt, bleibt er gleich breit.
+        let dicke = if self.hauchduenn { HAUCHDUENN } else { self.dicke };
+        let dicke = dicke.max(1.0 / bild::feinheit() as f32);
+        let breite = dicke / self.base().get_canvas_transform().scale().x;
         if self.schein > 0.0 {
             let rand: PackedColorArray = (von..=bis).map(|i| mit_alpha(self.farbe, deckung(i) * self.schein)).collect();
             let weit = self.dicke + 2.0;

@@ -84,6 +84,17 @@ impl Wurfding {
     }
 
     #[func]
+    pub fn liegt(&self) -> bool {
+        self.wo == Wo::Liegt
+    }
+
+    /// Jemand anders gibt ihm einen Stoß.
+    pub fn anstossen(&mut self, v: Vector2) {
+        self.wo = Wo::Fliegt;
+        self.v = v;
+    }
+
+    #[func]
     pub fn fliegt(&self) -> bool {
         self.wo == Wo::Fliegt
     }

@@ -1,7 +1,8 @@
 //! Die Klippe. Der Ursprung liegt genau auf der Kante.
-//! Die Hauptperson rutscht ab, hängt an der Kante, greift nach dem Ast, und der Ast bricht.
+//! Die Hauptperson rennt im Nebel darüber hinaus. Der Faden fängt sie auf und wirft sie zurück an die Wand. Dort hängt
+//! sie, greift nach dem Ast, und der Ast bricht.
 
-use godot::classes::tween::{EaseType, TransitionType};
+use godot::classes::tween::{EaseType, TransitionType, TweenProcessMode};
 use godot::classes::{Area2D, CpuParticles2D, Input, Polygon2D, Sprite2D, Texture2D, Time};
 use godot::prelude::*;
 
@@ -147,28 +148,28 @@ impl Klippe {
             hauptperson.fuehren();
             hauptperson.blick = 1.0;
         }
-        zeige(&hauptperson, "rutschen", 1.0);
+        zeige(&hauptperson, "rennen", 1.0);
         klang::spiele("schritt_kies", -2.0, 0.8, 0.0);
-        klang::spiele("holz_splittern", -18.0, 0.6, 0.0);
-        ich.bind_mut().wackeln(2.0, 0.5);
         if let Some(mut kamera) = ich.bind().kamera.clone() {
             kamera.bind_mut().schaue_auf(kante + Vector2::new(28.0, 26.0), 1.0, 1.4);
         }
         ich.bind_mut().steine.restart();
         let nebelbank = ich.bind().nebelbank.clone();
         ich.create_tween().tween_property(&nebelbank, "modulate:a", &0.0.to_variant(), 2.2);
-        let gerutscht = {
-            let mut t = ich.create_tween();
-            let wohin = (kante + Vector2::new(-4.0, 1.0)).to_variant();
-            let mut weg = t.tween_property(&hauptperson, "global_position", &wohin, 0.55);
-            weg.set_ease(EaseType::IN);
-            weg.set_trans(TransitionType::QUAD);
-            let wohin = (kante + Vector2::new(9.0, 24.0)).to_variant();
-            t.tween_property(&hauptperson, "global_position", &wohin, 0.2).set_ease(EaseType::IN);
-            t.signals().finished().to_fallible_future()
-        };
-        gerutscht.await.map_err(|_| Weg)?;
-        noch_da(&ich)?;
+        // Noch ein, zwei Schritte, dann ist da nichts mehr.
+        let weit = (kante.x + 5.0 - hauptperson.get_global_position().x).max(1.0);
+        let am_rand = Vector2::new(kante.x + 5.0, kante.y.min(hauptperson.get_global_position().y));
+        bewege(&ich, &hauptperson, am_rand, weit / 112.0, None).await?;
+        zeige(&hauptperson, "fall", 1.0);
+        klang::spiele("holz_splittern", -18.0, 0.6, 0.0);
+        bewege(&ich, &hauptperson, kante + Vector2::new(31.0, 52.0), 0.4, Some(EaseType::IN)).await?;
+        // Der Faden ist zu Ende. Er hält, und er reißt ihn zurück.
+        if let Some(mut faden) = hauptperson.bind().faden.clone() {
+            faden.bind_mut().spannung = 1.0;
+        }
+        klang::spiele("faden_dehnen", -5.0, 0.8, 0.0);
+        ich.bind_mut().wackeln(4.0, 0.3);
+        bewege(&ich, &hauptperson, kante + Vector2::new(9.0, 26.0), 0.3, Some(EaseType::OUT)).await?;
         {
             let mut hauptperson = hauptperson.bind_mut();
             hauptperson.haengen_an(kante, -1.0);
@@ -225,6 +226,7 @@ impl Klippe {
         let ich = self.to_gd();
         let mut knoten = self.base_mut();
         let mut t = knoten.create_tween();
+        t.set_process_mode(TweenProcessMode::PHYSICS);
         t.set_parallel();
         t.set_ease(EaseType::IN);
         t.set_trans(TransitionType::QUAD);
@@ -237,6 +239,28 @@ impl Klippe {
             }
         });
     }
+}
+
+/// Bringt ihn von hier nach dort. Fällt er, wird es nach unten schneller, zur Seite bleibt es gleich.
+async fn bewege(
+    ich: &Gd<Klippe>,
+    hauptperson: &Gd<Hauptperson>,
+    wohin: Vector2,
+    dauer: f32,
+    fall: Option<EaseType>,
+) -> Result<(), Weg> {
+    let mut knoten = ich.clone();
+    let mut t = knoten.create_tween();
+    t.set_process_mode(TweenProcessMode::PHYSICS);
+    t.set_parallel();
+    t.tween_property(hauptperson, "global_position:x", &wohin.x.to_variant(), dauer as f64);
+    let mut y = t.tween_property(hauptperson, "global_position:y", &wohin.y.to_variant(), dauer as f64);
+    if let Some(wie) = fall {
+        y.set_trans(TransitionType::QUAD);
+        y.set_ease(wie);
+    }
+    t.signals().finished().to_fallible_future().await.map_err(|_| Weg)?;
+    noch_da(ich)
 }
 
 fn zeige(hauptperson: &Gd<Hauptperson>, bewegung: &str, tempo: f32) {

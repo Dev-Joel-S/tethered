@@ -63,7 +63,7 @@ impl INode for Cutscene {
         self.weiterschalten();
     }
 
-    fn process(&mut self, delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
         let Some(e) = self.e.clone() else {
             return;
         };
@@ -145,14 +145,14 @@ impl Cutscene {
             lerp(t, t * t, -e.auslaufen)
         };
         let ruck = Vector2::new(zufall(-1.0, 1.0), zufall(-1.0, 1.0)) * e.wackeln;
-        let bild = (e.von.lerp(e.bis, weich) + ruck).round();
+        let bild = e.von.lerp(e.bis, weich) + ruck;
         self.bild.set_position(bild);
         let mut kopf = bild + e.faden_kopf;
         if let Some(textur) = &e.figur {
             let halb = textur.get_size() / 2.0;
             let g = lerp(e.figur_groesse_von, e.figur_groesse_bis, weich);
             let winkel = lerp(e.figur_drehung_von, e.figur_drehung_bis, weich);
-            let ort = (e.figur_von.lerp(e.figur_bis, weich) + halb + ruck).round();
+            let ort = e.figur_von.lerp(e.figur_bis, weich) + halb + ruck;
             self.figur.set_position(ort);
             self.figur.set_rotation(winkel);
             self.figur.set_scale(Vector2::splat(g));

@@ -1,5 +1,6 @@
-//! Zeichnet das Bild feiner, als das Pixelraster ist. Das Spiel rechnet überall mit 480x270, und
-//! Figuren und Häuser behalten ihre Pixel. Nur der Faden wird so schmaler als ein Spielpixel.
+//! Zeichnet das Bild feiner, als das Pixelraster ist. Das Spiel rechnet überall mit 480x270, und Figuren und Häuser
+//! behalten ihre großen Pixel. Bewegen können sie sich aber in kleineren Schritten. Deshalb laufen Kamera, Ebenen und
+//! Figuren weich, statt jede für sich von Pixel zu Pixel zu springen.
 
 use std::sync::atomic::{AtomicI32, Ordering};
 
@@ -8,12 +9,20 @@ use godot::classes::{DisplayServer, INode, Node, RenderingServer};
 use godot::prelude::*;
 
 const GRUND: Vector2i = Vector2i::new(480, 270);
+/// Feiner als so wird es nicht. Das reicht für weiche Bewegung, auch wenn der Bildschirm noch mehr könnte.
+const FEINSTENS: i32 = 4;
 
 static FEINHEIT: AtomicI32 = AtomicI32::new(1);
 
 /// So viele Bildpunkte hat ein Spielpixel gerade, waagerecht wie senkrecht.
 pub fn feinheit() -> i32 {
     FEINHEIT.load(Ordering::Relaxed)
+}
+
+/// Rundet auf die Punkte, die das Bild wirklich hat. Für alles, was mitwandern und trotzdem scharf bleiben soll.
+pub fn raste(ort: Vector2) -> Vector2 {
+    let f = feinheit() as f32;
+    (ort * f).round() / f
 }
 
 /// Autoload "Bild".
@@ -27,6 +36,7 @@ pub struct BildKnoten {
 impl INode for BildKnoten {
     fn ready(&mut self) {
         self.base_mut().set_process_mode(ProcessMode::ALWAYS);
+        FEINHEIT.store(teiler(), Ordering::Relaxed);
     }
 
     /// Godot setzt die Fläche bei jeder Fensteränderung zurück, deshalb wird sie laufend gesetzt.
@@ -53,10 +63,10 @@ impl BildKnoten {
     }
 }
 
-/// Der kleinste Teiler der Vergrößerung. So bleibt sie ganzzahlig, und die Grafikkarte hat wenig
-/// zu tun: Bei 1920x1080 sind es 960x540 Punkte.
+/// Der größte Teiler der Vergrößerung bis vier, sonst die Vergrößerung selbst. So bleibt sie ganzzahlig: Bei
+/// 1920x1080 ist das Bild so fein wie der Bildschirm, bei 2880x1620 halb so fein.
 fn teiler() -> i32 {
     let fenster = DisplayServer::singleton().window_get_size();
-    let stufe = (fenster.x / GRUND.x).min(fenster.y / GRUND.y);
-    (2..=stufe).find(|t| stufe % t == 0).unwrap_or(1)
+    let stufe = (fenster.x / GRUND.x).min(fenster.y / GRUND.y).max(1);
+    (2..=FEINSTENS).rev().find(|t| stufe % t == 0).unwrap_or(stufe)
 }

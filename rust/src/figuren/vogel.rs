@@ -4,6 +4,7 @@ use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
+use crate::figuren::spielkatze::naeherer;
 use crate::hilfe::{self, hin_zu, vorzeichen, zufall, zufallszahl};
 use crate::spiel::klang;
 
@@ -74,7 +75,8 @@ impl INode2D for Vogel {
             let sitzt = self.koerper.bind().bewegung() == "sitzen";
             self.koerper.bind_mut().zeige(if self.pickt && sitzt { "picken" } else { "sitzen" }, 1.0);
         }
-        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
+        let hier = self.base().get_global_position();
+        let weg = naeherer(hier, self.hauptperson.get_global_position()) - hier;
         if weg.x.abs() < self.scheu && weg.y.abs() < 90.0 {
             self.auffliegen(-vorzeichen(weg.x));
         }

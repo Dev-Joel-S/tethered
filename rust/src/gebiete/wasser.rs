@@ -6,6 +6,7 @@ use godot::classes::{BackBufferCopy, ColorRect, Shader, ShaderMaterial};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
+use crate::figuren::spielkatze;
 use crate::hilfe::{self, mit_alpha};
 use crate::spiel::klang;
 
@@ -48,6 +49,8 @@ pub struct Wasser {
     drin: bool,
     ton_vorher: GString,
     letzter_ring: f32,
+    /// Wo die Katze zuletzt einen Ring gemacht hat, solange sie drin ist.
+    katze_drin: Option<f32>,
     ringe: Vec<Ring>,
     #[init(val = OnReady::manual())]
     hauptperson: OnReady<Gd<Hauptperson>>,
@@ -74,6 +77,7 @@ impl INode2D for Wasser {
         ] {
             material.set_shader_parameter(name, &wert);
         }
+        self.base_mut().add_to_group("wasser");
         // Erst das Bild festhalten, wie es bis hierher gezeichnet ist, dann spiegeln. Die Ringe liegen obenauf.
         let mut kopie = BackBufferCopy::new_alloc();
         kopie.set_copy_mode(CopyMode::VIEWPORT);
@@ -91,8 +95,9 @@ impl INode2D for Wasser {
         if !self.watbar {
             return;
         }
-        let ort = self.hauptperson.get_global_position() - self.base().get_global_position();
-        let drin = (0.0..self.groesse.x).contains(&ort.x) && ort.y > 3.0 && ort.y < self.groesse.y + 6.0;
+        let hier = self.base().get_global_position();
+        let ort = self.hauptperson.get_global_position() - hier;
+        let drin = self.drin(self.hauptperson.get_global_position());
         if drin != self.drin {
             self.drin = drin;
             let mut er = self.hauptperson.bind_mut();
@@ -113,6 +118,7 @@ impl INode2D for Wasser {
         if drin && (ort.x - self.letzter_ring).abs() > 11.0 {
             self.ring(ort.x);
         }
+        self.katze_platscht(hier);
         if self.ringe.is_empty() {
             return;
         }
@@ -147,9 +153,31 @@ impl INode2D for Wasser {
 
 #[godot_api]
 impl Wasser {
+    fn katze_platscht(&mut self, hier: Vector2) {
+        let sie = spielkatze::sie().filter(|s| self.drin(s.ort)).map(|s| s.ort.x - hier.x);
+        if let Some(x) = sie {
+            if self.katze_drin.is_none() {
+                klang::spiele("platsch", -21.0, 1.5, 0.1);
+            }
+            if self.katze_drin.is_none_or(|alt| (alt - x).abs() > 9.0) {
+                self.katze_drin = Some(x);
+                self.ringe.push(Ring { x, alter: 0.4 });
+                klang::spiele("waten", -24.0, 1.5, 0.1);
+            }
+        } else {
+            self.katze_drin = None;
+        }
+    }
+
     fn ring(&mut self, x: f32) {
         self.letzter_ring = x;
         self.ringe.push(Ring { x, alter: 0.0 });
+    }
+
+    /// Steht jemand mit diesen Füßen im Wasser?
+    pub fn drin(&self, fuesse: Vector2) -> bool {
+        let ort = fuesse - self.base().get_global_position();
+        self.watbar && (0.0..self.groesse.x).contains(&ort.x) && ort.y > 3.0 && ort.y < self.groesse.y + 6.0
     }
 
     #[func]

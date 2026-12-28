@@ -4,6 +4,7 @@ use godot::classes::{AtlasTexture, CanvasItem, SpriteFrames, Texture2D};
 use godot::prelude::*;
 
 use crate::figuren::koerper::Koerper;
+use crate::spiel::bild::raste;
 
 #[derive(Clone)]
 pub struct Abbild {
@@ -39,7 +40,7 @@ impl Abbild {
     /// Mit den Füßen an dieser Stelle, `mal` so groß und nur, was in den Rahmen passt.
     pub fn zeichne(&self, auf: &mut Gd<CanvasItem>, fuss: Vector2, mal: f32, rahmen: Rect2, farbe: Color) {
         let gross = self.teil.size * mal;
-        let ecke = Vector2::new((fuss.x - gross.x / 2.0).round(), (fuss.y + self.oben * mal).round());
+        let ecke = raste(Vector2::new(fuss.x - gross.x / 2.0, fuss.y + self.oben * mal));
         let Some(da) = Rect2::new(ecke, gross).intersect(rahmen) else {
             return;
         };

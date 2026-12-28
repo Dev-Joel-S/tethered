@@ -35,6 +35,16 @@ pub struct Boden {
     #[var(set = set_licht)]
     #[init(val = Color::from_rgb(0.2, 0.24, 0.28))]
     pub licht: Color,
+    /// Nach rechts wird er zu diesen Farben. Durchsichtig heißt, er bleibt, wie er ist.
+    #[export]
+    #[init(val = Color::TRANSPARENT_BLACK)]
+    pub farbe_rechts: Color,
+    #[export]
+    #[init(val = Color::TRANSPARENT_BLACK)]
+    pub licht_rechts: Color,
+    /// Von hier bis dort (x) wandelt er sich.
+    #[export]
+    pub wandel: Vector2,
     #[export]
     #[var(set = set_kante)]
     pub kante: Kante,
@@ -68,11 +78,32 @@ impl IStaticBody2D for Boden {
         if self.profil.len() < 2 {
             return;
         }
-        let (mut umriss, farbe) = (self.umriss(), self.tief());
+        let mut umriss = self.umriss();
         let ecken = umriss.as_mut_slice();
         ecken[0].x += self.fransen;
         ecken[ecken.len() - 1].x += self.fransen;
-        self.base_mut().draw_colored_polygon(&umriss, farbe);
+        if self.farbe_rechts.a == 0.0 {
+            let farbe = self.tief(self.farbe);
+            self.base_mut().draw_colored_polygon(&umriss, farbe);
+            return;
+        }
+        // In Streifen, sonst liefe die Farbe quer durch die Fläche.
+        let p = self.profil.to_vec();
+        let unten = umriss.as_slice()[p.len()].y;
+        let wo = |x: f32| {
+            let i = p.iter().rposition(|q| q.x <= x).unwrap_or(0).min(p.len() - 2);
+            lerp(p[i].y, p[i + 1].y, ((x - p[i].x) / (p[i + 1].x - p[i].x).max(0.001)).clamp(0.0, 1.0))
+        };
+        let (mut x, rechts) = (p[0].x, p[p.len() - 1].x);
+        while x < rechts {
+            let bis = (x + STREIFEN).min(rechts);
+            // Unter der gemalten Oberfläche, dort sieht man die Stufen nicht.
+            let oben = wo(x).max(wo(bis)) + TIEFE as f32 * 0.5;
+            let anteil = sanft(self.wandel.x, self.wandel.y, (x + bis) / 2.0);
+            let farbe = self.tief(self.farbe.lerp(self.farbe_rechts, anteil as f64));
+            self.base_mut().draw_rect(Rect2::from_components(x, oben, bis - x, (unten - oben).max(0.0)), farbe);
+            x = bis;
+        }
     }
 }
 
@@ -151,8 +182,8 @@ impl Boden {
     }
 
     /// So dunkel ist er ganz unten.
-    fn tief(&self) -> Color {
-        self.farbe.darkened(1.0 - abdunkeln(self.kante, TIEFE as f32) as f64)
+    fn tief(&self, farbe: Color) -> Color {
+        farbe.darkened(1.0 - abdunkeln(self.kante, TIEFE as f32) as f64)
     }
 
     /// Malt die Oberfläche Pixel für Pixel. Linien würden bei feinerem Bild dünner als ein Spielpixel.
@@ -187,6 +218,8 @@ impl Boden {
 
 /// Breite eines Stücks. Was außerhalb des Bildes liegt, zeichnet Godot dann nicht mit.
 const STUECK: i32 = 512;
+/// Breite der Streifen darunter, wenn sich die Farbe wandelt.
+const STREIFEN: f32 = 32.0;
 /// So weit reichen Steine, Wurzeln und Pflaster nach unten, und so hoch wird das Gras.
 const TIEFE: i32 = 92;
 const HALM: i32 = 12;
@@ -201,6 +234,9 @@ struct Maler {
     tiefe: i32,
     farbe: Color,
     licht: Color,
+    farbe_rechts: Color,
+    licht_rechts: Color,
+    wandel: Vector2,
     kante: Kante,
     saat: i32,
     fransen: f32,
@@ -254,11 +290,23 @@ impl Maler {
             tiefe: (boden.tiefe as i32).min(TIEFE),
             farbe: boden.farbe,
             licht: boden.licht,
+            farbe_rechts: boden.farbe_rechts,
+            licht_rechts: boden.licht_rechts,
+            wandel: boden.wandel,
             kante: boden.kante,
             saat: boden.saat as i32,
             fransen: boden.fransen,
             strasse: p[0].y.round() as i32,
         }
+    }
+
+    /// Bodenfarbe und Licht an dieser Stelle.
+    fn farben(&self, x: i32) -> (Color, Color) {
+        if self.farbe_rechts.a == 0.0 {
+            return (self.farbe, self.licht);
+        }
+        let t = sanft(self.wandel.x, self.wandel.y, x.div_euclid(STREIFEN as i32) as f32 * STREIFEN) as f64;
+        (self.farbe.lerp(self.farbe_rechts, t), self.licht.lerp(self.licht_rechts, t))
     }
 
     fn oben(&self, i: i32) -> i32 {
@@ -311,7 +359,8 @@ impl Maler {
     fn ton(&self, x: i32, y: i32, tief: i32, anteil: f32) -> Color {
         let dunkel = abdunkeln(self.kante, tief as f32 + (muster(x, y) - 0.5) * 14.0);
         let stufe = (dunkel * 16.0).round() / 16.0;
-        let f = self.farbe.lerp(self.licht, anteil.max(0.0) as f64);
+        let (farbe, licht) = self.farben(x);
+        let f = farbe.lerp(licht, anteil.max(0.0) as f64);
         let f = if anteil < 0.0 { f.darkened(-anteil as f64) } else { f };
         f.darkened(1.0 - stufe as f64)
     }
@@ -443,7 +492,8 @@ impl Maler {
         for h in 1..=hoch.min(HALM - 1) {
             let zur_seite = if h > 4 { neigung * ((h - 2) / 3) } else { 0 };
             let hell = 0.04 + 0.2 * wurf(4) + 0.012 * h as f32;
-            setze(i + zur_seite, oben - h, self.farbe.lerp(self.licht, hell as f64));
+            let (farbe, licht) = self.farben(x);
+            setze(i + zur_seite, oben - h, farbe.lerp(licht, hell as f64));
         }
     }
 

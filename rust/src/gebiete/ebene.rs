@@ -14,6 +14,7 @@ pub enum Rolle {
     Mittel,
     Nah,
     Vordergrund,
+    Laub,
 }
 
 /// Zeile im Bild, die auf Bodenhöhe liegt.
@@ -97,7 +98,9 @@ impl Ebene {
             Rolle::Mittel => p.mittel,
             Rolle::Nah => p.nah,
             Rolle::Vordergrund => p.vordergrund,
+            Rolle::Laub => p.laub,
         };
+        self.base_mut().set_visible(ton.a > 0.01);
         self.base_mut().set_modulate(ton);
     }
 }

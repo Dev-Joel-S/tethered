@@ -1,5 +1,6 @@
 //! Läuft der Hauptperson voraus und macht ihr vor, wie es weitergeht.
 
+use godot::classes::node::ProcessMode;
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
@@ -10,6 +11,7 @@ use crate::spiel::klang;
 
 const TEMPO: f32 = 112.0;
 const SCHLEICH_TEMPO: f32 = 62.0;
+const RENN_TEMPO: f32 = 172.0;
 
 /// Ein Wegpunkt, einmal ausgelesen.
 struct Station {
@@ -25,6 +27,9 @@ pub struct Katze {
     /// Knoten mit den Wegpunkten als Kindern.
     #[export]
     pub weg: Option<Gd<Node2D>>,
+    /// Von hier bis dort (x) verschluckt sie der Nebel, danach ist sie weg. 0 heißt, sie bleibt da.
+    #[export]
+    pub nebel: Vector2,
 
     stationen: Vec<Station>,
     /// Wohin sie gerade unterwegs ist. Vor dem ersten Schritt gibt es noch kein Ziel.
@@ -81,7 +86,9 @@ impl INode2D for Katze {
             Art::Springen => self.springen(delta, ort),
             Art::Schleichen => self.laufen(delta, ort, SCHLEICH_TEMPO, "schleichen"),
             Art::Laufen => self.laufen(delta, ort, TEMPO, "laufen"),
+            Art::Rennen => self.laufen(delta, ort, RENN_TEMPO, "laufen"),
         }
+        self.verschwinden();
     }
 }
 
@@ -89,6 +96,48 @@ impl INode2D for Katze {
 impl Katze {
     #[signal]
     fn angekommen();
+
+    /// Jemand spielt sie jetzt. Gibt zurück, wo sie gerade steht, wenn sie im Bild ist.
+    pub fn abgeben(&mut self) -> Option<Vector2> {
+        let ort = self.base().get_global_position();
+        let kamera = self.base().get_viewport().and_then(|v| v.get_camera_2d())?;
+        let mut ich = self.base_mut();
+        ich.hide();
+        ich.set_process_mode(ProcessMode::DISABLED);
+        let weg = ort - kamera.get_screen_center_position();
+        (weg.x.abs() < 240.0 && weg.y.abs() < 140.0).then_some(ort)
+    }
+
+    /// Niemand spielt sie mehr. Sie wartet an ihrer nächsten Stelle hinter `ab` (x). Gibt es keine, bleibt sie weg.
+    #[func]
+    pub fn zurueck(&mut self, ab: f32) {
+        let Some(nummer) = self.stationen.iter().position(|s| s.warten && s.ort.x > ab) else {
+            return;
+        };
+        let ort = self.stationen[nummer].ort;
+        (self.ziel, self.wartezeit, self.fertig) = (Some(nummer), 0.0, false);
+        let mut ich = self.base_mut();
+        ich.set_global_position(ort);
+        ich.show();
+        ich.set_process_mode(ProcessMode::INHERIT);
+    }
+
+    /// Hat er sie schon aufgescheucht?
+    pub fn rennt(&self) -> bool {
+        self.ziel.is_some_and(|n| self.stationen.get(n).is_none_or(|s| s.art == Art::Rennen))
+    }
+
+    fn verschwinden(&mut self) {
+        if self.nebel.y <= self.nebel.x {
+            return;
+        }
+        let da = 1.0 - hilfe::sanft(self.nebel.x, self.nebel.y, self.base().get_global_position().x);
+        self.base_mut().set_modulate(Color::from_rgba(1.0, 1.0, 1.0, da));
+        if da <= 0.0 {
+            self.fertig = true;
+            self.base_mut().hide();
+        }
+    }
 
     fn warten(&mut self, delta: f32, naehe: f32) {
         self.wartezeit += delta;

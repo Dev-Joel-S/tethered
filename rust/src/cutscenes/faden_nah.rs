@@ -47,7 +47,7 @@ pub struct FadenNah {
 
 #[godot_api]
 impl INode2D for FadenNah {
-    fn process(&mut self, delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
         if self.base().is_visible() {
             self.zeit += delta as f32;
             self.base_mut().queue_redraw();

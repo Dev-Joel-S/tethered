@@ -27,6 +27,9 @@ pub struct Pendel {
     #[export]
     #[init(val = Color::from_rgb(0.72, 0.69, 0.54))]
     pub seil: Color,
+    /// Von unten kommt man hindurch.
+    #[export]
+    pub durchlaessig: bool,
 
     zeit: f32,
     last: Option<Gd<AnimatableBody2D>>,
@@ -42,6 +45,7 @@ impl INode2D for Pendel {
         let mut form = CollisionShape2D::new_alloc();
         form.set_shape(&kasten);
         form.set_position(Vector2::new(0.0, 3.0));
+        form.set_one_way_collision(self.durchlaessig);
         let mut last = AnimatableBody2D::new_alloc();
         last.set_collision_layer(1);
         last.set_collision_mask(0);

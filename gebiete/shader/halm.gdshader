@@ -6,6 +6,8 @@ uniform float boe = 0.0;
 uniform float front = 0.0;
 uniform float er = 0.0;
 uniform float druck = 0.0;
+uniform float sie = 0.0;
+uniform float ihr_druck = 0.0;
 
 varying vec2 welt;
 varying vec4 ton;
@@ -25,7 +27,10 @@ void fragment() {
 	biegung -= s * (12.0 + 3.0 * sin(TIME * 11.0 + x * 0.08));
 	float d = x - er;
 	biegung += druck * sign(d) * 8.0 * exp(-d * d / 110.0);
-	float runter = round((s * 5.0 + druck * 4.0 * exp(-d * d / 60.0)) * h);
+	float k = x - sie;
+	biegung += ihr_druck * sign(k) * 7.0 * exp(-k * k / 80.0);
+	float unten = druck * exp(-d * d / 60.0) + ihr_druck * exp(-k * k / 46.0);
+	float runter = round((s * 5.0 + 4.0 * min(unten, 1.2)) * h);
 	vec2 q = vec2(mod(t.x - round(biegung * h * h), g.x), t.y - runter);
 	COLOR = q.y < 0.0 ? vec4(0.0) : ton * texture(TEXTURE, (q + 0.5) / g);
 }

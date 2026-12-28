@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Resource" path="res://daten/farben/wald.tres" id="2"]
+[ext_resource type="Resource" path="res://daten/farben/wald_ende.tres" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/laub_fern.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/laub_mitte.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/laub_nah.png" id="33"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/fern.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/mitte.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/nah.png" id="7"]
@@ -21,7 +25,10 @@
 
 [node name="Wald" instance=ExtResource("20")]
 palette = ExtResource("2")
+palette_ende = ExtResource("30")
+wandel = Vector2(500, 3350)
 breite = 4100
+hereinlaufen = true
 umgebungston = "wald_schleife"
 schritt_ton = "schritt_laub"
 
@@ -30,8 +37,13 @@ scroll_scale = Vector2(0.15, 0.4)
 textur = ExtResource("4")
 rolle = 1
 
+[node name="LaubFern" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.15, 0.4)
+textur = ExtResource("31")
+rolle = 5
+
 [node name="NebelFern" type="Nebel" parent="Hintergrund"]
-dichte = 0.55
+dichte = 0.3
 tiefe = 0.15
 beginn = 0.1
 voll = 0.75
@@ -42,8 +54,13 @@ scroll_scale = Vector2(0.38, 0.63)
 textur = ExtResource("6")
 rolle = 2
 
+[node name="LaubMitte" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.38, 0.63)
+textur = ExtResource("32")
+rolle = 5
+
 [node name="NebelMitte" type="Nebel" parent="Hintergrund"]
-dichte = 0.42
+dichte = 0.06
 tiefe = 0.38
 beginn = 0.3
 voll = 0.8
@@ -53,14 +70,20 @@ scroll_scale = Vector2(0.68, 0.93)
 textur = ExtResource("7")
 rolle = 3
 
+[node name="LaubNah" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.68, 0.93)
+textur = ExtResource("33")
+rolle = 5
+
 [node name="NebelNah" type="Nebel" parent="Hintergrund"]
-dichte = 0.3
+dichte = 0.08
 tiefe = 0.7
 beginn = 0.45
 voll = 0.82
 
 [node name="Vorn" type="Ebene" parent="Vordergrund"]
 scroll_scale = Vector2(1.35, 1.1)
+versatz = Vector2(0, 9)
 textur = ExtResource("8")
 rolle = 4
 
@@ -82,8 +105,11 @@ profil = PackedVector2Array(-80, 200, 560, 200, 700, 189, 820, 190, 1000, 190, 1
 tiefe = 640
 kante = 1
 saat = 4
-farbe = Color(0.05882, 0.07843, 0.102, 1)
-licht = Color(0.2902, 0.3373, 0.3804, 1)
+farbe = Color(0.23, 0.33, 0.17, 1)
+licht = Color(0.56, 0.76, 0.34, 1)
+farbe_rechts = Color(0.08, 0.11, 0.115, 1)
+licht_rechts = Color(0.32, 0.4, 0.39, 1)
+wandel = Vector2(800, 3200)
 
 [node name="Klippe" parent="Welt" instance=ExtResource("21")]
 position = Vector2(3500, 206)
@@ -484,20 +510,21 @@ warten = false
 naehe = 120
 
 [node name="P23" type="Wegpunkt" parent="Figuren/Katzenweg"]
-position = Vector2(3130, 200)
+position = Vector2(3255, 201)
 art = 0
 warten = true
 naehe = 110
 
 [node name="P24" type="Wegpunkt" parent="Figuren/Katzenweg"]
-position = Vector2(3330, 201)
-art = 0
+position = Vector2(3490, 205)
+art = 3
 warten = false
 naehe = 120
 
 [node name="Katze" parent="Figuren" node_paths=PackedStringArray("weg") instance=ExtResource("22")]
 position = Vector2(186, 200)
 weg = NodePath("../Katzenweg")
+nebel = Vector2(3395, 3468)
 
 [node name="Bruecke" type="Bruch" parent="Welt"]
 position = Vector2(2311, 196)

@@ -553,6 +553,60 @@ def land():
     schreiben("schritt_gras", norm(band(rausch(.45), 1300, 5200, .5) * huelle(len(t), .03, .08), 1) + .5 * norm(band(rausch(.45), 160, 480, .5) * huelle(len(t), .004, .05), 1), .4)
 
 
+def tiere():
+    """Die Katze: ein kurzes und ein längeres Miauen."""
+    for nr, (s, tief, hoch) in enumerate(((.46, 560, 780), (.72, 500, 860)), 1):
+        t = zeit(s)
+        u = t / s
+        f = tief + (hoch - tief) * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** .8 - 90 * u + 6 * np.sin(2 * np.pi * 23 * t)
+        ph = 2 * np.pi * np.cumsum(f) / R
+        # Das Maul geht auf und wieder zu, dabei wandern die Obertöne: mi, a, u.
+        offen = np.sin(np.pi * np.clip((u - .08) / .8, 0, 1)) ** 1.2
+        x = np.zeros(len(t))
+        for k in range(1, 9):
+            oberton = f * k
+            a = 900 + 700 * offen
+            x += np.sin(ph * k) * (np.exp(-((oberton - a) / 520) ** 2) + .4 * (1 - offen) * np.exp(-((oberton - 2500) / 500) ** 2) + .16 / k)
+        x += .05 * band(rausch(s), 1500, 5000)
+        x *= np.minimum(1, t / .035) * np.minimum(1, (s - t) / .16) ** 1.3
+        schreiben(f"miau{nr}", band(x, 380, 4200, .4), .5)
+
+
+def lager():
+    """Feuer, Pusten, köchelnder Topf und der Regen auf den Blättern."""
+    s = 12.0
+    x = norm(band(rausch(s), 60, 420, .5) * (.7 + .3 * boeen(s, ((7, .5), (13, .4), (19, .3)))), 1) * .32
+    for _ in range(150):                                            # Knacken im Holz
+        d = Z.uniform(.008, .05)
+        n = int(R * d)
+        streuen(x, norm(band(rausch(d), 700, 5200), 1) * huelle(n, .0006, d * .25), Z.random() * s, Z.uniform(.08, .5) ** 1.5)
+    schreiben("feuer_schleife", x, .42)
+    s = 9.0
+    x = np.zeros(int(R * s))
+    for _ in range(130):                                            # Blasen steigen auf
+        f, d = Z.uniform(150, 420), Z.uniform(.04, .1)
+        t = zeit(d)
+        streuen(x, np.sin(2 * np.pi * (f * t + f * 2.4 * t ** 2)) * huelle(len(t), .006, d * .35), Z.random() * s, Z.uniform(.1, .5))
+    schreiben("koecheln_schleife", x, .3)
+    s = 1.0
+    x = band(rausch(s), 260, 2400, .5) * np.sin(np.pi * np.minimum(1, zeit(s) / .9)) ** 1.4
+    schreiben("pusten", x, .3)
+    s = 1.5
+    n = int(R * s)
+    x = band(rausch(s), 90, 1400, .5) * np.minimum(1, zeit(s) / .18) * np.exp(-zeit(s) / .5)
+    schreiben("feuer_an", x, .42)
+    s = .26
+    n = int(R * s)
+    x = sum(np.sin(2 * np.pi * f * zeit(s)) * a for f, a in ((1380, 1), (2210, .6), (3170, .4))) * huelle(n, .001, .05)
+    schreiben("deckel", x + .3 * band(rausch(s), 1500, 6000) * huelle(n, .001, .02), .3)
+    s = 20.0
+    x = norm(band(rausch(s), 500, 4200, .5) * (.72 + .28 * boeen(s)), 1) * .5
+    for _ in range(260):                                            # dicke Tropfen von den Ästen
+        f, d = Z.uniform(500, 1500), Z.uniform(.012, .04)
+        streuen(x, np.sin(2 * np.pi * f * zeit(d)) * huelle(int(R * d), .001, d * .3), Z.random() * s, Z.uniform(.05, .3))
+    schreiben("waldregen_schleife", x, .4)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
@@ -561,3 +615,5 @@ if __name__ == "__main__":
     strecken()
     strasse()
     land()
+    tiere()
+    lager()

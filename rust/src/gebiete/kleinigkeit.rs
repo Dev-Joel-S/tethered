@@ -6,6 +6,7 @@ use godot::classes::{ISprite2D, Input, Sprite2D};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
+use crate::figuren::spielkatze;
 use crate::hilfe;
 use crate::spiel::klang;
 
@@ -109,7 +110,11 @@ impl ISprite2D for Kleinigkeit {
                 self.anfangen();
             }
         }
-        if abstand.x.abs() > self.weite + 4.0 {
+        let sie = self.katze_dran();
+        if !self.an && self.bereit && sie {
+            self.anfangen();
+        }
+        if abstand.x.abs() > self.weite + 4.0 && !sie {
             self.bereit = true;
         }
     }
@@ -123,9 +128,21 @@ impl Kleinigkeit {
     /// Von der Hauptperson bis zu der Stelle, an der es passiert.
     #[func]
     pub fn abstand(&self) -> Vector2 {
+        self.stelle_in_der_welt() - self.hauptperson.get_global_position()
+    }
+
+    fn stelle_in_der_welt(&self) -> Vector2 {
         let hier = self.base().get_parent().and_then(|p| p.try_cast::<Node2D>().ok());
-        let hier = hier.map_or(self.heim, |p| p.to_global(self.heim));
-        hier + self.stelle - self.hauptperson.get_global_position()
+        hier.map_or(self.heim, |p| p.to_global(self.heim)) + self.stelle
+    }
+
+    /// Läuft gerade die gespielte Katze daran vorbei?
+    fn katze_dran(&self) -> bool {
+        self.anlass == Anlass::Vorbei
+            && spielkatze::sie().is_some_and(|s| {
+                let weg = self.stelle_in_der_welt() - s.ort;
+                s.am_boden && weg.x.abs() < self.weite && weg.y.abs() < 24.0
+            })
     }
 
     fn passiert(&mut self, delta: f32, abstand: Vector2) -> bool {
@@ -156,10 +173,18 @@ impl Kleinigkeit {
         self.steht = 0.0;
         self.entdeckt = true;
         if self.mit_ihm {
-            self.wenden(self.hauptperson.get_velocity().x < 0.0);
+            let tempo = match spielkatze::sie() {
+                Some(s) if self.katze_dran() => s.tempo.x,
+                _ => self.hauptperson.get_velocity().x,
+            };
+            self.wenden(tempo < 0.0);
         }
         if !self.ton.is_empty() {
             klang::spiele(&self.ton.to_string(), self.ton_db, self.ton_hoehe, 0.02);
+        }
+        if self.anlass == Anlass::Greifen {
+            let wo = self.base().get_global_position().x;
+            self.hauptperson.bind_mut().greife("greifen", wo);
         }
         self.signals().bemerkt().emit();
     }
@@ -201,7 +226,7 @@ impl Kleinigkeit {
         let letztes = (self.base().get_hframes() - 1).max(0);
         let bild = (self.lauf as i32).min(letztes);
         let teil = if letztes > 0 { (self.lauf / letztes as f32).min(1.0) } else { 0.0 };
-        let ort = (self.heim + self.weg * teil).round();
+        let ort = self.heim + self.weg * teil;
         let mut ich = self.base_mut();
         ich.set_frame(bild);
         ich.set_position(ort);
