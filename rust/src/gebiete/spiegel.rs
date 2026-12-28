@@ -1,19 +1,23 @@
-//! Ein großer Spiegel auf der Straße. Beim ersten Mal ist alles, wie es sein soll.
+//! Ein großer Spiegel auf der Straße. Beim ersten Mal ist alles, wie es sein soll,
+//! nur trägt das Bild einen Faden wie alle anderen.
 
 use std::collections::VecDeque;
 
 use godot::classes::{CanvasItem, Sprite2D, Texture2D};
 use godot::prelude::*;
 
+use crate::faden;
 use crate::figuren::abbild::Abbild;
 use crate::figuren::hauptperson::Hauptperson;
-use crate::hilfe;
+use crate::hilfe::{self, mit_alpha};
 
 /// So viele Bilder hängt das Spiegelbild hinterher, wenn es sich verspätet.
 const VERZUG: usize = 32;
 const TON: Color = Color::from_rgba(0.6, 0.72, 0.76, 0.85);
 /// Der Spiegel steht ein Stück hinter ihm, alles darin ist etwas kleiner.
 const MASS: f32 = 0.92;
+/// Wie deutlich der Faden im Glas ist.
+const FADEN: f32 = 0.9;
 
 #[derive(GodotConvert, Var, Export, Clone, Copy, PartialEq, Eq, Default, Debug)]
 #[godot(via = i32)]
@@ -21,7 +25,7 @@ pub enum Spiegelbild {
     #[default]
     Richtig,
     Verspaetet,
-    /// Geht er weiter, bleibt es stehen und schaut ihm nach.
+    /// Geht er weiter, bleibt es stehen, wie es stand.
     Bleibt,
 }
 
@@ -40,8 +44,9 @@ pub struct Spiegel {
     /// Steht das Bild noch da, obwohl er weitergegangen ist?
     #[var]
     pub steht: bool,
+    /// Wohin es schaut, seit es steht. Das ändert sich nie mehr.
+    #[var]
     blickt_links: bool,
-    seit: f32,
     zeit: f32,
     verlauf: VecDeque<Abbild>,
     #[init(val = OnReady::manual())]
@@ -78,17 +83,9 @@ impl INode2D for Spiegel {
         while self.verlauf.len() > VERZUG {
             self.verlauf.pop_front();
         }
-        if self.art == Spiegelbild::Bleibt {
-            if !self.steht && weg.abs() < 4.0 {
-                self.steht = true;
-                self.blickt_links = koerper.is_flipped_h();
-            }
-            // Erst nach einem Moment dreht es sich nach ihm um.
-            let links = weg < 0.0;
-            self.seit = if links != self.blickt_links && weg.abs() > 12.0 { self.seit + delta as f32 } else { 0.0 };
-            if self.seit > 0.7 {
-                self.blickt_links = links;
-            }
+        if self.art == Spiegelbild::Bleibt && !self.steht && weg.abs() < 4.0 {
+            self.steht = true;
+            self.blickt_links = koerper.is_flipped_h();
         }
         self.base_mut().queue_redraw();
     }
@@ -100,10 +97,11 @@ impl INode2D for Spiegel {
         let bild = if self.steht {
             let koerper = self.hauptperson.bind().koerper.clone();
             let bilder = koerper.get_sprite_frames();
-            let nr = (self.zeit * 4.0) as i32;
+            let nr = (self.zeit * 4.0) as i32 % bilder.as_ref().map_or(1, |b| b.get_frame_count("stehen")).max(1);
             bilder.and_then(|b| Abbild::aus(&b, "stehen", nr, koerper.get_offset().y)).map(|mut a| {
                 a.links = self.blickt_links;
                 a.fuss = hier;
+                a.kopf = koerper.bind().kopf_bei("stehen", nr, a.links);
                 a
             })
         } else if self.art == Spiegelbild::Verspaetet {
@@ -116,6 +114,12 @@ impl INode2D for Spiegel {
         };
         let fuss = Vector2::new((bild.fuss.x - hier.x) * 0.9, boden + (bild.fuss.y - hier.y).min(0.0));
         let mut auf: Gd<CanvasItem> = self.to_gd().upcast();
+        // Straff und so fein wie bei allen anderen, vom Kopf bis zum Rand des Glases.
+        let kopf = fuss + bild.kopf * MASS;
+        if glas.contains_point(kopf) {
+            let oben = Vector2::new(kopf.x, glas.position.y);
+            auf.draw_line_ex(kopf, oben, mit_alpha(faden::FARBE, FADEN)).width(-1.0).done();
+        }
         bild.zeichne(&mut auf, fuss, MASS, glas, TON);
     }
 }

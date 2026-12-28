@@ -115,6 +115,12 @@ impl Koerper {
         self.stelle(Stelle::Kopf)
     }
 
+    /// Wo der Kopf in einem bestimmten Bild sitzt.
+    pub fn kopf_bei(&self, bewegung: &str, bild: i32, links: bool) -> Vector2 {
+        let kopf = self.blatt.as_ref().map(|b| b.punkt(Stelle::Kopf, bewegung, bild, links));
+        kopf.unwrap_or_default()
+    }
+
     #[func]
     pub fn hand(&self) -> Vector2 {
         self.stelle(Stelle::Hand)

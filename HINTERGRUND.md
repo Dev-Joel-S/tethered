@@ -1,7 +1,7 @@
 # Hintergrund
 
 Was hinter der Geschichte steckt. Nur für uns: Im Spiel spricht das nie jemand aus, auch nicht in Andeutungen.
-Wo etwas im Spiel dem hier noch widerspricht, steht es in [OFFEN.md](OFFEN.md).
+Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md). Zurzeit ist dort nichts.
 
 ## Grundlogik
 
@@ -26,7 +26,7 @@ Wo etwas im Spiel dem hier noch widerspricht, steht es in [OFFEN.md](OFFEN.md).
 | Frage | Antwort |
 |---|---|
 | Was ist die Katze? | Eine gewöhnliche Katze. In der Stadt kommt sie einmal wieder und geht zu ihm. |
-| Wer hat in seinem Haus Licht gemacht? | Er selbst. Er hat es angelassen, als er der Katze nachlief. |
+| Wer hat in seinem Haus Licht gemacht? | Er selbst. Er hat es angelassen, als er der Katze nachlief, und weiß es nicht mehr. Am Faden hat er vieles getan, ohne es zu bemerken. |
 | Merken andere, dass sein Faden fehlt? | Nein. Sie können es nicht wahrnehmen. |
 | Was zeigt der Spiegel? | Ihn selbst, so wie er mit Faden war. Nur ein Bild, keine zweite Person. |
 
@@ -46,21 +46,22 @@ Wo etwas im Spiel dem hier noch widerspricht, steht es in [OFFEN.md](OFFEN.md).
 |---|---|
 | Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, ein einziges Mal. |
 | Warum ist es wieder derselbe Abend? | Der Tag wiederholt sich. Nur die Hauptperson merkt es. |
+| Warum wird es im Neubauviertel trotzdem Morgen? | Der Tag wiederholt sich nur dort, wo Menschen an Fäden leben. Hinter der Grenze läuft die Zeit normal weiter. In der Stadt ist danach wieder derselbe Abend. |
 | Was sind die drei Störungen? | Dieselben Fäden ziehen an mehreren Menschen gleichzeitig. |
 | Warum werden Fäden an bestimmten Stellen straff? | Dort endet der Bereich, der für diesen Menschen vorgesehen ist. |
 | Warum erkennt das Kind seinen Ball nicht? | Er war hinter der Grenze. Was dort war, gibt es für das Kind nicht mehr. |
 
 ## Die anderen Viertel
 
-Es ist immer derselbe Weg: Erst wohnten die Leute im Verfallsviertel, jetzt in der Stadt, und das Viertel hinter
-der Terrasse wartet schon.
+Die Leute wurden schon oft umgezogen, und jeder Ort wird nach demselben Plan gebaut. Zuletzt wohnten sie im
+Verfallsviertel, jetzt in der Stadt, und das Viertel hinter der Terrasse wartet schon.
 
 | Frage | Antwort |
 |---|---|
 | Was ist im Verfallsviertel passiert? | Die Leute wurden an ihren Fäden in die Stadt geholt. Sie wissen es nicht mehr. |
-| Wie kommt das Schaukelpferd in die Stadt? | Es kam mit ihnen und landete dann hinter der Grenze. |
+| Warum gibt es das Schaukelpferd kaputt und heil? | Es sind zwei. Das kaputte blieb im Verfallsviertel zurück. In der Stadt bekamen die Leute alles genauso noch einmal, nur heil. Das heile ist später hinter die Grenze geraten. |
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
-| Warum kommt dieselbe Straße dreimal? | Das Viertel ist noch nicht fertig. Es gibt bisher nur diese eine Straße. |
+| Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |
 
 ## Entfernt und verworfen
 

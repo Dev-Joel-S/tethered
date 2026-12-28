@@ -120,12 +120,13 @@ impl Stadt {
         match einstieg.as_str() {
             "treppe" => self.an_der_treppe(),
             "wieder" => {
-                self.stoerungen.bind_mut().ueberspringen();
+                spielstand::spielstand().bind_mut().stoerungen_heute.clear();
+                self.stoerungen.bind_mut().wiederholen();
                 self.auf_der_bank();
                 self.starte(Self::nacht_und_tag(self.to_gd()));
             }
             "terrasse" => {
-                self.stoerungen.bind_mut().ueberspringen();
+                self.stoerungen.bind_mut().wiederholen();
                 self.treppe.bind_mut().offen = true;
                 self.hauptperson.set_global_position(Vector2::new(3104.0, 72.0));
                 self.hauptperson.bind_mut().blick = -1.0;

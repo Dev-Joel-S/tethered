@@ -16,7 +16,7 @@ func _ready() -> void:
 		"neubau": _neubau, "neustart": _neustart, "rennen": _rennen, "wald": _wald, "kabel": _kabel, "bus": _bus,
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
-		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke,
+		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke, "zweiter_abend": _zweiter_abend, "spuren": _spuren,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -1248,6 +1248,12 @@ func _strasse() -> void:
 		await _stelle(hauptperson, spiegel.global_position.x - 60.0, 200.0)
 		await _gehe(hauptperson, spiegel.global_position.x + 60.0)
 		pruefe(spiegel.steht == (k == 3), "Spiegel %d macht das Falsche" % k)
+		if k == 3:
+			# Er kam von links. So bleibt es stehen, auch wenn er zurückkommt und stehen bleibt.
+			await _bilder(120)
+			await _gehe(hauptperson, spiegel.global_position.x - 60.0)
+			await _bilder(120)
+			pruefe(spiegel.steht and not spiegel.blickt_links, "das Spiegelbild schaut ihm nach")
 	await _zu(gebiet)
 
 
@@ -1458,3 +1464,91 @@ func _glocke() -> void:
 		else:
 			pruefe(schlaege[0] == 0, "mitten am Abend schlägt es %d-mal" % schlaege[0])
 		await _zu(gebiet)
+
+
+## Am nächsten Abend kommen die drei Störungen an denselben Stellen, auch wenn er sie von der anderen Seite erreicht.
+func _zweiter_abend() -> void:
+	Spielstand.neu_beginnen()
+	Spielstand.frei = true
+	var erster := {}
+	var gebiet := await _abend("", erster)
+	await _gehe(gebiet.hauptperson, 900.0)
+	await _gehe(gebiet.hauptperson, 1750.0)
+	pruefe(erster.keys() == ["fenster", "stillstand", "takt"], "am ersten Abend kommen: %s" % [erster])
+	gebiet.queue_free()
+	await _bilder(3)
+	# Kommt er am selben Abend von der Terrasse zurück, ist alles schon gewesen, und die Fenster sind noch an.
+	var nichts := {}
+	gebiet = await _abend("terrasse", nichts)
+	pruefe(_fenster_an(gebiet), "am selben Abend sind die Fenster wieder aus")
+	await _stelle(gebiet.hauptperson, 1900.0, 200.0)
+	await _gehe(gebiet.hauptperson, 1000.0)
+	await _gehe(gebiet.hauptperson, 250.0)
+	pruefe(nichts.is_empty(), "am selben Abend kommt noch einmal: %s" % [nichts])
+	gebiet.queue_free()
+	await _bilder(3)
+	# Derselbe Abend von vorn. Auf der Bank und oben passiert nichts.
+	for mal in 2:
+		var zweiter := {}
+		gebiet = await _abend("wieder", zweiter)
+		pruefe(not _fenster_an(gebiet), "der Abend fängt mit hellen Fenstern an")
+		await _bilder(120)
+		pruefe(zweiter.is_empty(), "schon auf der Bank kommt: %s" % [zweiter])
+		gebiet.queue_free()
+		await _bilder(3)
+		gebiet = await _abend("terrasse", zweiter)
+		await _stelle(gebiet.hauptperson, 1900.0, 200.0)
+		pruefe(zweiter.is_empty(), "ohne dass er vorbeikommt, kommt: %s" % [zweiter])
+		for x: float in [1300.0, 700.0, 95.0, -600.0]:
+			await _gehe(gebiet.hauptperson, x)
+		pruefe(zweiter.size() == 3, "am nächsten Abend kommen nur: %s" % [zweiter])
+		for welche: String in zweiter:
+			var weit := absf(zweiter[welche] - erster[welche])
+			pruefe(weit < 6.0, "%s kommt %.0f Punkte neben der alten Stelle" % [welche, weit])
+		gebiet.queue_free()
+		await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+func _abend(einstieg: String, gekommen: Dictionary) -> Gebiet:
+	var gebiet: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	gebiet.einstieg = einstieg
+	add_child(gebiet)
+	for n: Npc in gebiet.get_node("Figuren").find_children("*", "Npc", true, false):
+		n.gesprochen = true
+	(gebiet.get_node("Stoerungen") as Stoerungen).passiert.connect(
+		func(welche: String) -> void: gekommen[welche] = gebiet.hauptperson.global_position.x)
+	await _bilder(90)
+	return gebiet
+
+
+func _fenster_an(gebiet: Gebiet) -> bool:
+	var haeuser := gebiet.get_node("Welt").find_children("Haus*", "Sprite2D", false)
+	var hell := haeuser.filter(func(h: Node) -> bool: return h.get_child_count() > 0 and (h.get_child(0) as Sprite2D).visible)
+	return hell.size() == haeuser.size() - 1
+
+
+## Die alte Spur kommt vom Rand und hört mitten auf der Straße auf. Läuft der Verrückte durch, hinterlässt er dieselbe.
+func _spuren() -> void:
+	var gebiet := await _oeffne("neubau")
+	var spuren: Spuren = gebiet.get_node("Welt/Spuren")
+	var alt := spuren.fremde
+	pruefe(alt[0].x - spuren.flaechen[0].x < 6.0, "die alte Spur fängt erst bei %.0f an" % alt[0].x)
+	for i in range(1, alt.size()):
+		pruefe(absf(alt[i].x - alt[i - 1].x) <= 14.0, "bei %.0f fehlt ein Abdruck" % alt[i].x)
+	var ende := alt[alt.size() - 1].x
+	pruefe(ende < spuren.flaechen[0].y - 200.0, "die alte Spur hört nicht mitten auf der Straße auf")
+	pruefe(spuren.vom_verrueckten and spuren.verwischt > 0 and spuren.verwischt < 15, "das Ende ist nicht verwischt")
+	pruefe(spuren.seine().is_empty(), "er war noch gar nicht da")
+	await _stelle(gebiet.hauptperson, 1205.0, 200.0)
+	await _bilder(20)
+	pruefe(get_tree().get_nodes_in_group("verrueckter").size() == 1, "der Verrückte kommt nicht")
+	for i in 1500:
+		await get_tree().physics_frame
+		if get_tree().get_nodes_in_group("verrueckter").is_empty():
+			break
+	var seine := spuren.seine()
+	pruefe(seine.size() > 15, "er hinterlässt nur %d Abdrücke" % seine.size())
+	for i in range(1, seine.size()):
+		pruefe(seine[i].y == 200.0 and absf(seine[i].x - seine[i - 1].x) >= 12.0, "seine Abdrücke liegen zu dicht")
+	await _zu(gebiet)

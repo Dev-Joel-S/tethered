@@ -30,6 +30,10 @@ pub struct SpielstandKnoten {
     /// War die Katze schon da? Sie kommt nur einmal.
     #[var]
     pub katze_war_da: bool,
+    /// Wo er war, als eine Störung kam (x). Beim nächsten Mal kommt sie genau dort wieder.
+    pub stoerungen_bei: HashMap<String, f32>,
+    /// Welche es an diesem Abend schon gab.
+    pub stoerungen_heute: HashSet<String>,
     /// Was er schon hinbekommen hat. Jedes zählt nur einmal.
     geschafft: HashSet<String>,
     /// Zuletzt gesagte Sätze, damit sich niemand direkt wiederholt.
@@ -50,6 +54,8 @@ impl SpielstandKnoten {
         self.abende = 0;
         self.vogel_frei = false;
         self.katze_war_da = false;
+        self.stoerungen_bei.clear();
+        self.stoerungen_heute.clear();
         self.geschafft.clear();
         self.letzte_saetze.clear();
     }

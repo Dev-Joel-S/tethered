@@ -13,6 +13,8 @@ pub struct Abbild {
     oben: f32,
     pub links: bool,
     pub fuss: Vector2,
+    /// Von den Füßen aus.
+    pub kopf: Vector2,
 }
 
 impl Abbild {
@@ -23,6 +25,7 @@ impl Abbild {
         let mut a = Abbild::aus(&bilder, &bewegung, koerper.get_frame(), koerper.get_offset().y)?;
         a.links = koerper.is_flipped_h();
         a.fuss = koerper.get_global_position();
+        a.kopf = koerper.bind().kopf();
         Some(a)
     }
 
@@ -30,7 +33,7 @@ impl Abbild {
         let bild = bild % bilder.get_frame_count(bewegung).max(1);
         let teil = bilder.get_frame_texture(bewegung, bild)?.try_cast::<AtlasTexture>().ok()?;
         let textur = teil.get_atlas()?;
-        Some(Abbild { textur, teil: teil.get_region(), oben, links: false, fuss: Vector2::ZERO })
+        Some(Abbild { textur, teil: teil.get_region(), oben, links: false, fuss: Vector2::ZERO, kopf: Vector2::ZERO })
     }
 
     /// Mit den Füßen an dieser Stelle, `mal` so groß und nur, was in den Rahmen passt.

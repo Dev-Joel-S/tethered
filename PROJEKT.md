@@ -107,8 +107,9 @@ ist. Dichter Nebel verdeckt den Hintergrund, der sonst verraten würde, dass er 
   auf, ist er in der nächsten auch offen (Knoten `Schleife`).
 - **Der Vogel.** Er hüpft an die offene Tür, schaut hinaus und setzt sich wieder in den Käfig. Erst in der
   übernächsten Straße ist er weg. Dann sitzt er später am Brunnen im Neubauviertel.
-- **Der Spiegel.** Beim ersten Mal stimmt alles. Beim zweiten Mal hängt das Bild eine halbe Sekunde
-  hinterher. Beim dritten Mal bleibt es stehen, wenn er weitergeht, und schaut ihm nach (Knoten `Spiegel`).
+- **Der Spiegel.** Sein Bild trägt einen Faden, so dünn wie bei allen anderen. Beim zweiten Mal hängt es eine
+  halbe Sekunde hinterher. Beim dritten Mal bleibt es stehen, wenn er weitergeht. Den Kopf dreht es dabei nie
+  (Knoten `Spiegel`).
 - **Der Rest.** Die Laterne flackert und ist dann aus, und es wird stiller.
 
 ## Die Straße
@@ -140,7 +141,7 @@ neben ihr, kommt sie noch einmal. Niemand sagt etwas dazu, sie führt nirgendwoh
 **Der Ball.** Geht die Hauptperson nach dem letzten Haus weiter, fliegt dem Kind der Ball daneben. Es rennt
 hinterher, der Faden wird straff, es bleibt mit ausgestrecktem Arm stehen und spielt danach ohne Ball
 weiter. Der Ball rollt an der Treppe vorbei unter die Terrasse. Dort liegt alles, was je so weit gerollt
-oder geweht ist, auch das Schaukelpferd aus dem Verfallsviertel, sauber und heil. Die Hauptperson kann den Ball
+oder geweht ist, auch ein Schaukelpferd wie das im Verfallsviertel, nur heil. Die Hauptperson kann den Ball
 aufheben und wieder ablegen. Liegt er neben dem Kind, schaut es ihn kurz an und spielt ohne ihn weiter.
 Darauf weist im Spiel nichts hin.
 
@@ -162,8 +163,14 @@ alle Fäden, auch durch die in der Totalen. Sonst schlägt sie nie. Der Zeitraff
 Licht zu jeder Tageszeit. Danach darf die Hauptperson die ganze Straße noch einmal ablaufen. Setzt sie sich wieder
 auf die Bank, läuft der Tag noch einmal durch. Der Titel kommt nur beim ersten Mal.
 
+**Die Störungen noch einmal.** Auch am nächsten Abend gehen die Fenster an, alle halten inne, und alle gehen im
+selben Schritt. Der Spielstand merkt sich vom ersten Abend, wo die Hauptperson dabei war. Kommt sie dort wieder
+vorbei, egal von welcher Seite, passiert es genauso noch einmal (Knoten `Stoerungen`).
+
 **Der Staub.** Wo die Hauptperson geht, bleiben ihre Abdrücke, solange sie im Viertel ist (Knoten `Spuren`).
-Ein Stück weit liegen dort schon fremde.
+Eine alte Spur liegt schon da. Sie kommt vom Rand des Viertels und hört mitten auf der Straße auf, die letzten
+neun Abdrücke sind verwischt. Der Verrückte hat dieselben Sohlen und denselben Schritt, auch von ihm bleiben
+Abdrücke zurück.
 
 **Die Laternen.** Sie brennen erst, wenn er den Schaltkasten bedient. Das Licht läuft dann von Laterne zu
 Laterne. Er muss es nicht tun. Der Verrückte schlägt nach ihnen, eine geht dabei meistens kaputt.
@@ -319,7 +326,7 @@ Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.
 
-Was noch zu entscheiden ist, steht in [OFFEN.md](OFFEN.md).
+Was noch zu entscheiden ist, kommt nach [OFFEN.md](OFFEN.md). Zurzeit ist dort nichts.
 
 ## So testest du
 
