@@ -180,12 +180,17 @@ def verfall():
     speichern(e.fertig(), GRAFIK / "verfall/mitte.png")
 
     e = Ebene(1700)
+    koepfe = []
     for x in (140, 900, 1380):
-        e.linie([(x, BODEN + 80), (x + z.uniform(-8, 8), -10)], g(1), 9)
+        kopf = x + z.uniform(-8, 8)
+        e.linie([(x, BODEN + 80), (kopf, -10)], g(1), 9)
+        for k in range(3):                         # Träger, an denen die Drähte hängen
+            e.linie([(kopf - 12, 19 + k * 13), (kopf + 12, 18 + k * 13)], g(1), 2)
+        koepfe.append(kopf)
+    for a, b in zip(koepfe, koepfe[1:] + [koepfe[0] + 1700]):
         for k in range(3):
-            y0 = 20 + k * 13
-            pts = [(x + 420 * t / 20, y0 + math.sin(math.pi * t / 20) * 38) for t in range(21)]
-            e.linie(pts, g(1))
+            tief = 34 + (b - a) * .02 + k * 3
+            e.linie([(a + (b - a) * t / 40, 19 + k * 13 + tief * (1 - (t / 20 - 1) ** 2)) for t in range(41)], g(1))
     for x in (420, 1130):
         e.flaeche([(x, BODEN + 80), (x + 4, BODEN + 32), (x + 78, BODEN + 26), (x + 90, BODEN + 80)], g(1))
         for k in range(6):
@@ -916,7 +921,9 @@ def stadt():
     speichern(e.fertig(), GRAFIK / "stadt/mitte.png")
     e = Ebene(2100)
     for x in (380, 1500):
-        e.kasten(x, 30, 7, BODEN + 70, g(1))
+        e.kasten(x, 30, 6, BODEN + 70, g(1))
+        for y, b, h in ((92, 10, 3), (98, 8, 2), (196, 10, 3), (204, 8, 40), (244, 12, 3), (247, 10, 150)):
+            e.kasten(x + 3 - b // 2, y, b, h, g(1))  # Ringe und Sockel
         e.linie([(x + 3, 36), (x + 34, 30)], g(1), 3)
         e.flaeche([(x + 24, 34), (x + 46, 34), (x + 40, 26), (x + 30, 26)], g(1))
     for x in (900, 1900):

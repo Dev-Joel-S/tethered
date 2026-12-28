@@ -3,9 +3,10 @@
 
 use std::collections::VecDeque;
 
+use godot::classes::cpu_particles_2d::{EmissionShape, Parameter};
 use godot::classes::{
-    CharacterBody2D, CollisionShape2D, ICharacterBody2D, Input, Marker2D, PhysicsShapeQueryParameters2D,
-    RectangleShape2D,
+    CharacterBody2D, CollisionShape2D, CpuParticles2D, Gradient, ICharacterBody2D, Input, Marker2D,
+    PhysicsShapeQueryParameters2D, RectangleShape2D,
 };
 use godot::prelude::*;
 
@@ -14,7 +15,7 @@ use crate::figuren::koerper::Koerper;
 use crate::gebiete::leiter::Leiter;
 use crate::gebiete::schiebbar::Schiebbar;
 use crate::gebiete::versteck::Versteck;
-use crate::hilfe::{self, Treffer, Weg, hin_zu, lerp, sanft, vorzeichen};
+use crate::hilfe::{self, Treffer, Weg, hin_zu, lerp, sanft, vorzeichen, zufall};
 use crate::spiel::{klang, spielstand};
 
 #[derive(GodotConvert, Var, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -55,6 +56,15 @@ const RENNT_BIS: f32 = 0.25;
 const KLETTERN: f32 = 52.0;
 /// Fällt er tiefer, geht er bei der Landung in die Knie.
 const TIEFER_FALL: f32 = 84.0;
+/// Am höchsten Punkt schwebt er einen Augenblick, danach fällt er schneller, als er gestiegen ist.
+/// Weite und Höhe des Sprungs bleiben dabei gleich.
+const SCHEITEL: f32 = 28.0;
+const SCHWEBEN: f32 = 0.7;
+const FALLEN: f32 = 1.3;
+/// Streift er beim Springen nur knapp eine Ecke, rutscht er so weit zur Seite und kommt daran vorbei.
+const ECKE: i32 = 4;
+/// Steht er lange still, tut er irgendwann eine Kleinigkeit.
+const GESTEN: [&str; 2] = ["umsehen", "kragen_richten"];
 
 #[derive(Clone, Copy, Default)]
 struct Wunsch {
@@ -139,8 +149,17 @@ pub struct Held {
     /// Was er zuletzt wollte. Solange er am Faden hängt, folgt der Körper mit etwas Verspätung.
     wuensche: VecDeque<Wunsch>,
     wunsch: Wunsch,
-    /// Bewegung und Bild beim letzten Mal, für die Schrittgeräusche.
-    letztes_bild: (String, i32),
+    /// Er kommt gerade aus dem Rennen zum Stehen.
+    bremst: bool,
+    /// So lange federt er nach einer Landung noch nach.
+    federn: f32,
+    /// So lange steht er schon still, und wann die nächste Geste kommt.
+    stillstand: f32,
+    #[init(val = 11.0)]
+    naechste_geste: f32,
+    geste: bool,
+    /// Drei Staubwolken im Wechsel, damit die nächste die letzte nicht verschluckt.
+    staub: Vec<Gd<CpuParticles2D>>,
 
     base: Base<CharacterBody2D>,
 }
@@ -157,6 +176,10 @@ impl ICharacterBody2D for Held {
             faden.queue_free();
         } else {
             self.faden = Some(faden);
+        }
+        self.staub = (0..3).map(|_| staubwolke()).collect();
+        for s in self.staub.clone() {
+            self.base_mut().add_child(&s);
         }
     }
 
@@ -247,8 +270,7 @@ impl Held {
             t *= lerp(1.0, 0.56, v);
             // Das verletzte Bein trägt kaum: Der Schritt stockt.
             if self.base().is_on_floor() && self.koerper.bind().bewegung().starts_with("humpeln") {
-                let bild = self.koerper.get_frame() as f32 + self.koerper.get_frame_progress();
-                let takt = (std::f32::consts::TAU * bild / 8.0).cos();
+                let takt = (std::f32::consts::TAU * self.koerper.bind().fortschritt()).cos();
                 t *= 1.0 + 0.45 * v * takt;
             }
         }
@@ -283,7 +305,15 @@ impl Held {
         let x = if self.landepause > 0.0 { 0.0 } else { self.eingabe_x() };
         let am_boden = self.base().is_on_floor();
         let frei_waehlbar = self.steuerbar && self.automatik == 0.0 && !self.auswahl_offen && self.landepause == 0.0;
+        let rannte = self.rennt();
         self.anlaufen(x, delta, am_boden);
+        let v = self.base().get_velocity().x;
+        if rannte && am_boden && self.anlauf == 0.0 && x * v <= 0.0 && v.abs() > 70.0 {
+            self.bremst = true;
+            self.wirbel(v.signum() * 5.0, v.signum(), 7);
+            klang::spiele(&self.schritt_ton.to_string(), -10.0, 0.8, 0.06);
+        }
+        self.bremst &= am_boden && v.abs() > 14.0 && x * v <= 0.0;
         if frei_waehlbar && (self.leiter_suchen(am_boden) || (am_boden && self.versteck_suchen())) {
             return;
         }
@@ -314,13 +344,21 @@ impl Held {
         }
         let mut v = self.base().get_velocity();
         v.x = hin_zu(v.x, ziel, kraft * delta);
-        v.y = (v.y + *self.schwerkraft * delta).min(FALLEN_MAX);
+        let zug = if v.y.abs() < SCHEITEL {
+            SCHWEBEN
+        } else if v.y > 0.0 {
+            FALLEN
+        } else {
+            1.0
+        };
+        v.y = (v.y + *self.schwerkraft * if am_boden { 1.0 } else { zug } * delta).min(FALLEN_MAX);
 
         if self.sprungwunsch > 0.0 && self.luftzeit < NACHSICHT && !self.geduckt {
             v.y = -SPRUNG * lerp(1.0, 0.86, self.zaehigkeit) * lerp(1.0, 0.86, verletzung);
             self.sprungwunsch = 0.0;
             self.luftzeit = NACHSICHT;
             klang::spiele("sprung", -12.0, 1.0, 0.08);
+            self.wirbel(-3.0 * self.blick, -self.blick, 4);
         } else if v.y < -40.0 && frei_waehlbar && !input.is_action_pressed("springen") {
             // kurzer Druck, kleiner Sprung
             v.y += *self.schwerkraft * 0.9 * delta;
@@ -336,13 +374,21 @@ impl Held {
         }
 
         let fall = v.y;
+        if v.y < 0.0 {
+            self.ecke_umgehen(v.y * delta);
+        }
         self.base_mut().set_velocity(v);
         self.base_mut().move_and_slide();
         let am_boden = self.base().is_on_floor();
         if am_boden && !self.war_am_boden && fall > 60.0 {
             klang::spiele("landung", lerp(-16.0, -5.0, (fall / FALLEN_MAX).clamp(0.0, 1.0)), 1.0, 0.08);
             self.signals().gelandet().emit();
+            if fall > 130.0 {
+                self.federn = 0.24;
+                self.wirbel(0.0, 0.0, lerp(4.0, 12.0, fall / FALLEN_MAX) as i32);
+            }
         }
+        self.federn = (self.federn - delta).max(0.0);
         let y = self.base().get_global_position().y;
         if am_boden {
             if !self.war_am_boden && y - self.hoechster > TIEFER_FALL {
@@ -354,7 +400,7 @@ impl Held {
         }
         self.war_am_boden = am_boden;
 
-        if x.abs() > 0.1 {
+        if x.abs() > 0.1 && !self.bremst {
             self.blick = x.signum();
         }
         let v = self.base().get_velocity();
@@ -362,6 +408,7 @@ impl Held {
             self.kante_suchen();
         }
         if self.zustand == Zustand::Frei {
+            self.gesten(x, v, verletzung, delta);
             self.bild_waehlen(v, verletzung);
         }
     }
@@ -379,8 +426,74 @@ impl Held {
         geht.then_some(last)
     }
 
+    /// Stößt er sich beim Springen nur eine Ecke an, weicht er ihr aus, statt abzuprallen.
+    fn ecke_umgehen(&mut self, hoch: f32) {
+        let mut ich = self.base_mut();
+        let hier = ich.get_global_transform();
+        if !ich.test_move(hier, Vector2::new(0.0, hoch)) {
+            return;
+        }
+        for weit in 1..=ECKE {
+            for seite in [1.0, -1.0] {
+                let zur_seite = Vector2::new(seite * weit as f32, 0.0);
+                if !ich.test_move(hier, zur_seite)
+                    && !ich.test_move(hier.translated(zur_seite), Vector2::new(0.0, hoch))
+                {
+                    ich.set_global_position(hier.origin + zur_seite);
+                    return;
+                }
+            }
+        }
+    }
+
+    /// Wer lange dasteht, sieht sich um oder zieht den Kragen hoch. Nach oben sieht er dabei nie.
+    fn gesten(&mut self, x: f32, tempo: Vector2, verletzung: f32, delta: f32) {
+        let ruht = x == 0.0
+            && tempo.length() < 1.0
+            && self.steuerbar
+            && !self.auswahl_offen
+            && !self.geduckt
+            && !self.haende_voll
+            && verletzung <= 0.3;
+        if !ruht {
+            (self.stillstand, self.geste) = (0.0, false);
+            return;
+        }
+        self.stillstand += delta;
+        if self.geste {
+            if !self.koerper.is_playing() {
+                (self.stillstand, self.geste) = (0.0, false);
+                self.naechste_geste = zufall(9.0, 17.0);
+            }
+        } else if self.stillstand > self.naechste_geste {
+            self.geste = true;
+            self.koerper.bind_mut().spiele_neu(GESTEN[hilfe::zufallszahl(GESTEN.len())], 1.0);
+        }
+    }
+
+    /// Ein bisschen Staub an den Füßen.
+    fn wirbel(&mut self, neben: f32, richtung: f32, menge: i32) {
+        let ort = self.base().get_global_position() + Vector2::new(neben, -1.0);
+        let farbe = if self.schritt_ton.to_string().contains("stein") {
+            Color::from_rgba(0.72, 0.74, 0.72, 0.42)
+        } else {
+            Color::from_rgba(0.46, 0.5, 0.5, 0.5)
+        };
+        self.staub.rotate_left(1);
+        if let Some(s) = self.staub.first_mut() {
+            s.set_global_position(ort);
+            s.set_direction(Vector2::new(richtung, -0.7));
+            s.set_amount(menge.max(1));
+            s.set_color(farbe);
+            s.restart();
+        }
+    }
+
     fn bild_waehlen(&mut self, tempo: Vector2, verletzung: f32) {
         let v = tempo.x.abs();
+        if self.geste {
+            return;
+        }
         if self.landepause > 0.0 {
             self.zeige("ducken", 1.0);
         } else if !self.base().is_on_floor() && self.luftzeit > 0.06 {
@@ -391,6 +504,8 @@ impl Held {
             } else {
                 self.zeige("ducken", 1.0);
             }
+        } else if self.bremst {
+            self.zeige("bremsen", 1.0);
         } else if self.schiebt {
             self.zeige("schieben", (v / 30.0).clamp(0.4, 1.2));
         } else if v > 7.0 {
@@ -404,8 +519,10 @@ impl Held {
                 let gang = if self.zaehigkeit > 0.4 { "laufen_schwer" } else { "laufen" };
                 self.zeige(gang, (v / 72.0).clamp(0.35, 1.2));
             }
+        } else if verletzung > 0.3 {
+            self.zeige("stehen_verletzt", 1.0);
         } else {
-            self.zeige(if verletzung > 0.3 { "stehen_verletzt" } else { "stehen" }, 1.0);
+            self.zeige(if self.federn > 0.0 { "landen" } else { "stehen" }, 1.0);
         }
     }
 
@@ -744,31 +861,58 @@ impl Held {
         self.base_mut().move_and_slide();
     }
 
-    /// Ein Ton, wenn im Bild gerade ein Fuß aufsetzt.
+    /// Ein Ton, wenn im Bild gerade ein Fuß aufsetzt. Die Füße klingen nicht ganz gleich.
     fn schrittgeraeusch(&mut self) {
-        let f = self.koerper.get_frame();
-        let koerper = self.koerper.clone();
-        let koerper = koerper.bind();
-        let a = koerper.bewegung();
-        if f == self.letztes_bild.1 && a == self.letztes_bild.0 {
+        let Some(fuss) = self.koerper.bind_mut().schritt() else {
             return;
-        }
-        self.letztes_bild = (a.to_string(), f);
+        };
         if self.zustand != Zustand::Frei || !self.base().is_on_floor() {
             return;
         }
         let ton = self.schritt_ton.to_string();
-        let geht = matches!(a, "laufen" | "laufen_schwer" | "rennen" | "humpeln" | "humpeln_leicht" | "schieben");
-        if geht && (f == 3 || f == 7) {
-            let mut laut = -13.0;
-            let mut hoehe = lerp(1.0, 0.78, self.zaehigkeit);
-            if a.starts_with("humpeln") && f == 3 {
-                laut -= 7.0 * spielstand::verletzung();
-                hoehe *= 0.85;
-            }
-            klang::spiele(&ton, laut + 3.0 * self.zaehigkeit, hoehe, 0.12);
-        } else if a == "schleichen" && f % 3 == 0 {
+        let gang = self.koerper.bind().bewegung().to_string();
+        if gang == "schleichen" {
             klang::spiele(&ton, -21.0, 1.1, 0.12);
+            return;
         }
+        let mut laut = -10.0 + zufall(-1.5, 1.0) + 3.0 * self.zaehigkeit;
+        let mut hoehe = lerp(1.0, 0.78, self.zaehigkeit) * if fuss == 0 { 1.0 } else { 0.94 };
+        if gang.starts_with("humpeln") && fuss == 0 {
+            // Das verletzte Bein tritt leise auf.
+            laut -= 7.0 * spielstand::verletzung();
+            hoehe *= 0.85;
+        }
+        if gang == "rennen" {
+            laut += 1.5;
+            if fuss == 0 {
+                self.wirbel(0.0, -self.blick, 4);
+            }
+        }
+        klang::spiele(&ton, laut - 3.0, hoehe, 0.09);
     }
+}
+
+fn staubwolke() -> Gd<CpuParticles2D> {
+    let mut s = CpuParticles2D::new_alloc();
+    let mut blass = Gradient::new_gd();
+    blass.set_colors(&PackedColorArray::from([Color::WHITE, Color::from_rgba(1.0, 1.0, 1.0, 0.0)]));
+    s.set_emitting(false);
+    s.set_one_shot(true);
+    s.set_explosiveness_ratio(1.0);
+    s.set_lifetime(0.5);
+    s.set_as_top_level(true);
+    // Hinter ihm, sonst verdeckt der Staub die Füße.
+    s.set_z_index(9);
+    s.set_emission_shape(EmissionShape::RECTANGLE);
+    s.set_emission_rect_extents(Vector2::new(4.0, 0.5));
+    s.set_spread(80.0);
+    s.set_gravity(Vector2::new(0.0, 40.0));
+    s.set_param_min(Parameter::INITIAL_LINEAR_VELOCITY, 10.0);
+    s.set_param_max(Parameter::INITIAL_LINEAR_VELOCITY, 42.0);
+    s.set_param_min(Parameter::DAMPING, 40.0);
+    s.set_param_max(Parameter::DAMPING, 70.0);
+    s.set_param_min(Parameter::SCALE, 1.0);
+    s.set_param_max(Parameter::SCALE, 2.0);
+    s.set_color_ramp(&blass);
+    s
 }

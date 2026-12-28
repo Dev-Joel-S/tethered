@@ -152,7 +152,7 @@ impl INode2D for Aufzug {
             (mitte(0.0, knoten), mitte(halb - 2.0, stand)),
         ];
         for (von, nach) in seile {
-            self.base_mut().draw_line(von, nach, farbe);
+            self.base_mut().draw_line_ex(von, nach, farbe).width(1.0).done();
         }
     }
 }

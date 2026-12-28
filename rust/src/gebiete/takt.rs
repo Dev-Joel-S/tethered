@@ -159,7 +159,10 @@ impl Takt {
                 for i in 1..=6 {
                     let t = i as f32 / 6.0;
                     let q = Vector2::ZERO.lerp(ziel, t) + Vector2::new(zufall(-5.0, 5.0) * (1.0 - t), 0.0);
-                    self.base_mut().draw_line(p.round(), q.round(), if nr == 0 { hell } else { matt });
+                    self.base_mut()
+                        .draw_line_ex(p.round(), q.round(), if nr == 0 { hell } else { matt })
+                        .width(1.0)
+                        .done();
                     p = q;
                 }
             }

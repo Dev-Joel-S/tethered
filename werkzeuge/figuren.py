@@ -5,6 +5,7 @@ Der Ursprung jedes Bildes sind die Füße. Im JSON stehen je Bild Scheitel und H
 """
 import math
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from gemeinsam import GRAFIK, darf, hexfarbe, speichern, speichern_json, verkleinern
@@ -12,7 +13,9 @@ from gemeinsam import GRAFIK, darf, hexfarbe, speichern, speichern_json, verklei
 S = 8  # Überabtastung
 
 GRUND = dict(lean=0, kopf=0, tv=0, th=0, kv=0, kh=0, av=8, ah=-6, ev=12, eh=10,
-             dx=0, dy=0, saum=0, boden=True)
+             dx=0, dy=0, saum=0, boden=True,
+             flug=0,    # so hoch schwebt er gerade über dem Boden
+             dreh=0)    # Kopf: 0 nach vorn, 0.5 zum Betrachter, 1 über die Schulter
 
 
 def pose(**k):
@@ -40,6 +43,33 @@ def folge(schluessel, n):
 def richtung(winkel, laenge):
     w = math.radians(winkel)
     return math.sin(w) * laenge, math.cos(w) * laenge
+
+
+def schattiere(im, haut=()):
+    """Macht aus flachen Farben eine Figur: putzt den Umriss, legt oben eine helle und unten eine dunkle Kante an.
+    Das Licht kommt von oben und nie von der Seite, weil die Bilder im Spiel gespiegelt werden."""
+    a = np.array(im)
+    deck = a[..., 3] > 0
+    rand = np.pad(deck, 1)
+    oben, unten, links, rechts = rand[:-2, 1:-1], rand[2:, 1:-1], rand[1:-1, :-2], rand[1:-1, 2:]
+    nachbarn = oben.astype(int) + unten + links + rechts
+    schraeg = rand[:-2, :-2].astype(int) + rand[:-2, 2:] + rand[2:, :-2] + rand[2:, 2:]
+    a[deck & (nachbarn == 0) & (schraeg <= 1)] = 0                    # einzelne Pixel, die nirgends hängen
+    for y, x in zip(*np.where(~deck & (nachbarn == 4))):              # Löcher von einem Pixel
+        a[y, x] = a[y, x - 1]
+    deck = a[..., 3] > 0
+    rand = np.pad(deck, 1)
+    oben, unten = rand[:-2, 1:-1], rand[2:, 1:-1]
+    farbe = a[..., :3].astype(float)
+    ist_haut = np.zeros(deck.shape, bool)
+    for h in haut:
+        ist_haut |= (a[..., :3] == h).all(axis=-1)
+    hell = deck & ~oben & unten & ~ist_haut
+    dunkel = deck & ~unten & oben & ~ist_haut
+    farbe[hell] += (255 - farbe[hell]) * .09
+    farbe[dunkel] *= .84
+    a[..., :3] = np.clip(farbe, 0, 255)
+    return Image.fromarray(a, "RGBA")
 
 
 class Puppe:
@@ -87,7 +117,7 @@ class Puppe:
                        g["schulter"][1] + 2.0, g["kopf"][1] + 2.8)
         else:
             tief = self.bein + r
-        ox, oy = self.b / 2, self.h - 2 - tief
+        ox, oy = self.b / 2, self.h - 2 - tief - p["flug"]
         g = {k: (x + ox, y + oy) for k, (x, y) in g.items()}
         im = Image.new("RGBA", (self.b * S, self.h * S), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
@@ -150,7 +180,8 @@ class Puppe:
                     zacken.append((e3[0] + (e4[0] - e3[0]) * t + ax * lng,
                                    e3[1] + (e4[1] - e3[1]) * t + ay * lng))
                 ecken[4:4] = zacken
-            unten = F["rock"] if self.kleid == "rock" and "rock" in F else F["stoff"]
+            tief = tuple(int(u * .62 + v * .38) for u, v in zip(F["stoff"], F["stoff_dunkel"]))
+            unten = F["rock"] if self.kleid == "rock" and "rock" in F else tief
             flaeche(ecken, unten)
             flaeche([ecken[0], ecken[1], (hx + qx * w * 1.05, hy + qy * w * 1.05),
                      (hx - qx * w * 0.95, hy - qy * w * 0.95)], F["stoff"])
@@ -166,7 +197,8 @@ class Puppe:
         nx, ny = kx - sx, ky - sy
         n = math.hypot(nx, ny) or 1
         nx, ny = nx / n, ny / n          # Richtung Scheitel
-        vx, vy = -ny, nx                 # Richtung Gesicht
+        wohin = 1 - 2 * p["dreh"]
+        vx, vy = -ny * wohin, nx * wohin  # Richtung Gesicht
         def k(vor, hoch):
             return kx + vx * vor + nx * hoch, ky + vy * vor + ny * hoch
         kr = 2.95 * self.g ** 0.35
@@ -184,7 +216,7 @@ class Puppe:
         kreis(*g["handv"], 1.05, F["haut"])
         if zusatz:
             zusatz(d, g, glied, flaeche, kreis, F, "vorn")
-        klein = verkleinern(im, S)
+        klein = schattiere(verkleinern(im, S), (F["haut"], F["haut_dunkel"]))
         sch = k(0, kr + 0.6)
         daten = {"kopf": [round(sch[0] - self.b / 2, 1), round(sch[1] - (self.h - 2), 1)],
                  "hand": [round(g["handv"][0] - self.b / 2, 1), round(g["handv"][1] - (self.h - 2), 1)]}
@@ -238,31 +270,37 @@ class Puppe:
 
 # ---------------------------------------------------------------- Bewegungen
 
-def gehzyklus(n=8, weite=27, knie=44, lean=5, arme=26, hub=0.0, armknick=22, kopf=0, **fest):
+def gehzyklus(n=12, weite=27, knie=44, lean=5, arme=26, flug=0.0, beugen=9, armknick=22, kopf=0, **fest):
+    """Ein ganzer Doppelschritt. Wo ein Fuß aufsetzt, steht "tritt": beim Gehen vorn, beim Rennen unter dem Körper."""
     aus = []
+    auf = n // 4 + (n // 6 if flug else 0)
     for i in range(n):
         f = 2 * math.pi * i / n
         s, c = math.sin(f), math.cos(f)
+        hebt = math.cos(f + .45)     # Das Bein knickt schon ein, wenn es noch hinten ist, und streckt sich früh.
         p = pose(tv=weite * s, th=-weite * s,
-                 kv=6 + knie * max(0, c) ** 1.2, kh=6 + knie * max(0, -c) ** 1.2,
+                 kv=6 + knie * max(0, hebt) ** 1.2 + beugen * 2 * max(0, -c) * max(0, s),
+                 kh=6 + knie * max(0, -hebt) ** 1.2 + beugen * 2 * max(0, c) * max(0, -s),
                  av=-arme * s, ah=arme * s, ev=armknick, eh=armknick,
-                 lean=lean + 1.5 * abs(s), kopf=kopf, saum=-8 * abs(c))
+                 lean=lean + 1.5 * abs(s), kopf=kopf - 1.5 * abs(c), saum=-8 * abs(c),
+                 flug=flug * max(0, math.sin(2 * (f + .55)) * -1), tritt=i in (auf, auf + n // 2))
         p.update(fest)
         aus.append(p)
     return aus
 
 
-def stehen(n=4, **fest):
+def stehen(n=6, **fest):
     aus = []
     for i in range(n):
         a = math.sin(2 * math.pi * i / n)
-        p = pose(lean=1 + 0.8 * a, tv=4, th=-5, kv=2, kh=1, av=4 + 2 * a, ah=-5 - 2 * a, ev=10 + 3 * a, eh=10)
+        p = pose(lean=1 + 0.8 * a, tv=4, th=-5, kv=2, kh=1, av=4 + 2 * a, ah=-5 - 2 * a, ev=10 + 3 * a, eh=10,
+                 saum=2 * math.sin(2 * math.pi * i / n + 1))
         p.update(fest)
         aus.append(p)
     return aus
 
 
-def humpeln(n=8, st=1.0):
+def humpeln(n=12, st=1.0):
     """Das vordere Bein bleibt steif; beim Auftreten knickt der Körper ein."""
     aus = []
     for i, p in enumerate(gehzyklus(n, weite=27 - 9 * st, knie=44 - 10 * st, lean=5 + 7 * st, arme=26 - 14 * st)):
@@ -290,6 +328,7 @@ KNIE_AUF = pose(lean=20, kopf=26, tv=2, th=-6, kv=88, kh=82, av=48, ah=6, ev=30,
 HALBKNIE = pose(lean=30, kopf=8, tv=78, th=-4, kv=80, kh=84, av=36, ah=4, ev=20, eh=16)
 STEH = pose(lean=8, kopf=6, tv=5, th=-6, kv=6, kh=4, av=10, ah=-4, ev=8, eh=12)
 HOCKE = pose(lean=38, kopf=-14, tv=82, th=52, kv=112, kh=104, av=34, ah=20, ev=26, eh=30)
+KRAGEN = pose(lean=4, kopf=10, tv=5, th=-6, kv=4, kh=3, av=58, ah=52, ev=104, eh=108)
 HANG = pose(lean=2, kopf=-12, tv=5, th=-9, kv=8, kh=16, av=174, ah=166, ev=4, eh=8, boden=False)
 
 
@@ -312,19 +351,28 @@ def held_bewegungen():
     rutsch = [pose(lean=-24, kopf=14, tv=52, th=30, kv=16, kh=44, av=-62, ah=104, ev=16, eh=20),
               pose(lean=-34, kopf=20, tv=62, th=42, kv=20, kh=40, av=-74, ah=116, ev=12, eh=26)]
     return {
-        "stehen": (stehen(), 4, True),
-        "laufen": (gehzyklus(8), 11, True),
-        "rennen": (gehzyklus(8, weite=40, knie=78, lean=15, arme=48, armknick=74, kopf=-6), 15, True),
-        "laufen_schwer": (gehzyklus(8, weite=22, knie=34, lean=17, arme=17, kopf=10), 11, True),
-        "humpeln": (humpeln(8, 1.0), 9, True),
-        "humpeln_leicht": (humpeln(8, .45), 10, True),
+        "stehen": (stehen(), 5, True),
+        "laufen": (gehzyklus(), 16.5, True),
+        "rennen": (gehzyklus(weite=40, knie=78, lean=15, arme=48, armknick=74, kopf=-6, flug=1.8, beugen=20), 22, True),
+        "laufen_schwer": (gehzyklus(weite=22, knie=34, lean=17, arme=17, kopf=10, beugen=14), 16.5, True),
+        "humpeln": (humpeln(st=1.0), 13.5, True),
+        "humpeln_leicht": (humpeln(st=.45), 15, True),
         "stehen_verletzt": (stehen(lean=11, kopf=12, tv=9, kv=3, th=-6, kh=14, av=20, ev=4), 3, True),
-        "sprung": ([pose(lean=8, tv=42, th=-20, kv=58, kh=34, av=64, ah=-44, ev=34, eh=22)], 8, False),
-        "fall": ([pose(lean=-3, kopf=6, tv=26, th=-12, kv=36, kh=30, av=98, ah=-84, ev=16, eh=20, saum=14),
-                  pose(lean=-4, kopf=6, tv=22, th=-16, kv=32, kh=36, av=108, ah=-92, ev=12, eh=16, saum=18)], 6, True),
+        "sprung": (folge([pose(lean=13, kopf=-8, tv=34, th=-34, kv=40, kh=10, av=88, ah=-52, ev=26, eh=16, saum=-10),
+                          pose(lean=8, kopf=-4, tv=42, th=-20, kv=58, kh=34, av=64, ah=-44, ev=34, eh=22, saum=-4),
+                          pose(lean=3, kopf=2, tv=36, th=-2, kv=62, kh=50, av=52, ah=-34, ev=32, eh=26, saum=6)], 4), 11, False),
+        "fall": ([pose(lean=-3 - a, kopf=6, tv=26 - 4 * a, th=-12 - 4 * a, kv=36 - 4 * a, kh=30 + 6 * a, av=98 + 10 * a,
+                       ah=-84 - 8 * a, ev=16 - 4 * a, eh=20 - 4 * a, saum=14 + 5 * a) for a in (0, .6, 1, .4)], 9, True),
+        "landen": ([misch(HOCKE, STEH, t) for t in (.38, .3, .62, .86)], 16, False),
+        "bremsen": ([pose(lean=-13 - a, kopf=8, tv=38, th=2, kv=6, kh=46, av=46 + 5 * a, ah=-46 - 4 * a, ev=30, eh=24, saum=14 + 3 * a)
+                     for a in (0, 1)], 9, True),
+        "umsehen": ([pose(lean=1 - 3 * t, tv=4, th=-5, kv=2, kh=1, av=4 + 4 * t, ah=-5, ev=10 + 8 * t, eh=10, dreh=t,
+                          kopf=-4 * t) for t in (0, .5, 1, 1, 1, 1, 1, 1, .5, 0)], 6, False),
+        "kragen_richten": (folge([STEH, KRAGEN, dict(KRAGEN, av=66, ah=60, lean=7, kopf=12), KRAGEN,
+                                  dict(KRAGEN, av=64, ah=58, lean=6, kopf=14), KRAGEN, STEH], 15), 9, False),
         "ducken": ([HOCKE], 4, False),
-        "schleichen": ([misch(dict(HOCKE, tv=88, th=26, kv=112, kh=100), dict(HOCKE, tv=48, th=74, kv=102, kh=116),
-                              .5 - .5 * math.cos(2 * math.pi * i / 6)) for i in range(6)], 9, True),
+        "schleichen": ([dict(misch(dict(HOCKE, tv=88, th=26, kv=112, kh=100), dict(HOCKE, tv=48, th=74, kv=102, kh=116),
+                                   .5 - .5 * math.cos(2 * math.pi * i / 8)), tritt=i % 4 == 0) for i in range(8)], 12, True),
         "haengen": (hang, 4, True),
         "zug": (zug, 8, False),
         "ast": (ast, 5, True),
@@ -343,7 +391,7 @@ def held_bewegungen():
         "hochkommen": (folge([pose(lean=-76, kopf=30, tv=84, th=74, kv=42, kh=70, av=-24, ah=-16, ev=10, eh=12),
                               pose(lean=-30, kopf=20, tv=96, th=84, kv=96, kh=110, av=-40, ah=-20, ev=6, eh=16),
                               HOCKE, STEH], 8), 9, False),
-        "schieben": (gehzyklus(8, weite=24, knie=36, lean=27, kopf=-10, av=62, ah=56, ev=12, eh=16), 8, True),
+        "schieben": (gehzyklus(weite=24, knie=36, lean=27, kopf=-10, av=62, ah=56, ev=12, eh=16, beugen=14), 12, True),
     }
 
 
@@ -386,7 +434,7 @@ def von_hinten(farbe, sitzt, wehen=0.0, breite=48, hoehe=48):
     for x, h in ((-3.3, 1.9), (-1.7, 4.1), (.5, 4.5), (2.4, 3.3), (3.5, 1.0)):
         flaeche([(x * .6 - 1, kopf - h * .4), (x * .6 + 1, kopf - h * .4), (x + wehen, kopf - h)], F["haar"])
     daten = {"kopf": [0.0, round(kopf - 3.6, 1)], "hand": [round(4.4 - 1.6 * t, 1), round(schulter + 9.6, 1)]}
-    return verkleinern(im, S), daten
+    return schattiere(verkleinern(im, S), (F["haut"], F["haut_dunkel"])), daten
 
 
 # ---------------------------------------------------------------- Requisiten
@@ -518,6 +566,9 @@ def blatt(name, puppe, bewegungen):
         bilder = [p if isinstance(p, tuple) else puppe.bild(p, zusatz) for p in posen]
         info["bewegungen"][bn] = {"zeile": len(alle), "bilder": len(bilder), "fps": fps, "schleife": schleife,
                                   "kopf": [b[1]["kopf"] for b in bilder], "hand": [b[1]["hand"] for b in bilder]}
+        schritte = [i for i, p in enumerate(posen) if isinstance(p, dict) and p.get("tritt")]
+        if schritte:
+            info["bewegungen"][bn]["schritte"] = schritte
         alle.append([b[0] for b in bilder])
     spalten = max(len(z) for z in alle)
     im = Image.new("RGBA", (spalten * puppe.b, len(alle) * puppe.h), (0, 0, 0, 0))
@@ -547,7 +598,7 @@ def held():
 
 def npcs():
     def grund(lean=2, **k):
-        return {"stehen": (stehen(lean=lean), 3, True), "laufen": (gehzyklus(8, lean=lean + 2), 8, True),
+        return {"stehen": (stehen(lean=lean), 4.5, True), "laufen": (gehzyklus(lean=lean + 2), 12, True),
                 "reden": (reden(lean=lean), 6, True), **k}
 
     # die Nachbarin
@@ -577,7 +628,7 @@ def npcs():
     f = farben("#4f83a8", "#5b92b8", "#3a617d", "#58604a", "#454b3a", "#6b5a3c", schnur="#aab2b4", ballon="#d9b63f",
                ballon_hell="#efd987")
     p = Puppe(f, .68, "jacke", "wirr", dicke=.86, hoehe=56, extra=ballon)
-    blatt("kind", p, {"stehen": (stehen(av=96, ev=40), 4, True), "laufen": (gehzyklus(8, weite=32, av=92, ev=40), 11, True),
+    blatt("kind", p, {"stehen": (stehen(av=96, ev=40), 4, True), "laufen": (gehzyklus(weite=32, av=92, ev=40), 16.5, True),
                       "reden": (reden(av=96, ev=40), 6, True)})
 
     ballkind()
@@ -636,12 +687,12 @@ def am_kanal():
     f = farben("#6f8f9f", "#7d9dac", "#546d7a", "#5a5148", "#463f38", "#7a6238", rock="#7a8a4a", tuch="#d2c48c",
                tasche="#8a7a4a")
     p = Puppe(f, .95, "rock", "kurz", mantel=8, extra=tasche)
-    blatt("frau_korb", p, {"stehen": (stehen(lean=5), 3, True), "laufen": (gehzyklus(8, lean=7), 8, True),
+    blatt("frau_korb", p, {"stehen": (stehen(lean=5), 3, True), "laufen": (gehzyklus(lean=7), 12, True),
                            "reden": (reden(lean=5), 6, True)})
 
     f = farben("#7a6f94", "#887da2", "#5c5371", "#3f4a52", "#303a41", "#4a3f30", kragen="#c9b46a")
     p = Puppe(f, 1.01, "jacke", "wirr")
-    blatt("student", p, {"stehen": (stehen(lean=2), 3, True), "laufen": (gehzyklus(8, lean=4, weite=30), 9, True),
+    blatt("student", p, {"stehen": (stehen(lean=2), 3, True), "laufen": (gehzyklus(lean=4, weite=30), 13.5, True),
                          "reden": (reden(lean=2), 6, True)})
 
 
@@ -659,9 +710,9 @@ def ballkind():
     strecken = [pose(lean=19 + a, kopf=-20 - a, tv=30, th=-26, kv=22, kh=6, av=74 + a, ah=-36, ev=4, eh=22)
                 for a in (0, 1.5, 3, 1)]
     schauen = folge([unten, pose(lean=15, kopf=30, tv=8, th=-7, kv=8, kh=5, av=16, ah=6, ev=14, eh=14)], 4)
-    blatt("ballkind", p, {"stehen": (stehen(av=14, ev=20), 4, True), "laufen": (gehzyklus(8, weite=30), 9, True),
+    blatt("ballkind", p, {"stehen": (stehen(av=14, ev=20), 4, True), "laufen": (gehzyklus(weite=30), 13.5, True),
                           "reden": (reden(), 6, True), "werfen": (werfen, 8, True),
-                          "rennen": (gehzyklus(8, weite=42, knie=62, lean=15, arme=38, armknick=40, kopf=-6), 14, True),
+                          "rennen": (gehzyklus(weite=42, knie=62, lean=15, arme=38, armknick=40, kopf=-6, flug=1.2, beugen=16), 21, True),
                           "strecken": (strecken, 7, True), "schauen": (schauen, 6, False)})
 
 
@@ -669,7 +720,7 @@ def verrueckter():
     f = farben("#5b6653", "#68745f", "#434b3d", "#4a4a40", "#38382f", "#7c8173", haut="#b8bcae", haut_dunkel="#8a8f82",
                metall="#8d9a9c")
     p = Puppe(f, 1.08, "fetzen", "wild", breite=64, hoehe=56, mantel=7.5, arm=12.5, extra=rohr)
-    lauf = gehzyklus(8, weite=44, knie=70, lean=32, arme=58, kopf=-24, armknick=34)
+    lauf = gehzyklus(weite=44, knie=70, lean=32, arme=58, kopf=-24, armknick=34, flug=2.2, beugen=18)
     zucken = [pose(lean=22 + a, kopf=k, tv=12, th=-12, kv=26, kh=22, av=20 + b, ah=30 - b, ev=20, eh=40)
               for a, k, b in ((0, -10, 0), (3, -14, 8), (-2, 14, -6), (1, -20, 12), (0, 6, 2), (4, -12, -9))]
     aus = pose(lean=-6, kopf=-6, tv=28, th=-22, kv=18, kh=20, av=-150, ah=60, ev=20, eh=40)
@@ -680,9 +731,9 @@ def verrueckter():
                    pose(lean=-22, kopf=10, tv=92, th=-4, kv=6, kh=12, av=-50, ah=60, ev=20, eh=30)], 4)
     kauern = [pose(lean=58 + 2 * math.sin(i * math.pi / 2), kopf=-34, tv=96, th=72, kv=128, kh=120, av=40, ah=30,
                    ev=16, eh=20) for i in range(4)]
-    schlurf = [dict(q, lean=q["lean"] + (4 if i in (2, 3) else 0), ah=18, eh=30)
-               for i, q in enumerate(gehzyklus(8, weite=20, knie=30, lean=27, arme=16, kopf=-20))]
-    blatt("verrueckter", p, {"schlurfen": (schlurf, 7, True), "zucken": (zucken, 9, True), "rennen": (lauf, 16, True), "schlagen": (schlag, 14, False),
+    schlurf = [dict(q, lean=q["lean"] + (4 if i in (3, 4, 5) else 0), ah=18, eh=30)
+               for i, q in enumerate(gehzyklus(weite=20, knie=30, lean=27, arme=16, kopf=-20))]
+    blatt("verrueckter", p, {"schlurfen": (schlurf, 10.5, True), "zucken": (zucken, 9, True), "rennen": (lauf, 24, True), "schlagen": (schlag, 14, False),
                              "treten": (tritt, 14, False), "kauern": (kauern, 5, True),
                              "sprung": ([pose(lean=18, tv=58, th=-40, kv=60, kh=50, av=140, ah=120, ev=20, eh=30, kopf=-14)], 5, False)})
 

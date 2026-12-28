@@ -10,6 +10,8 @@ uniform float tempo = 0.008;
 uniform float beginn = 0.25;
 uniform float voll = 0.8;
 uniform float ueberall = 0.0;
+// Wie sehr er unterhalb des Bodens wieder verschwindet.
+uniform float unten_frei = 0.0;
 
 float bayer(vec2 p) {
 	vec2 a = mod(p, 4.0);
@@ -26,6 +28,7 @@ void fragment() {
 	float n = texture(rauschen, q + vec2(TIME * tempo, 0.0)).r * 0.62;
 	n += texture(rauschen, q * vec2(2.1, 1.7) + vec2(-TIME * tempo * 0.7, 0.37)).r * 0.38;
 	float h = max(smoothstep(beginn, voll, UV.y), ueberall);
+	h *= 1.0 - unten_frei * smoothstep(0.73, 0.94, UV.y);
 	float a = dichte * h * mix(smoothstep(0.12, 0.85, n), 1.0, clamp(dichte - 0.55, 0.0, 1.0) * 1.3);
 	a = floor(clamp(a, 0.0, 1.0) * 14.0 + bayer(p)) / 14.0;
 	COLOR = vec4(farbe.rgb, a);

@@ -4,7 +4,7 @@ use godot::classes::camera_2d::Camera2DProcessCallback;
 use godot::classes::{Camera2D, CharacterBody2D, ICamera2D, Node2D};
 use godot::prelude::*;
 
-use crate::hilfe::{hin_zu, lebt, lerp, sanft, zufall};
+use crate::hilfe::{hin_zu, lebt, lerp, sanft};
 
 #[derive(GodotClass)]
 #[class(init, base = Camera2D)]
@@ -43,9 +43,13 @@ pub struct Kamera {
     boden_y: f32,
     fokus: Vector2,
     blick: Blende,
+    /// Wie weit das Bild höchstens ausschlägt.
     staerke: f32,
+    /// Klingt von 1 auf 0 ab. Im Quadrat, damit es stark beginnt und leise ausläuft.
+    unruhe: f32,
     #[init(val = 1.0)]
     abklingen: f32,
+    zeit: f32,
     fahrt: Option<Fahrt>,
 
     base: Base<Camera2D>,
@@ -130,9 +134,12 @@ impl ICamera2D for Kamera {
         self.lage.x = lerp(self.lage.x, soll.x, 1.0 - (-self.traegheit_x * delta).exp());
         self.lage.y = lerp(self.lage.y, soll.y, 1.0 - (-self.traegheit_y * delta).exp());
         let mut aus = self.lage;
-        if self.staerke > 0.05 {
-            aus += Vector2::new(zufall(-1.0, 1.0), zufall(-1.0, 1.0)) * self.staerke;
-            self.staerke = hin_zu(self.staerke, 0.0, delta * self.abklingen);
+        if self.unruhe > 0.0 {
+            self.zeit += delta;
+            let t = self.zeit;
+            let zittern = Vector2::new((t * 61.0).sin() + (t * 37.0).cos(), (t * 53.0).cos() + (t * 29.0).sin());
+            aus += zittern * 0.62 * self.staerke * self.unruhe * self.unruhe;
+            self.unruhe = hin_zu(self.unruhe, 0.0, delta * self.abklingen);
         }
         self.setzen(aus);
     }
@@ -168,7 +175,8 @@ impl Kamera {
     #[func]
     pub fn wackeln(&mut self, staerke: f32, #[opt(default = 0.4)] dauer: f32) {
         self.staerke = staerke;
-        self.abklingen = staerke / dauer.max(0.05);
+        self.unruhe = 1.0;
+        self.abklingen = 0.7 / dauer.max(0.05);
     }
 
     /// Doppelt so nah, für stille Momente. Ganzzahlig, damit die Pixel sauber bleiben.

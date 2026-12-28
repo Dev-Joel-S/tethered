@@ -78,7 +78,7 @@ impl INode2D for Pendel {
         for (von, nach) in
             [(Vector2::ZERO, knoten), (knoten, ort + Vector2::new(-halb, 0.0)), (knoten, ort + Vector2::new(halb, 0.0))]
         {
-            self.base_mut().draw_line(von, nach, farbe);
+            self.base_mut().draw_line_ex(von, nach, farbe).width(1.0).done();
         }
     }
 }

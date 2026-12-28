@@ -101,6 +101,7 @@ textur = ExtResource("8")
 rolle = 4
 
 [node name="NebelVorn" type="Nebel" parent="Vordergrund"]
+unten_frei = 0.8
 dichte = 0.12
 tiefe = 1.1
 beginn = 0.55

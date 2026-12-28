@@ -27,6 +27,8 @@ struct Bewegung {
     schleife: bool,
     kopf: Vec<Vector2>,
     hand: Vec<Vector2>,
+    /// Bilder, in denen ein Fuß aufsetzt.
+    schritte: Vec<i32>,
 }
 
 #[derive(Clone, Copy)]
@@ -83,7 +85,13 @@ impl Blatt {
             if erste.is_empty() {
                 erste = bewegung.clone();
             }
-            let punkte = Bewegung { schleife, kopf: liste(&d.at("kopf")), hand: liste(&d.at("hand")) };
+            let schritte = d.get("schritte").map(|s| s.to::<VarArray>()).unwrap_or_default();
+            let punkte = Bewegung {
+                schleife,
+                kopf: liste(&d.at("kopf")),
+                hand: liste(&d.at("hand")),
+                schritte: schritte.iter_shared().map(|n| zahl(&n) as i32).collect(),
+            };
             bewegungen.insert(bewegung, punkte);
         }
         Blatt { bilder, versatz: Vector2::new(-breite / 2.0, fuss - hoehe), erste, bewegungen }
@@ -100,6 +108,11 @@ impl Blatt {
         };
         let p = liste[(bild.max(0) as usize).min(liste.len() - 1)];
         if gespiegelt { Vector2::new(-p.x, p.y) } else { p }
+    }
+
+    /// Welcher Fuß in diesem Bild aufsetzt, falls gerade einer aufsetzt.
+    pub fn schritt(&self, bewegung: &str, bild: i32) -> Option<usize> {
+        self.bewegungen.get(bewegung)?.schritte.iter().position(|&s| s == bild)
     }
 
     pub fn hat(&self, bewegung: &str) -> bool {

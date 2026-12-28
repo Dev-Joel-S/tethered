@@ -433,14 +433,6 @@ def baustelle():
         bl.kasten(80, 4, 9, 4, c("#a0abab"))
     bild("bord", 92, 8, bord, False)
 
-    def uebergang(bl):                                             # Straße links, Wiese rechts, von oben nach unten
-        for y in range(300):
-            rand = 24 + 9 * math.sin(y * .11) + 6 * math.sin(y * .31 + 1)
-            for x in range(60):
-                if x > rand + (z.random() - .5) * 22:
-                    bl.im.putpixel((x, y), tuple(int(v * 255) for v in (.25, .38, .26)) + (255,))
-    bild("uebergang", 60, 300, uebergang, False)
-
     def gras(bl):
         for x in range(0, 46):
             h = 2 + abs(math.sin(x * .7) * 3) + z.random() * 4

@@ -1,9 +1,10 @@
 //! Begehbarer Boden. Die Oberkante ist eine Linie von links nach rechts.
 
-use godot::classes::{CollisionPolygon2D, IStaticBody2D, RandomNumberGenerator, StaticBody2D};
+use godot::classes::image::Format;
+use godot::classes::{CollisionPolygon2D, IStaticBody2D, Image, ImageTexture, Sprite2D, StaticBody2D};
 use godot::prelude::*;
 
-use crate::hilfe::lerp;
+use crate::hilfe::{lerp, sanft};
 
 #[derive(GodotConvert, Var, Export, Clone, Copy, PartialEq, Eq, Default, Debug)]
 #[godot(via = i32)]
@@ -41,8 +42,13 @@ pub struct Boden {
     #[var(set = set_saat)]
     #[init(val = 1)]
     pub saat: i64,
+    /// So weit franst der linke Rand aus, wo der Boden in einen anderen übergeht.
+    #[export]
+    pub fransen: f32,
 
     form: Option<Gd<CollisionPolygon2D>>,
+    /// Die gemalte Oberfläche in Stücken, eins je Bildbreite.
+    bilder: Vec<Gd<Sprite2D>>,
 
     base: Base<StaticBody2D>,
 }
@@ -62,44 +68,11 @@ impl IStaticBody2D for Boden {
         if self.profil.len() < 2 {
             return;
         }
-        let (umriss, farbe) = (self.umriss(), self.farbe);
+        let (mut umriss, farbe) = (self.umriss(), self.tief());
+        let ecken = umriss.as_mut_slice();
+        ecken[0].x += self.fransen;
+        ecken[ecken.len() - 1].x += self.fransen;
         self.base_mut().draw_colored_polygon(&umriss, farbe);
-        let mut striche = Striche { zufall: RandomNumberGenerator::new_gd(), linien: Vec::new(), farben: Vec::new() };
-        striche.zufall.set_seed(self.saat as u64);
-        for (a, b) in self.stuecke() {
-            if b.x - a.x < 1.0 {
-                continue;
-            }
-            let mut x = a.x.ceil();
-            while x < b.x {
-                let y = lerp(a.y, b.y, (x - a.x) / (b.x - a.x)).round();
-                self.spalte(x, y, &mut striche);
-                x += 1.0;
-            }
-        }
-        if !striche.linien.is_empty() {
-            let linien = PackedVector2Array::from(striche.linien);
-            let farben = PackedColorArray::from(striche.farben);
-            self.base_mut().draw_multiline_colors(&linien, &farben);
-        }
-    }
-}
-
-/// Alle senkrechten Striche der Kante, auf einmal gezeichnet.
-struct Striche {
-    zufall: Gd<RandomNumberGenerator>,
-    linien: Vec<Vector2>,
-    farben: Vec<Color>,
-}
-
-impl Striche {
-    fn wurf(&mut self) -> f32 {
-        self.zufall.randf()
-    }
-
-    fn strich(&mut self, von: Vector2, nach: Vector2, farbe: Color) {
-        self.linien.extend([von, nach]);
-        self.farben.push(farbe);
     }
 }
 
@@ -120,25 +93,25 @@ impl Boden {
     #[func]
     fn set_farbe(&mut self, wert: Color) {
         self.farbe = wert;
-        self.base_mut().queue_redraw();
+        self.malen();
     }
 
     #[func]
     fn set_licht(&mut self, wert: Color) {
         self.licht = wert;
-        self.base_mut().queue_redraw();
+        self.malen();
     }
 
     #[func]
     fn set_kante(&mut self, wert: Kante) {
         self.kante = wert;
-        self.base_mut().queue_redraw();
+        self.malen();
     }
 
     #[func]
     fn set_saat(&mut self, wert: i64) {
         self.saat = wert;
-        self.base_mut().queue_redraw();
+        self.malen();
     }
 
     fn umriss(&self) -> PackedVector2Array {
@@ -147,11 +120,6 @@ impl Boden {
         let (links, rechts) = (p[0].x, p[p.len() - 1].x);
         p.extend([Vector2::new(rechts, unten), Vector2::new(links, unten)]);
         p.into()
-    }
-
-    /// Die Oberkante, Stück für Stück.
-    fn stuecke(&self) -> Vec<(Vector2, Vector2)> {
-        self.profil.as_slice().windows(2).map(|w| (w[0], w[1])).collect()
     }
 
     fn neu(&mut self) {
@@ -170,41 +138,327 @@ impl Boden {
             }
         };
         form.set_polygon(&umriss);
+        self.malen();
     }
 
-    fn spalte(&self, x: f32, y: f32, s: &mut Striche) {
-        let px = x + 0.5;
-        let hell = |anteil: f32| self.farbe.lerp(self.licht, anteil as f64);
-        let nr = x as i64;
-        match self.kante {
-            Kante::Gras => {
-                let welle = ((x * 0.37 + self.saat as f32).sin() * 1.6 + (x * 0.11).sin() * 1.4).abs();
-                let mut h = 1.0 + welle + s.wurf() * 2.2;
-                if s.wurf() < 0.035 {
-                    h += s.zufall.randf_range(3.0, 7.0);
-                }
-                let ton = hell(s.wurf() * 0.28);
-                s.strich(Vector2::new(px, y + 1.0), Vector2::new(px, y - h), ton);
-            }
-            Kante::Schutt => {
-                let h = if s.wurf() < 0.7 { 0.0 } else { s.zufall.randf_range(1.0, 2.6) };
-                let ton = hell(0.2 + s.wurf() * 0.4);
-                s.strich(Vector2::new(px, y + 1.0), Vector2::new(px, y - h), ton);
-            }
-            Kante::Pflaster => {
-                let fuge = nr % 14 == 0;
-                let (oben, ton) = if fuge { (1.0, self.farbe) } else { (0.0, hell(0.55)) };
-                s.strich(Vector2::new(px, y + oben), Vector2::new(px, y + 2.0), ton);
-                if (nr + 7) % 14 == 0 {
-                    s.strich(Vector2::new(px, y + 7.0), Vector2::new(px, y + 12.0), self.farbe.darkened(0.25));
-                }
-            }
-            Kante::Glatt => s.strich(Vector2::new(px, y), Vector2::new(px, y + 1.0), hell(0.55)),
+    /// So dunkel ist er ganz unten.
+    fn tief(&self) -> Color {
+        self.farbe.darkened(1.0 - abdunkeln(self.kante, TIEFE as f32) as f64)
+    }
+
+    /// Malt die Oberfläche Pixel für Pixel. Linien würden bei feinerem Bild dünner als ein Spielpixel.
+    fn malen(&mut self) {
+        self.base_mut().queue_redraw();
+        if !self.base().is_inside_tree() || self.profil.len() < 2 {
+            return;
         }
-        if s.wurf() < 0.05 {
-            let t = s.zufall.randf_range(5.0, 60.0);
-            let weit = s.zufall.randf_range(1.0, 5.0);
-            s.strich(Vector2::new(px, y + t), Vector2::new(px + weit, y + t), hell(0.12));
+        for mut b in self.bilder.drain(..) {
+            b.queue_free();
+        }
+        let maler = Maler::neu(self);
+        let breit = maler.hoehen.len() as i32;
+        let mut von = 0;
+        while von < breit {
+            let bis = (von + STUECK).min(breit);
+            let (ort, bild) = maler.stueck(von, bis);
+            let mut b = Sprite2D::new_alloc();
+            b.set_centered(false);
+            b.set_position(ort);
+            if let Some(textur) = bild.and_then(|b| ImageTexture::create_from_image(&b)) {
+                b.set_texture(&textur);
+            }
+            self.base_mut().add_child(&b);
+            self.bilder.push(b);
+            von = bis;
+        }
+    }
+}
+
+// ------------------------------------------------------------ Malen
+
+/// Breite eines Stücks. Was außerhalb des Bildes liegt, zeichnet Godot dann nicht mit.
+const STUECK: i32 = 512;
+/// So weit reichen Steine, Wurzeln und Pflaster nach unten, und so hoch wird das Gras.
+const TIEFE: i32 = 92;
+const HALM: i32 = 12;
+/// Zeilen des Pflasters, jede etwas höher als die davor. Vorn ist die Straße näher.
+const REIHEN: [i32; 12] = [4, 4, 5, 5, 6, 6, 7, 7, 8, 9, 10, 11];
+const BORDSTEIN: i32 = 9;
+
+struct Maler {
+    links: i32,
+    /// Oberkante je Spalte.
+    hoehen: Vec<i32>,
+    tiefe: i32,
+    farbe: Color,
+    licht: Color,
+    kante: Kante,
+    saat: i32,
+    fransen: f32,
+    strasse: i32,
+}
+
+/// Fester Zufall für eine Stelle, 0 bis 1.
+fn streu(x: i32, y: i32, saat: i32) -> f32 {
+    let mut n = (x as u32)
+        .wrapping_mul(0x9E37_79B1)
+        .wrapping_add((y as u32).wrapping_mul(0x85EB_CA77))
+        .wrapping_add((saat as u32).wrapping_mul(0xC2B2_AE3D));
+    n = (n ^ (n >> 15)).wrapping_mul(0x2C1B_3C6D);
+    n = (n ^ (n >> 12)).wrapping_mul(0x297A_2D39);
+    (n ^ (n >> 15)) as f32 / u32::MAX as f32
+}
+
+/// Dasselbe Punktmuster wie in den Shadern.
+fn muster(x: i32, y: i32) -> f32 {
+    let (a, b) = (x.rem_euclid(4), y.rem_euclid(4));
+    let klein = (a % 2) * 2 + (b % 2) * 3 - 4 * (a % 2) * (b % 2);
+    let gross = (a / 2) * 2 + (b / 2) * 3 - 4 * (a / 2) * (b / 2);
+    ((klein * 4 + gross) as f32 + 0.5) / 16.0
+}
+
+/// Nach unten wird es dunkler, damit der Blick oben bleibt.
+fn abdunkeln(kante: Kante, tief: f32) -> f32 {
+    let wie_sehr = if kante == Kante::Glatt { 0.16 } else { 0.42 };
+    1.0 - wie_sehr * sanft(6.0, TIEFE as f32, tief)
+}
+
+impl Maler {
+    fn neu(boden: &Boden) -> Self {
+        let p = boden.profil.as_slice();
+        let links = p[0].x.ceil() as i32;
+        let mut hoehen = vec![p[0].y.round() as i32; (p[p.len() - 1].x.ceil() as i32 - links).max(0) as usize];
+        for w in p.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            if b.x - a.x < 1.0 {
+                continue;
+            }
+            let mut x = a.x.ceil();
+            while x < b.x {
+                hoehen[(x as i32 - links) as usize] = lerp(a.y, b.y, (x - a.x) / (b.x - a.x)).round() as i32;
+                x += 1.0;
+            }
+        }
+        Self {
+            links,
+            hoehen,
+            tiefe: (boden.tiefe as i32).min(TIEFE),
+            farbe: boden.farbe,
+            licht: boden.licht,
+            kante: boden.kante,
+            saat: boden.saat as i32,
+            fransen: boden.fransen,
+            strasse: p[0].y.round() as i32,
+        }
+    }
+
+    fn oben(&self, i: i32) -> i32 {
+        self.hoehen[i.clamp(0, self.hoehen.len() as i32 - 1) as usize]
+    }
+
+    /// Ein Stück der Oberfläche als Bild und wo es hingehört.
+    fn stueck(&self, von: i32, bis: i32) -> (Vector2, Option<Gd<Image>>) {
+        let spalten = &self.hoehen[von as usize..bis as usize];
+        let hoch = spalten.iter().min().copied().unwrap_or(0) - HALM;
+        let unten = spalten.iter().max().copied().unwrap_or(0) + self.tiefe;
+        let (b, h) = (bis - von, unten - hoch);
+        let mut punkte = vec![0u8; (b * h * 4) as usize];
+        let mut setze = |i: i32, y: i32, f: Color| {
+            let stelle = (((y - hoch) * b + i - von) * 4) as usize;
+            if (von..bis).contains(&i) && (hoch..unten).contains(&y) {
+                punkte[stelle..stelle + 4].copy_from_slice(&[f.r8(), f.g8(), f.b8(), 255]);
+            }
+        };
+        for i in von..bis {
+            let oben = self.oben(i);
+            for tief in 0..self.tiefe {
+                if self.fehlt(i, tief) {
+                    continue;
+                }
+                setze(i, oben + tief, self.punkt(i, oben + tief, tief));
+            }
+        }
+        // Halme und Wurzeln beginnen auch knapp daneben.
+        for i in von - HALM..bis + HALM {
+            if i >= 0 && i < self.hoehen.len() as i32 && !self.fehlt(i, 0) {
+                self.halm(i, &mut setze);
+                self.wurzel(i, &mut setze);
+            }
+        }
+        let bild = Image::create_from_data(b, h, false, Format::RGBA8, &PackedByteArray::from(punkte));
+        (Vector2::new((self.links + von) as f32, hoch as f32), bild)
+    }
+
+    /// Lücken am ausgefransten Rand, zum Boden hin immer weniger.
+    fn fehlt(&self, i: i32, tief: i32) -> bool {
+        if i as f32 >= self.fransen {
+            return false;
+        }
+        let rand = 0.45 + 0.17 * (tief as f32 * 0.11).sin() + 0.1 * (tief as f32 * 0.31 + 1.0).sin();
+        i as f32 / self.fransen < rand + (streu(i, tief, self.saat + 5) - 0.5) * 0.36
+    }
+
+    /// Ton zwischen Bodenfarbe und Licht, dunkler mit der Tiefe.
+    fn ton(&self, x: i32, y: i32, tief: i32, anteil: f32) -> Color {
+        let dunkel = abdunkeln(self.kante, tief as f32 + (muster(x, y) - 0.5) * 14.0);
+        let stufe = (dunkel * 16.0).round() / 16.0;
+        let f = self.farbe.lerp(self.licht, anteil.max(0.0) as f64);
+        let f = if anteil < 0.0 { f.darkened(-anteil as f64) } else { f };
+        f.darkened(1.0 - stufe as f64)
+    }
+
+    fn punkt(&self, i: i32, y: i32, tief: i32) -> Color {
+        let x = self.links + i;
+        // Senkrechte Wände von Gruben und Stufen bekommen eine helle Kante.
+        let wand = self.oben(i - 1) > y || self.oben(i + 1) > y;
+        if wand && tief > 1 {
+            return self.ton(x, y, tief, if self.kante == Kante::Gras { 0.1 } else { 0.22 });
+        }
+        let anteil = match self.kante {
+            Kante::Pflaster if (self.oben(i) - self.strasse).abs() < 12 => self.pflaster(x, tief),
+            Kante::Gras => self.erde(x, y, tief, 0.3),
+            Kante::Schutt => self.erde(x, y, tief, 0.55),
+            _ => self.glatt(x, y, tief),
+        };
+        self.ton(x, y, tief, anteil)
+    }
+
+    fn glatt(&self, x: i32, y: i32, tief: i32) -> f32 {
+        if tief == 0 {
+            return 0.55;
+        }
+        // Lange, flache Schlieren.
+        let lang = streu(x.div_euclid(9), y, self.saat);
+        if lang > 0.988 { 0.12 } else { 0.0 }
+    }
+
+    /// Erde: oben heller, darin Steine, nach unten immer weniger.
+    fn erde(&self, x: i32, y: i32, tief: i32, dicht: f32) -> f32 {
+        if tief == 0 {
+            return 0.12 + 0.14 * streu(x, 1, self.saat);
+        }
+        let mut hell = if tief < 3 + (streu(x.div_euclid(5), 2, self.saat) * 3.0) as i32 { 0.07 } else { 0.0 };
+        let (cx, cy) = (x.div_euclid(24), y.div_euclid(15));
+        for (zx, zy) in [(cx, cy), (cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)] {
+            let wurf = |n: i32| streu(zx * 7 + n, zy * 13 + n, self.saat + 40);
+            if wurf(0) > dicht {
+                continue;
+            }
+            let (rx, ry) = (2.0 + wurf(1) * 5.5, 1.5 + wurf(2) * 2.8);
+            let mx = zx as f32 * 24.0 + 5.0 + wurf(3) * 14.0;
+            let my = zy as f32 * 15.0 + 4.0 + wurf(4) * 7.0;
+            // Zu nah an der Oberfläche läge er halb im Gras.
+            let ueber = my as i32 - self.oben(mx as i32 - self.links);
+            if ueber < 9 || ueber > TIEFE - 16 {
+                continue;
+            }
+            let (dx, dy) = ((x as f32 + 0.5 - mx) / rx, (y as f32 + 0.5 - my) / ry);
+            let kante = 1.0 + 0.16 * (streu(x.div_euclid(3), zy, self.saat + 9) - 0.5);
+            let weg = dx * dx + dy * dy;
+            if weg > kante {
+                continue;
+            }
+            let verblasst = 1.0 - sanft(30.0, TIEFE as f32 - 14.0, tief as f32);
+            hell = if dy < -0.35 && weg > 0.3 {
+                0.2 * verblasst
+            } else if dy > 0.5 {
+                -0.12 * verblasst
+            } else {
+                0.1 * verblasst
+            };
+        }
+        if hell == 0.0 && streu(x, y, self.saat + 3) > 0.993 {
+            hell = 0.16;
+        }
+        hell
+    }
+
+    /// Gehwegplatten, Bordstein und davor die Straße aus kleinen Steinen.
+    fn pflaster(&self, x: i32, tief: i32) -> f32 {
+        if tief < BORDSTEIN {
+            let nr = x.div_euclid(14);
+            let platte = 0.09 * streu(nr, 5, self.saat);
+            let fuge = x.rem_euclid(14) == 0;
+            return match tief {
+                0 if fuge => 0.12,
+                0 => 0.5 + platte,
+                _ if fuge => -0.12,
+                1 => 0.2 + platte,
+                _ => 0.08 + platte,
+            };
+        }
+        match tief - BORDSTEIN {
+            0 => return if x.rem_euclid(42) == 3 { 0.1 } else { 0.3 },
+            1..=3 => return if x.rem_euclid(42) == 3 { -0.2 } else { 0.04 },
+            4 => return -0.32,
+            _ => {}
+        }
+        let mut y = tief - BORDSTEIN - 5;
+        for (r, hoch) in REIHEN.iter().enumerate() {
+            if y >= *hoch {
+                y -= hoch;
+                continue;
+            }
+            let r = r as i32;
+            let breit = hoch * 2 + 1;
+            let versetzt = x + r * 5 + (streu(r, 8, self.saat) * 9.0) as i32;
+            let (nr, sx) = (versetzt.div_euclid(breit), versetzt.rem_euclid(breit));
+            let ecke = (sx == 1 || sx == breit - 1) && (y == 0 || y == hoch - 2);
+            if sx == 0 || y == hoch - 1 || ecke {
+                return -0.16;
+            }
+            let stein = 0.1 * streu(nr, r, self.saat + 70);
+            return if y == 0 { 0.13 + stein } else { 0.02 + stein * 0.8 };
+        }
+        0.0
+    }
+
+    /// Ein Halm über der Kante, die langen neigen sich.
+    fn halm(&self, i: i32, setze: &mut impl FnMut(i32, i32, Color)) {
+        let x = self.links + i;
+        let wurf = |n: i32| streu(x, n, self.saat + 20);
+        let oben = self.oben(i);
+        if (self.oben(i - 1) - oben).abs() > 3 || (self.oben(i + 1) - oben).abs() > 3 {
+            return;
+        }
+        let hoch = match self.kante {
+            Kante::Gras => {
+                let welle = ((x as f32 * 0.09 + self.saat as f32).sin() + (x as f32 * 0.031).sin()) * 1.1;
+                let lang = if wurf(1) < 0.06 { 4.0 + wurf(2) * 4.0 } else { 0.0 };
+                if wurf(0) < 0.62 { (1.6 + welle + wurf(3) * 2.4 + lang).max(1.0) as i32 } else { 1 }
+            }
+            Kante::Schutt if wurf(0) < 0.2 => 1 + (wurf(2) * 2.4) as i32,
+            _ => return,
+        };
+        let neigung = if wurf(5) < 0.5 { -1 } else { 1 };
+        for h in 1..=hoch.min(HALM - 1) {
+            let zur_seite = if h > 4 { neigung * ((h - 2) / 3) } else { 0 };
+            let hell = 0.04 + 0.2 * wurf(4) + 0.012 * h as f32;
+            setze(i + zur_seite, oben - h, self.farbe.lerp(self.licht, hell as f64));
+        }
+    }
+
+    /// Hin und wieder hängt eine Wurzel in die Erde.
+    fn wurzel(&self, i: i32, setze: &mut impl FnMut(i32, i32, Color)) {
+        let x = self.links + i;
+        if self.kante != Kante::Gras || streu(x, 30, self.saat) > 0.016 {
+            return;
+        }
+        let lang = 9 + (streu(x, 31, self.saat) * 22.0) as i32;
+        let oben = self.oben(i);
+        let mut seite: i32 = 0;
+        for tief in 1..lang {
+            let w = streu(x, 100 + tief, self.saat);
+            if w < 0.3 {
+                seite += if streu(x, 33, self.saat) < 0.5 { -1 } else { 1 };
+            } else if w > 0.9 {
+                seite -= if streu(x, 33, self.saat) < 0.5 { -1 } else { 1 };
+            }
+            if seite.abs() >= HALM || self.oben(i + seite) > oben + tief {
+                return;
+            }
+            let hell = 0.13 * (1.0 - tief as f32 / lang as f32) + 0.03;
+            setze(i + seite, oben + tief, self.ton(x, oben + tief, tief, hell));
         }
     }
 }

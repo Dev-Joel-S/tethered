@@ -1,13 +1,18 @@
-# Tethered
+<h1 align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="logo/tethered_hell.svg">
+<img src="logo/tethered_dunkel.svg" alt="Tethered" width="453">
+</picture>
+</h1>
 
 Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand folgt seiner Katze in den Wald, und
 der Heimweg wird länger als gedacht.
 
 | | |
 |---|---|
-| ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
-| ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Abend am Kanal, neben dem Helden sitzt ein Angler](doku/stadt.png) |
-| ![Nacht, Laternen gehen über einem bunten Haus und einer Schaukel an](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
+| ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
+| ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, der Held steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
+| ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 
 Das hier ist der spielbare Anfang, gut zehn Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.

@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/weite.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/wiese.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/vorn.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/grafik/neubau/uebergang.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/schild.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/haus1.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/haus2.png" id="11"]
@@ -109,21 +108,15 @@ farbe = Color(0.42, 0.47, 0.48, 1)
 licht = Color(0.66, 0.71, 0.69, 1)
 z_index = -6
 
-[node name="Uebergang" type="Sprite2D" parent="Welt"]
-position = Vector2(2924, 501)
-z_index = -5
-texture = ExtResource("8")
-centered = false
-offset = Vector2(-60, -300)
-
 [node name="Wiese" type="Boden" parent="Welt"]
-profil = PackedVector2Array(2924, 200, 3084, 200, 3264, 203, 3564, 206)
+profil = PackedVector2Array(2868, 200, 3084, 200, 3264, 203, 3564, 206)
 tiefe = 300
 kante = 1
 saat = 9
 farbe = Color(0.25, 0.38, 0.26, 1)
 licht = Color(0.55, 0.75, 0.36, 1)
-z_index = -6
+z_index = -5
+fransen = 60.0
 
 [node name="Spuren" type="Spuren" parent="Welt"]
 z_index = 2

@@ -98,7 +98,7 @@ impl INode2D for Schattenwand {
             let Some(blatt) = Blatt::lade(name) else {
                 continue;
             };
-            let nr = ((self.zug + abstand) / GEHT * 9.0) as i32;
+            let nr = ((self.zug + abstand) / GEHT * 13.5) as i32;
             let Some(a) = Abbild::aus(&blatt.bilder, "laufen", nr, blatt.versatz.y) else {
                 continue;
             };
@@ -106,7 +106,7 @@ impl INode2D for Schattenwand {
             a.zeichne(&mut auf, Vector2::new(x, wand.end().y), 1.25, wand, farbe);
             let last: Gd<Texture2D> = load(traegt);
             let gross = last.get_size();
-            let kopf = 40.0 + [0.0, 1.0, 1.0, 0.0][(nr % 4) as usize];
+            let kopf = 40.0 + [0.0, 0.0, 1.0, 1.0, 1.0, 0.0][(nr % 6) as usize];
             let ecke = Vector2::new((x - gross.x / 2.0).round(), wand.end().y - kopf - gross.y);
             // Was oben oder an der Seite über die Wand ragt, fällt weg.
             if let Some(da) = Rect2::new(ecke, gross).intersect(wand) {

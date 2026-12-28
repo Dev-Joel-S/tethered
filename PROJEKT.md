@@ -39,7 +39,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
 | 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
 | 10 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
-| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie war jemand hier. Kein Mensch, kein Faden. Der Held hinterlässt die ersten Spuren im Staub, schaltet das Licht ein fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf. | am kräftigsten |
+| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie war jemand hier. Kein Mensch, kein Faden. Der Held hinterlässt die ersten Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf. | am kräftigsten |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
@@ -60,6 +60,19 @@ selbst los, wenn er eine Weile in dieselbe Richtung läuft.
 Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt der Held nicht; laufen kann er weiter.
+
+## Bewegung
+
+Die Zahlen stehen oben in `rust/src/figuren/held.rs`. An Höhe und Weite des Sprungs hängen alle Strecken,
+deshalb prüft `--nur=gefuehl` sie mit.
+
+- **Springen.** Am höchsten Punkt schwebt er einen Augenblick, danach fällt er schneller, als er gestiegen
+  ist. Streift er mit dem Kopf nur knapp eine Ecke, rutscht er daran vorbei.
+- **Landen und Bremsen.** Er federt in den Knien. Hört er aus dem Rennen auf, stemmt er sich dagegen. Beides
+  wirbelt etwas Staub auf.
+- **Schritte.** Jeder Ton kommt genau dann, wenn ein Fuß aufsetzt. Die Bilder dafür stehen als `schritte` in
+  der JSON-Datei der Figur.
+- **Stehen.** Steht er lange still, sieht er sich um oder richtet den Kragen. Nach oben schaut er dabei nie.
 
 ## Unterwegs
 
@@ -212,6 +225,7 @@ gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfal
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
+logo/        der Schriftzug als SVG
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
 werkzeuge/   bauen.sh, Farbprüfung, Skripte für Platzhalter-Grafik und -Sounds
 tests/       automatische Durchläufe und Prüfungen
@@ -342,9 +356,18 @@ godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=h
 # Einzelne Stellen eines Gebiets fotografieren, braucht einen Bildschirm
 godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau "--bei=80,200;600,200" --bilder=/pfad
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
+# Was ein Bild kostet, braucht einen Bildschirm. Mit --aus=Nebel bleibt ein Teil weg
+godot --path . --fixed-fps 60 --audio-driver Dummy res://tests/messung.tscn -- --szene=stadt --bei=1400
 # Nur der Faden ist rot
 godot --headless --path . -s werkzeuge/pruefe_farben.gd
 ```
+
+**Leistung**
+
+`messung.tscn` lässt den Helden laufen und schreibt auf, wie lange Rechnen und Zeichnen dauern. Zuletzt lagen
+alle Gebiete bei höchstens 0,8 Millisekunden Rechenzeit und 36 Zeichenaufrufen pro Bild, für 60 Bilder pro
+Sekunde sind 16,7 Millisekunden Zeit. Gemessen ist das ohne echte Grafikkarte, die Zeichenzeit auf der
+HD 620 sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier messen und dann erst etwas ändern.
 
 ## So tauschst du etwas aus
 
@@ -354,6 +377,8 @@ godot --headless --path . -s werkzeuge/pruefe_farben.gd
 | Figuren | `assets/grafik/figuren/` | PNG ersetzen. Ändern sich Bildgröße oder Kopfhöhe, auch die JSON daneben. |
 | Hintergründe, Häuser | `assets/grafik/<gebiet>/` | Bei Ebenen liegt der Boden auf Bildzeile 300. |
 | Cutscene | `assets/cutscenes/sturz/` | Dauer, Fahrt und Faden stellst du in `cutscenes/sturz.tscn` ein. |
+| Titel und Icon | `assets/grafik/titel.png`, `icon.png` | Gezeichnet in `werkzeuge/schriftzug.py`, Zeile für Zeile. Wo die Buchstaben stehen und wo der Faden ansetzt, steht in `titel.json`. |
+| Schriftzug für außerhalb | `logo/` | SVG in Hell und Dunkel, bleibt in jeder Größe scharf. |
 | Sounds | `assets/sounds/` | Gleicher Name, `.ogg`, `.wav` oder `.mp3`. `_schleife` läuft endlos. |
 | Texte | `daten/dialoge/` | Danach die Prüfung laufen lassen. |
 | Farben | `daten/farben/` | Eine Palette pro Gebiet. |

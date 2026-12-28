@@ -27,6 +27,9 @@ pub struct Nebel {
     pub voll: f32,
     #[export(range = (0.0, 1.0))]
     pub ueberall: f32,
+    /// Wie sehr er unterhalb des Bodens wieder verschwindet.
+    #[export(range = (0.0, 1.0))]
+    pub unten_frei: f32,
     /// Eigene Farbe statt der Nebelfarbe der Palette.
     #[export]
     pub eigene_farbe: bool,
@@ -41,7 +44,13 @@ pub struct Nebel {
 impl IColorRect for Nebel {
     fn ready(&mut self) {
         let farbe = self.base().get_color();
-        let werte = [("tempo", self.tempo), ("beginn", self.beginn), ("voll", self.voll), ("ueberall", self.ueberall)];
+        let werte = [
+            ("tempo", self.tempo),
+            ("beginn", self.beginn),
+            ("voll", self.voll),
+            ("ueberall", self.ueberall),
+            ("unten_frei", self.unten_frei),
+        ];
         let m = &mut *self.material;
         m.set_shader(&load::<Shader>("res://gebiete/shader/nebel.gdshader"));
         m.set_shader_parameter("rauschen", &load::<Texture2D>("res://assets/grafik/rauschen.png").to_variant());

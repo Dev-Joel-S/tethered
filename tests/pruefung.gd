@@ -16,6 +16,7 @@ func _ready() -> void:
 		"neubau": _neubau, "neustart": _neustart, "rennen": _rennen, "wald": _wald, "kabel": _kabel, "bus": _bus,
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
+		"gefuehl": _gefuehl, "titel": _titel,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -768,6 +769,104 @@ func _rennen() -> void:
 			await _bilder(20)
 			pruefe(steht and held.velocity.x > 50.0, "nach einem tiefen Fall geht es nicht weiter")
 		await _zu(gebiet)
+
+
+## Springt an der Stelle und sagt, wie hoch und wie weit er kommt.
+func _sprung(held: Held, x: float, laufend := false) -> Vector2:
+	await _stelle(held, x, 200.0)
+	if laufend:
+		Input.action_press("rechts")
+		await _bilder(25)
+	var von := held.global_position
+	var hoch := 0.0
+	Input.action_press("springen")
+	for i in 90:
+		await get_tree().physics_frame
+		hoch = maxf(hoch, von.y - held.global_position.y)
+		if i > 10 and held.is_on_floor():
+			break
+	var weit := held.global_position.x - von.x
+	Input.action_release("springen")
+	Input.action_release("rechts")
+	await _bilder(20)
+	return Vector2(weit, hoch)
+
+
+## Springen, Bremsen, kleine Gesten. An der Sprunghöhe und Sprungweite hängen alle Strecken.
+func _gefuehl() -> void:
+	var gebiet := await _oeffne("haeuser")
+	var held := gebiet.held
+	var koerper: AnimatedSprite2D = held.get_node("Koerper")
+	var frei := await _sprung(held, 60.0)
+	var lauf := await _sprung(held, 60.0, true)
+	print("Sprung: %.1f hoch, im Laufen %.1f weit" % [frei.y, lauf.x])
+	# Über ihm hängt etwas. Streift er es knapp, kommt er vorbei, sitzt es richtig über ihm, nicht.
+	var form: CollisionShape2D = held.find_children("*", "CollisionShape2D", true, false)[0]
+	var halb := form.shape.get_rect().size.x / 2.0
+	for fall: Array in [[3.0, true], [9.0, false]]:
+		for seite: float in [1.0, -1.0]:
+			var ding := StaticBody2D.new()
+			var kante := CollisionShape2D.new()
+			var kasten := RectangleShape2D.new()
+			kasten.size = Vector2(30.0, 10.0)
+			kante.shape = kasten
+			ding.collision_layer = held.collision_mask
+			ding.add_child(kante)
+			gebiet.get_node("Welt").add_child(ding)
+			await _stelle(held, 60.0, 200.0)
+			ding.global_position = held.global_position + Vector2(seite * (halb + 15.0 - fall[0]), -46.0)
+			await _bilder(2)
+			var sprung := await _sprung(held, 60.0)
+			pruefe((sprung.y > frei.y - 2.0) == fall[1], "%.0f Pixel unter einer Ecke springt er %.1f hoch" % [fall[0], sprung.y])
+			ding.queue_free()
+			await _bilder(2)
+	# Aus dem Rennen heraus bremst er.
+	await _stelle(held, 60.0, 200.0)
+	await _halte("rechts", 110)
+	await _bilder(4)
+	pruefe(koerper.animation == &"bremsen", "aus dem Rennen bremst er nicht, sondern: %s" % koerper.animation)
+	await _bilder(40)
+	pruefe(koerper.animation != &"bremsen" and absf(held.velocity.x) < 1.0, "er hört nicht auf zu bremsen")
+	# Steht er lange da, tut er eine Kleinigkeit, und beim ersten Schritt ist sie vorbei.
+	var geste := &""
+	for i in 1200:
+		await get_tree().physics_frame
+		if koerper.animation in [&"umsehen", &"kragen_richten"]:
+			geste = koerper.animation
+			break
+	pruefe(geste != &"", "er steht nur da")
+	await _halte("rechts", 12)
+	pruefe(koerper.animation not in [&"umsehen", &"kragen_richten"], "die Geste hält ihn auf")
+	pruefe(absf(frei.y - 35.5) < 1.0, "er springt %.1f hoch" % frei.y)
+	pruefe(absf(lauf.x - 54.6) < 2.0, "er springt %.1f weit" % lauf.x)
+	await _zu(gebiet)
+
+
+## Acht Buchstaben, jeder an einem roten Faden. Beim ersten Mal reißt einer, am Schluss fehlt er im Wort.
+func _titel() -> void:
+	for einstieg: String in ["mitte", "schluss"]:
+		var bild: Node = (load("res://ui/ende.tscn") as PackedScene).instantiate()
+		bild.set("einstieg", einstieg)
+		add_child(bild)
+		await _bilder(60)
+		var buchstaben := bild.get_node("Titel").get_children()
+		var faeden: Array[Faden] = []
+		for b: Sprite2D in buchstaben:
+			pruefe(b.modulate == Color.WHITE, "die Schriftfarbe färbt den Faden")
+			for f in b.find_children("*", "Faden", true, false):
+				faeden.append(f)
+		pruefe(buchstaben.size() == 8, "der Titel hat %d Buchstaben" % buchstaben.size())
+		pruefe(faeden.size() == (8 if einstieg == "mitte" else 7), "am Titel hängen %d Fäden" % faeden.size())
+		pruefe(not faeden.any(func(f: Faden) -> bool: return f.gerissen), "ein Faden ist von Anfang an gerissen")
+		if einstieg == "mitte":
+			var loses: Sprite2D = buchstaben[4]
+			var hoehe := loses.position.y
+			await _bilder(180)
+			pruefe(faeden.filter(func(f: Faden) -> bool: return f.gerissen).size() == 1 and faeden[4].gerissen, "am Titel reißt nicht genau der eine Faden")
+			pruefe(is_equal_approx(loses.position.y, hoehe + 7.0), "der lose Buchstabe rutscht nicht ab")
+		bild.queue_free()
+		await _bilder(3)
+	Spielstand.neu_beginnen()
 
 
 ## Der Stamm trägt, bis er drüben ist. Aus der Schlucht kommt er nach beiden Seiten. Was ihn aufhält, gibt nach.

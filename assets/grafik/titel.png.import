@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1jrqtunhf08w"
-path="res://.godot/imported/uebergang.png-9f6958e5f0a353854f28e44bfc0d4006.ctex"
+uid="uid://bss8pgrgd5wdo"
+path="res://.godot/imported/titel.png-cd223308fbd491d8a09a80ff12c5f934.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/grafik/neubau/uebergang.png"
-dest_files=["res://.godot/imported/uebergang.png-9f6958e5f0a353854f28e44bfc0d4006.ctex"]
+source_file="res://assets/grafik/titel.png"
+dest_files=["res://.godot/imported/titel.png-cd223308fbd491d8a09a80ff12c5f934.ctex"]
 
 [params]
 

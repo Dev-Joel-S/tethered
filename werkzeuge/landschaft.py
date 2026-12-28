@@ -278,13 +278,28 @@ def walddinge():
             e.d.pieslice([x + e.b - r, 14 - h - r, x + e.b + r, 14 - h + r], 180, 360, fill=(158, 150, 112, 255))
     gegenstand("wald/pilze", 26, 14, pilze)
 
-    # Felswand der Klippe
+    # Felswand der Klippe: schräge Brocken, oben heller, in den Fugen dunkel
     e = Ebene(240, 420)
-    for x in range(240):
-        for y in range(0, 420, 3):
-            v = math.sin(x * .09 + math.sin(y * .03) * 2) + math.sin(y * .05 + x * .02) + z.uniform(-.8, .8)
-            if v > 1.35:
-                e.linie([(x, y), (x + z.uniform(-1, 1), y + z.uniform(3, 11))], (L if v > 2 else M))
+    kerne = [(x * 30 + (y % 2) * 15 + z.uniform(-9, 9), y * 19 + z.uniform(-6, 6), z.random()) for y in range(-1, 24) for x in range(-1, 10)]
+    nah = []
+    for y in range(420):
+        zeile = []
+        for x in range(240):
+            u, v = x + math.sin(y * .05) * 5, y + x * .16        # leicht geneigte Schichten
+            abst = sorted((((u - kx) * .62) ** 2 + (v - 19 - ky) ** 2, i) for i, (kx, ky, _) in enumerate(kerne)
+                          if abs(v - 19 - ky) < 40 and abs(u - kx) < 60)[:2]
+            zeile.append((abst[0][1], math.sqrt(abst[1][0]) - math.sqrt(abst[0][0])))
+        nah.append(zeile)
+    for y in range(420):
+        for x in range(240):
+            kern, fuge = nah[y][x]
+            drueber = nah[y - 2][x][0] if y > 1 else kern
+            if fuge < 1.3:
+                continue                                          # Fuge: der dunkle Boden scheint durch
+            if drueber != kern:
+                e.d.point((x + 240, y), fill=L)                   # Oberkante im Licht
+            elif kerne[kern][2] > .45 or (kerne[kern][2] > .2 and (x + y) % 2):
+                e.d.point((x + 240, y), fill=M)
     speichern(e.im.crop((240, 0, 480, 420)), GRAFIK / "wald/felswand.png")
 
     # Tiefe hinter der Klippe: ferne Felsnadeln

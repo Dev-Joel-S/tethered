@@ -427,9 +427,9 @@ impl Verrueckter {
             self.koerper.bind_mut().zeige("sprung", 1.0);
         } else {
             self.koerper.bind_mut().zeige("rennen", self.tempo / 130.0);
-            let bild = self.koerper.get_frame();
-            if (bild == 1 || bild == 5) && self.koerper.get_frame_progress() < 0.2 && self.zeit > 0.1 {
-                klang::spiele("schritt_stein", -15.0, 1.1, 0.1);
+            let schritt = self.koerper.bind_mut().schritt();
+            if let Some(fuss) = schritt {
+                klang::spiele("schritt_stein", -15.0, 1.12 - 0.05 * fuss as f32, 0.08);
             }
         }
     }

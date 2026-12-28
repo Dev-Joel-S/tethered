@@ -74,7 +74,6 @@ pub struct Haeuser {
     oben: Option<Statist>,
     hinten: Option<Statist>,
     kam: [bool; 3],
-    schritt: i32,
     /// Das Fenster, und wie lange es noch hell ist.
     hell: Option<(Gd<ColorRect>, f32)>,
     war_hell: bool,
@@ -214,14 +213,11 @@ impl Haeuser {
         } else {
             s.koerper.bind_mut().zeige("zucken", 0.8);
         }
-        let bild = s.koerper.get_frame();
-        let geht = s.koerper.bind().bewegung() == "schlurfen";
-        if geht && bild != self.schritt && (bild == 2 || bild == 6) {
+        if s.koerper.bind_mut().schritt().is_some() {
             klang::spiele("schritt_oben", -5.0, 1.0, 0.12);
             self.rieseln.set_position(Vector2::new(ort.x, self.keller.position.y + 2.0));
             self.rieseln.restart();
         }
-        self.schritt = bild;
         // Unter der Leiter hält er es nicht mehr aus.
         if held.x > rechts - 105.0 || held.y < self.keller.position.y - 20.0 {
             s.weg = true;

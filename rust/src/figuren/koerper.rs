@@ -19,6 +19,8 @@ pub struct Koerper {
     blatt: Option<Rc<Blatt>>,
     /// Die Bewegung, die gerade läuft.
     jetzt: String,
+    /// Das Bild, das der letzte Aufruf von `schritt` gesehen hat.
+    gesehen: (String, i32),
 
     base: Base<AnimatedSprite2D>,
 }
@@ -85,6 +87,23 @@ impl Koerper {
         ich.set_speed_scale(1.0);
         ich.stop();
         ich.play_backwards_ex().name(bewegung).done();
+    }
+
+    /// Meldet einmal je Schritt, welcher Fuß gerade aufsetzt. 0 ist der vordere.
+    pub fn schritt(&mut self) -> Option<usize> {
+        let bild = self.base().get_frame();
+        if self.gesehen.1 == bild && self.gesehen.0 == self.jetzt {
+            return None;
+        }
+        self.gesehen = (self.jetzt.clone(), bild);
+        self.blatt.as_ref()?.schritt(&self.jetzt, bild)
+    }
+
+    /// Wie weit die laufende Bewegung ist, 0 bis 1.
+    pub fn fortschritt(&self) -> f32 {
+        let ich = self.base();
+        let anzahl = ich.get_sprite_frames().map_or(1, |b| b.get_frame_count(&self.jetzt)).max(1);
+        (ich.get_frame() as f32 + ich.get_frame_progress()) / anzahl as f32
     }
 
     pub fn bewegung(&self) -> &str {
