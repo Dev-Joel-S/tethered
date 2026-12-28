@@ -1,4 +1,5 @@
 //! Verlassene Häuser. Leere Fenster, offene Türen, eine Schaukel, die nicht zur Ruhe kommt.
+//! In drei davon kann man hineingehen, und in zweien jagt etwas, siehe figuren/jaeger.rs.
 //! Irgendwo in der Straße lauert der Verrückte, jedes Mal an einer anderen Stelle. Danach ist die Straße eingebrochen,
 //! und der Weg geht durch den Keller, während er oben hin und her läuft. In die Stadt kommt er nicht mit.
 
@@ -10,6 +11,7 @@ use crate::figuren::verrueckter::Verrueckter;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::nebel::Nebel;
 use crate::gebiete::schleife::Schleife;
+use crate::gebiete::tageslauf::Tageslauf;
 use crate::gebiete::tuer::Tuer;
 use crate::hilfe::{hin_zu, lade_szene, lebt, mit_alpha, sanft, vorzeichen, zufall};
 use crate::spiel::klang;
@@ -46,22 +48,22 @@ pub struct Haeuser {
     pub schluss: f32,
     /// Der Keller unter der Straße.
     #[export]
-    #[init(val = Rect2::from_components(2120.0, 230.0, 780.0, 80.0))]
+    #[init(val = Rect2::from_components(3880.0, 230.0, 780.0, 80.0))]
     pub keller: Rect2,
     /// Ab hier (x) taucht er noch einmal hinter der Hauptperson auf, und dort bleibt er stehen.
     #[export]
-    #[init(val = 3120.0)]
+    #[init(val = 4880.0)]
     pub steg_bei: f32,
     #[export]
-    #[init(val = 2996.0)]
+    #[init(val = 4756.0)]
     pub steg_kante: f32,
     /// Dazwischen (x) steht nichts im Vordergrund, damit man in die Grube sieht.
     #[export]
-    #[init(val = Vector2::new(2000.0, 5060.0))]
+    #[init(val = Vector2::new(2000.0, 6820.0))]
     pub offen: Vector2,
     /// Von hier bis hier (x) kommt dreimal dieselbe Straße, im Nebel.
     #[export]
-    #[init(val = Vector2::new(3300.0, 5052.0))]
+    #[init(val = Vector2::new(5060.0, 6812.0))]
     pub strasse: Vector2,
     /// Ein dunkles Fenster (Mitte), in dem er kurz steht, wenn die Hauptperson hier (x) vorbeikommt.
     #[export]
@@ -71,7 +73,12 @@ pub struct Haeuser {
     #[init(val = 715.0)]
     pub fenster_bei: f32,
 
+    /// Bis hier (x) bleibt der Boden (y) im Bild, auch wenn er oben in den Häusern ist.
+    #[export]
+    pub strasse_oben: Vector2,
+
     war_zu_hoeren: bool,
+    jagd: bool,
     er: Option<Gd<Verrueckter>>,
     war_da: bool,
     schatten: Option<Statist>,
@@ -89,6 +96,8 @@ pub struct Haeuser {
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
+    #[init(node = "../Tageslauf")]
+    tageslauf: OnReady<Gd<Tageslauf>>,
     #[init(node = "../Vordergrund/Vorn")]
     vorn: OnReady<Gd<Node2D>>,
     #[init(node = "../Welt/Rieseln")]
@@ -109,6 +118,13 @@ pub struct Haeuser {
 
 #[godot_api]
 impl INode for Haeuser {
+    fn ready(&mut self) {
+        let strasse = self.strasse_oben;
+        self.gebiet.signals().bereit().connect_other(&*self, move |ich: &mut Self| {
+            ich.gebiet.bind().kamera.clone().bind_mut().strasse = strasse;
+        });
+    }
+
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         let (hauptperson, verlassen) = {
@@ -136,7 +152,18 @@ impl INode for Haeuser {
         let oben = self.oben.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.5 });
         let hinten = self.hinten.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.7 });
         let immer = self.immer_dieselbe(hauptperson);
-        self.gebiet.bind_mut().spannung = nah.max(oben).max(hinten).max(immer);
+        // In den Häusern mit dem Jäger gilt, was im Tageslauf steht.
+        let jagd = self.tageslauf.bind().hier();
+        if jagd != self.jagd {
+            self.jagd = jagd;
+            let gebiet = self.gebiet.bind();
+            // Wo man horchen muss, spielt nichts.
+            let stueck = if jagd { String::new() } else { gebiet.musik.to_string() };
+            klang::musik(&stueck, gebiet.musik_db, 20.0);
+        }
+        if !jagd {
+            self.gebiet.bind_mut().spannung = nah.max(oben).max(hinten).max(immer);
+        }
     }
 }
 
@@ -332,7 +359,7 @@ impl Haeuser {
         let leise = raum >= 2 && !auf;
         if leise != self.leise {
             self.leise = leise;
-            klang::umgebung("haeuser_schleife", if leise { 5.0 } else { 2.5 }, if leise { -34.0 } else { -8.0 });
+            klang::umgebung("haeuser_schleife", if leise { 5.0 } else { 2.5 }, if leise { -34.0 } else { 0.0 });
         }
         if auf || raum < 0 {
             return 0.0;

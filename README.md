@@ -13,13 +13,14 @@ der Heimweg wird länger als gedacht.
 | ![Heller Morgen hinter den Häusern, jemand geht an ihnen vorbei, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
 | ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Verfallene Hütten mit einem Weg über die Dächer, unten streunen Hunde](doku/verfall.png) |
 | ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
+| ![Ein aufgeschnittenes Haus mit drei Stockwerken, im mittleren geht ein großes schwarzes Tier auf dünnen Beinen umher](doku/jaeger.png) | ![Oben zwischen zwei Häusern: Die Hauptperson steht vor einem schmalen Steg aus Brettern](doku/bretter.png) |
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
 
 Das hier ist der spielbare Anfang, etwa zwanzig Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
-Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
+Grafik, Sounds und Musik sind noch Platzhalter und lassen sich Datei für Datei austauschen.
 
 ## Spielen
 

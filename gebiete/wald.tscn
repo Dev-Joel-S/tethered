@@ -24,6 +24,9 @@
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="25"]
 
 [node name="Wald" instance=ExtResource("20")]
+musik = "musik_wald"
+musik_nach = 14.0
+raum = 2
 palette = ExtResource("2")
 palette_ende = ExtResource("30")
 wandel = Vector2(500, 3350)
@@ -534,7 +537,7 @@ breite = 178.0
 ueberstand = 4.0
 hinter_ihm = true
 tiefe = 50.0
-haelt = 2.2
+haelt = 3.2
 ton = "ast_bruch"
 
 [node name="Bach" type="Kleinigkeit" parent="Welt"]

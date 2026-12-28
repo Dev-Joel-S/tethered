@@ -41,6 +41,9 @@ resource_local_to_scene = true
 shader = ExtResource("35")
 
 [node name="Land" instance=ExtResource("1")]
+musik = "musik_land"
+musik_nach = 14.0
+raum = 0
 palette = ExtResource("2")
 breite = 4120
 umgebungston = "land_schleife"

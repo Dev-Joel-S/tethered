@@ -35,10 +35,13 @@
 [ext_resource type="PackedScene" path="res://figuren/katze.tscn" id="33"]
 
 [node name="Aufbruch" instance=ExtResource("1")]
+musik = "musik_aufbruch"
+musik_nach = 4.0
+raum = 1
 palette = ExtResource("2")
 breite = 2320
-umgebungston = "land_schleife"
-umgebung_db = -9.0
+umgebungston = "aufbruch_schleife"
+umgebung_db = -1.0
 schritt_ton = "schritt_stein"
 danach = "wald"
 

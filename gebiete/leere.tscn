@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/mast.png" id="11"]
 
 [node name="Leere" instance=ExtResource("10")]
+musik = "musik_leere"
+musik_nach = 28.0
+raum = 5
 palette = ExtResource("2")
 breite = 1700
 schritt_ton = "schritt_erde"

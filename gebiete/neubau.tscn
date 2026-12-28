@@ -49,6 +49,9 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/land/gras_vorn.png" id="48"]
 
 [node name="Neubau" instance=ExtResource("1")]
+musik = "musik_neubau"
+musik_nach = 16.0
+raum = 6
 palette = ExtResource("2")
 breite = 3364
 umgebungston = "neubau_schleife"

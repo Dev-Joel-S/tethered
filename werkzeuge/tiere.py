@@ -529,6 +529,12 @@ def rudel():
     rudelhund("hund_jung2", .8, "#b0aa96", "#5a5448", "#cbc6b4", .95, "haengt", ((-5.4, .6, 2.0), (.4, 1.1, 2.2)))
 
 
+def streuner():
+    """Zwei, die allein in der Straße vor den verlassenen Häusern leben."""
+    rudelhund("hund_streuner1", 1.0, "#6f7470", "#454b4a", "#9a9f95", .9, "haengt")
+    rudelhund("hund_streuner2", .84, "#4f4b3e", "#35332c", "#777059", .95, "knick")
+
+
 # ------------------------------------------------------------------ Pferde
 
 def bein(l, oben, fuss, hoch, dick, f, huf, vorn):
@@ -699,6 +705,7 @@ if __name__ == "__main__":
     vogel("taube", .62, "#7f8c98", "#5f6b77", "#c2a65a", "#1a1e24")
     hund()
     rudel()
+    streuner()
     vogel("lerche", .5, "#8f8562", "#6e664c", "#b5a066", "#1a1e24")
     pferde()
     hase()

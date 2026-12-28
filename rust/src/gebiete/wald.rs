@@ -83,7 +83,8 @@ impl INode for Wald {
             }
             if !self.wind_an {
                 self.wind_an = true;
-                klang::umgebung("klippe_schleife", 5.0, -5.0);
+                klang::umgebung("klippe_schleife", 5.0, -2.0);
+                klang::musik("", 0.0, 0.0);
             }
         }
     }

@@ -40,7 +40,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 6 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
 | 7 | Wald im Regen | Ein langes Stück Wald vor dem Viertel. Ein Bach, ein Hochsitz, ein hohler Baum, und unter einer Plane ein verlassenes Lager mit Glut und einem Topf. Er kann Pilze und Kräuter sammeln, das Feuer anpusten, kochen und essen. Am Ende stehen Masten und ein Zaun, und der Regen hört auf. | nasses Grün |
 | 8 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Dahinter lebt ein Rudel aus fünf Hunden. Er kommt über die Dächer, durch zwei Gräben oder unten mit Steinen und Futter vorbei. Abends schlägt weit weg die Glocke, und die Losen senken sich herab. In zwei Hütten kann er schlafen. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
-| 9 | Verlassene Häuser | Leere Fenster. In einem steht kurz der Verrückte, dann rennt er hinter den Häusern vorbei und lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
+| 9 | Verlassene Häuser | Leere Fenster. In einem steht kurz der Verrückte, dann rennt er hinter den Häusern vorbei und lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dahinter stehen drei Häuser offen, und in den leeren Stockwerken jagt ein Tier nach Gehör. Er kommt oben über Bretter, mittendurch oder unten geduckt vorbei, und in einem Haus kann er schlafen. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
 | 10 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn die Hauptperson sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch, und danach kommt kurz die Katze zu ihm. | klar farbig |
 | 11 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Die Hauptperson geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
 | 12 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
@@ -119,10 +119,12 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Stamm am Seil | Er schwingt über einem Schlammloch. Mitfahren geht, durch den Schlamm waten auch. | `Pendel` |
 | Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
 | Hunderudel | Sie schlafen, streunen, fressen und streiten auch ohne ihn. Bemerkt ihn einer, schaut er erst, dann knurrt er, dann rennt er. Klettern können sie nicht. Steine erschrecken sie, Futter lenkt sie ab, Dosen locken sie weg. | `Rudel`, `Rudelhund`, `Versteck`, `Dach` |
-| Die Losen | Kurz vorher verkriechen sich die Hunde. Nach der Glocke bleiben zwanzig Sekunden. Unter jedem Dach ist er sicher. Erwischt ihn einer, wacht er am letzten Schlafplatz auf. Zu zweit beißt ihn die Katze frei. | `Losen`, `Mantel`, `Tageslauf` |
+| Die Losen | Kurz vorher verkriechen sich die Hunde. Nach der Glocke bleiben dreißig Sekunden. Unter jedem Dach ist er sicher. Erwischt ihn einer, wacht er am letzten Schlafplatz auf. Zu zweit beißt ihn die Katze frei. | `Losen`, `Mantel`, `Tageslauf` |
 | Schlafplatz | E legt ihn hin, die Tür geht zu, und es ist der nächste Morgen. Dabei wird gespeichert. | `Schlafplatz`, `Spielstand` |
+| Der Jäger | Er geht in den Häusern um und jagt nach Gehör. Schleichen hört er nicht, Rennen, Scherben und Dosen schon. Bevor er springt, klickt er und duckt sich. Hunde holt er sich auch. | `Jaeger`, `Tritt` |
+| Stock und Fackel | E hebt ihn auf. Hält er ihn vor sich, bleiben Hunde auf Abstand, beim Schlag bricht er oft. An einem Feuer wird er zur Fackel, die brennt anderthalb Minuten, und kein Tier kommt heran. Regen löscht sie. | `Stock` |
 | Bus | Er rollt los, sobald die Hauptperson weit genug vorn auf dem Dach steht. Steht sie davor, bleibt der Bus stehen. | `Rollt` |
-| Der Verrückte bei den Häusern | Er sieht aufrecht Gehende von Weitem und Geduckte erst aus der Nähe. Bevor er losrennt, horcht er zwei Sekunden. Dunkle Türen und Wracks verstecken, eine Dose lockt ihn weg. Erwischt er die Hauptperson, stößt er ihn um und haut ab. | `Verrueckter`, `Versteck` |
+| Der Verrückte bei den Häusern | Er sieht aufrecht Gehende von Weitem und Geduckte erst aus der Nähe. Bevor er losrennt, horcht er gut zwei Sekunden. Dunkle Türen und Wracks verstecken, eine Dose lockt ihn weg. Erwischt er die Hauptperson, stößt er ihn um und haut ab. | `Verrueckter`, `Versteck` |
 | Keller | Unter dem Dampf kommt er geduckt immer durch. Die Kiste gehört unter die Leiter, weil unten Sprossen fehlen. | `Takt`, `Schiebbar`, `Leiter` |
 | Steg | Bleibt er lange stehen, bricht das Brett. Unten steht eine Leiter. | `Bruch`, `Leiter` |
 | Tür nach der dritten Straße | Sie geht zu ihm hin auf. Solange er drückt, drückt er sie zu. | `Tuer` |
@@ -132,6 +134,20 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Gewitter | Eine Böe sieht man zuerst im Gras, sie kommt immer von rechts. Aufrecht kommt er kaum gegen sie an, geduckt schon, und links von einem Felsen ist es still. | `Land` |
 
 Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannung` am Gebiet).
+
+## Klang und Musik
+
+- **Jedes Gebiet hat ein eigenes Stück** (`musik` am Gebiet). Es fängt erst nach einer Weile an, läuft einmal durch,
+  dann ist es bis zu anderthalb Minuten still. Ist etwas nah, wird sie ausgeblendet und kommt danach wieder. Nach der
+  Glocke, auf der Klippe, beim Jäger und beim ersten Sonnenaufgang im Neubau spielt nichts.
+- **Räume klingen verschieden.** Straße, Wald, Haus, Keller, die Leere und der Rohbau haben eigenen Hall. Im Haus hört
+  man von draußen nur noch das Dumpfe. Einzelne Stellen legst du mit einem `Klangraum` fest.
+- **Schritte, Stimmen, Hunde und Türen gibt es in mehreren Fassungen**, nie zweimal hintereinander dieselbe. Eine
+  weitere Fassung heißt wie die erste mit Zahl dahinter: `stein.wav`, `stein_2.wav`, `stein_3.wav`.
+- **Was links passiert, kommt von links.**
+- **Anspannung hat zwei Lagen**, erst ein tiefer Puls, dann dünne Saiten. Alles andere wird dabei leiser.
+
+Lautstärken stellst du in `default_bus_layout.tres` ein: Effekte, Umgebung, Musik und Bauch (die Anspannung).
 
 ## Immer dieselbe Straße
 
@@ -282,7 +298,7 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 - Fäden außerhalb des Bildes werden nicht berechnet.
 - Export-Presets für Linux und Windows
 - Keine Netzwerkzugriffe, keine externen Dienste
-- Platzhalter-Grafik (PNG) und -Sounds (WAV) liegen fertig im Repo. Entstanden sind sie mit den
+- Platzhalter-Grafik (PNG), Töne (WAV), Umgebungen und Musik (OGG) liegen fertig im Repo. Entstanden sind sie mit den
   Python-Skripten in `werkzeuge/`, die du zum Spielen und Bauen nicht brauchst. Zum Ersetzen
   legst du eine Datei mit gleichem Namen hin, vorhandene Dateien überschreiben die Skripte nicht.
 
@@ -460,7 +476,7 @@ Testgerät sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier m
 | Cutscene | `assets/cutscenes/sturz/` | Dauer, Fahrt und Faden stellst du in `cutscenes/sturz.tscn` ein. |
 | Titel und Icon | `assets/grafik/titel.png`, `icon.png` | Gezeichnet in `werkzeuge/schriftzug.py`, Zeile für Zeile. Wo die Buchstaben stehen und wo der Faden ansetzt, steht in `titel.json`. |
 | Schriftzug für außerhalb | `logo/` | SVG in Hell und Dunkel, bleibt in jeder Größe scharf. |
-| Sounds | `assets/sounds/` | Gleicher Name, `.ogg`, `.wav` oder `.mp3`. `_schleife` läuft endlos. |
+| Sounds und Musik | `assets/sounds/` | Gleicher Name, `.ogg`, `.wav` oder `.mp3`. `_schleife` läuft endlos, `musik_` ist das Stück eines Gebiets. |
 | Texte | `daten/dialoge/` | Danach die Prüfung laufen lassen. |
 | Farben | `daten/farben/` | Eine Palette pro Gebiet. |
 

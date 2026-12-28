@@ -1,0 +1,205 @@
+"""Die Musik. Jedes Gebiet hat ein eigenes, leises Stück mit viel Luft darin.
+
+Sie begleitet Orte, nie eine Person: kein Thema für jemanden, kein Einsatz auf ein Ereignis.
+Zwischen zwei Durchläufen ist lange Stille, siehe spiel/klang.rs.
+Aufruf:  python3 musik.py  oder  python3 musik.py --neu musik_wald
+"""
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+from klangbau import *
+
+
+def spiele(ziel, z, was, wann, noten, laut=.5, seite=None, **p):
+    for i, note in enumerate(noten.split()):
+        if note != "-":
+            streuen(ziel, was(z, note, laut=laut * z(.88, 1.08), **p), wann + i * z(0, .02))
+
+
+def folge(ziel, z, was, schlag, text, laut=.5, von=0.0, wackeln=.03, **p):
+    """Noten der Reihe nach. "D4:2" heißt zwei Schläge, "-:3" drei Schläge Pause, "D4+F4" zusammen."""
+    t = von
+    for wort in text.split():
+        noten, _, wie_lang = wort.partition(":")
+        d = float(wie_lang or 1) * schlag
+        for note in noten.split("+"):
+            if note != "-":
+                extra = {"dauer": d * 1.05} if was in (klavier, streicher, pfeife) else {}
+                if was is glas:
+                    extra = {"dauer": d * 1.6}
+                streuen(ziel, was(z, note, laut=laut * z(.85, 1.1), **extra, **p), max(0, t + z(-wackeln, wackeln)))
+        t += d
+    return t
+
+
+def musik_aufbruch(z):
+    """Ein gewöhnlicher Morgen in der Stadt, hell und ohne Eile."""
+    x = leer(92)
+    s = 1.18
+    akkorde = [("D3 A3", "D3 A3 E4 F#4"), ("G2 D3", "G2 D3 B3 F#4"), ("B2 F#3", "B2 F#3 A3 D4"), ("A2 E3", "A2 E3 B3 D4"),
+               ("G2 D3", "G2 D3 A3 B3"), ("E3 B3", "E3 B3 D4 G4"), ("A2 E3", "A2 E3 C#4 G4"), ("D3 A3", "D3 A3 D4 E4")] * 2
+    for i, (tief, gebrochen) in enumerate(akkorde):
+        wann = .4 + i * 4 * s
+        if wann > 80:
+            break
+        streuen(x, flaeche(z, tief.split() + [gebrochen.split()[2]], 4 * s + 4, hell=620, an=2.2, aus=3.6), max(0, wann - .8), .42)
+        muster = (0, 1, 2, 3) if i % 2 == 0 else (0, 2, 1, 3)
+        for k, m in enumerate(muster):
+            if z() < .9:
+                note = gebrochen.split()[m]
+                streuen(x, klavier(z, note, 3.2, z(.34, .46)), wann + k * s * .98 + z(-.02, .03), .8, z(-.2, .2))
+    folge(x, z, klavier, s, "-:8 F#5:3 E5:1 D5:4 -:2 A4:2 B4:4 -:4 D5:2 E5:2 B4:4 -:2 A4:6 -:4 F#5:2 G5:1 F#5:1 E5:4 -:2 D5:2 B4:6 -:2 A4:8", .4, .4)
+    return raum(leiern(x, z, .5), z, 2.6, .42), -29
+
+
+def musik_wald(z):
+    """Unter den Bäumen, kurz vor der Dämmerung."""
+    x = leer(104)
+    for i, a in enumerate((["D2", "A2"], ["D2", "A2", "F3"], ["Bb1", "F2", "D3"], ["C2", "G2", "E3"], ["D2", "A2", "E3"], ["G2", "D3", "Bb3"], ["A1", "E2", "C3"], ["D2", "A2"])):
+        streuen(x, flaeche(z, a, 17, hell=360, an=5, aus=6), i * 12.4, .8)
+    t = 14.0
+    for note, d, nach in (("A3", 7, None), ("F3", 6, None), ("G3", 7, "F3"), ("E3", 8, None), ("D3", 9, None), ("-", 6, None), ("C4", 6, None), ("Bb3", 7, "A3"), ("G3", 6, None), ("A3", 9, None)):
+        if note != "-":
+            streuen(x, streicher(z, note, d + 1.6, .5, an=1.6, aus=2.2, hell=700, nach=nach), t, .55, z(-.4, .4))
+        t += d
+    folge(x, z, klavier, 1.55, "-:4 D4:3 E4:2 F4:5 -:6 A3:2 C4:2 D4:6 -:5 F4:2 E4:2 C4:6 -:4 D4:3 A3:7 -:3 E4:2 D4:8", .34, 3, dumpf=1.7)
+    return raum(leiern(x, z, 1.0), z, 4.2, .62, hoch=3600), -30
+
+
+def musik_leere(z):
+    """Kein Ort. Töne ohne Anfang, die sich aneinander reiben."""
+    x = leer(96)
+    for i, a in enumerate((["A1", "E2"], ["A1", "F2"], ["G1", "D2"], ["A1", "E2"])):
+        streuen(x, flaeche(z, a, 30, hell=240, an=10, aus=11), i * 24, .8)
+    t = 0.0
+    for note in "E5 B4 C5 A4 - G5 E5 F5 B4 - A5 E5 D5 A4 - C5".split():
+        if note != "-":
+            streuen(x, glas(z, note, z(10, 14), .3), t, .7, z(-.8, .8))
+            if z() < .5:
+                streuen(x, glas(z, note, z(8, 11), .16), t + z(2, 4), .7, z(-.8, .8))
+        t += 6.0
+    return raum(x, z, 6.5, .85, hoch=4200), -31
+
+
+def musik_forst(z):
+    """Regen auf Blättern und ein Klavier, das irgendwo weit weg stehen könnte."""
+    x = leer(98)
+    for i, a in enumerate((["E2", "B2", "G3"], ["C2", "G2", "E3"], ["A1", "E2", "C3"], ["B1", "F#2", "D3"], ["E2", "B2", "F#3"], ["C2", "G2", "D3"], ["G2", "D3", "B3"], ["E2", "B2"])):
+        streuen(x, flaeche(z, a, 16, hell=420, an=4.5, aus=5.5), i * 12, .62)
+    folge(x, z, klavier, 1.32, "-:2 B4:1 G4:5 -:2 A4:1 F#4:5 -:3 G4:1 E4:4 D4:4 -:4 B4:1 D5:3 G4:4 -:3 F#4:1 G4:4 -:4 E4:2 F#4:2 B3:6 -:2 G4:1 E4:7", .36, 2, dumpf=1.4)
+    folge(x, z, klavier, 1.32, "E3:8 C3:8 A2:8 B2:8 E3:8 C3:8 G2:8 E2:8", .3, 2, dumpf=1.8)
+    return raum(leiern(x, z, .8), z, 3.4, .55, hoch=4200), -30
+
+
+def musik_verfall(z):
+    """Eine Spieluhr, die lange im Regen lag. Ein paar Zungen fehlen, die anderen sind verstimmt."""
+    x = leer(100)
+    for i, a in enumerate((["C2", "G2"], ["Ab1", "Eb2"], ["F2", "C3"], ["G1", "D2"], ["C2", "G2", "Eb3"], ["Ab1", "Eb2", "C3"], ["Bb1", "F2"], ["C2", "G2"])):
+        streuen(x, flaeche(z, a, 17, hell=300, an=5, aus=6), i * 12.2, .8)
+    lied = "G4 C5 Eb5 D5 C5 - G4 - Ab4 C5 Eb5 F5 - Eb5 - - D5 G5 Eb5 C5 D5 - B4 - C5 - - G4 - - - -".split()
+    krumm = {n: z(-34, 22) for n in set(lied)}
+    fehlt = {"F5"}
+    t = 6.0
+    for runde in range(3):
+        for k, note in enumerate(lied):
+            schlag = .78 + .02 * runde + .05 * np.sin(k * .5)
+            if note != "-" and note not in fehlt and z() > .1 + .08 * runde:
+                streuen(x, zunge(z, note, z(.2, .34), krumm[note]), t, 1, .25)
+            elif note != "-":
+                n = int(R * .05)          # nur das Klicken der Walze
+                streuen(x, norm(band(z.z.standard_normal(n), 900, 3800) * huelle(n, .001, .008)) * .03, t, 1, .25)
+            t += schlag
+        t += 4.5
+    return raum(leiern(x, z, 3.0), z, 3.2, .55, hoch=5000), -31
+
+
+def musik_haeuser(z):
+    """Leere Zimmer. Tiefe Saiten, die nirgends ankommen."""
+    x = leer(96)
+    for i, a in enumerate((["B1", "F#2"], ["B1", "G2"], ["A1", "E2"], ["Bb1", "F2"], ["B1", "F#2"], ["G1", "D2"])):
+        streuen(x, flaeche(z, a, 21, hell=230, an=7, aus=8), i * 16, .85)
+    t = 5.0
+    for a, b, d in (("D3", "C#3", 9), ("F#3", "F3", 8), ("G3", None, 7), ("C#3", "D3", 10), ("E3", "Eb3", 9), ("F#3", None, 8), ("D3", "B2", 11)):
+        streuen(x, streicher(z, a, d + 2, .5, an=2.4, aus=3.2, hell=560, nach=b), t, .6, z(-.6, .6))
+        if z() < .6:
+            streuen(x, streicher(z, "B2", d, .3, an=3, aus=3, hell=420), t + 2, .5, z(-.6, .6))
+        t += d + z(2.0, 4.0)
+    for wann, note in ((21, "F#5"), (49, "G5"), (76, "C#5")):
+        streuen(x, klavier(z, note, 4, .22, dumpf=1.4), wann, .8, z(-.5, .5))
+    return raum(x, z, 4.6, .7, hoch=3400), -31
+
+
+def musik_stadt(z):
+    """Alles greift ineinander. Kein Ton ist zu früh oder zu spät, und genau so geht es immer weiter."""
+    s = .75
+    takte = 28
+    x = leer(s * 4 * takte)
+    harmonie = ["F2 C4 F4 A4", "D2 A3 D4 F4", "Bb1 Bb3 D4 F4", "C2 G3 C4 E4", "F2 C4 F4 A4", "A2 C4 E4 A4", "Bb1 Bb3 D4 G4"] * 4
+    for i, a in enumerate(harmonie):
+        bass, *oben = a.split()
+        wann = i * 4 * s
+        streuen(x, pfeife(z, bass.replace("1", "2") if "1" in bass else bass, 4 * s * .98, .42), wann)
+        for k in range(8):                                  # immer dieselben acht Zupfer
+            streuen(x, zupfer(z, oben[(0, 1, 2, 1, 0, 1, 2, 1)[k]], .3 if k % 4 else .4, .22), wann + k * s / 2, 1, -.45 + .9 * (k % 2))
+        if i % 14 >= 7:
+            for k, note in enumerate(oben):
+                streuen(x, pfeife(z, note, 4 * s * .98, .15), wann, 1, (-.5, 0, .5)[k])
+    oben = "A4:4 F4:4 G4:4 E4:2 G4:2 F4:4 E4:4 D4:4"
+    for r in (1, 3):
+        folge(x, z, pfeife, s, oben, .2, r * 7 * 4 * s, wackeln=0)
+    return raum(x, z, 1.9, .3, hoch=5200), -30
+
+
+def musik_neubau(z):
+    """Hier war noch niemand. Einzelne Töne, und dazwischen hört man, wie groß es ist."""
+    x = leer(94)
+    folge(x, z, klavier, 1.9, "-:1 E4+B4:5 -:1 F#4:4 C#5:3 -:3 G#4+B4:4 -:2 E5:4 D#5:3 -:3 B3+F#4:5 -:1 C#5:2 B4:6", .42, 0)
+    folge(x, z, klavier, 1.9, "-:3 E2:9 -:2 A2:9 -:2 C#3:8 -:2 E2:9", .34, 0, dumpf=1.6)
+    for wann, note in ((20, "B5"), (43, "E6"), (66, "G#5")):
+        streuen(x, glas(z, note, 9, .22), wann, .8, z(-.8, .8))
+    return raum(x, z, 5.2, .75, hoch=6000), -31
+
+
+def musik_land(z):
+    """Weit, warm, unfertig."""
+    x = leer(112)
+    for i, a in enumerate((["G2", "D3", "A3"], ["E2", "B2", "G3"], ["C2", "G2", "D3"], ["D2", "A2", "F#3"], ["G2", "D3", "B3"], ["B1", "F#2", "D3"], ["C2", "G2", "E3"], ["G2", "D3", "A3"])):
+        streuen(x, flaeche(z, a, 19, hell=640, an=5, aus=6.5), i * 14, .72)
+    t = 9.0
+    for note, d in (("D4", 5), ("E4", 3), ("B3", 8), ("-", 4), ("G4", 5), ("F#4", 3), ("D4", 9), ("-", 5), ("A3", 4), ("B3", 4), ("D4", 5), ("E4", 9), ("-", 5), ("D4", 5), ("B3", 4), ("G3", 12)):
+        if note != "-":
+            streuen(x, streicher(z, note, d + 1.8, .5, an=1.2, aus=2.2, hell=1000), t, .5, -.25)
+        t += d
+    folge(x, z, klavier, 1.45, "-:12 G3:2 D4:2 A4:4 -:6 E4:2 B4:6 -:5 C4:2 G4:2 D5:5 -:6 F#4:2 A4:6 -:4 B4:2 D5:6 -:3 G3:2 D4:2 G4:6", .34, 0)
+    return raum(leiern(x, z, .4), z, 4.0, .55, hoch=4800), -29
+
+
+def schluss(z):
+    """Nach dem letzten Bild. Ein Akkord, der stehen bleibt."""
+    x = leer(14)
+    streuen(x, flaeche(z, ["A1", "E2", "B2", "C#3"], 13, hell=420, an=1.4, aus=8), 0, .9)
+    spiele(x, z, klavier, .1, "A2 E3 B3", .5, dauer=6)
+    spiele(x, z, klavier, 2.4, "C#4", .4, dauer=6)
+    spiele(x, z, klavier, 4.8, "E4 B4", .32, dauer=6)
+    x[:, -int(R * 3):] *= np.linspace(1, 0, int(R * 3)) ** 1.5
+    y = raum(x, z, 3.6, .6)
+    y[:, -int(R * 1.5):] *= np.linspace(1, 0, int(R * 1.5))
+    return y, -27
+
+
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, schluss]
+
+
+def eins(i):
+    was = STUECKE[i]
+    if not darf(SOUNDS / f"{was.__name__}.ogg"):
+        return
+    x, db = was(Zufall(was.__name__))
+    if was is not schluss:
+        x = x * bogen(x.shape[1], .4, 5.0)
+    ogg(was.__name__, x, db)
+
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor(4) as p:
+        list(p.map(eins, range(len(STUECKE))))

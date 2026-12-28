@@ -145,6 +145,7 @@ impl Neubau {
         gebiet.hereinlaufen = false;
         gebiet.umgebungston = "land_schleife".into();
         gebiet.umgebung_db = -6.0;
+        gebiet.musik = GString::new();
         let x = gebiet.breite - 30.0;
         drop(gebiet);
         let mut hauptperson = self.gebiet.get_node_as::<Hauptperson>("Figuren/Hauptperson");
@@ -210,6 +211,7 @@ impl Neubau {
         let ort = hauptperson.get_global_position() + Vector2::new(70.0, -78.0);
         kamera.bind_mut().schaue_auf(ort, 0.8, 5.0);
         klang::umgebung("", 5.0, 0.0);
+        klang::musik("", 0.0, 0.0);
         warte(&ich, 1.5).await?;
         klang::spiele("morgen", -7.0, 1.0, 0.0);
         let dauer = ich.bind().sonnenaufgang;

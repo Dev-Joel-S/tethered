@@ -25,6 +25,10 @@ pub struct Licht {
     #[export]
     pub blinkton: GString,
 
+    /// Bis zu dieser Weite hält es Tiere fern, die kein Licht mögen. 0 heißt, es ist dafür zu schwach.
+    #[export]
+    pub hell: f32,
+
     zeit: f32,
     aus: f32,
     an: bool,
@@ -37,6 +41,9 @@ impl ISprite2D for Licht {
     fn ready(&mut self) {
         self.zeit = wurf() * 50.0;
         let farbe = self.farbe;
+        if self.hell > 0.0 {
+            self.base_mut().add_to_group("hell");
+        }
         let bewegt = self.flackern > 0.0 || self.aussetzer || self.blinken > 0.0;
         let mut ich = self.base_mut();
         ich.set_self_modulate(farbe);
@@ -74,6 +81,13 @@ impl ISprite2D for Licht {
 
 #[godot_api]
 impl Licht {
+    /// So weit reicht es gerade. Ist es aus, reicht es nirgendwohin.
+    #[func]
+    pub fn haelt_ab(&self) -> f32 {
+        let an = self.base().is_visible_in_tree() && self.base().get_self_modulate().a > self.farbe.a * 0.35;
+        if an { self.hell } else { 0.0 }
+    }
+
     #[func]
     fn set_farbe(&mut self, wert: Color) {
         self.farbe = wert;

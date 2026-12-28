@@ -89,6 +89,9 @@ size = Vector2(36, 108)
 shader = ExtResource("63")
 
 [node name="Stadt" instance=ExtResource("24")]
+musik = "musik_stadt"
+musik_nach = 10.0
+raum = 1
 palette = ExtResource("2")
 breite = 3160
 danach = "neubau"

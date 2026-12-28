@@ -39,7 +39,7 @@ impl INode for Forst {
             klang::umgebung(
                 if hell { "wald_schleife" } else { "waldregen_schleife" },
                 5.0,
-                if hell { -9.0 } else { -7.0 },
+                if hell { -5.0 } else { -4.0 },
             );
         }
         if let Some(mut m) = self.regen.get_material().and_then(|m| m.try_cast::<ShaderMaterial>().ok()) {

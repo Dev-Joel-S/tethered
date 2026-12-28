@@ -7,6 +7,7 @@ extends Node
 ## Mit --leise=ja schleicht er am Verrückten vorbei.
 ## Mit --bummeln=ja läuft er planlos herum, --max begrenzt dann die Sekunden.
 ## Mit --erst=30 spielt er vorher so viele Sekunden normal.
+## Mit --spur=2 schreibt er alle zwei Sekunden auf, wo er gerade ist.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
 var _start := ""
@@ -26,6 +27,8 @@ var _bummelzeit := INF
 ## Bis dahin spielt er erst normal, dann bummelt er.
 var _erst := 0.0
 var _raum := ""
+var _spur := 0.0
+var _letzte_spur := 0.0
 var _leise := false
 ## Wie er durchs Verfallsviertel geht, siehe bot.gd
 var _weg := "dach"
@@ -72,6 +75,7 @@ func _ready() -> void:
 				_bummelt = true
 			"erst": _erst = float(teile[1])
 			"raum": _raum = teile[1]
+			"spur": _spur = float(teile[1])
 			"weg": _weg = teile[1]
 			"leise": _leise = teile[1] == "ja"
 			"neugierig": _neugierig = teile[1] == "ja"
@@ -178,6 +182,10 @@ func _process(delta: float) -> void:
 		_ende(1)
 		return
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	if _spur > 0.0 and hauptperson != null and _zeit - _letzte_spur >= _spur:
+		_letzte_spur = _zeit
+		var jaeger := get_tree().get_first_node_in_group("jaeger") as Jaeger
+		print("[%6.1f s] %s Zustand %d Tag %d %s" % [_zeit, hauptperson.global_position.round(), hauptperson.zustand, Spielstand.tag, "" if jaeger == null else "Jäger %s tut %d" % [jaeger.global_position.round(), jaeger.tut]])
 	if hauptperson != null and (hauptperson.zustand == Hauptperson.GESTOSSEN) != _lag:
 		_lag = not _lag
 		if _lag:

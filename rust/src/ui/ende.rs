@@ -47,6 +47,7 @@ impl ICanvasLayer for Ende {
             self.base().get_node_as::<ColorRect>("Grund").set_color(MORGEN);
         }
         klang::umgebung("wind_schleife", 5.0, -8.0);
+        klang::musik("", 0.0, 0.0);
         klang::spiele("schluss", -6.0, 1.0, 0.0);
         self.titel_bauen();
         self.auswahl.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, 0.0));

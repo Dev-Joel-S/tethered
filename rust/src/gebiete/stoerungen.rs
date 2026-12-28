@@ -214,6 +214,7 @@ impl Stoerungen {
                 // Mit ihnen hält auch das Stimmengewirr den Atem an.
                 let ton = self.umgebungston.to_string();
                 klang::umgebung(&ton, 0.12, -16.0);
+                klang::musik_haelt_an(dauer);
                 let ich = self.to_gd();
                 godot::task::spawn(async move {
                     if warte(&ich, dauer as f64).await.is_ok() {

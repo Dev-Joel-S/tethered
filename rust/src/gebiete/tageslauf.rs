@@ -6,6 +6,7 @@ use godot::classes::{CanvasLayer, ColorRect, INode, Node};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::Zustand;
+use crate::figuren::jaeger::Jaeger;
 use crate::figuren::rudel::Rudel;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::losen::Losen;
@@ -16,7 +17,7 @@ use crate::hilfe::{self, Weg, blende, lerp, sanft, warte};
 use crate::spiel::{klang, spielstand};
 
 /// So viele Sekunden dauert ein Tag.
-const TAG: f32 = 720.0;
+const TAG: f32 = 900.0;
 /// So lange vor der Glocke werden die Hunde still und verkriechen sich.
 const VORHER: f32 = 7.0;
 /// Erst danach trauen sie sich wieder heraus.
@@ -38,6 +39,9 @@ pub struct Tageslauf {
     pub erster_platz: NodePath,
     #[export]
     pub szenenname: GString,
+    /// Nur zwischen diesen Stellen (x) vergeht die Zeit, und nur hier kommen die Losen. Null heißt überall.
+    #[export]
+    pub wo: Vector2,
 
     /// Es ist schwarz, oder gleich.
     #[var]
@@ -55,6 +59,7 @@ pub struct Tageslauf {
     losen: OnReady<Gd<Losen>>,
     #[init(node = "../Figuren/Rudel")]
     rudel: OnReady<Gd<Rudel>>,
+    jaeger: Option<Gd<Jaeger>>,
     dunkel: Option<Gd<ColorRect>>,
     palette: Option<[Color; 3]>,
 
@@ -78,6 +83,10 @@ impl INode for Tageslauf {
             }
         }
         self.rudel.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
+        self.jaeger = self.base().get_tree().get_first_node_in_group("jaeger").and_then(|j| j.try_cast().ok());
+        if let Some(j) = &self.jaeger {
+            j.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
+        }
         self.losen.signals().mitgenommen().connect_other(&*self, |ich: &mut Self| ich.ausgehen(1.6));
         self.losen.signals().vorbei().connect_other(&*self, |ich: &mut Self| ich.danach = NACHHER);
         // Beginnt das Spiel mit einem gespeicherten Stand, liegt er schon da.
@@ -105,7 +114,8 @@ impl INode for Tageslauf {
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         self.takt += 1;
-        if !self.schlaeft && !self.steht {
+        let hier = self.hier();
+        if !self.schlaeft && !self.steht && (hier || self.losen.bind().unterwegs()) {
             self.vergehen(delta);
         }
         if self.takt % 6 == 1 {
@@ -114,7 +124,7 @@ impl INode for Tageslauf {
         let zeit = uhr();
         self.rudel.bind_mut().dunkel = nacht(zeit);
         let hinter_ihm = self.rudel.bind().hinter_ihm_her();
-        let gespannt = if self.schlaeft {
+        let gespannt: f32 = if self.schlaeft {
             0.0
         } else if hinter_ihm {
             0.6
@@ -123,7 +133,10 @@ impl INode for Tageslauf {
         } else {
             0.0
         };
-        self.gebiet.bind_mut().spannung = gespannt;
+        let jaeger = self.jaeger.as_ref().map_or(0.0, |j| j.bind().gefahr());
+        if hier {
+            self.gebiet.bind_mut().spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger) };
+        }
     }
 }
 
@@ -143,11 +156,18 @@ impl Tageslauf {
     #[signal]
     pub fn neuer_tag();
 
+    /// Ist er dort, wo die Zeit vergeht?
+    #[func]
+    pub fn hier(&self) -> bool {
+        let x = self.gebiet.bind().hauptperson.get_global_position().x;
+        self.wo == Vector2::ZERO || (x > self.wo.x && x < self.wo.y)
+    }
+
     // ------------------------------------------------------------ Die Zeit
 
     fn vergehen(&mut self, delta: f32) {
         let kurz_davor = 1.0 - VORHER / TAG;
-        let schon_einmal = spielstand::gemerkt(&self.to_gd().upcast()).is_some();
+        let schon_einmal = self.erste_glocke == Vector2::ZERO || spielstand::gemerkt(&self.to_gd().upcast()).is_some();
         let x = self.gebiet.bind().hauptperson.get_global_position().x;
         // Am ersten Tag wird es schneller Abend, sobald er zwischen den Hütten ist. Sonst wäre er oft vorher durch.
         let eilig = !schon_einmal && x > self.erste_glocke.x && uhr() > 0.5 && uhr() < kurz_davor;
@@ -205,6 +225,7 @@ impl Tageslauf {
     pub fn glocke(&mut self) {
         spielstand::merke(&self.to_gd().upcast(), true);
         klang::spiele("glocke_fern", -3.0, 1.0, 0.0);
+        klang::musik_schweigt(90.0);
         self.rudel.bind_mut().verkriechen = true;
         self.losen.bind_mut().kommen();
         self.wind(false);
@@ -342,6 +363,9 @@ impl Tageslauf {
             losen.bind_mut().schluss();
         }
         rudel.bind_mut().pause = true;
+        if let Some(mut j) = ich.bind().jaeger.clone() {
+            j.bind_mut().pause = true;
+        }
         klang::spiele("tuer_zu", -30.0, 0.7, 0.0);
         warte(&ich, 1.5).await?;
         {
@@ -356,7 +380,9 @@ impl Tageslauf {
         ich.bind_mut().wind(true);
         let mut baum = ich.get_tree();
         baum.call_group("merkt", "merken", &[]);
-        baum.call_group("vogel", "neuer_tag", &[]);
+        for gruppe in ["vogel", "jaeger", "stock"] {
+            baum.call_group(gruppe, "neuer_tag", &[]);
+        }
         spielstand::spielstand().bind_mut().speichern();
         ich.signals().neuer_tag().emit();
         Self::aufwachen(ich).await
@@ -382,6 +408,9 @@ impl Tageslauf {
         gebiet.bind().kamera.clone().bind_mut().springen();
         ich.bind_mut().himmel();
         ich.bind().rudel.clone().bind_mut().pause = false;
+        if let Some(mut j) = ich.bind().jaeger.clone() {
+            j.bind_mut().pause = false;
+        }
         warte(&ich, 0.6).await?;
         let dunkel = ich.bind().dunkel.clone().ok_or(Weg)?;
         platz.bind_mut().schiebe_tuer(false, 2.2);

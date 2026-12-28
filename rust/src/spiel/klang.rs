@@ -1,37 +1,103 @@
 //! Spielt Töne nach Dateinamen aus assets/sounds/.
 //! Zum Austauschen legst du eine Datei mit gleichem Namen hin (.ogg, .wav oder .mp3).
-//! Dateien, die auf "_schleife" enden, laufen endlos.
+//! Dateien, die auf "_schleife" enden, laufen endlos. Gibt es zu "stein" auch "stein_2" und "stein_3", kommt jedes
+//! Mal eine andere Fassung.
+//!
+//! Vier Wege führen nach draußen: Effekte (mit Hall, je nach Raum), Umgebung (hinter Wänden dumpf), Musik und Bauch.
+//! Die Musik gehört zum Ort. Sie läuft einmal durch, dann ist lange Ruhe, und wenn etwas nah ist, schweigt sie.
 
 use std::collections::HashMap;
 
 use godot::classes::audio_stream_wav::LoopMode;
 use godot::classes::node::ProcessMode;
 use godot::classes::{
-    AudioStream, AudioStreamMp3, AudioStreamOggVorbis, AudioStreamPlayer, AudioStreamWav, INode, Node, Os, Tween,
+    AudioEffectLowPassFilter, AudioEffectReverb, AudioServer, AudioStream, AudioStreamMp3, AudioStreamOggVorbis,
+    AudioStreamPlayer, AudioStreamPlayer2D, AudioStreamWav, INode, Node, Os, Tween,
 };
 use godot::global::linear_to_db;
 use godot::prelude::*;
 use godot::tools::get_autoload_by_name;
 
-use crate::hilfe::{gibt_es, zufall};
+use crate::hilfe::{gibt_es, hin_zu, lerp, zufall, zufallszahl};
 
 const ORDNER: &str = "res://assets/sounds/";
 const ENDUNGEN: [&str; 3] = [".ogg", ".wav", ".mp3"];
 const STIMMEN: usize = 12;
+/// So lange ist es zwischen zwei Stücken still, mindestens und höchstens.
+const RUHE: (f32, f32) = (38.0, 80.0);
+
+/// Wo man gerade ist. Danach richten sich der Hall und wie viel von draußen hereinkommt.
+#[derive(GodotConvert, Var, Export, Clone, Copy, PartialEq, Eq, Default, Debug)]
+#[godot(via = i32)]
+pub enum Raum {
+    #[default]
+    Draussen,
+    Strasse,
+    Wald,
+    Innen,
+    Keller,
+    Leere,
+    Rohbau,
+}
+
+/// Hall, Größe, wie schnell das Helle verklingt, was von draußen noch durchkommt (Hz) und wie laut (dB).
+type Klang = [f32; 5];
+
+impl Raum {
+    fn klang(self) -> Klang {
+        match self {
+            Raum::Draussen => [0.05, 0.25, 0.75, 20000.0, 0.0],
+            Raum::Strasse => [0.10, 0.5, 0.6, 20000.0, 0.0],
+            Raum::Wald => [0.08, 0.6, 0.85, 20000.0, 0.0],
+            Raum::Innen => [0.16, 0.35, 0.55, 1500.0, -4.0],
+            Raum::Keller => [0.30, 0.7, 0.35, 480.0, -8.0],
+            Raum::Leere => [0.34, 0.95, 0.3, 20000.0, 0.0],
+            Raum::Rohbau => [0.2, 0.75, 0.4, 20000.0, 0.0],
+        }
+    }
+}
 
 /// Autoload "Klang".
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct KlangKnoten {
-    speicher: HashMap<String, Option<Gd<AudioStream>>>,
+    /// Alle Fassungen eines Tons.
+    speicher: HashMap<String, Vec<Gd<AudioStream>>>,
+    /// Welche Fassung zuletzt dran war.
+    zuletzt: HashMap<String, usize>,
     stimmen: Vec<Gd<AudioStreamPlayer>>,
     naechste: usize,
+    /// Diese Stimmen stehen irgendwo in der Welt und kommen von links oder rechts.
+    orte: Vec<Gd<AudioStreamPlayer2D>>,
+    naechster_ort: usize,
     umgebung: Vec<Gd<AudioStreamPlayer>>,
     umgebung_aktiv: usize,
     umgebung_name: String,
     blenden: [Option<Gd<Tween>>; 2],
     /// Der tiefe Ton, wenn etwas nah ist.
     spannung: Option<Gd<AudioStreamPlayer>>,
+    /// Die dünnen Saiten darüber, erst wenn es ernst wird.
+    gefahr: Option<Gd<AudioStreamPlayer>>,
+    bang: f32,
+
+    musik: Option<Gd<AudioStreamPlayer>>,
+    /// Welches Stück hierher gehört, und welches gerade läuft.
+    musik_soll: String,
+    musik_ist: String,
+    musik_db: f32,
+    /// 0 bis 1, wie weit sie eingeblendet ist.
+    musik_an: f32,
+    /// So lange dauert es noch, bis sie anfängt.
+    musik_warte: f32,
+    /// So lange hält sie den Mund, egal was ist.
+    musik_weg: f32,
+    /// Danach ist sie sofort wieder ganz da.
+    musik_sofort: bool,
+
+    #[init(val = Raum::Draussen.klang())]
+    raum: Klang,
+    raum_ziel: Raum,
+    raum_steht: bool,
     /// Ab still() fängt kein Ton mehr an.
     aus: bool,
 
@@ -44,7 +110,27 @@ impl INode for KlangKnoten {
         self.base_mut().set_process_mode(ProcessMode::ALWAYS);
         self.stimmen = (0..STIMMEN).map(|_| self.spieler("Effekte")).collect();
         self.umgebung = (0..2).map(|_| self.spieler("Umgebung")).collect();
-        self.spannung = Some(self.spieler("Umgebung"));
+        self.spannung = Some(self.spieler("Bauch"));
+        self.gefahr = Some(self.spieler("Bauch"));
+        self.musik = Some(self.spieler("Musik"));
+        for _ in 0..STIMMEN {
+            let mut s = AudioStreamPlayer2D::new_alloc();
+            s.set_bus("Effekte");
+            // Wie laut es ist, rechnet spiele_bei aus. Hier zählt nur die Seite.
+            s.set_attenuation(0.0);
+            s.set_max_distance(9000.0);
+            self.base_mut().add_child(&s);
+            self.orte.push(s);
+        }
+    }
+
+    fn process(&mut self, delta: f64) {
+        if self.aus {
+            return;
+        }
+        let delta = (delta as f32).min(0.1);
+        self.raum_angleichen(delta);
+        self.musizieren(delta);
     }
 }
 
@@ -61,19 +147,32 @@ impl KlangKnoten {
         s
     }
 
+    /// Eine Fassung davon, und nie zweimal hintereinander dieselbe.
     fn hole(&mut self, name: &str) -> Option<Gd<AudioStream>> {
         if self.aus {
             return None;
         }
-        if let Some(da) = self.speicher.get(name) {
-            return da.clone();
+        if !self.speicher.contains_key(name) {
+            let mut alle: Vec<_> = lade(name).into_iter().collect();
+            while !alle.is_empty()
+                && !name.ends_with("_schleife")
+                && let Some(weitere) = lade(&format!("{name}_{}", alle.len() + 1))
+            {
+                alle.push(weitere);
+            }
+            if alle.is_empty() {
+                godot_warn!("Ton fehlt: {name}");
+            }
+            self.speicher.insert(name.to_string(), alle);
         }
-        let ton = lade(name);
-        if ton.is_none() {
-            godot_warn!("Ton fehlt: {name}");
+        let alle = self.speicher.get(name)?;
+        if alle.len() < 2 {
+            return alle.first().cloned();
         }
-        self.speicher.insert(name.to_string(), ton.clone());
-        ton
+        let vorher = self.zuletzt.get(name).copied().unwrap_or(0);
+        let nun = (vorher + 1 + zufallszahl(alle.len() - 1)) % alle.len();
+        self.zuletzt.insert(name.to_string(), nun);
+        Some(alle[nun].clone())
     }
 
     /// Einmaliger Ton. streuung verändert die Tonhöhe leicht, damit Schritte nicht gleich klingen.
@@ -87,6 +186,129 @@ impl KlangKnoten {
         s.set_volume_db(lautstaerke_db);
         s.set_pitch_scale((hoehe * (1.0 + zufall(-streuung, streuung))).max(0.05));
         s.play();
+    }
+
+    fn spiele_dort(&mut self, name: &str, ort: Vector2, lautstaerke_db: f32, streuung: f32) {
+        let Some(ton) = self.hole(name) else {
+            return;
+        };
+        let s = &mut self.orte[self.naechster_ort];
+        self.naechster_ort = (self.naechster_ort + 1) % STIMMEN;
+        s.set_global_position(ort);
+        s.set_stream(&ton);
+        s.set_volume_db(lautstaerke_db);
+        s.set_pitch_scale((1.0 + zufall(-streuung, streuung)).max(0.05));
+        s.play();
+    }
+
+    // ------------------------------------------------------------ Raum
+
+    fn raum(&mut self, wo: Raum, sofort: bool) {
+        self.raum_steht = self.raum_steht && self.raum_ziel == wo && !sofort;
+        self.raum_ziel = wo;
+        if sofort {
+            self.raum = wo.klang();
+        }
+    }
+
+    /// Geht in einer guten halben Sekunde in den neuen Raum über. Und je näher etwas ist, desto stiller wird alles andere.
+    fn raum_angleichen(&mut self, delta: f32) {
+        let mut server = AudioServer::singleton();
+        let umgebung = server.get_bus_index("Umgebung");
+        let stiller = 11.0 * self.bang.powf(1.4);
+        server.set_bus_volume_db(umgebung, self.raum[4] - stiller);
+        if self.raum_steht {
+            return;
+        }
+        let ziel = self.raum_ziel.klang();
+        let mut steht = true;
+        for (i, (ist, soll)) in self.raum.iter_mut().zip(ziel).enumerate() {
+            let genau = if i == 3 { 20.0 } else { 0.004 };
+            if (*ist - soll).abs() < genau {
+                *ist = soll;
+            } else {
+                *ist = lerp(*ist, soll, (delta * 4.0).min(1.0));
+                steht = false;
+            }
+        }
+        self.raum_steht = steht;
+        let [nass, gross, dumpf, durch, _] = self.raum;
+        let effekte = server.get_bus_index("Effekte");
+        if let Some(mut hall) = server.get_bus_effect(effekte, 0).and_then(|e| e.try_cast::<AudioEffectReverb>().ok()) {
+            hall.set_wet(nass);
+            hall.set_room_size(gross);
+            hall.set_damping(dumpf);
+        }
+        if let Some(mut wand) =
+            server.get_bus_effect(umgebung, 0).and_then(|e| e.try_cast::<AudioEffectLowPassFilter>().ok())
+        {
+            wand.set_cutoff(durch);
+        }
+    }
+
+    // ------------------------------------------------------------ Musik
+
+    /// Dieses Stück gehört ab jetzt hierher. Leer heißt, hier gehört keins hin.
+    fn musik(&mut self, name: &str, lautstaerke_db: f32, erst_nach: f32) {
+        self.musik_db = lautstaerke_db;
+        if self.musik_soll != name {
+            self.musik_soll = name.to_string();
+            self.musik_warte = erst_nach;
+        }
+    }
+
+    fn musizieren(&mut self, delta: f32) {
+        let Some(mut s) = self.musik.clone() else {
+            return;
+        };
+        self.musik_weg = (self.musik_weg - delta).max(0.0);
+        let richtig = self.musik_ist == self.musik_soll;
+        let darf = richtig && self.musik_weg <= 0.0 && self.bang < 0.22;
+        if self.musik_ist.is_empty() {
+            if self.musik_soll.is_empty() {
+                return;
+            }
+            self.musik_warte -= delta;
+            if self.musik_warte > 0.0 || self.musik_weg > 0.0 || self.bang > 0.05 {
+                return;
+            }
+            let name = self.musik_soll.clone();
+            let Some(ton) = self.hole(&name) else {
+                self.musik_soll.clear();
+                return;
+            };
+            self.musik_ist = name;
+            self.musik_an = 1.0;
+            s.set_stream(&ton);
+            s.set_volume_db(self.musik_db);
+            s.set_stream_paused(false);
+            s.play();
+            return;
+        }
+        self.musik_an = hin_zu(self.musik_an, if darf { 1.0 } else { 0.0 }, delta / if darf { 7.0 } else { 3.0 });
+        if darf && self.musik_sofort {
+            self.musik_an = 1.0;
+            self.musik_sofort = false;
+        }
+        let stumm = self.musik_an <= 0.0;
+        let zu_ende = !stumm && !s.get_stream_paused() && !s.is_playing();
+        if zu_ende || (stumm && !richtig) {
+            s.stop();
+            s.set_stream(Gd::null_arg());
+            self.musik_ist.clear();
+            if zu_ende {
+                self.musik_warte = zufall(RUHE.0, RUHE.1);
+            }
+            return;
+        }
+        s.set_stream_paused(stumm);
+        s.set_volume_db(self.musik_db + linear_to_db(self.musik_an.max(0.001) as f64) as f32);
+    }
+
+    /// Welches Stück gerade zu hören ist, leer bei Stille.
+    #[func]
+    fn musik_laeuft(&self) -> GString {
+        if self.musik_an > 0.0 { GString::from(&self.musik_ist) } else { GString::new() }
     }
 
     /// Blendet zur neuen Umgebung über. Leerer Name blendet nur aus.
@@ -112,8 +334,16 @@ impl KlangKnoten {
     }
 
     fn spannung(&mut self, wert: f32) {
-        let ton = if wert > 0.01 { self.hole("spannung_schleife") } else { None };
-        let Some(s) = &mut self.spannung else {
+        self.bang = wert.clamp(0.0, 1.0);
+        let unten = self.spannung.clone();
+        self.bauch(unten, "spannung_schleife", wert);
+        let oben = self.gefahr.clone();
+        self.bauch(oben, "gefahr_schleife", ((wert - 0.45) / 0.55).max(0.0));
+    }
+
+    fn bauch(&mut self, spieler: Option<Gd<AudioStreamPlayer>>, name: &str, wert: f32) {
+        let ton = if wert > 0.01 { self.hole(name) } else { None };
+        let Some(mut s) = spieler else {
             return;
         };
         match ton {
@@ -122,7 +352,7 @@ impl KlangKnoten {
                     s.set_stream(&ton);
                     s.play();
                 }
-                s.set_volume_db(linear_to_db(wert.min(1.0) as f64) as f32 * 0.8);
+                s.set_volume_db(linear_to_db(wert.min(1.0) as f64) as f32 * 0.8 - 4.0);
             }
             None if s.is_playing() => s.stop(),
             None => {}
@@ -158,10 +388,17 @@ impl KlangKnoten {
                 t.kill();
             }
         }
-        for s in self.stimmen.iter_mut().chain(self.umgebung.iter_mut()).chain(self.spannung.iter_mut()) {
+        let einzeln = self.spannung.iter_mut().chain(self.gefahr.iter_mut()).chain(self.musik.iter_mut());
+        for s in self.stimmen.iter_mut().chain(self.umgebung.iter_mut()).chain(einzeln) {
             s.stop();
             s.set_stream(Gd::null_arg());
         }
+        for s in &mut self.orte {
+            s.stop();
+            s.set_stream(Gd::null_arg());
+        }
+        self.musik_soll.clear();
+        self.musik_ist.clear();
         self.umgebung_name.clear();
         self.speicher.clear();
         let mut baum = self.base().get_tree();
@@ -211,14 +448,15 @@ pub fn spiele(name: &str, lautstaerke_db: f32, hoehe: f32, streuung: f32) {
     klang().bind_mut().spiele(name, lautstaerke_db, hoehe, streuung);
 }
 
-/// Ton an einer Stelle der Welt: leiser, je weiter sie vom Bild weg ist, und still ab reichweite.
+/// Ton an einer Stelle der Welt: leiser, je weiter sie vom Bild weg ist, still ab reichweite, und er kommt von dort.
 pub fn spiele_bei(ort: &Gd<Node2D>, name: &str, lautstaerke_db: f32, reichweite: f32, streuung: f32) {
     let Some(kamera) = ort.get_viewport().and_then(|v| v.get_camera_2d()) else {
         return;
     };
     let weg = (ort.get_global_position().x - kamera.get_global_position().x).abs() / reichweite;
     if weg < 1.0 {
-        spiele(name, lautstaerke_db - 18.0 * weg * weg, 1.0, streuung);
+        let wo = ort.get_global_position();
+        klang().bind_mut().spiele_dort(name, wo, lautstaerke_db - 18.0 * weg * weg, streuung);
     }
 }
 
@@ -229,6 +467,32 @@ pub fn umgebung(name: &str, dauer: f32, lautstaerke_db: f32) {
 /// Wie bedrohlich es gerade ist, 0 bis 1. Bei 0 ist nichts zu hören.
 pub fn spannung(wert: f32) {
     klang().bind_mut().spannung(wert);
+}
+
+/// Dieses Stück gehört hierher. Es fängt erst nach einer Weile an.
+pub fn musik(name: &str, lautstaerke_db: f32, erst_nach: f32) {
+    klang().bind_mut().musik(name, lautstaerke_db, erst_nach);
+}
+
+/// So viele Sekunden lang ist keine Musik zu hören, danach geht sie weiter, wo sie war.
+pub fn musik_schweigt(dauer: f32) {
+    let mut klang = klang();
+    let mut k = klang.bind_mut();
+    k.musik_weg = k.musik_weg.max(dauer);
+}
+
+/// Mitten im Ton bleibt sie stehen und geht nach dauer Sekunden genau dort weiter.
+pub fn musik_haelt_an(dauer: f32) {
+    let mut klang = klang();
+    let mut k = klang.bind_mut();
+    k.musik_weg = k.musik_weg.max(dauer);
+    k.musik_an = 0.0;
+    k.musik_sofort = true;
+}
+
+/// Wo man jetzt ist.
+pub fn raum(wo: Raum, sofort: bool) {
+    klang().bind_mut().raum(wo, sofort);
 }
 
 pub fn hole(name: &str) -> Option<Gd<AudioStream>> {

@@ -8,14 +8,15 @@ use crate::figuren::rudelhund::{Anderer, Art, HOCH, Lage, Rudelhund, SATT, Tun};
 use crate::figuren::spielkatze::sie;
 use crate::figuren::vogel::Vogel;
 use crate::gebiete::boden::PFOTEN;
+use crate::gebiete::stock::Stock;
 use crate::gebiete::wurfding::Wurfding;
 use crate::hilfe::{self, lerp, vorzeichen, wurf, zufall};
 use crate::spiel::klang;
 
 /// So weit sehen sie am Tag und in der Nacht.
-const SICHT: [f32; 2] = [215.0, 150.0];
+const SICHT: [f32; 2] = [165.0, 115.0];
 /// So nah muss einer kommen, dann hat er ihn.
-const BISS: Vector2 = Vector2::new(13.0, 17.0);
+const BISS: Vector2 = Vector2::new(11.0, 16.0);
 
 #[derive(GodotClass)]
 #[class(init, base = Node2D)]
@@ -129,6 +130,8 @@ impl Rudel {
         Lage {
             er: da.then_some(ort),
             geduckt: er.geduckt,
+            stock: er.haelt_stock.then_some(er.blick),
+            feuer: self.feuer(),
             drunter: ort.y > 210.0 && {
                 let kopf = ort + Vector2::new(0.0, -30.0);
                 hilfe::strahl(self.base().get_world_2d(), ort - Vector2::new(0.0, 4.0), kopf, 1, None).is_some()
@@ -146,6 +149,16 @@ impl Rudel {
             katze: sie(),
             katze_ruft: self.ruf > 0.0,
         }
+    }
+
+    /// Wo gerade etwas brennt, vor dem sie sich fürchten.
+    fn feuer(&self) -> Vec<(Vector2, f32)> {
+        let alle = self.base().get_tree().get_nodes_in_group("stock");
+        alle.iter_shared()
+            .filter_map(|s| s.try_cast::<Stock>().ok())
+            .map(|s| (s.get_global_position(), s.bind().haelt_ab()))
+            .filter(|(_, weit)| *weit > 0.0)
+            .collect()
     }
 
     /// Hockt er sich vor ihren Augen hin, hilft das nichts. In einer Tür ist er immer sicher.
@@ -193,7 +206,7 @@ impl Rudel {
         self.alarm_pause = zufall(1.6, 2.6);
         let hier = self.hunde[wer].get_global_position().x;
         for (i, h) in self.hunde.iter_mut().enumerate() {
-            if i != wer && (h.get_global_position().x - hier).abs() < 420.0 && h.bind().art != Art::Alt {
+            if i != wer && (h.get_global_position().x - hier).abs() < 260.0 && h.bind().art != Art::Alt {
                 h.bind_mut().alarm(er.x);
             }
         }
@@ -303,7 +316,9 @@ impl Rudel {
         for i in 0..self.hunde.len() {
             let h = &self.hunde[i];
             let weg = er - h.get_global_position();
-            let will = h.bind().tun == Tun::Jagt && !lage.verborgen[i];
+            // Am Stock vorbei kommt keiner.
+            let gehalten = lage.stock.is_some_and(|blick| weg.x * blick < 0.0);
+            let will = h.bind().tun == Tun::Jagt && !lage.verborgen[i] && !gehalten;
             if !will || weg.x.abs() > BISS.x || weg.y.abs() > BISS.y || weg.y < -HOCH {
                 continue;
             }
@@ -325,12 +340,12 @@ impl Rudel {
     #[func]
     pub fn neuer_tag(&mut self) {
         self.verkriechen = false;
-        let satter = 0.13 * self.erwischt_zahl as f32;
+        let satter = 0.18 * self.erwischt_zahl as f32;
         let plaetze: Vec<f32> = self.lager.to_vec();
         for (i, h) in self.hunde.iter_mut().enumerate() {
             let platz = plaetze[(i + self.erwischt_zahl as usize) % plaetze.len().max(1)] + zufall(-50.0, 50.0);
             let x = platz.clamp(self.revier.x + 20.0, self.revier.y - 20.0);
-            let hunger = (zufall(0.4, 0.7) - satter).max(SATT * 0.4);
+            let hunger = (zufall(0.32, 0.58) - satter).max(SATT * 0.4);
             h.bind_mut().neuer_tag(x, hunger);
         }
     }

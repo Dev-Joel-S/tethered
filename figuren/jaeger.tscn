@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="Jaeger" type="Jaeger"]
+z_index = 8
+
+[node name="Koerper" type="Koerper" parent="."]
+blattname = "jaeger"

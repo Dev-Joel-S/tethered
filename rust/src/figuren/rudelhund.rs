@@ -61,6 +61,10 @@ pub struct Lage {
     /// Wo die Hauptperson steht. Nichts, wenn sie gerade nicht zu holen ist.
     pub er: Option<Vector2>,
     pub geduckt: bool,
+    /// Er hält einen Stock vor sich, in diese Richtung (1 rechts, -1 links).
+    pub stock: Option<f32>,
+    /// Fackeln: wo sie sind und wie weit sie reichen.
+    pub feuer: Vec<(Vector2, f32)>,
     /// Unter Brettern oder sonst wo, wo kein Hund hinpasst.
     pub drunter: bool,
     /// Hört man seine Schritte?
@@ -86,16 +90,16 @@ pub struct Lage {
 /// So viel höher ist er sicher.
 pub const HOCH: f32 = 29.0;
 /// So lange knurrt er mindestens, bevor er losrennt.
-pub const KNURRT: f32 = 1.6;
+pub const KNURRT: f32 = 2.4;
 /// Ist er so satt, ist ihm alles egal.
 pub const SATT: f32 = 0.25;
 const TRAB: f32 = 42.0;
 /// So hoch springt er über etwas hinweg.
 const HOPST: f32 = 24.0;
-const HUNGER_NACH: f32 = 320.0;
+const HUNGER_NACH: f32 = 520.0;
 const MUEDE_NACH: f32 = 150.0;
 /// So weit über die Grenze geht er noch im Eifer.
-const DRUEBER: f32 = 26.0;
+const DRUEBER: f32 = 12.0;
 
 #[derive(GodotClass)]
 #[class(init, base = CharacterBody2D)]
@@ -126,8 +130,12 @@ pub struct Rudelhund {
     /// Wie sehr er ihn bemerkt hat, ab 1 meint er es ernst.
     #[var]
     pub gewahr: f32,
+    /// Der Jäger hat ihn geholt.
+    #[var]
+    pub fort: bool,
     /// Um ihn geht es dem Hund gerade.
     pub nummer: usize,
+    #[var]
     #[init(val = 1.0)]
     pub blick: f32,
     seit: f32,
@@ -199,10 +207,10 @@ impl Rudelhund {
 
     fn rennt(&self) -> f32 {
         match self.art {
-            Art::Gross => 98.0,
-            Art::Schnell => 118.0,
-            Art::Alt => 66.0,
-            Art::Jung => 94.0,
+            Art::Gross => 80.0,
+            Art::Schnell => 94.0,
+            Art::Alt => 54.0,
+            Art::Jung => 76.0,
         }
     }
 
@@ -226,6 +234,7 @@ impl Rudelhund {
         klang::spiele_bei(&self.to_gd().upcast(), name, laut, weit, 0.08);
     }
 
+    #[func]
     pub fn bellt(&mut self) {
         if self.bell_pause > 0.0 {
             return;
@@ -239,6 +248,9 @@ impl Rudelhund {
         };
         self.ton(name, laut, 620.0);
         self.koerper.bind_mut().spiele_neu("bellen", 1.0);
+        // Das hört auch, wer in den Häusern wohnt.
+        let hier = self.ort();
+        self.base().get_tree().call_group("jaeger", "hoeren_bei", &[hier.to_variant(), 330.0.to_variant()]);
     }
 
     /// Etwas hat ihn erschreckt.
@@ -318,6 +330,18 @@ impl Rudelhund {
         self.seit = -zufall(0.3, 0.9);
     }
 
+    /// Der Jäger hat ihn. Bis morgen ist er nicht mehr da.
+    pub fn geholt(&mut self) {
+        self.fort = true;
+        self.gewahr = 0.0;
+        self.tue(Tun::Liegt);
+        let mut ich = self.base_mut();
+        ich.hide();
+        ich.set_velocity(Vector2::ZERO);
+        // Weit weg, damit ihn niemand mehr mitzählt.
+        ich.set_global_position(Vector2::new(0.0, -2000.0));
+    }
+
     /// Am nächsten Morgen: woanders, ausgeruht, und irgendwas haben sie nachts schon gefunden.
     pub fn neuer_tag(&mut self, x: f32, hunger: f32) {
         let y = {
@@ -330,6 +354,8 @@ impl Rudelhund {
         ich.set_velocity(Vector2::ZERO);
         ich.reset_physics_interpolation();
         drop(ich);
+        self.fort = false;
+        self.base_mut().show();
         (self.hunger, self.angst, self.gewahr) = (hunger, 0.0, 0.0);
         self.muede = zufall(0.1, 0.8);
         (self.langweilt, self.katze_noch) = (0.0, 0.0);
@@ -340,6 +366,9 @@ impl Rudelhund {
     // ------------------------------------------------------------ Ein Bild
 
     pub fn schritt(&mut self, delta: f32, l: &Lage) {
+        if self.fort {
+            return;
+        }
         self.seit += delta;
         self.hunger = (self.hunger + delta / HUNGER_NACH).min(1.0);
         self.angst = (self.angst - delta * 0.05).max(0.0);
@@ -353,6 +382,14 @@ impl Rudelhund {
             &mut self.katze_noch,
         ] {
             *t -= delta;
+        }
+        // Vor Feuer weicht jeder aus.
+        let hier = self.ort();
+        let brennt = l.feuer.iter().find(|(o, weit)| (o.x - hier.x).abs() < *weit && (o.y - hier.y).abs() < 60.0);
+        if let Some((o, _)) = brennt
+            && !matches!(self.tun, Tun::Flieht | Tun::Kauert)
+        {
+            self.erschrecken(0.75, o.x);
         }
         self.wahrnehmen(delta, l);
         self.entscheiden(l);
@@ -395,17 +432,17 @@ impl Rudelhund {
         };
         let weg = er - self.ort();
         let oben = weg.y < -HOCH;
-        let hoert = l.laut && weg.x.abs() < if self.tun == Tun::Liegt { 46.0 } else { 66.0 } && weg.y.abs() < 40.0;
+        let hoert = l.laut && weg.x.abs() < if self.tun == Tun::Liegt { 34.0 } else { 54.0 } && weg.y.abs() < 40.0;
         if self.sieht(l) {
             let nah = 1.0 - (weg.x.abs() / l.sicht).min(1.0);
             let wach = if self.art == Art::Alt { 1.5 } else { 1.0 };
-            self.gewahr += delta * wach * (0.34 + 1.1 * nah) * if l.geduckt { 0.65 } else { 1.0 };
+            self.gewahr += delta * wach * (0.22 + 0.8 * nah) * if l.geduckt { 0.65 } else { 1.0 };
             self.zuletzt = er.x;
         } else if hoert {
             self.gewahr += delta * 0.55;
             self.zuletzt = er.x;
         } else {
-            self.gewahr -= delta * if self.tun == Tun::Jagt { 0.9 } else { 0.28 };
+            self.gewahr -= delta * if self.tun == Tun::Jagt { 1.3 } else { 0.4 };
         }
         // Satt schaut er nur. Auch wer unerreichbar da oben oder unter den Brettern sitzt, wird irgendwann langweilig.
         let hoechstens = if self.satt() || ((oben || l.drunter) && self.langweilt > 0.0) { 0.7 } else { 1.3 };
@@ -492,7 +529,14 @@ impl Rudelhund {
         let andere_jagen = l.rudel.iter().enumerate().any(|(i, a)| {
             i != self.nummer && matches!(a.tun, Tun::Jagt | Tun::Droht) && (a.ort.x - self.ort().x).abs() < 320.0
         });
+        // Steht er mit dem Stock vor ihm, traut er sich nicht heran.
+        let gehalten = l.stock.is_some_and(|blick| (self.ort().x - er.x) * blick > 0.0) && self.weit(er.x) < 74.0;
         match self.tun {
+            Tun::Jagt if gehalten => {
+                self.tue(Tun::Droht);
+                self.herum = true;
+            }
+            Tun::Droht if gehalten && self.gewahr > 0.2 => self.seit = self.seit.min(KNURRT * 0.5),
             Tun::Jagt => {
                 if oben || !drin || l.drunter || self.blockiert > 0.5 {
                     self.tue(Tun::Verbellt);
@@ -653,6 +697,15 @@ impl Rudelhund {
                 if self.ton_pause <= 0.0 {
                     self.ton_pause = 1.3;
                     self.ton("knurren", -9.0, 460.0);
+                }
+                // Vor dem Stock weicht er zurück.
+                if l.stock.is_some_and(|blick| (hier.x - self.zuletzt) * blick > 0.0) && self.weit(self.zuletzt) < 48.0
+                {
+                    let weg = vorzeichen(hier.x - self.zuletzt);
+                    self.lauf(hier.x + weg * 40.0, 58.0, delta, l);
+                    self.blick = -weg;
+                    self.zeige("knurren", 1.0);
+                    return;
                 }
                 // Langsam kommt er dabei näher.
                 if self.seit > 0.5 && self.weit(self.zuletzt) > 90.0 {

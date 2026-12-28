@@ -41,10 +41,13 @@ resource_local_to_scene = true
 shader = ExtResource("35")
 
 [node name="Forst" instance=ExtResource("1")]
+musik = "musik_forst"
+musik_nach = 10.0
+raum = 2
 palette = ExtResource("3")
 breite = 3640
 umgebungston = "waldregen_schleife"
-umgebung_db = -7.0
+umgebung_db = -4.0
 schritt_ton = "schritt_laub"
 danach = "verfall"
 wandel = Vector2(2500, 3450)

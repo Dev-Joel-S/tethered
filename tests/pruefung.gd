@@ -22,6 +22,8 @@ func _ready() -> void:
 		"aufbruch": _aufbruch, "jagd": _jagd, "forst": _forst, "zu_zweit": _zu_zweit, "schulter": _schulter, "weich": _weich,
 		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "losen": _losen,
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
+		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
+		"klang": _klang,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -948,8 +950,10 @@ func _kabel() -> void:
 		await get_tree().physics_frame
 		if hauptperson.zustand == Hauptperson.GESTOSSEN:
 			getroffen += 1
+		elif getroffen > 0:
+			break
 	pruefe(getroffen > 0, "das Kabel tut ihm nichts")
-	await _bilder(120)
+	await _bilder(20)
 	pruefe(hauptperson.zustand == Hauptperson.FREI and absf(hauptperson.global_position.x - mitte) < 120.0, "nach dem Schlag geht es nicht weiter")
 	var wo := strom.von_bis()
 	await _stelle(hauptperson, wo.x - 12.0, 200.0)
@@ -1153,9 +1157,9 @@ func _steg() -> void:
 	await _halte("ducken", 90)
 	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y > 278.0, "er kommt nicht wieder hinunter")
 	await _halte("hochziehen", 200)
-	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y < 202.0 and hauptperson.global_position.x > 3232.0, "er kommt nicht hinauf: %s" % hauptperson.global_position)
+	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y < 202.0 and hauptperson.global_position.x > 4992.0, "er kommt nicht hinauf: %s" % hauptperson.global_position)
 	# Von oben steigt er mit Ducken auf die Leiter, und springen lässt ihn los.
-	await _hin(hauptperson, 3240.0)
+	await _hin(hauptperson, 5000.0)
 	await _druck("ducken")
 	await _bilder(6)
 	pruefe(hauptperson.zustand == Hauptperson.KLETTERT, "von oben kommt er nicht auf die Leiter")
@@ -2055,6 +2059,10 @@ func _beute() -> void:
 		var geflohen := false
 		for i in 60 * 12:
 			await get_tree().physics_frame
+			# Trottet er in die andere Richtung davon, sagt das hier nichts. Er soll hinschauen.
+			if fall in ["stehen", "stein"] and hund.tun in [0, 2]:
+				hund.tun = 0
+				hund.blick = -1.0
 			geknurrt += 1 if hund.tun == 7 else 0
 			geflohen = geflohen or hund.tun == 11
 			if fall == "stein" and hauptperson.haende_voll and hund.tun in [7, 8, 10]:
@@ -2253,3 +2261,271 @@ func _weiterspielen() -> void:
 	haupt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
+
+
+## Öffnet die Häuser. Der Jäger steht dort, wo er stehen soll, und die Hunde sind weit weg.
+func _haus(x: float, y: float) -> Gebiet:
+	var gebiet := await _oeffne("haeuser")
+	(gebiet.get_node("Tageslauf") as Tageslauf).steht = true
+	(gebiet.get_node("Figuren/Rudel") as Rudel).pause = true
+	var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+	_setze_jaeger(jaeger, x, y)
+	return gebiet
+
+
+func _setze_jaeger(jaeger: Jaeger, x: float, y: float) -> void:
+	var heim := jaeger.lager
+	jaeger.lager = Vector2(x, y)
+	jaeger.neuer_tag()
+	jaeger.lager = heim
+
+
+## Er hört Rennen und Scherben, Schleichen und Stillstehen nicht. Vor dem Sprung duckt er sich.
+func _jaeger() -> void:
+	for fall: Array in [["schleichen", false], ["steht", false], ["laeuft", true], ["scherben", true]]:
+		seed(_grundsaat + 11)
+		var gebiet := await _haus(3010.0, 200.0)
+		var hauptperson := gebiet.hauptperson
+		var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+		await _stelle(hauptperson, 2850.0 if fall[0] == "scherben" else 2920.0, 200.0)
+		_setze_jaeger(jaeger, 3010.0, 200.0)
+		var gehoert := false
+		var geduckt := -1
+		var gesprungen := -1
+		if fall[0] == "schleichen":
+			Input.action_press("ducken")
+		if fall[0] != "steht":
+			Input.action_press("rechts")
+		for i in 170:
+			await get_tree().physics_frame
+			if fall[0] == "laeuft" and i % 40 == 39:
+				Input.action_release("rechts" if i % 80 == 39 else "links")
+				Input.action_press("links" if i % 80 == 39 else "rechts")
+			gehoert = gehoert or jaeger.tut == Jaeger.HORCHT
+			if geduckt < 0 and jaeger.tut == Jaeger.DUCKT:
+				geduckt = i
+			if gesprungen < 0 and geduckt >= 0 and jaeger.tut == Jaeger.SPRINGT:
+				gesprungen = i
+		pruefe(gehoert == fall[1], "%s: gehört %s" % [fall[0], gehoert])
+		pruefe(gesprungen < 0 or gesprungen - geduckt >= 40, "er springt ohne Warnung, nach %d Bildern" % (gesprungen - geduckt))
+		await _zu(gebiet)
+	# Wer stehen bleibt und nicht gehört wird, den findet er nur durch Berühren. In der Tür findet er ihn nie.
+	for tuer: bool in [false, true]:
+		var gebiet := await _haus(3060.0, 200.0)
+		var hauptperson := gebiet.hauptperson
+		var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+		var hatte := [0]
+		jaeger.erwischt.connect(func(_r: float) -> void: hatte[0] += 1)
+		await _stelle(hauptperson, 2970.0, 200.0)
+		if tuer:
+			await _druck("hochziehen")
+			await _bilder(4)
+			pruefe(hauptperson.zustand == Hauptperson.VERSTECKT, "er tritt nicht in die Tür")
+		for i in 9:
+			jaeger.hoeren_bei(Vector2(2970.0, 200.0), 600.0)
+			await _bilder(60)
+		pruefe((hatte[0] > 0) == (not tuer), "Tür %s, erwischt %d Mal" % [tuer, hatte[0]])
+		if not tuer:
+			await _bilder(60 * 9)
+			var bett: Node2D = gebiet.get_node("Welt/Bett3")
+			pruefe(absf(hauptperson.global_position.x - bett.global_position.x) < 8.0 and Spielstand.tag == 2, "er wacht nicht im kleinen Haus auf: %s" % hauptperson.global_position)
+		await _zu(gebiet)
+
+
+## Licht hält ihn fern: die Stehlampe und die Fackel. Ist die Fackel aus, kommt er wieder.
+func _licht() -> void:
+	for fall: String in ["lampe", "fackel"]:
+		seed(_grundsaat + 21)
+		var gebiet := await _haus(3010.0, 138.0)
+		var hauptperson := gebiet.hauptperson
+		var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+		var hatte := [0]
+		jaeger.erwischt.connect(func(_r: float) -> void: hatte[0] += 1)
+		var x := 3372.0 if fall == "lampe" else 3070.0
+		if fall == "fackel":
+			var stock: Stock = gebiet.get_node("Welt/Stock2")
+			await _stelle(hauptperson, x, 138.0)
+			await _druck("hochziehen")
+			await _bilder(4)
+			pruefe(stock.getragen(), "er hebt den Stock nicht auf")
+			stock.anzuenden()
+		else:
+			await _stelle(hauptperson, x, 138.0)
+		_setze_jaeger(jaeger, x - 200.0 if fall == "lampe" else x - 90.0, 138.0)
+		var naechster := INF
+		for i in 60 * 14:
+			await get_tree().physics_frame
+			if i % 50 == 0:
+				jaeger.hoeren_bei(hauptperson.global_position, 900.0)
+			if i > 60 and absf(jaeger.global_position.y - hauptperson.global_position.y) < 30.0:
+				naechster = minf(naechster, absf(jaeger.global_position.x - hauptperson.global_position.x))
+		pruefe(hatte[0] == 0 and naechster > 34.0, "%s: er kommt bis auf %.0f heran, erwischt %d Mal" % [fall, naechster, hatte[0]])
+		await _zu(gebiet)
+
+
+## Am Ofen wird der Stock zur Fackel. Sie brennt eine Minute, Wasser löscht sie. Hunde bleiben auf Abstand.
+func _stock() -> void:
+	var gebiet := await _haus(3000.0, 76.0)
+	var hauptperson := gebiet.hauptperson
+	var stock: Stock = gebiet.get_node("Welt/Stock1")
+	await _stelle(hauptperson, stock.global_position.x + 7.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(4)
+	pruefe(stock.getragen() and hauptperson.haelt_stock, "er hebt den Stock nicht auf")
+	await _stelle(hauptperson, 2250.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(4)
+	pruefe(stock.brennt > 55.0, "am Ofen wird er nicht zur Fackel")
+	Input.action_press("ducken")
+	await _bilder(20)
+	await _druck("hochziehen")
+	await _bilder(30)
+	Input.action_release("ducken")
+	pruefe(stock.liegt() and not hauptperson.haende_voll, "geduckt legt er ihn nicht hin")
+	await _stelle(hauptperson, stock.global_position.x + 7.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(4)
+	# Durch das Tropfwasser
+	await _stelle(hauptperson, 3408.0, 138.0)
+	await _halte("rechts", 30)
+	pruefe(stock.brennt <= 0.0 and stock.getragen(), "das Wasser löscht sie nicht")
+	# Vor dem Stock hat der Hund Respekt, von hinten nicht. Ein Schlag vertreibt ihn.
+	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+	var hund: Rudelhund = gebiet.get_node("Figuren/Rudel/Streuner1")
+	await _stelle(hauptperson, 2400.0, 200.0)
+	hund.global_position = Vector2(2480.0, 199.0)
+	hund.hunger = 1.0
+	hund.gewahr = 1.2
+	(gebiet.get_node("Figuren/Rudel/Streuner2") as Node2D).global_position = Vector2(2760.0, 199.0)
+	rudel.pause = false
+	hauptperson.blick = 1.0
+	var gebissen := [0]
+	rudel.erwischt.connect(func(_r: float) -> void: gebissen[0] += 1)
+	for i in 420:
+		await get_tree().physics_frame
+		hund.gewahr = 1.2
+	pruefe(gebissen[0] == 0, "der Stock hält den Hund nicht ab")
+	stock.bricht = 1.0
+	hund.global_position = Vector2(hauptperson.global_position.x + 28.0, 199.0)
+	await _druck("hochziehen")
+	await _bilder(24)
+	pruefe(hund.angst > 0.5, "der Schlag erschreckt ihn nicht")
+	pruefe(not stock.getragen() and not hauptperson.haende_voll, "der Stock ist nicht gebrochen")
+	await _zu(gebiet)
+
+
+## Alle Wege durch die Häuser sind mit den vorhandenen Bewegungen zu schaffen, und der Jäger findet überall hin.
+func _stockwerke() -> void:
+	var gebiet := await _haus(3000.0, 76.0)
+	var hauptperson := gebiet.hauptperson
+	var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+	jaeger.pause = true
+	for l: Array in [["Leiter1", 200.0, 138.0], ["Leiter2", 200.0, 138.0], ["Leiter3", 138.0, 76.0], ["Leiter4", 200.0, 138.0], ["Leiter5", 138.0, 76.0], ["Leiter6", 200.0, 76.0]]:
+		var leiter: Leiter = gebiet.get_node("Welt/" + l[0])
+		await _stelle(hauptperson, leiter.global_position.x, l[1])
+		await _halte("hochziehen", 200)
+		await _bilder(20)
+		pruefe(absf(hauptperson.global_position.y - l[2]) < 2.0, "%s führt nicht hinauf: %s" % [l[0], hauptperson.global_position])
+	# Unter dem Schutt geht es nur geduckt.
+	await _stelle(hauptperson, 3500.0, 200.0)
+	await _halte("rechts", 80)
+	pruefe(hauptperson.global_position.x < 3524.0, "aufrecht kommt er durch die Engstelle: %.0f" % hauptperson.global_position.x)
+	Input.action_press("ducken")
+	await _halte("rechts", 260)
+	Input.action_release("ducken")
+	pruefe(hauptperson.global_position.x > 3622.0, "geduckt kommt er nicht durch die Engstelle: %.0f" % hauptperson.global_position.x)
+	# Oben hinüber und unten durch die Türen
+	for y: float in [138.0, 76.0]:
+		await _stelle(hauptperson, 3060.0, y)
+		Input.action_press("rechts")
+		for i in 400:
+			await get_tree().physics_frame
+			if hauptperson.global_position.x > 3320.0:
+				break
+		Input.action_release("rechts")
+		pruefe(hauptperson.global_position.x > 3300.0 and absf(hauptperson.global_position.y - y) < 2.0, "auf %.0f kommt er nicht hinüber: %s" % [y, hauptperson.global_position])
+	jaeger.pause = false
+	for ziel: Vector2 in [Vector2(2700, 200), Vector2(3700, 200), Vector2(3700, 138), Vector2(2720, 76), Vector2(3600, 76), Vector2(2800, 138)]:
+		var da := false
+		await _stelle(hauptperson, 2200.0, 200.0)
+		for i in 60 * 30:
+			if i % 40 == 0:
+				jaeger.hoeren_bei(ziel, 9999.0)
+			await get_tree().physics_frame
+			if jaeger.global_position.distance_to(ziel) < 60.0:
+				da = true
+				break
+		pruefe(da, "der Jäger kommt nicht nach %s, er ist bei %s" % [ziel, jaeger.global_position])
+	await _zu(gebiet)
+
+
+## Ein Hund, der ihm zu nah kommt, wird geholt. Danach ist es eine Weile still, und am nächsten Tag ist er wieder da.
+func _hundejagd() -> void:
+	seed(_grundsaat + 31)
+	var gebiet := await _haus(2830.0, 200.0)
+	var hauptperson := gebiet.hauptperson
+	var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+	var hund: Rudelhund = gebiet.get_node("Figuren/Rudel/Streuner1")
+	await _stelle(hauptperson, 2200.0, 200.0)
+	rudel.pause = false
+	for i in 60 * 12:
+		if not hund.fort and i % 30 == 0:
+			hund.global_position = Vector2(jaeger.global_position.x - 50.0, 199.0) if jaeger.global_position.y > 199.0 else Vector2(2760.0, 199.0)
+		if i % 60 == 0:
+			hund.bellt()
+		await get_tree().physics_frame
+		if hund.fort:
+			break
+	pruefe(hund.fort and jaeger.geholt_zahl == 1, "er holt sich den Hund nicht")
+	var frisst := false
+	for i in 60 * 20:
+		await get_tree().physics_frame
+		frisst = frisst or jaeger.tut == Jaeger.FRISST
+	pruefe(frisst and jaeger.global_position.distance_to(jaeger.lager) < 30.0, "er bringt ihn nicht ins Lager: %s" % jaeger.global_position)
+	pruefe(jaeger.gefahr() == 0.0, "mit vollem Maul ist er noch gefährlich")
+	rudel.neuer_tag()
+	await _bilder(5)
+	pruefe(not hund.fort and hund.visible and hund.global_position.y > 150.0, "am nächsten Tag fehlt der Hund")
+	await _zu(gebiet)
+	# Lärmt es immer an derselben Ecke und nie ist jemand da, geht es wieder seiner Wege.
+	seed(_grundsaat + 21)
+	var ort := await _haus(3400.0, 138.0)
+	var tier: Jaeger = ort.get_node("Figuren/Jaeger")
+	await _stelle(ort.hauptperson, 2300.0, 200.0)
+	_setze_jaeger(tier, 3400.0, 138.0)
+	var gesehen := false
+	var weg := false
+	for i in 60 * 60:
+		if i % 150 == 0:
+			get_tree().call_group("lauscher", "hoeren", 3700.0, 400.0)
+		await get_tree().physics_frame
+		gesehen = gesehen or absf(tier.global_position.x - 3700.0) < 60.0
+		weg = weg or (gesehen and tier.global_position.x < 3480.0)
+	pruefe(gesehen, "er sieht beim Lärm nicht nach")
+	pruefe(weg, "er bleibt für immer beim Lärm: x=%.0f" % tier.global_position.x)
+
+
+## Jeder Ort hat seine Musik, sie macht Pausen und schweigt, wenn etwas nah ist. Drinnen hallt es, draußen bleibt draußen.
+func _klang() -> void:
+	var hall: AudioEffectReverb = AudioServer.get_bus_effect(AudioServer.get_bus_index("Effekte"), 0)
+	var wand: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Umgebung"), 0)
+	pruefe(AudioServer.get_bus_effect_count(0) == 1, "am Ausgang fehlt der Begrenzer")
+	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land"]:
+		pruefe(ResourceLoader.exists("res://assets/sounds/musik_%s.ogg" % name), "kein Stück für %s" % name)
+	var gebiet := await _oeffne("aufbruch")
+	await _bilder(40)
+	pruefe(Klang.musik_laeuft() == "", "die Musik fängt sofort an")
+	await _bilder(260)
+	pruefe(Klang.musik_laeuft() == "musik_aufbruch", "am Morgen kommt keine Musik: %s" % Klang.musik_laeuft())
+	gebiet.free()
+	gebiet = await _haus(3700.0, 200.0)
+	(gebiet.get_node("Figuren/Jaeger") as Jaeger).pause = true
+	await _stelle(gebiet.hauptperson, 2500.0, 200.0)
+	await _bilder(200)
+	pruefe(Klang.musik_laeuft() == "", "wo der Jäger ist, spielt Musik: %s" % Klang.musik_laeuft())
+	pruefe(wand.cutoff_hz > 15000.0, "auf der Straße klingt es wie im Haus: %.0f" % wand.cutoff_hz)
+	var draussen := hall.wet
+	await _stelle(gebiet.hauptperson, 2900.0, 200.0)
+	await _bilder(150)
+	pruefe(wand.cutoff_hz < 2500.0 and hall.wet > draussen, "im Haus klingt es wie draußen: %.0f" % wand.cutoff_hz)

@@ -14,6 +14,7 @@ use crate::faden::Faden;
 use crate::figuren::koerper::Koerper;
 use crate::gebiete::leiter::Leiter;
 use crate::gebiete::schiebbar::Schiebbar;
+use crate::gebiete::tritt;
 use crate::gebiete::versteck::Versteck;
 use crate::hilfe::{self, Treffer, Weg, hin_zu, lerp, sanft, vorzeichen, zufall};
 use crate::spiel::{klang, spielstand};
@@ -42,9 +43,9 @@ const SPRUNG: f32 = 204.0;
 const FALLEN_MAX: f32 = 330.0;
 const DUCK_TEMPO: f32 = 0.45;
 /// So lange darf man nach der Kante noch springen.
-const NACHSICHT: f32 = 0.1;
+const NACHSICHT: f32 = 0.15;
 /// So früh darf man vor der Landung schon drücken.
-const VORLAUF: f32 = 0.12;
+const VORLAUF: f32 = 0.17;
 const STEH_HOEHE: f32 = 28.0;
 const DUCK_HOEHE: f32 = 16.0;
 const HOCHZIEH_ZEIT: f32 = 0.55;
@@ -55,14 +56,14 @@ const ANLAUF: f32 = 0.55;
 const RENNT_BIS: f32 = 0.25;
 const KLETTERN: f32 = 52.0;
 /// Fällt er tiefer, geht er bei der Landung in die Knie.
-const TIEFER_FALL: f32 = 84.0;
+const TIEFER_FALL: f32 = 96.0;
 /// Am höchsten Punkt schwebt er einen Augenblick, danach fällt er schneller, als er gestiegen ist.
 /// Weite und Höhe des Sprungs bleiben dabei gleich.
 const SCHEITEL: f32 = 28.0;
 const SCHWEBEN: f32 = 0.7;
 const FALLEN: f32 = 1.3;
 /// Streift er beim Springen nur knapp eine Ecke, rutscht er so weit zur Seite und kommt daran vorbei.
-const ECKE: i32 = 4;
+const ECKE: i32 = 6;
 /// Steht er lange still, tut er irgendwann eine Kleinigkeit.
 const GESTEN: [&str; 2] = ["umsehen", "kragen_richten"];
 
@@ -119,6 +120,11 @@ pub struct Hauptperson {
     /// Er trägt etwas, das er werfen kann. Dann wirft er es, statt sich zu verstecken.
     #[var]
     pub haende_voll: bool,
+    /// Er hält ihn vor sich, siehe gebiete/stock.rs. Zum Klettern muss er ihn wegstecken können.
+    #[var]
+    pub haelt_stock: bool,
+    /// So weit (Pixel) hört man ihn gerade, und wie lange das Geräusch noch gilt.
+    laut: (f32, f32),
     /// Er trägt etwas Schweres, damit rennt er nicht.
     #[var]
     pub traegt_schwer: bool,
@@ -201,6 +207,7 @@ impl ICharacterBody2D for Hauptperson {
         {
             self.zaehigkeit = faden.bind().spannung;
         }
+        self.laut.1 -= delta;
         self.wollen();
         match self.zustand {
             Zustand::Frei => self.bewegen(delta),
@@ -286,6 +293,19 @@ impl Hauptperson {
             }
         }
         t * self.gebremst * lerp(1.0, RENNEN, sanft(ANLAUF, ANLAUF + 0.5, self.anlauf))
+    }
+
+    /// Er macht ein Geräusch, das so weit zu hören ist.
+    pub fn laut_sein(&mut self, weite: f32) {
+        if self.laut.1 <= 0.0 || weite > self.laut.0 {
+            self.laut = (weite, 0.09);
+        }
+    }
+
+    /// So weit hört man ihn in diesem Augenblick. 0 heißt, es ist still.
+    #[func]
+    pub fn zu_hoeren(&self) -> f32 {
+        if self.laut.1 > 0.0 { self.laut.0 } else { 0.0 }
     }
 
     /// Rennt er gerade?
@@ -402,6 +422,7 @@ impl Hauptperson {
         let am_boden = self.base().is_on_floor();
         if am_boden && !self.war_am_boden && fall > 60.0 {
             klang::spiele("landung", lerp(-16.0, -5.0, (fall / FALLEN_MAX).clamp(0.0, 1.0)), 1.0, 0.08);
+            self.laut_sein(lerp(50.0, 230.0, (fall / FALLEN_MAX).clamp(0.0, 1.0)));
             self.signals().gelandet().emit();
             if fall > 130.0 {
                 self.federn = 0.24;
@@ -825,6 +846,7 @@ impl Hauptperson {
         let mut v = self.base().get_velocity();
         v.x = 0.0;
         self.base_mut().set_velocity(v);
+        self.laut_sein(280.0);
         klang::spiele("stoss", -9.0, 0.8, 0.05);
         let kamera = self.base().get_viewport().and_then(|v| v.get_camera_2d());
         if let Some(mut kamera) = kamera.and_then(|k| k.try_cast::<crate::kamera::Kamera>().ok()) {
@@ -915,12 +937,21 @@ impl Hauptperson {
         if self.zustand != Zustand::Frei || !self.base().is_on_floor() {
             return;
         }
-        let ton = self.schritt_ton.to_string();
         let gang = self.koerper.bind().bewegung().to_string();
+        let worauf = tritt::unter(&self.to_gd().upcast(), self.base().get_global_position());
+        let ton = worauf.as_ref().map_or(self.schritt_ton.clone(), |t| t.bind().ton.clone()).to_string();
         if gang == "schleichen" {
             klang::spiele(&ton, -21.0, 1.1, 0.12);
             return;
         }
+        let weite = worauf.map_or(0.0, |t| t.bind().weite);
+        if weite > 0.0 {
+            // Das hört jeder, auch die Hunde.
+            let mut baum = self.base().get_tree();
+            let x = self.base().get_global_position().x;
+            baum.call_group("rudel", "hoeren", &[x.to_variant(), (weite * 0.6).to_variant()]);
+        }
+        self.laut_sein(weite.max(if gang == "rennen" { 175.0 } else { 62.0 }));
         let mut laut = -10.0 + zufall(-1.5, 1.0) + 3.0 * self.zaehigkeit;
         let mut hoehe = lerp(1.0, 0.78, self.zaehigkeit) * if fuss == 0 { 1.0 } else { 0.94 };
         if gang.starts_with("humpeln") && fuss == 0 {

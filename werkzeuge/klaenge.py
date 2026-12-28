@@ -1,11 +1,15 @@
-"""Erzeugt alle Platzhalter-Töne als WAV. Schleifen sind nahtlos, weil im Kreis gefiltert wird."""
+"""Erzeugt die kleinen Töne, die es nur einmal gibt. Alles andere kommt aus klangwelt.py, die Stücke aus musik.py.
+
+Schleifen sind nahtlos, weil im Kreis gefiltert wird."""
 import wave
 
 import numpy as np
 
 from gemeinsam import SOUNDS, WURZEL, darf
+from klangwelt import KURZ, UMGEBUNGEN
 
 R = 22050
+WOANDERS = {"schluss", *KURZ, *(f.__name__ for f in UMGEBUNGEN)}
 Z = np.random.default_rng(7)
 
 
@@ -57,7 +61,7 @@ def streuen(basis, klang, wann, laut):
 
 def schreiben(name, x, spitze=0.6, weich=True):
     pfad = SOUNDS / f"{name}.wav"
-    if not darf(pfad):
+    if name in WOANDERS or not darf(pfad):
         return
     x = norm(x, spitze)
     if weich and not name.endswith("_schleife"):

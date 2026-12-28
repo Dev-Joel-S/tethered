@@ -5,6 +5,7 @@ pub mod blatt;
 pub mod hase;
 pub mod hauptperson;
 pub mod hund;
+pub mod jaeger;
 pub mod katze;
 pub mod koerper;
 pub mod npc;

@@ -176,7 +176,10 @@ impl Stadt {
             self.oben = oben;
             if oben {
                 klang::umgebung("wind_schleife", 4.0, -9.0);
+                klang::musik("", 0.0, 0.0);
             } else {
+                let gebiet = self.gebiet.bind();
+                klang::musik(&gebiet.musik.to_string(), gebiet.musik_db, gebiet.musik_nach);
                 let (ton, db) = (self.gebiet.bind().umgebungston.to_string(), self.gebiet.bind().umgebung_db);
                 klang::umgebung(&ton, 4.0, db);
             }
@@ -318,6 +321,7 @@ impl Stadt {
         let (dauer, stille) = (ich.bind().totale_dauer, ich.bind().totale_stille);
         Self::totale(&ich, &gebiet, dauer);
         klang::umgebung("", dauer * 0.8, 0.0);
+        klang::musik("", 0.0, 0.0);
         warte(&ich, (dauer + stille) as f64).await?;
         let mut stand = spielstand::spielstand();
         let erstes_mal = stand.bind().abende == 0;

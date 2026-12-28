@@ -262,6 +262,9 @@ impl Land {
         } else {
             ("land_schleife", -6.0)
         };
+        if ton == "regen_schleife" {
+            klang::musik_schweigt(12.0);
+        }
         if self.ton != ton {
             self.ton = ton.to_string();
             klang::umgebung(ton, 4.0, laut);
@@ -282,6 +285,7 @@ impl Land {
                 self.gebiet.bind_mut().verlassen = true;
                 self.gebiet.signals().weiter().emit("ende", Color::from_rgb(0.9, 0.88, 0.78), 4.0, 2.0);
                 klang::umgebung("", 5.0, 0.0);
+                klang::musik("", 0.0, 0.0);
             }
         }
         if self.unterwegs {

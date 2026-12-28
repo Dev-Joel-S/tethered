@@ -5,7 +5,7 @@ use godot::classes::{INode, Node};
 use godot::prelude::*;
 
 use crate::gebiete::gebiet::Gebiet;
-use crate::spiel::klang;
+use crate::spiel::klang::{self, Raum};
 
 /// Hier hört das Pflaster auf (x).
 const WIESE: f32 = 815.0;
@@ -37,6 +37,8 @@ impl INode for Aufbruch {
         if draussen != self.draussen {
             self.draussen = draussen;
             hauptperson.bind_mut().schritt_ton = if draussen { "schritt_gras" } else { "schritt_stein" }.into();
+            klang::umgebung(if draussen { "land_schleife" } else { "aufbruch_schleife" }, 6.0, -1.0);
+            self.gebiet.bind_mut().raum = if draussen { Raum::Draussen } else { Raum::Strasse };
         }
     }
 }

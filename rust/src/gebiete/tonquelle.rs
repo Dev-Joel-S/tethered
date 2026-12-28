@@ -20,7 +20,7 @@ impl IAudioStreamPlayer2D for Tonquelle {
     fn ready(&mut self) {
         let ton = klang::hole(&self.tonname.to_string());
         let mut ich = self.base_mut();
-        ich.set_bus("Umgebung");
+        ich.set_bus("Effekte");
         ich.set_stream(ton.as_ref());
         ich.add_to_group("tonquelle");
         ich.play();

@@ -42,6 +42,10 @@ geht lautlos durch die leeren Stockwerke, und man sieht es zuerst nur hinter den
 - Licht mag es nicht. Eine Fackel hält es auf Abstand, solange sie brennt.
 - Der Keller, der Steg und die Straße, die dreimal kommt, bleiben, wie sie sind. Dort jagt nichts.
 
+Drei Häuser stehen offen. Im ersten kann man schlafen, dort liegt auch ein Stock neben der Glut. Durch die beiden
+großen führen drei Wege: oben über Balkon und Bretter, durch den mittleren Stock, oder unten zwischen Scherben und
+Wasser. Wer still ist, wird nicht gehört. Bevor das Tier springt, klickt es und duckt sich.
+
 ### Offenes Land: die ersten Losen
 
 **Hier trifft er die ersten Losen** unter freiem Himmel. Im Verfallsviertel ist das nächste Dach nie weit, hier gibt es
@@ -113,8 +117,8 @@ ihnen aus dem Weg gehen.
 |---|---|---|
 | **Steine** | Ein Treffer erschreckt. Ein Wurf daneben lockt dorthin, wo er aufschlägt | den Großen beeindruckt erst der dritte |
 | **Futter** | Wo es liegt, wird erst gefressen, manchmal auch gestritten. Danach sind sie satt | drei Stück, mehr gibt es nicht |
-| **Stöcke** (später) | Hält man ihn vor sich, bleiben Hunde auf Abstand. Ein Schlag, dann bricht er meistens | nur in eine Richtung |
-| **Feuer** (später) | Ein Stock am Feuer wird zur Fackel. Alle Tiere weichen aus | brennt eine Minute, Regen löscht sie |
+| **Stöcke** | Hält man ihn vor sich, bleiben Hunde auf Abstand. Ein Schlag, dann bricht er meistens | nur in eine Richtung |
+| **Feuer** | Ein Stock am Feuer wird zur Fackel. Alle Tiere weichen aus | brennt anderthalb Minuten, Regen löscht sie |
 | **Verstecken** | Tonne, Wäsche, dunkle Tür, Graben, hohes Gras | nicht, wenn sie es gesehen haben |
 | **Weglaufen** | bis zur nächsten Leiter reicht es | auf gerader Strecke sind sie schneller |
 
@@ -154,7 +158,7 @@ nach, und damit kann sie das Rudel von ihm weglocken.
 | 3 | Schlafplatz, Speichern, Aufwachen. Gebaut |
 | 4 | Glocke und Lose. Gebaut |
 | 5 | Das Viertel umbauen und alles zusammensetzen. Gebaut |
-| 6 | Stöcke und Fackel, zusammen mit dem Jäger |
+| 6 | Stöcke und Fackel, zusammen mit dem Jäger. Gebaut |
 
 Gut spielt es sich, wenn
 
@@ -163,4 +167,4 @@ Gut spielt es sich, wenn
 - jedes Erwischtwerden vorher zu sehen oder zu hören war,
 - und du nach dem Spielen Lust hast weiterzugehen.
 
-Danach kommt der Jäger, dann die Losen im offenen Land, dann Gebiet für Gebiet, was hinter dem See liegt.
+Als Nächstes kommen die Losen im offenen Land, dann Gebiet für Gebiet, was hinter dem See liegt.

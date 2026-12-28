@@ -13,12 +13,12 @@ use crate::hilfe::{self, hin_zu, lerp, mit_alpha, sanft, zufall};
 use crate::spiel::klang;
 
 /// Von der Glocke bis zu den ersten Fäden.
-pub const WARNUNG: f32 = 20.0;
-const DA: f32 = 46.0;
+pub const WARNUNG: f32 = 30.0;
+const DA: f32 = 34.0;
 const HEBT: f32 = 9.0;
 /// So lange braucht einer von oben bis unten.
-const SINKT: f32 = 8.0;
-const ABSTAND: f32 = 88.0;
+const SINKT: f32 = 11.0;
+const ABSTAND: f32 = 124.0;
 /// So weit hebt er sich zwischendurch vom Boden, dann kann man darunter durch.
 const HUB: f32 = 50.0;
 const TREIBT: f32 = 15.0;

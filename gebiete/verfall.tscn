@@ -74,8 +74,13 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/becher.png" id="72"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette2.png" id="73"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette2_aus.png" id="74"]
+[ext_resource type="Texture2D" path="res://assets/grafik/innen/stock.png" id="75"]
+[ext_resource type="Texture2D" path="res://assets/grafik/innen/flamme.png" id="76"]
 
 [node name="Verfall" instance=ExtResource("1")]
+musik = "musik_verfall"
+musik_nach = 12.0
+raum = 1
 palette = ExtResource("2")
 breite = 4810
 umgebungston = "verfall_schleife"
@@ -266,8 +271,8 @@ position = Vector2(1253, 184)
 z_index = 6
 art = 0
 bereich = Rect2(-40, 8, 80, 10)
-an = 0.7
-aus = 4.2
+an = 0.6
+aus = 5.4
 versatz = 1.5
 
 [node name="Stromlicht" parent="Welt" instance=ExtResource("4")]
@@ -577,7 +582,19 @@ centered = false
 offset = Vector2(-13, -34)
 metadata/kalt = ExtResource("48")
 
-[node name="Licht5" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+[node name="Stock1" type="Stock" parent="Welt"]
+position = Vector2(2262, 199)
+z_index = 5
+textur = ExtResource("75")
+flamme = ExtResource("76")
+
+[node name="Stock2" type="Stock" parent="Welt"]
+position = Vector2(3120, 199)
+z_index = 5
+textur = ExtResource("75")
+flamme = ExtResource("76")
+
+[node name="Licht5" parent="Welt" instance=ExtResource("4") groups=["feuer", "warm"]]
 position = Vector2(2300, 165)
 scale = Vector2(0.95, 0.75)
 farbe = Color(0.9098, 0.7922, 0.3843, 0.5)
@@ -1002,7 +1019,7 @@ textur = ExtResource("70")
 formen = Array[Rect2]([Rect2(-83, -57, 166, 57)])
 ausloeser = -58.0
 strecke = 150.0
-beschleunigung = 26.0
+beschleunigung = 19.0
 
 [node name="Licht7" parent="Welt/Bus" instance=ExtResource("4") groups=["warm"]]
 position = Vector2(79, -24)

@@ -6,9 +6,11 @@ use godot::prelude::*;
 use crate::daten::Palette;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::begleitung::Begleitung;
+use crate::gebiete::klangraum;
 use crate::gebiete::tageszeit::{Stimmung, stimmung_um};
 use crate::hilfe::{Weg, hin_zu, lerp, sanft, warte};
 use crate::kamera::Kamera;
+use crate::spiel::klang::Raum;
 use crate::spiel::{dialog, klang};
 
 /// So viele Laternen kennt der Shader der Nachbearbeitung.
@@ -39,6 +41,18 @@ pub struct Gebiet {
     pub umgebungston: GString,
     #[export]
     pub umgebung_db: f32,
+    /// Das Stück, das zu diesem Ort gehört, siehe werkzeuge/musik.py. Leer heißt, hier ist keins.
+    #[export]
+    pub musik: GString,
+    #[export]
+    pub musik_db: f32,
+    /// Nach so vielen Sekunden fängt es an.
+    #[export]
+    #[init(val = 9.0)]
+    pub musik_nach: f32,
+    /// Wie es hier hallt. Einzelne Stellen können anders klingen, siehe klangraum.rs.
+    #[export]
+    pub raum: Raum,
     #[export]
     #[init(val = "schritt_erde".into())]
     pub schritt_ton: GString,
@@ -75,6 +89,7 @@ pub struct Gebiet {
     #[var]
     pub spannung: f32,
     spuerbar: f32,
+    takt: u32,
     /// Wie weit er schon links und rechts war (x).
     gesehen: Option<(f32, f32)>,
 
@@ -98,6 +113,8 @@ impl INode2D for Gebiet {
         if !self.umgebungston.is_empty() {
             klang::umgebung(&self.umgebungston.to_string(), 2.5, self.umgebung_db);
         }
+        klang::musik(&self.musik.to_string(), self.musik_db, self.musik_nach);
+        klang::raum(self.raum, true);
         if self.hereinlaufen {
             let ich = self.to_gd();
             let _frei = self.base_mut();
@@ -120,6 +137,11 @@ impl INode2D for Gebiet {
 
     fn physics_process(&mut self, delta: f64) {
         self.anspannen(delta as f32);
+        self.takt += 1;
+        if self.takt % 8 == 0 {
+            let hier = klangraum::bei(&self.hauptperson.clone().upcast());
+            klang::raum(hier.unwrap_or(self.raum), false);
+        }
         let ecke = self.kamera.get_screen_center_position() - Vector2::new(240.0, 135.0);
         if let Some(nach) = &mut self.nach {
             nach.set_shader_parameter("ecke", &ecke.to_variant());

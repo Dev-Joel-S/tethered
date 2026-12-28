@@ -35,6 +35,7 @@ var leise := false
 ## Macht er den Käfig auf?
 var neugierig := true
 ## Wie er durchs Verfallsviertel geht: "dach", "graben" oder "stein".
+## In den Häusern mit dem Jäger ist das der Weg ganz oben, ganz unten oder in der Mitte.
 var weg := "dach"
 ## So lange wartet er schon darauf, dass die Luft rein ist.
 var _lauert := 0
@@ -80,7 +81,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	var gebiet := hauptperson.get_node_or_null("../..") as Gebiet
-	if gebiet != null and gebiet.has_node("Figuren/Rudel") and _im_viertel(gebiet, hauptperson):
+	if gebiet != null and gebiet.has_node("Figuren/Jaeger"):
+		if _in_haeusern(gebiet, hauptperson):
+			return
+	elif gebiet != null and gebiet.has_node("Figuren/Rudel") and _im_viertel(gebiet, hauptperson):
 		return
 	if _strecke(hauptperson):
 		return
@@ -272,6 +276,97 @@ func _im_viertel(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 		"stein":
 			return _mit_steinen(hauptperson, rudel)
 	return false
+
+
+## Die Wege durch die beiden großen Häuser: wohin, und was er dort macht.
+const HAEUSER := {
+	"dach": [[2630, 200, "hoch"], [2798, 138, "hoch"], [3464, 76, "sprung"], [3746, 76, "runter"]],
+	"stein": [[2630, 200, "hoch"], [2914, 138, "sprung"], [3662, 138, "runter"]],
+	"graben": [],
+}
+var _punkt := 0
+var _haeusertag := -1
+
+
+## Schleicht an dem vorbei, was dort jagt. Kommt es näher, tritt er in eine Tür oder bleibt still stehen.
+func _in_haeusern(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
+	var ort := hauptperson.global_position
+	if ort.x < 2080.0 or ort.x > 3790.0:
+		return false
+	var losen: Losen = gebiet.get_node("Welt/Losen")
+	var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
+	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft or losen.haelt_ihn():
+		_drueck(0)
+		return true
+	if Spielstand.tag != _haeusertag:
+		_haeusertag = Spielstand.tag
+		_punkt = 0
+	var plan: Array = HAEUSER[weg]
+	var ziel: Array = plan[_punkt] if _punkt < plan.size() else [4000, 200, "geh"]
+	if hauptperson.zustand == Hauptperson.KLETTERT:
+		_drueck(0, false, ziel[2] == "runter", ziel[2] != "runter")
+		return true
+	var hier := absf(jaeger.global_position.y - ort.y) < 30.0
+	var weit := absf(jaeger.global_position.x - ort.x) if hier else INF
+	if hauptperson.zustand == Hauptperson.VERSTECKT:
+		_lauert += 1
+		_drueck(1 if weit > 170.0 and _lauert > 60 and _takt % 30 < 3 else 0)
+		return true
+	_lauert = 0
+	if hauptperson.zustand != Hauptperson.FREI:
+		_drueck(1, false, false, hauptperson.zustand == Hauptperson.HAENGT)
+		return true
+	if losen.unterwegs():
+		if _dach_ueber(hauptperson, ort.x, ort.y):
+			_drueck(0)
+			return true
+		if ort.y < 185.0:
+			_drueck(1)
+			return true
+		_unterstellen(hauptperson)
+		return true
+	if weit < 150.0 and ort.x > 2660.0:
+		for n in get_tree().get_nodes_in_group("versteck"):
+			var v := n as Versteck
+			var hin := v.global_position.x - ort.x
+			if v.deckung == 0 and absf(hin) < 60.0 and absf(v.global_position.y - ort.y) < 12.0:
+				var da := absf(hin) < 6.0
+				_drueck(0 if da else int(signf(hin)), false, not da, da and _takt % 20 < 3)
+				return true
+		if weit < 90.0 and _takt % 900 < 600:
+			_drueck(0, false, true)
+			return true
+	# Ist er auf einem anderen Stockwerk als geplant, geht er unten hinaus.
+	if absf(ort.y - ziel[1]) > 14.0 and hauptperson.is_on_floor() and ziel[2] != "geh":
+		if ort.x > ziel[0] + 12.0:
+			_punkt = plan.size()
+			return true
+	var dorthin: float = ziel[0] - ort.x
+	match ziel[2]:
+		"hoch", "runter":
+			var oben: float = {2630: 138.0, 2798: 76.0}.get(ziel[0], 200.0)
+			if absf(ort.y - oben) < 4.0 and absf(dorthin) < 40.0:
+				_punkt += 1
+				return true
+			if absf(dorthin) < 5.0:
+				_drueck(0, false, ziel[2] == "runter" and _takt % 12 < 6, ziel[2] == "hoch")
+				return true
+		"sprung":
+			if dorthin < 4.0:
+				_punkt += 1
+				_sprung_rest = 26
+	var leise_weiter := ort.x > 2650.0 and jaeger.global_position.distance_to(ort) < 300.0 and _sprung_rest <= 0
+	if ort.y > 180.0 and ort.x > 3500.0 and ort.x < 3640.0:
+		_drueck(1, false, true)
+		return true
+	if ort.x < 2660.0:
+		_oben_weiter(hauptperson)
+		if dorthin < 40.0 and ziel[2] == "hoch":
+			_drueck(int(signf(dorthin)))
+		return true
+	_sprung_rest -= 1
+	_drueck(int(signf(dorthin)), _sprung_rest > 0, leise_weiter)
+	return true
 
 
 func _naechster(rudel: Rudel, x: float) -> float:

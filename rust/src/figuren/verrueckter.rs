@@ -26,17 +26,17 @@ enum Tun {
     ZumKrach,
 }
 
-const TEMPO: f32 = 158.0;
+const TEMPO: f32 = 142.0;
 /// Länger bleibt er nie.
 const HOECHSTENS: f32 = 15.0;
 /// So weit sieht er, und so weit, wenn die Hauptperson geduckt ist.
-const SIEHT: f32 = 160.0;
-const SIEHT_GEDUCKT: f32 = 62.0;
+const SIEHT: f32 = 130.0;
+const SIEHT_GEDUCKT: f32 = 44.0;
 /// So weit hört er Schritte, und so weit, wenn jemand rennt.
-const HOERT: f32 = 56.0;
-const HOERT_RENNEN: f32 = 115.0;
+const HOERT: f32 = 44.0;
+const HOERT_RENNEN: f32 = 95.0;
 /// So lange horcht er, bevor er losrennt.
-const HORCHT: f32 = 2.1;
+const HORCHT: f32 = 2.6;
 
 #[derive(GodotClass)]
 #[class(init, base = Node2D)]
