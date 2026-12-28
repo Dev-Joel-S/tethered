@@ -3,16 +3,45 @@ extends Node
 ## Spielt mit simulierten Eingaben: läuft nach rechts, springt, duckt sich, zieht sich hoch, antwortet.
 ## In der Stadt schaut er sich erst links und dann rechts alles an und geht zuletzt die Treppe hoch.
 
+## Was welches Gerät für eine Aktion schickt: eine Taste (Zahl), ein Knopf ("b0") oder eine Achse ("a1+").
+const GERAETE := {
+	"wasd": {
+		"links": KEY_A, "rechts": KEY_D, "springen": KEY_SPACE, "ducken": KEY_S, "hochziehen": KEY_W,
+		"auswahl_runter": KEY_S, "bestaetigen": KEY_E,
+	},
+	"pfeile": {
+		"links": KEY_LEFT, "rechts": KEY_RIGHT, "springen": KEY_SPACE, "ducken": KEY_DOWN, "hochziehen": KEY_UP,
+		"auswahl_runter": KEY_DOWN, "bestaetigen": KEY_ENTER,
+	},
+	"kreuz": {
+		"links": "b13", "rechts": "b14", "springen": "b0", "ducken": "b12", "hochziehen": "b2",
+		"auswahl_runter": "b12", "bestaetigen": "b0",
+	},
+	"stick": {
+		"links": "a0-", "rechts": "a0+", "springen": "b0", "ducken": "a1+", "hochziehen": "a1-",
+		"auswahl_runter": "a1+", "bestaetigen": "b0",
+	},
+}
+
 ## "erste", "letzte", "schweigen" oder "zufall"
 var antwortart := "zufall"
+## Leer löst die Aktionen direkt aus. Sonst schickt der Bot echte Tasten oder Gamepad-Ereignisse, siehe GERAETE.
+var geraet := ""
 var aktiv := true
 
 var _takt := 0
 var _sprung_rest := 0
 var _denkpause := 0
 var _ziel_zeile := -1
+## Läuft in der Stadt ohne Plan herum wie jemand, der sich umschaut.
+var bummelt := false
+
 var _abschnitt := 0
+var _richtung := 1
+var _noch := 0
 var _bilder_davor := 0
+## Welche Aktionen er gerade drückt.
+var _gedrueckt := {}
 
 
 func _physics_process(_delta: float) -> void:
@@ -20,6 +49,8 @@ func _physics_process(_delta: float) -> void:
 	var held := get_tree().get_first_node_in_group("held") as Held
 	if held == null or not aktiv:
 		alles_los()
+		return
+	if bummelt and _bummeln(held):
 		return
 	if Dialog.laeuft() and not Dialog.pausiert:
 		_laufe(0)
@@ -78,6 +109,26 @@ func _stadt(gebiet: Gebiet, held: Held) -> void:
 		var weg := treppe.global_position.x - x
 		_laufe(0 if absf(weg) < 8.0 and not treppe.offen else (1 if weg > -4.0 else -1))
 		_setze("hochziehen", treppe.offen and absf(weg) < 12.0)
+
+
+## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.
+func _bummeln(held: Held) -> bool:
+	var gebiet := held.get_node_or_null("../..") as Gebiet
+	if gebiet == null or not gebiet.frei or held.zustand != Held.FREI:
+		return false
+	_noch -= 1
+	if _noch <= 0:
+		_noch = randi_range(20, 420)
+		_richtung = [-1, -1, 0, 1, 1][randi() % 5]
+	if Dialog.laeuft() and not Dialog.pausiert and _richtung == 0:
+		return false
+	_setze("bestaetigen", false)
+	_setze("auswahl_runter", false)
+	_laufe(_richtung)
+	_setze("springen", randf() < (0.9 if Input.is_action_pressed("springen") else 0.01))
+	_setze("ducken", randf() < (0.95 if Input.is_action_pressed("ducken") else 0.003))
+	_setze("hochziehen", randf() < (0.8 if Input.is_action_pressed("hochziehen") else 0.02))
+	return true
 
 
 ## Eine Kleinigkeit, für die er stehen bleiben oder zugreifen muss. Nach einer Weile gibt er auf.
@@ -146,10 +197,48 @@ func _belegt_ueber(held: Held) -> bool:
 
 
 func _setze(aktion: String, an: bool) -> void:
+	if not geraet.is_empty():
+		if an != _gedrueckt.get(aktion, false):
+			_schicke(aktion, an)
+		return
 	if an and not Input.is_action_pressed(aktion):
 		Input.action_press(aktion)
 	elif not an and Input.is_action_pressed(aktion):
 		Input.action_release(aktion)
+
+
+## Teilen sich zwei Aktionen eine Taste, bleibt sie unten, solange er eine davon braucht.
+func _schicke(aktion: String, an: bool) -> void:
+	var belegung: Dictionary = GERAETE[geraet]
+	var was: Variant = belegung[aktion]
+	var vorher := _braucht(belegung, was)
+	_gedrueckt[aktion] = an
+	var jetzt := _braucht(belegung, was)
+	if was is String and (was as String).begins_with("a"):
+		var achse := (was as String).left(2)
+		var m := InputEventJoypadMotion.new()
+		m.axis = int(achse[1]) as JoyAxis
+		m.axis_value = float(_braucht(belegung, achse + "+")) - float(_braucht(belegung, achse + "-"))
+		Input.parse_input_event(m)
+	elif jetzt != vorher:
+		if was is String:
+			var k := InputEventJoypadButton.new()
+			k.button_index = int((was as String).substr(1)) as JoyButton
+			k.pressed = jetzt
+			Input.parse_input_event(k)
+		else:
+			var t := InputEventKey.new()
+			t.physical_keycode = was
+			t.keycode = was
+			t.pressed = jetzt
+			Input.parse_input_event(t)
+
+
+func _braucht(belegung: Dictionary, was: Variant) -> bool:
+	for a: String in belegung:
+		if typeof(belegung[a]) == typeof(was) and belegung[a] == was and _gedrueckt.get(a, false):
+			return true
+	return false
 
 
 func alles_los() -> void:

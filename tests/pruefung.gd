@@ -352,6 +352,10 @@ func _ohne_fuehrung() -> void:
 	await _bilder(100)
 	var held := stadt.held
 	var anfang := held.global_position.x
+	# Bei der Ankunft zieht keine Seite: erst ist niemand im Bild, dann kommt von links und rechts zugleich jemand.
+	pruefe(_im_bild(stadt, -1) == 0 and _im_bild(stadt, 1) == 0, "bei der Ankunft steht schon jemand im Bild")
+	await _bilder(330)
+	pruefe(_im_bild(stadt, -1) == 1 and _im_bild(stadt, 1) == 1, "es kommt nur von einer Seite jemand")
 	pruefe(anfang == 90.0 and held.steuerbar and held.automatik == 0.0, "der Held läuft am Anfang von selbst los")
 	for richtung: int in [1, -1]:
 		await _bilder(40)
@@ -414,6 +418,15 @@ func _ohne_fuehrung() -> void:
 	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
+
+
+## Wie viele Leute links (-1) oder rechts (1) vom Helden im Bild sind.
+func _im_bild(stadt: Gebiet, seite: int) -> int:
+	var anzahl := 0
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		var weg := ((b as Node2D).global_position.x - stadt.held.global_position.x) * seite
+		anzahl += int(weg > 0.0 and weg < 245.0)
+	return anzahl
 
 
 ## Der Ball, das Kind und der alte Mann am Ende der Straße, danach die Treppe bis zur Bank.

@@ -879,7 +879,7 @@ offset = Vector2(0, 0)
 [node name="Musik" type="Tonquelle" parent="Welt/Entdeckungen" groups=["entdeckung"]]
 position = Vector2(-103, 150)
 tonname = "fenstermusik_schleife"
-volume_db = -12
+volume_db = -6
 max_distance = 190
 attenuation = 1.8
 
@@ -926,7 +926,7 @@ ton = "fahrradklingel"
 ton_db = -19.0
 
 [node name="Laub" type="Kleinigkeit" parent="Welt/Entdeckungen"]
-position = Vector2(372, 201)
+position = Vector2(400, 201)
 z_index = 5
 texture = ExtResource("k25")
 centered = false
@@ -1138,7 +1138,7 @@ tempo = 27
 spiegeln = true
 
 [node name="Kehrer" parent="Figuren" instance=ExtResource("26")]
-position = Vector2(330, 200)
+position = Vector2(358, 200)
 blattname = "kehrer"
 bewegungen = Array[StringName]([&"fegen", &"fegen", &"stehen"])
 gespraech = "kehrer"
@@ -1242,13 +1242,12 @@ tempo = 26
 pause_am_ende = 3
 
 [node name="Student" parent="Figuren" instance=ExtResource("26")]
-position = Vector2(-230, 200)
+position = Vector2(-337, 200)
 blattname = "student"
 weg_von = -640
 weg_bis = -60
 tempo = 36
 pause_am_ende = 2
-spiegeln = true
 
 [node name="Ballkind" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(2240, 200)

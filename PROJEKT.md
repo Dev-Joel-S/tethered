@@ -269,6 +269,10 @@ godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 # Nur einzelne Teile davon
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dialoge,ohne_fuehrung
 # Ein Bot spielt den ganzen Abschnitt durch und muss in der Stadt alles entdecken
+# Dasselbe mit echten Tasten oder Knöpfen: wasd, pfeile, kreuz (Steuerkreuz) oder stick
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende --geraet=stick
+# Eine halbe Stunde planlos durch die Stadt bummeln
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=stadt --bis=ende --bummeln=ja --max=1800
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
 # Nur der Faden ist rot
 godot --headless --path . -s werkzeuge/pruefe_farben.gd

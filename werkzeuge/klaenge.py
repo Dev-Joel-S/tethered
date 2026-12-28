@@ -300,7 +300,7 @@ def einzeln():
 
     t = zeit(.2)                  # Gummiball auf Stein
     n = len(t)
-    schreiben("ball", np.sin(2 * np.pi * (185 * t - 210 * t ** 2)) * huelle(n, .002, .035) + .3 * band(rausch(.2), 300, 1500) * huelle(n, .001, .012), .5)
+    schreiben("ball", np.sin(2 * np.pi * (185 * t - 210 * t ** 2)) * huelle(n, .002, .035) + .6 * band(rausch(.2), 500, 3200) * huelle(n, .001, .016), .5)
     t = zeit(1.3)                 # Eisentörchen, lange nicht geölt
     f = 620 + 240 * np.sin(np.pi * t / 1.3) + 26 * np.sin(2 * np.pi * 13 * t)
     x = np.sin(2 * np.pi * np.cumsum(f) / R) + .5 * np.sin(2 * np.pi * np.cumsum(f * 2.71) / R)
@@ -310,9 +310,10 @@ def einzeln():
     schreiben("tor", x, .4)
 
     # Kleinigkeiten an der Straße
-    n = int(R * .22)
-    t = zeit(.22)
-    schreiben("platte", norm(np.sin(2 * np.pi * 330 * t) * huelle(n, .001, .02), 1) + .7 * norm(band(rausch(.22), 700, 2600) * huelle(n, .001, .01), 1), .45)
+    n = int(R * .5)                # Steinplatte, klingt wie ein Klangstein. Hell genug, um über dem Stadtbrummen zu liegen.
+    t = zeit(.5)
+    x = np.sin(2 * np.pi * 1050 * t) * huelle(n, .002, .09) + .3 * np.sin(2 * np.pi * 1050 * 2.76 * t) * huelle(n, .001, .03)
+    schreiben("platte", x + .25 * norm(band(rausch(.5), 700, 2600) * huelle(n, .001, .01), 1), .45)
     n = int(R * .55)
     t = zeit(.55)
     x = norm(band(rausch(.55), 500, 3800) * huelle(n, .004, .07), 1)

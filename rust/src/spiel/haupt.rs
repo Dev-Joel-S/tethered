@@ -1,7 +1,8 @@
 //! Einstieg. Lädt Gebiete und Cutscenes, blendet dazwischen, kümmert sich um Fenster und Pause.
 
 use godot::classes::display_server::WindowMode;
-use godot::classes::{ColorRect, DisplayServer, INode, InputEvent, InputEventKey, Node, Os};
+use godot::classes::input::MouseMode;
+use godot::classes::{ColorRect, DisplayServer, INode, Input, InputEvent, InputEventKey, Node, Os};
 use godot::global::Key;
 use godot::prelude::*;
 
@@ -72,6 +73,8 @@ impl INode for Haupt {
         fenster.signals().close_requested().connect_other(&*self, |ich: &mut Self| ich.beenden());
         self.pause.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
         fenster_anpassen();
+        // Gespielt wird mit Tasten oder Gamepad, der Zeiger stünde nur im Bild.
+        Input::singleton().set_mouse_mode(MouseMode::HIDDEN);
         self.blende.set_color(Color::BLACK);
         self.wechseln(self.start.to_string(), Color::BLACK, 0.0, 2.5);
     }

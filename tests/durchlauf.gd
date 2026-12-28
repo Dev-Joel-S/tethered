@@ -2,6 +2,8 @@ extends Node
 ## Spielt das Spiel mit dem Bot durch und macht auf Wunsch Bildschirmfotos.
 ##
 ## godot --path . res://tests/durchlauf.tscn --fixed-fps 60 -- --start=wald --bis=ende --bilder=/pfad --abstand=2
+## Mit --geraet=wasd, pfeile, kreuz oder stick drückt der Bot echte Tasten und Knöpfe.
+## Mit --bummeln=ja läuft er in der Stadt planlos herum, --max begrenzt dann die Sekunden.
 
 var _start := ""
 var _bis := ""
@@ -9,6 +11,8 @@ var _bilder := ""
 var _abstand := 2.0
 var _hoechstens := 1200.0
 var _antwort := "zufall"
+var _geraet := ""
+var _bummelt := false
 var _raum := ""
 var _lag := false
 var _er_da := false
@@ -20,6 +24,8 @@ var _uebrig: Array[String] = []
 var _haupt: Haupt
 var _bot: Bot
 var _zeit := 0.0
+var _von := INF
+var _weit := -INF
 var _letztes_bild := -99.0
 var _nummer := 0
 var _letzte_szene := ""
@@ -38,6 +44,8 @@ func _ready() -> void:
 			"abstand": _abstand = float(teile[1])
 			"max": _hoechstens = float(teile[1])
 			"antwort": _antwort = teile[1]
+			"geraet": _geraet = teile[1]
+			"bummeln": _bummelt = teile[1] == "ja"
 			"raum": _raum = teile[1]
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
@@ -48,6 +56,8 @@ func _ready() -> void:
 		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
+	_bot.geraet = _geraet
+	_bot.bummelt = _bummelt
 	if _raum.is_empty():
 		add_child(_haupt)
 	else:
@@ -68,7 +78,7 @@ func _process(delta: float) -> void:
 			print("FEHLER: Störungen unvollständig: ", _stoerungen)
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and not _uebrig.is_empty():
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and not _uebrig.is_empty() and not _bummelt:
 			print("FEHLER: nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
@@ -105,6 +115,17 @@ func _process(delta: float) -> void:
 	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
 		_letztes_bild = _zeit
 		_foto(held)
+	if _bummelt and _letzte_szene == "stadt" and held != null:
+		_von = minf(_von, held.global_position.x)
+		_weit = maxf(_weit, held.global_position.x)
+		if held.global_position.y > 215.0:
+			print("FEHLER: Der Held ist aus der Straße gefallen: ", held.global_position)
+			_ende(1)
+			return
+		if _zeit > _hoechstens:
+			print("[%6.1f s] Genug gebummelt, x von %.0f bis %.0f, noch nicht entdeckt: %s" % [_zeit, _von, _weit, _uebrig])
+			_ende(0)
+			return
 	if _zeit > _hoechstens:
 		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
 		_ende(1)
