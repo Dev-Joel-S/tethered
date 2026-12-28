@@ -1,59 +1,83 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="1"]
 [ext_resource type="Resource" path="res://daten/farben/verfall.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/lichter.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/lichter.png" id="3"]
+[ext_resource type="PackedScene" path="res://gebiete/licht.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/fern.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mitte.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/vorn.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mast.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette3.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/fahrrad.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/speichenrad.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/werkzeug.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kisten.png" id="18"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette1.png" id="19"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schrott.png" id="20"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche.png" id="21"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche_lose.png" id="22"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/korb.png" id="23"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dach.png" id="24"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stube.png" id="25"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schuhe.png" id="26"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kiste.png" id="27"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/radio.png" id="28"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stuhl.png" id="30"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/tonne.png" id="31"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stuhl_liegt.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/napf.png" id="33"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/wagen.png" id="35"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/wagenrad.png" id="36"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mauer.png" id="37"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/zaun.png" id="38"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kreidebild.png" id="39"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kreide.png" id="40"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pferd.png" id="41"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/koffer.png" id="42"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/bus.png" id="43"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/becher.png" id="44"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette2.png" id="45"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pfahl.png" id="47"]
-[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="48"]
-[ext_resource type="PackedScene" path="res://gebiete/licht.tscn" id="49"]
-[ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="50"]
-[ext_resource type="PackedScene" path="res://figuren/hund.tscn" id="51"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pfuetze.png" id="52"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kabel.png" id="53"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/sicherung.png" id="54"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dose.png" id="55"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dose2.png" id="56"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/klotz.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mitte.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/vorn.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dach.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mast.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schlafhuette.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schlaftuer.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/fahrrad.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/speichenrad.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/werkzeug.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kisten.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette1.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schrott.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pfahl.png" id="18"]
+[ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="19"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kabel.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pfuetze.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/sicherung.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dose.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/dose2.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/graben1.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/graben2.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/graben1_deckel.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/graben2_deckel.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe1.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche_lose.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/korb.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mantel.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe2.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/grafik/haeuser/sprosse.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_a.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/abfall.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stube.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stube_aus.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_b.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/schuhe.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kiste.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/radio.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/radio_aus.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stuhl.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_c.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/tonne.png" id="47"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/tonne_aus.png" id="48"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stuhl_liegt.png" id="49"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/napf.png" id="50"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe3.png" id="51"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/leine2.png" id="52"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe4.png" id="53"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_d.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe5.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_e.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_f.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stein1.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/stein2.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/futter.png" id="60"]
+[ext_resource type="PackedScene" path="res://figuren/rudelhund.tscn" id="61"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/wagen.png" id="62"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/wagenrad.png" id="63"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mauer.png" id="64"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/zaun.png" id="65"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kreidebild.png" id="66"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/kreide.png" id="67"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/pferd.png" id="68"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/koffer.png" id="69"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/bus.png" id="70"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/klotz.png" id="71"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/becher.png" id="72"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette2.png" id="73"]
+[ext_resource type="Texture2D" path="res://assets/grafik/verfall/huette2_aus.png" id="74"]
 
-[sub_resource type="CanvasItemMaterial" id="u1"]
-blend_mode = 1
-
-[node name="Verfall" instance=ExtResource("48")]
+[node name="Verfall" instance=ExtResource("1")]
 palette = ExtResource("2")
-breite = 3580
+breite = 4810
 umgebungston = "verfall_schleife"
 schritt_ton = "schritt_kies"
 danach = "haeuser"
@@ -61,12 +85,12 @@ hereinlaufen = true
 
 [node name="Lichter" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.05, 0.2)
-textur = ExtResource("4")
+textur = ExtResource("3")
 rolle = 0
 versatz = Vector2(-40, 160)
 wiederholen = false
 
-[node name="Licht1" parent="Hintergrund/Lichter" instance=ExtResource("49")]
+[node name="Licht1" parent="Hintergrund/Lichter" instance=ExtResource("4")]
 position = Vector2(305, 176)
 scale = Vector2(4.6, 1.1)
 farbe = Color(0.9412, 0.8118, 0.4471, 0.16)
@@ -86,7 +110,7 @@ ueberall = 0.08
 
 [node name="Mitte" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.42, 0.67)
-textur = ExtResource("7")
+textur = ExtResource("6")
 rolle = 2
 
 [node name="NebelMitte" type="Nebel" parent="Hintergrund"]
@@ -97,7 +121,7 @@ voll = 0.8
 
 [node name="Vorn" type="Ebene" parent="Vordergrund"]
 scroll_scale = Vector2(1.3, 1.1)
-textur = ExtResource("8")
+textur = ExtResource("7")
 rolle = 4
 
 [node name="NebelVorn" type="Nebel" parent="Vordergrund"]
@@ -114,38 +138,59 @@ drift = Vector2(-12, 5)
 farbe = Color(0.8941, 0.8745, 0.7529, 0.32)
 
 [node name="Boden" type="Boden" parent="Welt"]
-profil = PackedVector2Array(-80, 200, 380, 200, 640, 197, 980, 200, 1052, 200, 1062, 202, 1144, 202, 1154, 200, 1630, 200, 1750, 203, 2320, 203, 2320, 123, 3160, 123, 3220, 127, 3480, 200, 3680, 200)
+profil = PackedVector2Array(-80, 200, 530, 200, 790, 197, 1130, 200, 1202, 200, 1212, 202, 1294, 202, 1304, 200, 1668, 200, 1670, 224, 2190, 224, 2192, 200, 2590, 200, 2592, 224, 2882, 224, 2884, 200, 3100, 200, 3180, 203, 3550, 203, 3550, 123, 4390, 123, 4450, 127, 4710, 200, 4910, 200)
 tiefe = 300
 kante = 2
 saat = 7
 farbe = Color(0.1373, 0.1451, 0.1176, 1)
 licht = Color(0.4902, 0.4784, 0.3608, 1)
 
+[node name="Dach1" type="Hindernis" parent="Welt"]
+position = Vector2(236, 201)
+z_index = 3
+textur = ExtResource("8")
+formen = Array[Rect2]([Rect2(-64, -112, 128, 88)])
+
 [node name="Mast1" type="Sprite2D" parent="Welt"]
-position = Vector2(270, 202)
+position = Vector2(352, 202)
 z_index = -5
-texture = ExtResource("11")
+texture = ExtResource("9")
 centered = false
 offset = Vector2(-8, -170)
 
-[node name="Huette1" type="Sprite2D" parent="Welt"]
-position = Vector2(410, 202)
+[node name="Schlafhuette1" type="Sprite2D" parent="Welt"]
+position = Vector2(560, 202)
 z_index = -4
-texture = ExtResource("12")
+texture = ExtResource("10")
 centered = false
-offset = Vector2(-52, -84)
+offset = Vector2(-64, -84)
+
+[node name="Schlafhuette1Dach" type="Dach" parent="Welt"]
+position = Vector2(560, 202)
+linie = PackedVector2Array(-62, -66, 62, -70)
+
+[node name="Bett1" type="Schlafplatz" parent="Welt"]
+position = Vector2(552, 200)
+polster = 8
+tuer_zu = 11
+tuer_offen = -91
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett1"]
+position = Vector2(-91, -28)
+z_index = -3
+texture = ExtResource("11")
 
 [node name="Fahrrad1" type="Sprite2D" parent="Welt"]
-position = Vector2(506, 201)
+position = Vector2(656, 200)
 z_index = -2
-texture = ExtResource("13")
+texture = ExtResource("12")
 centered = false
 offset = Vector2(-21, -27)
 
 [node name="Speichenrad" type="Bewegt" parent="Welt"]
-position = Vector2(516, 182)
+position = Vector2(666, 182)
 z_index = -2
-texture = ExtResource("15")
+texture = ExtResource("13")
 centered = false
 offset = Vector2(-7, -7)
 drehung = 2.3
@@ -154,97 +199,295 @@ ton_alle = 0.52
 ton_db = -27
 
 [node name="Werkzeug1" type="Sprite2D" parent="Welt"]
-position = Vector2(541, 200)
+position = Vector2(691, 199)
 z_index = -2
-texture = ExtResource("16")
+texture = ExtResource("14")
 centered = false
 offset = Vector2(-13, -9)
 
 [node name="Kisten1" type="Hindernis" parent="Welt"]
-position = Vector2(640, 198)
-textur = ExtResource("18")
+position = Vector2(790, 198)
+z_index = 0
+textur = ExtResource("15")
 formen = Array[Rect2]([Rect2(-26, -17, 53, 17), Rect2(-16, -35, 27, 18)])
 
 [node name="Huette2" type="Sprite2D" parent="Welt"]
-position = Vector2(735, 200)
+position = Vector2(885, 200)
 z_index = -4
-texture = ExtResource("19")
+texture = ExtResource("16")
 centered = false
 offset = Vector2(-64, -96)
 flip_h = true
 
+[node name="Huette2Dach" type="Dach" parent="Welt"]
+position = Vector2(885, 200)
+linie = PackedVector2Array(-62, -69, -2, -72, 4, -51, 62, -50)
+
 [node name="Schrott1" type="Sprite2D" parent="Welt"]
-position = Vector2(812, 201)
+position = Vector2(962, 201)
 z_index = 5
-texture = ExtResource("20")
+texture = ExtResource("17")
 centered = false
 offset = Vector2(-32, -26)
 flip_h = true
 
+[node name="Pfahl1" type="Hindernis" parent="Welt"]
+position = Vector2(1012, 200)
+textur = ExtResource("18")
+formen = Array[Rect2]([])
+
 [node name="Mast2" type="Sprite2D" parent="Welt"]
-position = Vector2(905, 201)
+position = Vector2(1055, 201)
 z_index = -5
-texture = ExtResource("11")
+texture = ExtResource("9")
 centered = false
 offset = Vector2(-8, -170)
 
-[node name="Waesche1" type="Sprite2D" parent="Welt"]
-position = Vector2(1370, 202)
-z_index = -3
+[node name="Kraehe" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(1012, 153)
+spiegeln = true
+ruft = true
+
+[node name="Kabel" type="Sprite2D" parent="Welt"]
+position = Vector2(1055, 40)
+z_index = -4
+texture = ExtResource("20")
+centered = false
+
+[node name="Pfuetze" type="Sprite2D" parent="Welt"]
+position = Vector2(1253, 203)
+z_index = 1
 texture = ExtResource("21")
+centered = false
+offset = Vector2(-48, -7)
+
+[node name="Strom" type="Takt" parent="Welt"]
+position = Vector2(1253, 184)
+z_index = 6
+art = 0
+bereich = Rect2(-40, 8, 80, 10)
+an = 0.7
+aus = 4.2
+versatz = 1.5
+
+[node name="Stromlicht" parent="Welt" instance=ExtResource("4")]
+position = Vector2(1253, 196)
+scale = Vector2(1, 0.35)
+farbe = Color(0.6, 0.78, 0.95, 0.12)
+flackern = 0.6
+
+[node name="Kasten" type="Sicherung" parent="Welt"]
+position = Vector2(1055, 168)
+z_index = -3
+texture = ExtResource("22")
+centered = false
+offset = Vector2(-7, -22)
+hframes = 2
+kabel = Array[NodePath]([NodePath("../Strom")])
+
+[node name="Glimmen" parent="Welt/Kasten" instance=ExtResource("4")]
+position = Vector2(0, -10)
+scale = Vector2(0.3, 0.3)
+farbe = Color(0.9, 0.85, 0.5, 0.6)
+flackern = 0.5
+
+[node name="Dose1" type="Wurfding" parent="Welt"]
+position = Vector2(984, 196)
+z_index = 6
+textur = ExtResource("23")
+ton = "blech"
+
+[node name="Dose2" type="Wurfding" parent="Welt"]
+position = Vector2(992, 196)
+z_index = 6
+textur = ExtResource("24")
+ton = "blech"
+
+[node name="Dose3" type="Wurfding" parent="Welt"]
+position = Vector2(1108, 196)
+z_index = 6
+textur = ExtResource("23")
+ton = "blech"
+
+[node name="Grabenwand1" type="Sprite2D" parent="Welt"]
+position = Vector2(1930, 200)
+z_index = -1
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-262, 0)
+
+[node name="Grabenwand2" type="Sprite2D" parent="Welt"]
+position = Vector2(2737, 200)
+z_index = -1
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-147, 0)
+
+[node name="Deckel1" type="Sprite2D" parent="Welt"]
+position = Vector2(1930, 199)
+z_index = 2
+texture = ExtResource("27")
+centered = false
+offset = Vector2(-230, 0)
+
+[node name="Deckel1Dach" type="Dach" parent="Welt"]
+position = Vector2(1930, 200)
+linie = PackedVector2Array(-230, 0, 230, 0)
+dicke = 5
+fuer = 1
+
+[node name="Eng1" type="Dach" parent="Welt"]
+position = Vector2(1930, 205)
+linie = PackedVector2Array(-226, 0, -222, 0, 222, 0, 226, 0)
+dicke = 22
+fuer = 2
+
+[node name="Deckel2" type="Sprite2D" parent="Welt"]
+position = Vector2(2737, 199)
+z_index = 2
+texture = ExtResource("28")
+centered = false
+offset = Vector2(-115, 0)
+
+[node name="Deckel2Dach" type="Dach" parent="Welt"]
+position = Vector2(2737, 200)
+linie = PackedVector2Array(-115, 0, 115, 0)
+dicke = 5
+fuer = 1
+
+[node name="Eng2" type="Dach" parent="Welt"]
+position = Vector2(2737, 205)
+linie = PackedVector2Array(-111, 0, -107, 0, 107, 0, 111, 0)
+dicke = 22
+fuer = 2
+
+[node name="Kisten2" type="Hindernis" parent="Welt"]
+position = Vector2(1388, 201)
+z_index = 0
+textur = ExtResource("15")
+formen = Array[Rect2]([Rect2(-26, -17, 53, 17), Rect2(-16, -35, 27, 18)])
+
+[node name="Reihe1" type="Sprite2D" parent="Welt"]
+position = Vector2(1490, 202)
+z_index = -4
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-78, -100)
+
+[node name="Reihe1Dach" type="Dach" parent="Welt"]
+position = Vector2(1490, 202)
+linie = PackedVector2Array(-76, -58, -2, -60, -14, -82, 76, -79)
+
+[node name="Tuer1" type="Versteck" parent="Welt"]
+position = Vector2(1521, 200)
+deckung = 0
+breite = 20
+
+[node name="Waesche1" type="Sprite2D" parent="Welt"]
+position = Vector2(1650, 202)
+z_index = -3
+texture = ExtResource("30")
 centered = false
 offset = Vector2(-86, -62)
 
 [node name="WaescheLose" type="Bewegt" parent="Welt"]
-position = Vector2(1391, 150)
+position = Vector2(1658, 150)
 z_index = -3
-texture = ExtResource("22")
+texture = ExtResource("31")
 centered = false
 offset = Vector2(-3, 0)
 pendel = 0.16
 takt = 0.21
 
 [node name="Korb1" type="Sprite2D" parent="Welt"]
-position = Vector2(1408, 202)
+position = Vector2(1598, 202)
 z_index = -2
-texture = ExtResource("23")
+texture = ExtResource("32")
 centered = false
 offset = Vector2(-15, -17)
 
-[node name="Dach1" type="Hindernis" parent="Welt"]
-position = Vector2(1570, 201)
-textur = ExtResource("24")
-formen = Array[Rect2]([Rect2(-64, -112, 128, 88)])
-z_index = 3
+[node name="HinterWaesche" type="Versteck" parent="Welt"]
+position = Vector2(1616, 200)
+deckung = 1
+breite = 86
 
-[node name="Mast3" type="Sprite2D" parent="Welt"]
-position = Vector2(1662, 203)
-z_index = -5
-texture = ExtResource("11")
+[node name="Mantel1" type="Mantel" parent="Welt"]
+position = Vector2(1704, 193)
+z_index = -1
+texture = ExtResource("33")
 centered = false
-offset = Vector2(-8, -170)
+offset = Vector2(-15, -46)
+hframes = 7
 
-[node name="Stube1" type="Sprite2D" parent="Welt"]
-position = Vector2(1770, 205)
+[node name="Reihe2" type="Sprite2D" parent="Welt"]
+position = Vector2(1810, 202)
 z_index = -4
-texture = ExtResource("25")
+texture = ExtResource("34")
+centered = false
+offset = Vector2(-80, -114)
+
+[node name="Reihe2Dach" type="Dach" parent="Welt"]
+position = Vector2(1810, 202)
+linie = PackedVector2Array(-78, -76, 8, -78, -4, -97, 78, -94)
+
+[node name="Tuer2" type="Versteck" parent="Welt"]
+position = Vector2(1847, 200)
+deckung = 0
+breite = 20
+
+[node name="Leiter1" type="Leiter" parent="Welt"]
+position = Vector2(1725, 200)
+z_index = -2
+hoehe = 74
+richtung = 1.0
+textur = ExtResource("35")
+self_modulate = Color(0.66, 0.64, 0.54, 1)
+
+[node name="Steg1" type="Sprite2D" parent="Welt"]
+position = Vector2(1936, 202)
+z_index = -3
+texture = ExtResource("36")
+centered = false
+offset = Vector2(-46, -91)
+
+[node name="Steg1Dach" type="Dach" parent="Welt"]
+position = Vector2(1936, 202)
+linie = PackedVector2Array(-46, -91, 46, -91)
+dicke = 6
+
+[node name="Abfall1" type="Sprite2D" parent="Welt"]
+position = Vector2(1936, 201)
+z_index = 1
+texture = ExtResource("37")
+centered = false
+offset = Vector2(-27, -16)
+
+[node name="Stube1" type="Sprite2D" parent="Welt" groups=["erkaltet"]]
+position = Vector2(2070, 202)
+z_index = -4
+texture = ExtResource("38")
 centered = false
 offset = Vector2(-88, -100)
+metadata/kalt = ExtResource("39")
 
-[node name="Licht2" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1768, 149)
+[node name="Stube1Dach" type="Dach" parent="Welt"]
+position = Vector2(2070, 202)
+linie = PackedVector2Array(-88, -90, 88, -95)
+
+[node name="Licht2" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(2068, 146)
 scale = Vector2(1, 0.8)
 farbe = Color(0.9412, 0.8118, 0.4471, 0.42)
 flackern = 0.1
 
-[node name="Licht3" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1768, 179)
+[node name="Licht3" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(2068, 176)
 scale = Vector2(1.5, 0.5)
 farbe = Color(0.9412, 0.8118, 0.4471, 0.2)
 flackern = 0.1
 
-[node name="Dampf" type="CPUParticles2D" parent="Welt"]
-position = Vector2(1768, 172)
+[node name="Dampf" type="CPUParticles2D" parent="Welt" groups=["warm"]]
+position = Vector2(2068, 169)
 z_index = -1
 amount = 9
 lifetime = 2.4
@@ -260,68 +503,94 @@ scale_amount_min = 1
 scale_amount_max = 2
 color = Color(0.8275, 0.8392, 0.8039, 0.3)
 
-[node name="Schuhe1" type="Sprite2D" parent="Welt"]
-position = Vector2(1876, 205)
+[node name="Steg2" type="Sprite2D" parent="Welt"]
+position = Vector2(2211, 202)
 z_index = -3
-texture = ExtResource("26")
+texture = ExtResource("40")
+centered = false
+offset = Vector2(-51, -89)
+
+[node name="Steg2Dach" type="Dach" parent="Welt"]
+position = Vector2(2211, 202)
+linie = PackedVector2Array(-51, -89, 51, -89)
+dicke = 6
+
+[node name="Schuhe1" type="Sprite2D" parent="Welt"]
+position = Vector2(2212, 202)
+z_index = -2
+texture = ExtResource("41")
 centered = false
 offset = Vector2(-16, -5)
 
 [node name="Kiste1" type="Sprite2D" parent="Welt"]
-position = Vector2(1902, 205)
+position = Vector2(2246, 202)
 z_index = -2
-texture = ExtResource("27")
+texture = ExtResource("42")
 centered = false
 offset = Vector2(-12, -17)
 
-[node name="Radio1" type="Sprite2D" parent="Welt"]
-position = Vector2(1902, 188)
+[node name="Radio1" type="Sprite2D" parent="Welt" groups=["erkaltet"]]
+position = Vector2(2246, 187)
 z_index = -2
-texture = ExtResource("28")
+texture = ExtResource("43")
 centered = false
 offset = Vector2(-10, -21)
+metadata/kalt = ExtResource("44")
 
-[node name="Licht4" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1907, 179)
+[node name="Licht4" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(2251, 176)
 scale = Vector2(0.13, 0.13)
 farbe = Color(0.9412, 0.8627, 0.5843, 0.55)
 flackern = 0.2
 
-[node name="Rauschen" type="Tonquelle" parent="Welt"]
-position = Vector2(1902, 180)
+[node name="Rauschen" type="Tonquelle" parent="Welt" groups=["warm"]]
+position = Vector2(2246, 177)
 tonname = "radio_schleife"
 volume_db = -7
 max_distance = 420
 attenuation = 1.6
 
 [node name="Stuhl1" type="Sprite2D" parent="Welt"]
-position = Vector2(1936, 205)
+position = Vector2(2274, 202)
 z_index = -2
-texture = ExtResource("30")
+texture = ExtResource("45")
 centered = false
 offset = Vector2(-7, -22)
 
-[node name="Tonne1" type="Sprite2D" parent="Welt"]
-position = Vector2(1964, 205)
-z_index = 3
-texture = ExtResource("31")
+[node name="Steg3" type="Sprite2D" parent="Welt"]
+position = Vector2(2336, 202)
+z_index = -3
+texture = ExtResource("46")
+centered = false
+offset = Vector2(-48, -81)
+
+[node name="Steg3Dach" type="Dach" parent="Welt"]
+position = Vector2(2336, 202)
+linie = PackedVector2Array(-48, -81, 48, -81)
+dicke = 6
+
+[node name="Tonne1" type="Sprite2D" parent="Welt" groups=["erkaltet"]]
+position = Vector2(2300, 202)
+z_index = 12
+texture = ExtResource("47")
 centered = false
 offset = Vector2(-13, -34)
+metadata/kalt = ExtResource("48")
 
-[node name="Licht5" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1964, 168)
+[node name="Licht5" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(2300, 165)
 scale = Vector2(0.95, 0.75)
 farbe = Color(0.9098, 0.7922, 0.3843, 0.5)
 flackern = 0.55
 
-[node name="Licht6" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1964, 198)
+[node name="Licht6" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(2300, 195)
 scale = Vector2(1.3, 0.3)
 farbe = Color(0.9098, 0.7922, 0.3843, 0.34)
 flackern = 0.55
 
-[node name="Funken" type="CPUParticles2D" parent="Welt"]
-position = Vector2(1964, 170)
+[node name="Funken" type="CPUParticles2D" parent="Welt" groups=["warm"]]
+position = Vector2(2300, 167)
 z_index = 31
 amount = 7
 lifetime = 1.7
@@ -334,108 +603,452 @@ initial_velocity_min = 8
 initial_velocity_max = 24
 color = Color(0.9412, 0.8039, 0.4157, 1)
 
+[node name="HinterTonne" type="Versteck" parent="Welt"]
+position = Vector2(2300, 200)
+deckung = 1
+breite = 24
+
 [node name="StuhlLiegt1" type="Sprite2D" parent="Welt"]
-position = Vector2(1994, 205)
+position = Vector2(2332, 202)
 z_index = -2
-texture = ExtResource("32")
+texture = ExtResource("49")
 centered = false
 offset = Vector2(-11, -14)
 
 [node name="Napf1" type="Sprite2D" parent="Welt"]
-position = Vector2(2020, 205)
+position = Vector2(2456, 202)
 z_index = -2
-texture = ExtResource("33")
+texture = ExtResource("50")
 centered = false
 offset = Vector2(-5, -5)
 
-[node name="Schrott2" type="Sprite2D" parent="Welt"]
-position = Vector2(2112, 205)
+[node name="Reihe3" type="Sprite2D" parent="Welt"]
+position = Vector2(2470, 202)
+z_index = -4
+texture = ExtResource("51")
+centered = false
+offset = Vector2(-84, -110)
+
+[node name="Reihe3Dach" type="Dach" parent="Welt"]
+position = Vector2(2470, 202)
+linie = PackedVector2Array(-82, -73, 4, -71, -8, -92, 82, -90)
+
+[node name="Leiter2" type="Leiter" parent="Welt"]
+position = Vector2(2558, 200)
+z_index = -2
+hoehe = 90
+richtung = -1.0
+textur = ExtResource("35")
+self_modulate = Color(0.66, 0.64, 0.54, 1)
+
+[node name="Leine2" type="Sprite2D" parent="Welt"]
+position = Vector2(2675, 202)
 z_index = -3
-texture = ExtResource("20")
+texture = ExtResource("52")
+centered = false
+offset = Vector2(-75, -64)
+
+[node name="HinterLaken1" type="Versteck" parent="Welt"]
+position = Vector2(2636, 200)
+deckung = 1
+breite = 60
+
+[node name="HinterLaken2" type="Versteck" parent="Welt"]
+position = Vector2(2726, 200)
+deckung = 1
+breite = 36
+
+[node name="Mantel2" type="Mantel" parent="Welt"]
+position = Vector2(2688, 194)
+z_index = -1
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-15, -46)
+hframes = 7
+
+[node name="Schrott2" type="Sprite2D" parent="Welt"]
+position = Vector2(2745, 202)
+z_index = -3
+texture = ExtResource("17")
 centered = false
 offset = Vector2(-32, -26)
 
+[node name="Kisten3" type="Hindernis" parent="Welt"]
+position = Vector2(2770, 201)
+z_index = 0
+textur = ExtResource("15")
+formen = Array[Rect2]([Rect2(-26, -17, 53, 17), Rect2(-16, -35, 27, 18)])
+
+[node name="Reihe4" type="Sprite2D" parent="Welt"]
+position = Vector2(2884, 202)
+z_index = -4
+texture = ExtResource("53")
+centered = false
+offset = Vector2(-94, -100)
+
+[node name="Reihe4Dach" type="Dach" parent="Welt"]
+position = Vector2(2884, 202)
+linie = PackedVector2Array(-92, -62, -10, -60, -22, -85, 92, -83)
+
+[node name="Steg4" type="Sprite2D" parent="Welt"]
+position = Vector2(3025, 202)
+z_index = -3
+texture = ExtResource("54")
+centered = false
+offset = Vector2(-49, -82)
+
+[node name="Steg4Dach" type="Dach" parent="Welt"]
+position = Vector2(3025, 202)
+linie = PackedVector2Array(-49, -82, 49, -82)
+dicke = 6
+
+[node name="Reihe5" type="Sprite2D" parent="Welt"]
+position = Vector2(3181, 205)
+z_index = -4
+texture = ExtResource("55")
+centered = false
+offset = Vector2(-81, -114)
+
+[node name="Reihe5Dach" type="Dach" parent="Welt"]
+position = Vector2(3181, 205)
+linie = PackedVector2Array(-79, -74, -1, -76, -13, -97, 79, -95)
+
+[node name="Steg5" type="Sprite2D" parent="Welt"]
+position = Vector2(3310, 205)
+z_index = -3
+texture = ExtResource("56")
+centered = false
+offset = Vector2(-50, -90)
+
+[node name="Steg5Dach" type="Dach" parent="Welt"]
+position = Vector2(3310, 205)
+linie = PackedVector2Array(-50, -90, 50, -90)
+dicke = 6
+
+[node name="Steg6" type="Sprite2D" parent="Welt"]
+position = Vector2(3457, 205)
+z_index = -3
+texture = ExtResource("57")
+centered = false
+offset = Vector2(-69, -86)
+
+[node name="Steg6Dach" type="Dach" parent="Welt"]
+position = Vector2(3457, 205)
+linie = PackedVector2Array(-69, -86, 69, -86)
+dicke = 6
+
+[node name="Mast3" type="Sprite2D" parent="Welt"]
+position = Vector2(3080, 202)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-8, -170)
+
+[node name="Mast6" type="Sprite2D" parent="Welt"]
+position = Vector2(1420, 202)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-8, -170)
+
+[node name="Stein1" type="Wurfding" parent="Welt"]
+position = Vector2(1120, 196.5)
+z_index = 6
+textur = ExtResource("58")
+ton = "stein"
+weite = 230
+
+[node name="Stein2" type="Wurfding" parent="Welt"]
+position = Vector2(1394, 160)
+z_index = 6
+textur = ExtResource("59")
+ton = "stein"
+weite = 230
+
+[node name="Stein3" type="Wurfding" parent="Welt"]
+position = Vector2(1632, 196.5)
+z_index = 6
+textur = ExtResource("58")
+ton = "stein"
+weite = 230
+
+[node name="Stein4" type="Wurfding" parent="Welt"]
+position = Vector2(1998, 197)
+z_index = 6
+textur = ExtResource("59")
+ton = "stein"
+weite = 230
+
+[node name="Stein5" type="Wurfding" parent="Welt"]
+position = Vector2(2230, 196.5)
+z_index = 6
+textur = ExtResource("58")
+ton = "stein"
+weite = 230
+
+[node name="Stein6" type="Wurfding" parent="Welt"]
+position = Vector2(2490, 197)
+z_index = 6
+textur = ExtResource("59")
+ton = "stein"
+weite = 230
+
+[node name="Stein7" type="Wurfding" parent="Welt"]
+position = Vector2(2716, 196.5)
+z_index = 6
+textur = ExtResource("58")
+ton = "stein"
+weite = 230
+
+[node name="Stein8" type="Wurfding" parent="Welt"]
+position = Vector2(3010, 196.5)
+z_index = 6
+textur = ExtResource("58")
+ton = "stein"
+weite = 230
+
+[node name="Stein9" type="Wurfding" parent="Welt"]
+position = Vector2(3222, 200)
+z_index = 6
+textur = ExtResource("59")
+ton = "stein"
+weite = 230
+
+[node name="Futter1" type="Wurfding" parent="Welt"]
+position = Vector2(935, 146.5)
+z_index = 6
+textur = ExtResource("60")
+ton = "schritt_erde"
+weite = 90
+futter = true
+
+[node name="Futter2" type="Wurfding" parent="Welt"]
+position = Vector2(1862, 101.5)
+z_index = 6
+textur = ExtResource("60")
+ton = "schritt_erde"
+weite = 90
+futter = true
+
+[node name="Futter3" type="Wurfding" parent="Welt"]
+position = Vector2(1960, 220.5)
+z_index = 6
+textur = ExtResource("60")
+ton = "schritt_erde"
+weite = 90
+futter = true
+
+[node name="Futter4" type="Wurfding" parent="Welt"]
+position = Vector2(2920, 113.5)
+z_index = 6
+textur = ExtResource("60")
+ton = "schritt_erde"
+weite = 90
+futter = true
+
+[node name="Rudel" type="Rudel" parent="Figuren"]
+revier = Vector2(1332, 3290)
+fressplatz = 1936
+lager = PackedFloat32Array(1776, 2431, 2926, 3141)
+
+[node name="Grosser" parent="Figuren/Rudel" instance=ExtResource("61")]
+position = Vector2(2240, 199)
+blattname = "hund_gross"
+art = 0
+hunger = 0.55
+muede = 0.2
+spiegeln = true
+liegt = false
+
+[node name="Schnelle" parent="Figuren/Rudel" instance=ExtResource("61")]
+position = Vector2(2790, 199)
+blattname = "hund_schnell"
+art = 1
+hunger = 0.6
+muede = 0.3
+spiegeln = true
+liegt = false
+
+[node name="Alter" parent="Figuren/Rudel" instance=ExtResource("61")]
+position = Vector2(2431, 199)
+blattname = "hund_alt"
+art = 2
+hunger = 0.4
+muede = 0.6
+spiegeln = true
+liegt = true
+
+[node name="Junger1" parent="Figuren/Rudel" instance=ExtResource("61")]
+position = Vector2(1962, 199)
+blattname = "hund_jung1"
+art = 3
+hunger = 0.75
+muede = 0.2
+spiegeln = true
+liegt = false
+
+[node name="Junger2" parent="Figuren/Rudel" instance=ExtResource("61")]
+position = Vector2(2090, 199)
+blattname = "hund_jung2"
+art = 3
+hunger = 0.7
+muede = 0.1
+spiegeln = true
+liegt = false
+
+[node name="Kraehe4" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(1990, 199)
+kehrt_wieder = true
+
+[node name="Kraehe5" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(2570, 199)
+kehrt_wieder = true
+spiegeln = true
+
+[node name="Kraehe6" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(3070, 199)
+kehrt_wieder = true
+
+[node name="Kraehe7" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(2006, 199)
+kehrt_wieder = true
+spiegeln = true
+scheu = 70
+
 [node name="Wagen" type="Schiebbar" parent="Welt"]
-position = Vector2(2206, 203)
+position = Vector2(3436, 203)
 z_index = 4
-textur = ExtResource("35")
-rad = ExtResource("36")
+textur = ExtResource("62")
+rad = ExtResource("63")
 raeder = Array[float]([-15.0, 15.0])
 form = Rect2(-24, -20, 48, 20)
-von = 2140
-bis = 2295
+von = 3370
+bis = 3525
 
 [node name="Mauer1" type="Sprite2D" parent="Welt"]
-position = Vector2(2337, 212)
+position = Vector2(3567, 212)
 z_index = 1
-texture = ExtResource("37")
+texture = ExtResource("64")
 centered = false
 offset = Vector2(-17, -90)
 
 [node name="Zaun1" type="Sprite2D" parent="Welt"]
-position = Vector2(2398, 125)
+position = Vector2(3628, 125)
 z_index = -4
-texture = ExtResource("38")
+texture = ExtResource("65")
 centered = false
 offset = Vector2(-50, -46)
 
 [node name="Kreidebild1" type="Sprite2D" parent="Welt"]
-position = Vector2(2386, 122)
+position = Vector2(3616, 122)
 z_index = -3
-texture = ExtResource("39")
+texture = ExtResource("66")
 centered = false
 offset = Vector2(-26, -30)
 
 [node name="Kreide1" type="Sprite2D" parent="Welt"]
-position = Vector2(2400, 125)
+position = Vector2(3630, 125)
 z_index = -2
-texture = ExtResource("40")
+texture = ExtResource("67")
 centered = false
 offset = Vector2(-4, -3)
 
 [node name="Pferd1" type="Sprite2D" parent="Welt"]
-position = Vector2(2434, 125)
+position = Vector2(3664, 125)
 z_index = -2
-texture = ExtResource("41")
+texture = ExtResource("68")
 centered = false
 offset = Vector2(-12, -28)
 
-[node name="Huette3" type="Sprite2D" parent="Welt"]
-position = Vector2(2518, 125)
+[node name="Schlafhuette2" type="Sprite2D" parent="Welt"]
+position = Vector2(3758, 125)
 z_index = -4
-texture = ExtResource("19")
+texture = ExtResource("10")
 centered = false
-offset = Vector2(-64, -96)
+offset = Vector2(-64, -84)
+
+[node name="Schlafhuette2Dach" type="Dach" parent="Welt"]
+position = Vector2(3758, 125)
+linie = PackedVector2Array(-62, -66, 62, -70)
+
+[node name="Bett2" type="Schlafplatz" parent="Welt"]
+position = Vector2(3750, 123)
+polster = 8
+tuer_zu = 11
+tuer_offen = 113
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett2"]
+position = Vector2(113, -28)
+z_index = -3
+texture = ExtResource("11")
 
 [node name="Mast4" type="Sprite2D" parent="Welt"]
-position = Vector2(2592, 125)
+position = Vector2(3836, 125)
 z_index = -5
-texture = ExtResource("11")
+texture = ExtResource("9")
 centered = false
 offset = Vector2(-8, -170)
 
 [node name="Koffer1" type="Hindernis" parent="Welt"]
-position = Vector2(2621, 124)
-textur = ExtResource("42")
-formen = Array[Rect2]([Rect2(-20, -20, 40, 20)])
+position = Vector2(3870, 124)
 z_index = 2
+textur = ExtResource("69")
+formen = Array[Rect2]([Rect2(-20, -20, 40, 20)])
+
+[node name="Bus" type="Rollt" parent="Welt"]
+position = Vector2(3961, 124)
+z_index = 3
+textur = ExtResource("70")
+formen = Array[Rect2]([Rect2(-83, -57, 166, 57)])
+ausloeser = -58.0
+strecke = 150.0
+beschleunigung = 26.0
+
+[node name="Licht7" parent="Welt/Bus" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(79, -24)
+scale = Vector2(0.3, 0.3)
+farbe = Color(0.9098, 0.7922, 0.3843, 0.9)
+blinken = 1.1
+blinkton = "blinker"
+
+[node name="Licht8" parent="Welt/Bus" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(-81, -21)
+scale = Vector2(0.26, 0.26)
+farbe = Color(0.9098, 0.7922, 0.3843, 0.8)
+blinken = 1.1
+
+[node name="Licht9" parent="Welt/Bus" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(106, -16)
+scale = Vector2(1.1, 0.34)
+farbe = Color(0.9412, 0.8627, 0.5843, 0.3)
+
+[node name="Licht10" parent="Welt/Bus" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(79, -19)
+scale = Vector2(0.22, 0.22)
+farbe = Color(0.9412, 0.8627, 0.5843, 0.5)
+
+[node name="Klotz" type="Hindernis" parent="Welt"]
+position = Vector2(4214, 124)
+z_index = 2
+textur = ExtResource("71")
+formen = Array[Rect2]([Rect2(-17, -28, 34, 28)])
 
 [node name="Stuhl2" type="Sprite2D" parent="Welt"]
-position = Vector2(3124, 125)
+position = Vector2(4354, 125)
 z_index = -2
-texture = ExtResource("30")
+texture = ExtResource("45")
 centered = false
 offset = Vector2(-7, -22)
 
 [node name="Becher1" type="Sprite2D" parent="Welt"]
-position = Vector2(3137, 125)
+position = Vector2(4367, 125)
 z_index = -2
-texture = ExtResource("44")
+texture = ExtResource("72")
 centered = false
 offset = Vector2(-2, -5)
 
-[node name="Dampf2" type="CPUParticles2D" parent="Welt"]
-position = Vector2(3138, 117)
+[node name="Dampf2" type="CPUParticles2D" parent="Welt" groups=["warm"]]
+position = Vector2(4368, 117)
 z_index = -1
 amount = 5
 lifetime = 2.4
@@ -452,150 +1065,58 @@ scale_amount_max = 2
 color = Color(0.8275, 0.8392, 0.8039, 0.26)
 
 [node name="Mast5" type="Sprite2D" parent="Welt"]
-position = Vector2(3310, 154)
+position = Vector2(4540, 154)
 z_index = -5
-texture = ExtResource("11")
+texture = ExtResource("9")
 centered = false
 offset = Vector2(-8, -170)
 
-[node name="Huette4" type="Sprite2D" parent="Welt"]
-position = Vector2(3510, 202)
+[node name="Huette4" type="Sprite2D" parent="Welt" groups=["erkaltet"]]
+position = Vector2(4740, 202)
 z_index = -4
-texture = ExtResource("45")
+texture = ExtResource("73")
 centered = false
 offset = Vector2(-75, -112)
+metadata/kalt = ExtResource("74")
 
-[node name="Licht11" parent="Welt" instance=ExtResource("49")]
-position = Vector2(3452, 150)
+[node name="Huette4Dach" type="Dach" parent="Welt"]
+position = Vector2(4740, 202)
+linie = PackedVector2Array(-73, -67, -14, -67, -13, -59, 22, -55, 24, -71, 74, -75)
+
+[node name="Licht11" parent="Welt" instance=ExtResource("4") groups=["warm"]]
+position = Vector2(4682, 150)
 scale = Vector2(0.4, 0.4)
 farbe = Color(0.9412, 0.8118, 0.4471, 0.3)
 
 [node name="Kistchen1" type="Umstossbar" parent="Welt"]
-position = Vector2(3560, 200)
+position = Vector2(4790, 200)
 z_index = 4
-textur = ExtResource("27")
+textur = ExtResource("42")
 ton = "holz_splittern"
 
-[node name="Kraehe" parent="Figuren" instance=ExtResource("50")]
-position = Vector2(862, 153)
-spiegeln = true
-ruft = true
-
-[node name="Pfahl1" type="Hindernis" parent="Welt"]
-position = Vector2(862, 200)
-textur = ExtResource("47")
-formen = Array[Rect2]([])
-
-[node name="Hund" parent="Figuren" instance=ExtResource("51")]
-position = Vector2(2042, 204)
-spiegeln = true
-
-[node name="Kraehe2" parent="Figuren" instance=ExtResource("50")]
-position = Vector2(3488, 199)
+[node name="Kraehe2" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(4718, 199)
 scheu = 80
 
-[node name="Kraehe3" parent="Figuren" instance=ExtResource("50")]
-position = Vector2(3512, 199)
+[node name="Kraehe3" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(4742, 199)
 scheu = 92
 spiegeln = true
+
+[node name="Losen" type="Losen" parent="Welt"]
+z_index = 20
+bereich = Vector2(660, 4750)
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(16, 200)
 
-[node name="Pfuetze" type="Sprite2D" parent="Welt"]
-position = Vector2(1103, 203)
-z_index = 1
-texture = ExtResource("52")
-centered = false
-offset = Vector2(-48, -7)
-
-[node name="Kabel" type="Sprite2D" parent="Welt"]
-position = Vector2(905, 40)
-z_index = -4
-texture = ExtResource("53")
-centered = false
-
-[node name="Strom" type="Takt" parent="Welt"]
-position = Vector2(1103, 184)
-z_index = 6
-art = 0
-bereich = Rect2(-40, 8, 80, 10)
-an = 0.7
-aus = 4.2
-versatz = 1.5
-
-[node name="Stromlicht" parent="Welt" instance=ExtResource("49")]
-position = Vector2(1103, 196)
-scale = Vector2(1, 0.35)
-farbe = Color(0.6, 0.78, 0.95, 0.12)
-flackern = 0.6
-
-[node name="Kasten" type="Sicherung" parent="Welt"]
-position = Vector2(905, 168)
-z_index = -3
-texture = ExtResource("54")
-centered = false
-offset = Vector2(-7, -22)
-hframes = 2
-kabel = Array[NodePath]([NodePath("../Strom")])
-
-[node name="Glimmen" parent="Welt/Kasten" instance=ExtResource("49")]
-position = Vector2(0, -10)
-scale = Vector2(0.3, 0.3)
-farbe = Color(0.9, 0.85, 0.5, 0.6)
-flackern = 0.5
-
-[node name="Dose1" type="Wurfding" parent="Welt"]
-position = Vector2(834, 194)
-z_index = 6
-textur = ExtResource("55")
-
-[node name="Dose2" type="Wurfding" parent="Welt"]
-position = Vector2(842, 194)
-z_index = 6
-textur = ExtResource("56")
-
-[node name="Dose3" type="Wurfding" parent="Welt"]
-position = Vector2(958, 195)
-z_index = 6
-textur = ExtResource("55")
-
-[node name="Bus" type="Rollt" parent="Welt"]
-position = Vector2(2731, 124)
-z_index = 3
-textur = ExtResource("43")
-formen = Array[Rect2]([Rect2(-83, -57, 166, 57)])
-ausloeser = -58.0
-strecke = 150.0
-beschleunigung = 26.0
-
-[node name="Licht7" parent="Welt/Bus" instance=ExtResource("49")]
-position = Vector2(79, -24)
-scale = Vector2(0.3, 0.3)
-farbe = Color(0.9098, 0.7922, 0.3843, 0.9)
-blinken = 1.1
-blinkton = "blinker"
-
-[node name="Licht8" parent="Welt/Bus" instance=ExtResource("49")]
-position = Vector2(-81, -21)
-scale = Vector2(0.26, 0.26)
-farbe = Color(0.9098, 0.7922, 0.3843, 0.8)
-blinken = 1.1
-
-[node name="Licht9" parent="Welt/Bus" instance=ExtResource("49")]
-position = Vector2(106, -16)
-scale = Vector2(1.1, 0.34)
-farbe = Color(0.9412, 0.8627, 0.5843, 0.3)
-
-[node name="Licht10" parent="Welt/Bus" instance=ExtResource("49")]
-position = Vector2(79, -19)
-scale = Vector2(0.22, 0.22)
-farbe = Color(0.9412, 0.8627, 0.5843, 0.5)
-
-[node name="Klotz" type="Hindernis" parent="Welt"]
-position = Vector2(2984, 124)
-z_index = 2
-textur = ExtResource("57")
-formen = Array[Rect2]([Rect2(-17, -28, 34, 28)])
+[node name="Tageslauf" type="Tageslauf" parent="."]
+erste_glocke = Vector2(1400, 4600)
+zu_spaet = 3560
+erster_platz = NodePath("../Welt/Bett1")
+szenenname = "verfall"
 
 [node name="Ablauf" type="Verfall" parent="."]
+strasse = Vector2(3540, 200)
+aussicht_auf = Vector2(4060, 4190)
+aussicht_zu = Vector2(4530, 4700)

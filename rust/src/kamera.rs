@@ -39,6 +39,10 @@ pub struct Kamera {
     #[init(val = 400.0)]
     pub grenze_unten: f32,
 
+    /// Bis zu dieser Stelle (x) bleibt der Boden (y) im Bild, auch wenn er oben auf den Dächern ist.
+    #[var]
+    pub strasse: Vector2,
+
     #[var]
     pub ziel: Option<Gd<Node2D>>,
 
@@ -138,7 +142,7 @@ impl ICamera2D for Kamera {
         }
         let neben = lebt(&self.begleiter).map_or(0.0, |b| (b.get_global_position().x - ort.x) * ZUG);
         self.neben = lerp(self.neben, neben.clamp(-ZUG_WEITE, ZUG_WEITE), 1.0 - (-1.8 * delta).exp());
-        let soll = Vector2::new(ort.x + self.voraus + self.neben, self.boden_y - self.hoehe);
+        let soll = Vector2::new(ort.x + self.voraus + self.neben, self.mitte(ort.x));
         let soll = self.begrenzt(soll.lerp(self.fokus, self.blick.wert));
         self.lage.x = folge(self.lage.x, soll.x, self.traegheit_x * delta);
         self.lage.y = folge(self.lage.y, soll.y, self.traegheit_y * delta);
@@ -166,7 +170,7 @@ impl Kamera {
         self.boden_y = ort.y;
         self.voraus = 0.0;
         self.neben = 0.0;
-        self.lage = self.begrenzt(Vector2::new(ort.x, self.boden_y - self.hoehe));
+        self.lage = self.begrenzt(Vector2::new(ort.x, self.mitte(ort.x)));
         self.setzen(self.lage);
         // Nach einem Sprung soll nichts dorthin gleiten, wo es schon ist.
         if let Some(mut gebiet) = self.base().get_parent() {
@@ -249,6 +253,11 @@ impl Kamera {
         ich.set_zoom(Vector2::splat(zoom));
         ich.set_global_position(ort);
         ich.force_update_scroll();
+    }
+
+    fn mitte(&self, x: f32) -> f32 {
+        let hoch = self.boden_y - self.hoehe;
+        if x < self.strasse.x { hoch.max(self.strasse.y - 116.0) } else { hoch }
     }
 
     fn setzen(&mut self, punkt: Vector2) {

@@ -10,10 +10,12 @@ use crate::spiel::{eingabe, klang};
 const HELL: Color = Color::from_rgb(0.92, 0.95, 0.97);
 const MATT: Color = Color::from_rgb(0.45, 0.5, 0.55);
 
+const ZEILEN: usize = 4;
+
 #[derive(GodotClass)]
 #[class(init, base = CanvasLayer)]
 pub struct Pause {
-    /// 0 = Weiter, 1 = Zu zweit oder Allein, 2 = Beenden
+    /// 0 = Weiter, 1 = Zu zweit oder Allein, 2 = Von vorn, 3 = Beenden
     wahl: usize,
     /// Gerade wird gefragt, wer die Katze spielt.
     #[var]
@@ -55,7 +57,7 @@ impl ICanvasLayer for Pause {
         } else if event.is_action_pressed("pause") {
             self.schliessen();
         } else if event.is_action_pressed("menue_hoch") {
-            self.blaettern(2);
+            self.blaettern(ZEILEN - 1);
         } else if event.is_action_pressed("menue_runter") {
             self.blaettern(1);
         } else if event.is_action_pressed("menue_ok") {
@@ -66,6 +68,10 @@ impl ICanvasLayer for Pause {
                     self.schliessen();
                 }
                 1 => self.fragen(true),
+                2 => {
+                    self.schliessen();
+                    self.signals().von_vorn_gewaehlt().emit();
+                }
                 _ => self.signals().beenden_gewaehlt().emit(),
             }
         }
@@ -76,6 +82,8 @@ impl ICanvasLayer for Pause {
 impl Pause {
     #[signal]
     pub fn beenden_gewaehlt();
+    #[signal]
+    pub fn von_vorn_gewaehlt();
 
     #[func]
     pub fn oeffnen(&mut self) {
@@ -101,7 +109,7 @@ impl Pause {
     }
 
     fn blaettern(&mut self, weiter: usize) {
-        self.wahl = (self.wahl + weiter) % 3;
+        self.wahl = (self.wahl + weiter) % ZEILEN;
         self.zeigen();
         klang::spiele("auswahl", -14.0, 1.0, 0.0);
     }

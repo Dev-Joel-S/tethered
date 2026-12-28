@@ -34,6 +34,10 @@ var aktiv := true
 var leise := false
 ## Macht er den Käfig auf?
 var neugierig := true
+## Wie er durchs Verfallsviertel geht: "dach", "graben" oder "stein".
+var weg := "dach"
+## So lange wartet er schon darauf, dass die Luft rein ist.
+var _lauert := 0
 var _gegen := 0
 ## Er ist an der Kiste vorbei, bevor sie dort steht, wo er sie braucht.
 var _hinter_der_last := false
@@ -76,6 +80,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	var gebiet := hauptperson.get_node_or_null("../..") as Gebiet
+	if gebiet != null and gebiet.has_node("Figuren/Rudel") and _im_viertel(gebiet, hauptperson):
+		return
 	if _strecke(hauptperson):
 		return
 	if neugierig and _im_forst(gebiet, hauptperson):
@@ -229,6 +235,193 @@ func _im_forst(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 		_drueck(0)
 	else:
 		_drueck(0, false, false, _takt % 50 < 3)
+	return true
+
+
+## Drei Wege durchs Verfallsviertel. Vor den Losen stellt er sich unter.
+func _im_viertel(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
+	var ort := hauptperson.global_position
+	var losen: Losen = gebiet.get_node("Welt/Losen")
+	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+	var frei := hauptperson.zustand == Hauptperson.FREI
+	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft or losen.haelt_ihn():
+		_drueck(0)
+		return true
+	if losen.unterwegs() and ort.x < 3600.0:
+		if hauptperson.zustand == Hauptperson.HAENGT or hauptperson.zustand == Hauptperson.KLETTERT:
+			_drueck(0, false, true)
+			return true
+		if not frei:
+			return false
+		_unterstellen(hauptperson)
+		return true
+	if ort.x > 3560.0 or (weg != "dach" and ort.x > 3300.0):
+		return false
+	if hauptperson.zustand == Hauptperson.VERSTECKT:
+		_lauert += 1
+		var weiter := _lauert > 90 and (_naechster(rudel, ort.x) > 130.0 or _lauert > 1500)
+		_drueck(1 if weiter and _takt % 30 < 3 else 0)
+		return true
+	if ort.x < 1330.0 and not (weg == "stein" and ort.x > 1100.0):
+		return false
+	match weg:
+		"dach":
+			return _ueber_die_daecher(hauptperson, rudel)
+		"graben":
+			return _durch_den_graben(hauptperson, rudel)
+		"stein":
+			return _mit_steinen(hauptperson, rudel)
+	return false
+
+
+func _naechster(rudel: Rudel, x: float) -> float:
+	var weit := INF
+	for h: Rudelhund in rudel.hunde():
+		if h.tun != 11 and not h.satt():
+			weit = minf(weit, absf(h.global_position.x - x))
+	return weit
+
+
+func _dach_ueber(hauptperson: Hauptperson, x: float, y: float) -> bool:
+	for d: float in [-16.0, 0.0, 16.0]:
+		var frage := PhysicsRayQueryParameters2D.create(Vector2(x + d, y - 22.0), Vector2(x + d, y - 170.0), 1, [hauptperson.get_rid()])
+		if hauptperson.get_world_2d().direct_space_state.intersect_ray(frage).is_empty():
+			return false
+	return true
+
+
+func _unterstellen(hauptperson: Hauptperson) -> void:
+	var ort := hauptperson.global_position
+	if _dach_ueber(hauptperson, ort.x, ort.y):
+		_drueck(0)
+		return
+	if ort.y < 185.0:
+		# Er steht oben und muss erst an einer Lücke hinunter.
+		var luecke := 0.0
+		for x: float in [785.0, 1380.0, 1600.0, 2275.0, 2600.0, 3088.0, 3374.0]:
+			if absf(x - ort.x) < absf(luecke - ort.x):
+				luecke = x
+		_drueck(int(signf(luecke - ort.x)))
+		return
+	for d in range(0, 500, 8):
+		for s: int in [-1, 1]:
+			if _dach_ueber(hauptperson, ort.x + d * s, 198.0):
+				_drueck(s, s > 0 and _belegt(hauptperson, -8.0, 15.0) and _takt % 40 < 26)
+				return
+
+
+## Läuft, springt über Lücken und auf alles hinauf.
+func _oben_weiter(hauptperson: Hauptperson) -> void:
+	var von := hauptperson.global_position + Vector2(11, -4)
+	var frage := PhysicsRayQueryParameters2D.create(von, von + Vector2(0, 40), 1, [hauptperson.get_rid()])
+	var luecke := hauptperson.get_world_2d().direct_space_state.intersect_ray(frage).is_empty()
+	var davor := _belegt(hauptperson, -5.0, 15.0) or _belegt(hauptperson, -12.0, 15.0) or _belegt(hauptperson, -21.0, 15.0)
+	if hauptperson.is_on_floor() and (davor or luecke) and _sprung_rest <= -8:
+		_sprung_rest = 26
+	_sprung_rest -= 1
+	_drueck(1, _sprung_rest > 0)
+
+
+func _ueber_die_daecher(hauptperson: Hauptperson, rudel: Rudel) -> bool:
+	var ort := hauptperson.global_position
+	if hauptperson.zustand != Hauptperson.FREI:
+		return hauptperson.zustand == Hauptperson.KLETTERT and _strecke(hauptperson)
+	# Wo es hinuntergeht, schaut er erst, ob einer in der Nähe ist.
+	for kante: float in [1560.0, 2546.0]:
+		if ort.y < 170.0 and absf(ort.x - kante) < 14.0 and _lauert < 1500:
+			_lauert += 1
+			if _lauert < 60 or _naechster(rudel, kante + 90.0) < 210.0:
+				_drueck(0)
+				return true
+			_lauert = 1500
+	if absf(ort.x - 1800.0) < 40.0 or ort.x > 2700.0:
+		_lauert = 0
+	if ort.y > 170.0 and ort.x > 1704.0 and ort.x < 1740.0:
+		return _strecke(hauptperson)
+	_oben_weiter(hauptperson)
+	return true
+
+
+## Geduckt unter den Brettern hindurch, in den Lücken von Versteck zu Versteck.
+func _durch_den_graben(hauptperson: Hauptperson, rudel: Rudel) -> bool:
+	var ort := hauptperson.global_position
+	if hauptperson.zustand != Hauptperson.FREI:
+		_drueck(1, false, false, hauptperson.zustand == Hauptperson.HAENGT)
+		return true
+	var unten := ort.y > 210.0
+	var bemerkt := 0.0
+	for h: Rudelhund in rudel.hunde():
+		if absf(h.global_position.x - ort.x) < 230.0:
+			bemerkt = maxf(bemerkt, h.gewahr)
+	if not unten and (bemerkt > 0.35 or _lauert > 0):
+		for n in get_tree().get_nodes_in_group("versteck"):
+			var v := n as Versteck
+			var hin := v.global_position.x - ort.x
+			var zurueck := false
+			for h: Rudelhund in rudel.hunde():
+				zurueck = zurueck or absf(h.global_position.x - ort.x) < 230.0 and not v.deckt(Vector2(v.global_position.x - 10.0, ort.y), h.global_position.x)
+			if v.deckung != 0 and zurueck:
+				continue
+			if absf(hin) > 70.0 or absf(v.global_position.y - ort.y) > 12.0:
+				continue
+			var da := absf(hin) < 6.0
+			if v.deckung == 0:
+				_drueck(0 if da else int(signf(hin)), false, false, da and _takt % 20 < 3)
+				_lauert = 0
+				return true
+			_lauert += 1
+			if _lauert > 1200 or (bemerkt < 0.1 and _naechster(rudel, ort.x) > 120.0):
+				_lauert = -200
+				break
+			_drueck(0 if da else int(signf(hin)), false, da)
+			return true
+	_lauert = mini(_lauert + 1, 0) if _lauert < 0 else 0
+	if unten:
+		# Steht einer am Ausstieg, geht er ein Stück zurück und wartet.
+		for h: Rudelhund in rudel.hunde():
+			var hin := h.global_position.x - ort.x
+			var ausstieg := 2175.0 if ort.x < 2200.0 else 2867.0
+			if absf(h.global_position.x - ausstieg) < 40.0 and ausstieg - ort.x < 110.0 and h.gewahr > 0.1 and h.tun != 11 and _takt % 1500 > 300:
+				_drueck(-1 if hin < 70.0 else 0, false, true)
+				return true
+	var davor := _belegt(hauptperson, -5.0, 15.0) or _belegt(hauptperson, -10.0, 15.0)
+	davor = davor or (not unten and _belegt(hauptperson, -21.0, 15.0))
+	var decke := _belegt_ueber(hauptperson) or _belegt(hauptperson, -24.0, 15.0)
+	if hauptperson.is_on_floor() and davor and _sprung_rest <= -8:
+		_sprung_rest = 26
+	_sprung_rest -= 1
+	_drueck(1, _sprung_rest > 0, (unten or bemerkt > 0.05) and not davor or (decke and not davor))
+	return true
+
+
+## Geht unten durch und wirft, sobald ihn einer anknurrt.
+func _mit_steinen(hauptperson: Hauptperson, rudel: Rudel) -> bool:
+	var ort := hauptperson.global_position
+	if hauptperson.zustand != Hauptperson.FREI:
+		_drueck(1, false, false, hauptperson.zustand == Hauptperson.HAENGT)
+		return true
+	var naechster: Rudelhund = null
+	for h: Rudelhund in rudel.hunde():
+		if h.tun in [7, 8, 10] and absf(h.global_position.x - ort.x) < 190.0:
+			if naechster == null or absf(h.global_position.x - ort.x) < absf(naechster.global_position.x - ort.x):
+				naechster = h
+	if hauptperson.haende_voll:
+		if naechster != null:
+			var hin := signf(naechster.global_position.x - ort.x)
+			var blickt := hauptperson.blick == hin
+			_drueck(0 if blickt else int(hin), false, false, blickt and _takt % 24 < 3)
+			return true
+	else:
+		for n in get_tree().get_nodes_in_group("wurfding"):
+			var w := n as Wurfding
+			var hin := w.global_position.x - ort.x
+			if ort.y < 210.0 and String(w.name).begins_with("Stein") and w.liegt() and absf(hin) < 60.0 and absf(w.global_position.y - ort.y) < 14.0:
+				var da := absf(hin) < 8.0
+				_drueck(0 if da else int(signf(hin)), false, false, da and _takt % 20 < 3)
+				return true
+	if ort.x < 1330.0:
+		return false
+	_oben_weiter(hauptperson)
 	return true
 
 

@@ -20,6 +20,9 @@ pub struct Verfall {
     #[export]
     #[init(val = Vector2::new(3300.0, 3470.0))]
     pub aussicht_zu: Vector2,
+    /// Bis hierher (x) bleibt der Boden (y) im Bild, damit er von den Dächern aus die Hunde sieht.
+    #[export]
+    pub strasse: Vector2,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
@@ -45,6 +48,10 @@ pub struct Verfall {
 impl INode for Verfall {
     fn ready(&mut self) {
         self.dichte = Vector2::new(self.nebel_fern.bind().dichte, self.nebel_mitte.bind().dichte);
+        self.gebiet.signals().bereit().connect_other(&*self, |ich: &mut Self| {
+            let mut kamera = ich.gebiet.bind().kamera.clone();
+            kamera.bind_mut().strasse = ich.strasse;
+        });
         self.gebiet.signals().bereit().connect_other(&*self, Self::aussicht);
         self.kraehe.signals().aufgeflogen().connect_other(&*self, |ich: &mut Self| {
             let mut kamera = ich.gebiet.bind().kamera.clone();

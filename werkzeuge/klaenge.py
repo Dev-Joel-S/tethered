@@ -607,6 +607,59 @@ def lager():
     schreiben("waldregen_schleife", x, .4)
 
 
+def rudel():
+    """Bellen in drei Größen, Knurren, Winseln, Raufen, Fressen. Dazu die Glocke von weit her und ein Loser."""
+    def laut(s, tief, hoch, rau, form, atem=.12):
+        t = zeit(s)
+        u = t / s
+        f = tief + (hoch - tief) * np.sin(np.pi * np.clip(u * 1.5, 0, 1)) ** .7
+        f *= 1 + rau * .06 * band(rausch(s), 20, 90) / .1
+        ph = 2 * np.pi * np.cumsum(f) / R
+        x = sum(np.sin(ph * k + k) * (np.exp(-((f * k - form) / (form * .55)) ** 2) + .1 / k) for k in range(1, 14))
+        x = norm(x * (1 + rau * band(rausch(s), 30, 140) * 3), 1) + atem * norm(band(rausch(s), form, form * 4), 1)
+        return x * np.minimum(1, t / .012) * np.minimum(1, (s - t) / (s * .55)) ** 1.5
+
+    for name, s, tief, hoch, rau, form in (("bellen_tief", .3, 130, 265, .9, 620), ("bellen_hell", .2, 260, 520, .5, 1050), ("bellen_jung", .15, 420, 800, .3, 1500)):
+        x = np.concatenate([laut(s, tief, hoch, rau, form), np.zeros(int(R * .12))])
+        n = int(R * .055)
+        x[n:] += .22 * x[:-n]                                       # Hall zwischen den Hütten
+        schreiben(name, x, .5)
+    s = 1.5
+    t = zeit(s)
+    zug = np.sin(2 * np.pi * 27 * t + 2.5 * np.sin(2 * np.pi * 1.1 * t))
+    x = norm(band(np.sign(zug) * (.6 + .4 * band(rausch(s), 30, 120) * 4) + .5 * rausch(s), 85, 520, .5) * (.55 + .45 * np.maximum(0, zug)), 1)
+    schreiben("knurren", x * np.sin(np.pi * t / s) ** .7, .5)
+    s = .75
+    t = zeit(s)
+    f = 1250 - 480 * (t / s) ** 1.4 + 40 * np.sin(2 * np.pi * 9 * t)
+    ph = 2 * np.pi * np.cumsum(f) / R
+    schreiben("winseln", (np.sin(ph) + .3 * np.sin(2 * ph)) * np.sin(np.pi * t / s) ** 1.2 + .03 * band(rausch(s), 1500, 5000), .22)
+    s = 1.3
+    x = np.zeros(int(R * s))
+    for k, (d, a, b, form) in enumerate(((.24, 180, 380, 800), (.16, 330, 640, 1200), (.26, 150, 330, 700), (.14, 380, 720, 1400), (.22, 170, 420, 900))):
+        streuen(x, laut(d, a, b, 1.0, form, .3), .05 + k * .21 + Z.uniform(0, .05), Z.uniform(.7, 1))
+    schreiben("raufen", x, .5)
+    s = .5
+    x = np.zeros(int(R * s))
+    for k in range(4):
+        n = int(R * .07)
+        streuen(x, norm(band(Z.standard_normal(n), 320, 2600, .5), 1) * huelle(n, .008, .02), .04 + k * .11, Z.uniform(.5, 1))
+    schreiben("schmatzen", x, .26)
+
+    x = np.concatenate([glocke(174.6, 5.0), np.zeros(int(R * 2.0))])  # dieselbe Glocke wie in der Stadt, von weit her
+    fern = np.zeros(len(x))
+    for k in range(9):
+        n = int(R * (.02 + .19 * k + .03 * Z.random()))
+        fern[n:] += band(x, 90, 900 - 70 * k, .5)[:len(x) - n] * .72 ** k
+    schreiben("glocke_fern", fern * np.linspace(1, 0, len(fern)) ** .4, .4)
+    s = 1.6                                                         # ein Loser wird straff
+    t = zeit(s)
+    f = 96 + 210 * (1 - np.exp(-t * 3.2))
+    ph = 2 * np.pi * np.cumsum(f) / R
+    x = sum(np.sin(ph * k * (1 + .002 * k)) / k ** 1.3 for k in range(1, 8)) * np.minimum(1, t / .02) * np.exp(-t * 1.5)
+    schreiben("loser_greift", x, .5)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
@@ -617,3 +670,4 @@ if __name__ == "__main__":
     land()
     tiere()
     lager()
+    rudel()

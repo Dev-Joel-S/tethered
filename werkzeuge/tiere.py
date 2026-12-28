@@ -1,4 +1,4 @@
-"""Zeichnet die Tiere: Katze, Krähe, Hund, Taube, Lerche, Hase und Pferde. Gleiches Format wie figuren.py."""
+"""Zeichnet die Tiere: Katze, Krähe, Hund, das Rudel, Taube, Lerche, Hase und Pferde. Gleiches Format wie figuren.py."""
 import math
 
 from PIL import Image, ImageDraw
@@ -346,6 +346,189 @@ def hund():
     blatt("hund", 40, 26, {"liegen": (liegen(0), 4, 2, True), "heben": (heben, 4, 7, False), "wach": (liegen(1), 4, 3, True)})
 
 
+# ------------------------------------------------------------------ Das Rudel
+RB, RH = 56, 36
+
+
+def rudelhund(name, g, fell, dunkel, hell, dick=1.0, ohr="spitz", flecken=(), auge="#e6d98a"):
+    """Ein Hund, der lebt. g ist die Größe, dick der Leib, ohr "spitz", "knick" oder "haengt"."""
+    def malen(hueft, brust, kopf, beine, rute, maul=0.0, blick=0.0, ohren=0.0, zu=False, struppig=0.0, x0=0.0):
+        """hueft und brust: Höhe des Rückens hinten und vorn. kopf: (x, y). beine: vier Füße (x, y), erst die hinteren.
+        rute: zwei Punkte. ohren 0 hoch, 1 angelegt. blick: Neigung der Schnauze."""
+        l = Leinwand(RB, RH)
+        q = lambda x, y: (x0 + x * g, y * g)
+        d = 2.9 * dick
+        ho, br = (-7.2, hueft), (6.2, brust)
+        for (oben, fuss, farbe) in ((ho, beine[0], dunkel), (br, beine[2], dunkel)):
+            keule(l, q, oben, fuss, farbe, oben is ho)
+        l.linie([q(ho[0] - 1.6, ho[1] + .8), q(*rute[0]), q(*rute[1])], .95 * g, fell)
+        l.linie([q(*ho), q((ho[0] + br[0]) / 2, (ho[1] + br[1]) / 2 + .2), q(*br)], d * .82 * g, fell)
+        l.oval(*q(br[0] - .8, br[1] - .9), 3.7 * g, 3.8 * dick * g, fell)
+        l.oval(*q(ho[0] + .6, ho[1] - .3), 3.0 * g, 3.0 * dick * g, fell)
+        for fx, fy, fr in flecken:
+            m = (fx + 7.2) / 13.4
+            l.oval(*q(fx, ho[1] + (br[1] - ho[1]) * m + fy), fr * g, fr * .8 * g, dunkel)
+        l.linie([q(-3, (ho[1] + br[1]) / 2 - d * .55), q(4, br[1] - d * .95)], .7 * g, hell)
+        if struppig:
+            for k in range(6):
+                m = k / 5
+                x = ho[0] + 3 + (br[0] - ho[0] - 1) * m
+                y = ho[1] + (br[1] - ho[1]) * m + d * .72
+                l.flaeche([q(x - 1.1, y), q(x - 1.4, y + 1.2 + struppig * 1.5), q(x + .9, y)], dunkel)
+        for (oben, fuss, farbe) in ((ho, beine[1], fell), (br, beine[3], fell)):
+            keule(l, q, oben, fuss, farbe, oben is ho)
+        kx, ky = kopf
+        l.linie([q(br[0] + .6, br[1] + .6), q(kx - .6, ky - .2)], 2.2 * dick ** .5 * g, fell)
+        l.oval(*q(kx, ky), 2.75 * g, 2.35 * g, fell)
+        sx, sy = kx + 5.4 * math.cos(blick), ky - .9 + 5.4 * math.sin(blick)
+        if maul:
+            l.linie([q(kx + 1, ky - 1.4), q(sx - .8, sy - .6 - 2.2 * maul)], .7 * g, dunkel)
+        l.linie([q(kx + 1, ky - .5), q(sx, sy)], 1.12 * g, fell)
+        l.linie([q(kx + 2.4, ky + .1), q(sx - .3, sy + .5)], .5 * g, hell)
+        if ohr == "haengt":
+            l.flaeche([q(kx - 1.9, ky + 1.7), q(kx - 3.7 - ohren, ky - 2.6 + ohren), q(kx - .2, ky + .4)], dunkel)
+        else:
+            hoch = 4.9 - 3.4 * ohren
+            l.flaeche([q(kx - 2.3, ky + 1.0), q(kx - 2.4 - 2.4 * ohren, ky + hoch), q(kx + .1, ky + 1.9)], dunkel)
+            if ohr == "knick":
+                l.flaeche([q(kx - .9, ky + 1.5), q(kx + .5, ky + 3.6 - 1.6 * ohren), q(kx + 2.6, ky + 2.1), q(kx + .9, ky + 1.5)], fell)
+            else:
+                l.flaeche([q(kx - .7, ky + 1.4), q(kx - .2 - 2 * ohren, ky + hoch), q(kx + 1.2, ky + 1.6)], fell)
+        l.pixel(*q(sx + .9, sy + .35), "#15171a")
+        if maul:
+            l.pixel(*q(sx - 1.2, sy - .9), "#d9dcd2")
+            l.pixel(*q(sx - 2.6, sy - .7), "#d9dcd2")
+        l.pixel(*q(kx + 1.4, ky + .7), dunkel if zu else auge)
+        return l, q(kx, ky + 2.6)
+
+    def keule(l, q, oben, fuss, farbe, hinten):
+        (ox, oy), (fx, fy) = oben, fuss
+        if hinten:
+            knie = (ox + (fx - ox) * .35 + 1.5, fy + (oy - fy) * .56)
+            ferse = (fx - 1.3, fy + (oy - fy) * .26)
+            l.linie([q(ox, oy - .6), q(*knie)], 1.55 * dick ** .5 * g, farbe)
+            l.linie([q(*knie), q(*ferse), q(fx, fy + .7)], .8 * g, farbe)
+        else:
+            knie = (ox + (fx - ox) * .5 - .5, fy + (oy - fy) * .45)
+            l.linie([q(ox, oy - .8), q(*knie)], 1.2 * dick ** .5 * g, farbe)
+            l.linie([q(*knie), q(fx, fy + .7)], .78 * g, farbe)
+        l.linie([q(fx, fy + .55), q(fx + 1.1, fy + .5)], .55 * g, farbe)
+
+    STAND = ((-8.4, 0), (-6.4, 0), (5.2, 0), (7.4, 0))
+    H = 11.2
+
+    def stehen(i, n):
+        a = math.sin(2 * math.pi * i / n)
+        return malen(H, H + .4 + .15 * a, (12.6, H + 4.4 + .3 * a), STAND, ((-11.6, H - .4), (-13.4 - .3 * a, H - 3.6)))
+
+    def wittern(i, n):
+        a = math.sin(2 * math.pi * i / n)
+        return malen(H, H + .7, (12.2, H + 6.6 + .25 * a), STAND, ((-11.8, H + 1.2), (-14.2, H + 3 + .4 * a)), blick=.12 + .08 * a)
+
+    def knurren(i, n):
+        z = .22 * (-1) ** i
+        return malen(H - .8, H - 3.2, (12.9, H - 3.6 + z), ((-9.2, 0), (-7.0, 0), (6.6, 0), (9.0, 0)),
+                     ((-11.9, H + .2), (-15.2, H + .6 + z)), maul=.45, ohren=.75, struppig=1.0, blick=-.05)
+
+    def pirschen(i, n):
+        f = 2 * math.pi * i / n
+        fuss = lambda x, ph: (x + 2.4 * math.sin(f + ph), max(0, math.cos(f + ph)) * 1.3)
+        return malen(H - 1.4, H - 3.0, (12.9, H - 3.0 + .3 * math.sin(2 * f)), (fuss(-8.2, math.pi), fuss(-6.6, 0), fuss(5.8, 0), fuss(7.6, math.pi)),
+                     ((-11.9, H - .6), (-15, H - 1.6)), ohren=.55, struppig=.6, blick=-.05)
+
+    def bellen(i, n):
+        m = (.0, .95, .7, .1)[i % 4]
+        return malen(H, H + .5 + .5 * m, (12.4 + .8 * m, H + 4.8 + 1.0 * m), STAND, ((-11.8, H + 1), (-14.4, H + 2.4 + m)), maul=m, blick=.1 + .16 * m, struppig=.5)
+
+    def gehen(i, n):
+        f = 2 * math.pi * i / n
+        hub = .3 * math.sin(2 * f)
+        fuss = lambda x, ph: (x + 3.5 * math.sin(f + ph), max(0, math.cos(f + ph)) * 2.0)
+        return malen(H + hub, H + .3 - hub, (12.8, H + 2.6 + hub), (fuss(-7.4, math.pi), fuss(-7.0, 0), fuss(6.0, 0), fuss(6.8, math.pi)),
+                     ((-11.8, H + .2), (-14.4, H - .8 + .6 * math.sin(f))), blick=-.1)
+
+    def rennen(i, n):
+        f = 2 * math.pi * i / n
+        s, k = math.sin(f), math.cos(f)
+        hub = 1.5 + 1.4 * k
+        hinten = lambda ph: (-7 + 6.6 * math.sin(f + ph), max(0, .9 + 2.6 * math.cos(f + ph)))
+        vorn = lambda ph: (6.4 + 6.8 * math.sin(f + math.pi + ph), max(0, .9 + 2.8 * math.cos(f + math.pi + ph)))
+        return malen(H - .8 + hub + .9 * s, H - 1.2 + hub - .9 * s, (13.0, H + 1.4 + hub - .9 * s), (hinten(.5), hinten(0), vorn(.55), vorn(0)),
+                     ((-11.8, H + hub + .4), (-15.6, H + hub + 1.0 + s)), ohren=.7, blick=-.08)
+
+    def springen(i, n):
+        k = .3 if i == 0 else -.24
+        dreh = lambda x, y: (x * math.cos(k) - y * math.sin(k), H + 1.5 + x * math.sin(k) + y * math.cos(k))
+        h, b = dreh(-7.2, 0), dreh(6.2, 0)
+        return malen(h[1], b[1], (b[0] + 6.4, b[1] + 1.8), (dreh(-12, -5.5), dreh(-10, -6), dreh(9.5, -4.5), dreh(12, -4)),
+                     ((h[0] - 4, h[1] + 1.4), (h[0] - 7.6, h[1] + 2.4)), ohren=.8, maul=.6 if i else 0, blick=k * .4)
+
+    def fressen(i, n):
+        a = (0, .8, .2, 1.0, .4, .9)[i % 6]
+        return malen(H, H - 2.6, (12.6, 3.0 + a), ((-8.4, 0), (-6.4, 0), (6.4, 0), (8.8, 0)), ((-11.6, H - .2), (-13.8, H - 2 + .5 * a)),
+                     blick=-.42 + .1 * a, ohren=.35, maul=.35 * (i % 2))
+
+    def streiten(i, n):
+        """Hoch, zuschnappen, zurück."""
+        t = (0, .5, 1, .8, .35, .1)[i % 6]
+        return malen(H - 1.6, H + 1.4 + 3.4 * t, (12.0 + 2.2 * t, H + 4.2 + 4.0 * t), ((-8.8, 0), (-6.6, 0), (6.6 + 3 * t, 6.5 * t), (8.6 + 3.6 * t, 8.4 * t)),
+                     ((-11.6, H - .4), (-14.6, H + .2)), maul=(.3, 1, .2, 1, .6, .9)[i % 6], ohren=.95, struppig=1.0, blick=-.1 + .2 * t)
+
+    def ducken(i, n):
+        """Klein machen: Rute unter dem Bauch, Ohren flach, er zittert."""
+        z = .18 * (-1) ** i
+        return malen(4.6 + z, 3.9 + z, (11.4, 3.4), ((-9.4, 0), (-6.4, 0), (8.6, 0), (11, 0)), ((-10.6, 2.0), (-6.2, .9)), ohren=1.0, blick=-.06)
+
+    def kriechen(i, n):
+        f = 2 * math.pi * i / n
+        fuss = lambda x, ph: (x + 2.6 * math.sin(f + ph), max(0, math.cos(f + ph)) * 1.2)
+        return malen(H - 3.2, H - 3.8, (12.2, H - 4.2), (fuss(-8.4, math.pi), fuss(-6.6, 0), fuss(6, 0), fuss(8, math.pi)),
+                     ((-10.6, H - 5.6), (-6.8, H - 8)), ohren=1.0, blick=-.1)
+
+    def liegen(heb):
+        def z(i, n):
+            a = .3 * math.sin(2 * math.pi * i / n)
+            l = Leinwand(RB, RH)
+            q = lambda x, y: (x * g, y * g)
+            l.linie([q(-8, 2.6), q(-11.6, 1.2), q(-13, .9 + (a * 3 if heb else 0))], .8 * g, dunkel)
+            l.oval(*q(-4.4, 3.5 + a * .4), 5.4 * g, 3.5 * dick ** .5 * g, fell)
+            l.oval(*q(2.6, 3.4 + a * .3), 4.6 * g, 3.1 * dick ** .5 * g, fell)
+            for fx, fy, fr in flecken:
+                l.oval(*q(fx * .8, 4 + fy), fr * g, fr * .7 * g, dunkel)
+            l.linie([q(4, 1.4), q(10.4, .8)], .9 * g, dunkel)
+            l.linie([q(-6, 1.2), q(-1.6, .9)], 1.0 * g, dunkel)
+            hx, hy = 8.6 - 1.0 * heb, 3.4 + 6.2 * heb
+            l.linie([q(4.4, 4.2), q(hx - .8, hy)], 1.8 * g, fell)
+            l.oval(*q(hx, hy), 2.6 * g, 2.2 * g, fell)
+            l.linie([q(hx + 1, hy - .5), q(hx + 5, hy - 1)], 1.05 * g, fell)
+            if ohr == "haengt" or heb < .6:
+                l.flaeche([q(hx - 1.9, hy + 1.6), q(hx - 3.4, hy - 1.8), q(hx - .4, hy + .2)], dunkel)
+            else:
+                l.flaeche([q(hx - 2.2, hy + 1), q(hx - 2.2, hy + 4.6), q(hx + .3, hy + 1.8)], dunkel)
+            l.pixel(*q(hx + 5.8, hy - .5), "#15171a")
+            l.pixel(*q(hx + 1.3, hy + .6), auge if heb > .5 else dunkel)
+            return l, q(hx - .5, hy + 2.6)
+        return z
+
+    def heben(i, n):
+        return liegen((i + 1) / n)(0, 4)
+
+    blatt(name, RB, RH, {
+        "stehen": (stehen, 4, 3, True), "wittern": (wittern, 4, 4, True), "knurren": (knurren, 4, 12, True),
+        "pirschen": (pirschen, 8, 9, True), "bellen": (bellen, 4, 9, False), "laufen": (gehen, 8, 12, True),
+        "rennen": (rennen, 8, 17, True), "springen": (springen, 2, 1, False), "fressen": (fressen, 6, 7, True),
+        "streiten": (streiten, 6, 11, True), "ducken": (ducken, 4, 14, True), "kriechen": (kriechen, 8, 11, True),
+        "liegen": (liegen(0), 4, 2, True), "heben": (heben, 4, 7, False), "wach": (liegen(1), 4, 3, True)})
+
+
+def rudel():
+    rudelhund("hund_gross", 1.2, "#3f403c", "#2a2b2a", "#5c5b50", 1.14, "knick")
+    rudelhund("hund_schnell", 1.02, "#a89d7c", "#7f765c", "#c4bb9d", .8)
+    rudelhund("hund_alt", 1.05, "#7f827b", "#5c5f5b", "#a9aba2", 1.02, "haengt", auge="#c9ccb8")
+    rudelhund("hund_jung1", .82, "#8a7f63", "#4d473b", "#b3aa8c", .95, "knick", ((-3.5, .8, 2.3), (2.6, 1.0, 1.7)))
+    rudelhund("hund_jung2", .8, "#b0aa96", "#5a5448", "#cbc6b4", .95, "haengt", ((-5.4, .6, 2.0), (.4, 1.1, 2.2)))
+
+
 # ------------------------------------------------------------------ Pferde
 
 def bein(l, oben, fuss, hoch, dick, f, huf, vorn):
@@ -515,6 +698,7 @@ if __name__ == "__main__":
     vogel("kraehe", 1.0, "#1b2029", "#12161d", "#3b4048", "#c8ccd0")
     vogel("taube", .62, "#7f8c98", "#5f6b77", "#c2a65a", "#1a1e24")
     hund()
+    rudel()
     vogel("lerche", .5, "#8f8562", "#6e664c", "#b5a066", "#1a1e24")
     pferde()
     hase()

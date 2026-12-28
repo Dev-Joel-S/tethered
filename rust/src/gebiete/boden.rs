@@ -16,6 +16,9 @@ pub enum Kante {
     Pflaster,
 }
 
+/// Auf dieser Ebene laufen die Hunde. Kisten und Dächer sind nicht dabei, denn klettern können sie nicht.
+pub const PFOTEN: u32 = 1 << 5;
+
 #[derive(GodotClass)]
 #[class(init, tool, base = StaticBody2D)]
 pub struct Boden {
@@ -68,7 +71,7 @@ impl IStaticBody2D for Boden {
     fn ready(&mut self) {
         {
             let mut ich = self.base_mut();
-            ich.set_collision_layer(1);
+            ich.set_collision_layer(1 | PFOTEN);
             ich.set_collision_mask(0);
         }
         self.neu();

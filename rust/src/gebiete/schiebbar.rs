@@ -4,6 +4,7 @@
 use godot::classes::{CollisionShape2D, IStaticBody2D, RectangleShape2D, Sprite2D, StaticBody2D, Texture2D};
 use godot::prelude::*;
 
+use crate::hilfe::zahl;
 use crate::spiel::{klang, spielstand};
 
 #[derive(GodotClass)]
@@ -54,6 +55,12 @@ impl IStaticBody2D for Schiebbar {
             ich.set_collision_mask(0);
             ich.add_child(&f);
         }
+        self.base_mut().add_to_group("merkt");
+        if let Some(x) = spielstand::gemerkt(&self.to_gd().upcast()) {
+            let mut ort = self.base().get_position();
+            ort.x = zahl(&x).clamp(self.von, self.bis);
+            self.base_mut().set_position(ort);
+        }
         if let Some(textur) = self.textur.clone() {
             let mitte = Vector2::new(0.0, self.form.position.y + textur.get_height() as f32 / 2.0);
             self.bild(&textur, mitte);
@@ -76,6 +83,13 @@ impl Schiebbar {
         bild.set_position(ort);
         self.base_mut().add_child(&bild);
         bild
+    }
+
+    /// Vor dem Speichern.
+    #[func]
+    fn merken(&mut self) {
+        let x = self.base().get_position().x;
+        spielstand::merke(&self.to_gd().upcast(), x);
     }
 
     /// Lässt er sich in diese Richtung noch bewegen?

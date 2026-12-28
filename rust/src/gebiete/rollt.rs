@@ -59,6 +59,12 @@ impl IAnimatableBody2D for Rollt {
             f.set_position(r.center());
             ich.add_child(&f);
         }
+        drop(ich);
+        if spielstand::gemerkt(&self.to_gd().upcast()).is_some() {
+            self.angekommen = true;
+            let weit = Vector2::new(self.strecke, 0.0);
+            self.base_mut().translate(weit);
+        }
     }
 
     fn draw(&mut self) {
@@ -109,6 +115,7 @@ impl IAnimatableBody2D for Rollt {
         if self.gerollt >= self.strecke - 0.01 {
             self.angekommen = true;
             spielstand::geschafft(&self.to_gd().upcast());
+            spielstand::merke(&self.to_gd().upcast(), true);
             klang::spiele("aufprall_blech", -2.0, 1.0, 0.0);
             self.wackeln(4.0, 0.5);
             self.signals().aufgeprallt().emit();

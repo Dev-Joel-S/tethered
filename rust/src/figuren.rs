@@ -9,6 +9,8 @@ pub mod katze;
 pub mod koerper;
 pub mod npc;
 pub mod pferd;
+pub mod rudel;
+pub mod rudelhund;
 pub mod spielkatze;
 pub mod verrueckter;
 pub mod vogel;

@@ -12,6 +12,7 @@ var _frei := true
 
 
 func _ready() -> void:
+	Spielstand.datei = ""
 	for a in OS.get_cmdline_user_args():
 		var teile := a.trim_prefix("--").split("=")
 		if teile.size() < 2:

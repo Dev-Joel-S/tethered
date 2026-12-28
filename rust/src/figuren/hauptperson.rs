@@ -884,10 +884,16 @@ impl Hauptperson {
 
     async fn aufrappeln(mut ich: Gd<Self>) -> Result<(), Weg> {
         hilfe::warte(&ich, 1.5).await?;
+        if ich.bind().zustand != Zustand::Gestossen {
+            return Ok(());
+        }
         let mut koerper = ich.bind().koerper.clone();
         koerper.bind_mut().spiele_neu("hochkommen", 1.0);
         koerper.signals().animation_finished().to_fallible_future().await.map_err(|_| Weg)?;
         hilfe::noch_da(&ich)?;
+        if ich.bind().zustand != Zustand::Gestossen {
+            return Ok(());
+        }
         ich.bind_mut().freigeben();
         ich.signals().aufgestanden().emit();
         Ok(())

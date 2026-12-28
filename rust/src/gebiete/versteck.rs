@@ -42,6 +42,7 @@ impl Versteck {
     }
 
     /// Ist er geduckt vor jemandem verborgen, der bei `von` (x) steht?
+    #[func]
     pub fn deckt(&self, fuesse: Vector2, von: f32) -> bool {
         let hier = self.base().get_global_position();
         let weg = fuesse - hier;

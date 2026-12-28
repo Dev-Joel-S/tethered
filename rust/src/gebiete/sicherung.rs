@@ -23,6 +23,10 @@ pub struct Sicherung {
 impl ISprite2D for Sicherung {
     fn ready(&mut self) {
         self.base_mut().add_to_group("wurfziel");
+        if spielstand::gemerkt(&self.to_gd().upcast()).is_some() {
+            // Das Kabel hängt später im Baum und ist erst nach diesem Bild so weit.
+            self.base_mut().call_deferred("ausbrennen", &[]);
+        }
     }
 
     /// Schlägt das Kabel aus, leuchtet auch der Kasten.
@@ -50,11 +54,17 @@ impl Sicherung {
         if self.durch {
             return;
         }
-        self.durch = true;
-        self.base_mut().set_frame(1);
         spielstand::geschafft(&self.to_gd().upcast());
+        spielstand::merke(&self.to_gd().upcast(), true);
         klang::spiele("funken", -3.0, 0.8, 0.0);
         klang::spiele("glas", -10.0, 1.0, 0.0);
+        self.ausbrennen();
+    }
+
+    #[func]
+    fn ausbrennen(&mut self) {
+        self.durch = true;
+        self.base_mut().set_frame(1);
         for mut k in self.haengt_dran() {
             k.bind_mut().abschalten();
         }

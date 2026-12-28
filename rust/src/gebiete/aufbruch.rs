@@ -1,5 +1,5 @@
 //! Der Morgen, an dem es anfängt. Er geht hinten aus dem Haus und der Katze nach, an Gärten vorbei bis in den Wald.
-//! Alles ist hell, die Leute grüßen, und keinem fällt etwas auf.
+//! Alles ist hell, die Leute hört man nur, und keinem fällt etwas auf.
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;

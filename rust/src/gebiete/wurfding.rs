@@ -34,9 +34,16 @@ pub struct Wurfding {
     #[init(val = 300.0)]
     pub weite: f32,
 
+    /// Hunde fressen es.
+    #[export]
+    pub futter: bool,
+    /// So viele Sekunden haben sie daran zu fressen.
+    #[init(val = 7.0)]
+    rest: f32,
+
     wo: Wo,
     v: Vector2,
-    halb: f32,
+    pub halb: f32,
     bild: Option<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
     hauptperson: OnReady<Gd<Hauptperson>>,
@@ -64,6 +71,9 @@ impl INode2D for Wurfding {
         self.base_mut().add_child(&bild);
         self.bild = Some(bild);
         self.base_mut().set_physics_process_priority(20);
+        if self.futter && crate::spiel::spielstand::gemerkt(&self.to_gd().upcast()).is_some() {
+            self.base_mut().queue_free();
+        }
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -86,6 +96,15 @@ impl Wurfding {
     #[func]
     pub fn liegt(&self) -> bool {
         self.wo == Wo::Liegt
+    }
+
+    /// Ein Hund ist dran. Irgendwann ist nichts mehr da.
+    pub fn angefressen(&mut self, delta: f32) {
+        self.rest -= delta;
+        if self.rest <= 0.0 {
+            crate::spiel::spielstand::merke(&self.to_gd().upcast(), true);
+            self.base_mut().queue_free();
+        }
     }
 
     /// Jemand anders gibt ihm einen Stoß.
@@ -140,10 +159,26 @@ impl Wurfding {
                 self.loslassen(Vector2::new(blick * 14.0, 0.0));
             } else {
                 let schwung = self.hauptperson.get_velocity().x * 0.4;
-                self.loslassen(Vector2::new(blick * 215.0 + schwung, -185.0));
+                let v = self.gezielt(blick).unwrap_or(Vector2::new(blick * 215.0 + schwung, -185.0));
+                self.loslassen(v);
                 klang::spiele("schwung", -13.0, 1.2, 0.08);
             }
         }
+    }
+
+    /// Steht ein Hund vor ihm, wirft er flach auf ihn, sonst im Bogen. Futter wirft er immer im Bogen.
+    fn gezielt(&self, blick: f32) -> Option<Vector2> {
+        let hier = self.base().get_global_position();
+        let hunde = self.base().get_tree().get_nodes_in_group("rudelhund");
+        let weg = hunde
+            .iter_shared()
+            .filter_map(|h| h.try_cast::<Node2D>().ok())
+            .map(|h| h.get_global_position() + Vector2::new(0.0, -8.0) - hier)
+            .filter(|w| w.x * blick > 8.0 && w.x * blick < 165.0 && w.y.abs() < 32.0)
+            .min_by(|a, b| a.x.abs().total_cmp(&b.x.abs()))?;
+        let tempo = 260.0;
+        let t = weg.x.abs() / tempo;
+        (!self.futter).then(|| Vector2::new(blick * tempo, weg.y / t - 0.5 * SCHWERKRAFT * t))
     }
 
     fn loslassen(&mut self, v: Vector2) {

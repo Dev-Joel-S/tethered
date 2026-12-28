@@ -98,7 +98,7 @@ impl Leere {
             let mut f = stueck.bind_mut();
             f.oben_frei = true;
             f.set_laenge(14.0);
-            f.dicke = 2.0;
+            f.dicke = 1.25;
             f.abschnitte = 7;
             f.wind = 2.0;
             f.boden_y = 199.0;

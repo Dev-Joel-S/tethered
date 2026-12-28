@@ -32,14 +32,14 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 
 | # | Gebiet | Was passiert | Farbe |
 |---|---|---|---|
-| 1 | Hinter dem Haus | Heller Morgen. Die Hauptperson kommt aus der Hintertür und geht der Katze nach, an Wäsche und Nachbarn vorbei, durch einen Garten und über eine Wiese bis an den Waldrand. Seinen eigenen Faden sieht man von Anfang an, die der anderen nicht. | hell und freundlich |
+| 1 | Hinter dem Haus | Heller Morgen. Die Hauptperson kommt aus der Hintertür und geht der Katze nach, an Wäsche vorbei, durch einen Garten und über eine Wiese bis an den Waldrand. Seinen eigenen Faden sieht man von Anfang an. Andere Menschen sieht man nicht, man hört sie höchstens hinter Hecken und Fenstern. | hell und freundlich |
 | 2 | Wald | Die Katze macht die Steuerung vor. Je tiefer er hineingeht, desto blasser wird es. Die Bewegung wird zäher, Nebel zieht auf. Ein Stamm über einer Schlucht bricht hinter ihm. Dreimal hält ihn etwas fest und lässt dann los. | wird blass und kühl |
 | 3 | Klippe | Die Katze rennt los und verschwindet im Nebel. Er rennt ihr nach und über die Kante, hängt daran und will sich an einem Ast hochziehen. | blass, kühl |
 | 4 | Cutscene | Der Ast bricht. Der Faden dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
 | 5 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
 | 6 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
 | 7 | Wald im Regen | Ein langes Stück Wald vor dem Viertel. Ein Bach, ein Hochsitz, ein hohler Baum, und unter einer Plane ein verlassenes Lager mit Glut und einem Topf. Er kann Pilze und Kräuter sammeln, das Feuer anpusten, kochen und essen. Am Ende stehen Masten und ein Zaun, und der Regen hört auf. | nasses Grün |
-| 8 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
+| 8 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Dahinter lebt ein Rudel aus fünf Hunden. Er kommt über die Dächer, durch zwei Gräben oder unten mit Steinen und Futter vorbei. Abends schlägt weit weg die Glocke, und die Losen senken sich herab. In zwei Hütten kann er schlafen. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
 | 9 | Verlassene Häuser | Leere Fenster. In einem steht kurz der Verrückte, dann rennt er hinter den Häusern vorbei und lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
 | 10 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn die Hauptperson sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch, und danach kommt kurz die Katze zu ihm. | klar farbig |
 | 11 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Die Hauptperson geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
@@ -118,6 +118,9 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Kochstelle | E pustet in die Glut, setzt sich ans Feuer, rührt um und isst, wenn der Deckel klappert. Wärme und Essen helfen dem Bein. Loslaufen steht jederzeit wieder auf. | `Kochstelle` |
 | Stamm am Seil | Er schwingt über einem Schlammloch. Mitfahren geht, durch den Schlamm waten auch. | `Pendel` |
 | Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
+| Hunderudel | Sie schlafen, streunen, fressen und streiten auch ohne ihn. Bemerkt ihn einer, schaut er erst, dann knurrt er, dann rennt er. Klettern können sie nicht. Steine erschrecken sie, Futter lenkt sie ab, Dosen locken sie weg. | `Rudel`, `Rudelhund`, `Versteck`, `Dach` |
+| Die Losen | Kurz vorher verkriechen sich die Hunde. Nach der Glocke bleiben zwanzig Sekunden. Unter jedem Dach ist er sicher. Erwischt ihn einer, wacht er am letzten Schlafplatz auf. Zu zweit beißt ihn die Katze frei. | `Losen`, `Mantel`, `Tageslauf` |
+| Schlafplatz | E legt ihn hin, die Tür geht zu, und es ist der nächste Morgen. Dabei wird gespeichert. | `Schlafplatz`, `Spielstand` |
 | Bus | Er rollt los, sobald die Hauptperson weit genug vorn auf dem Dach steht. Steht sie davor, bleibt der Bus stehen. | `Rollt` |
 | Der Verrückte bei den Häusern | Er sieht aufrecht Gehende von Weitem und Geduckte erst aus der Nähe. Bevor er losrennt, horcht er zwei Sekunden. Dunkle Türen und Wracks verstecken, eine Dose lockt ihn weg. Erwischt er die Hauptperson, stößt er ihn um und haut ab. | `Verrueckter`, `Versteck` |
 | Keller | Unter dem Dampf kommt er geduckt immer durch. Die Kiste gehört unter die Leiter, weil unten Sprossen fehlen. | `Takt`, `Schiebbar`, `Leiter` |
@@ -290,7 +293,7 @@ rust/src/    der ganze Spielcode, geordnet wie die Ordner hier
 bin/         der gebaute Code für Linux (.so) und Windows (.dll)
 spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Eingabe, Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
-figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, hase, pferd, npc, verrueckter
+figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, rudelhund, hase, pferd, npc, verrueckter
 kamera/      kamera.tscn
 gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
@@ -375,8 +378,9 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
-  gleich etwas besser.
-- Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“, „Zu zweit“ und „Beenden“.
+  gleich etwas besser. Ganz gut wird es erst, wenn er einmal an einem Schlafplatz geschlafen hat.
+- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es bisher nur im Verfallsviertel.
+  Pausemenü mit „Weiter“, „Zu zweit“, „Von vorn“ und „Beenden“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.

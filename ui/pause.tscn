@@ -38,6 +38,11 @@ layout_mode = 2
 text = "Zu zweit"
 horizontal_alignment = 1
 
+[node name="VonVorn" type="Label" parent="Mitte"]
+layout_mode = 2
+text = "Von vorn"
+horizontal_alignment = 1
+
 [node name="Beenden" type="Label" parent="Mitte"]
 layout_mode = 2
 text = "Beenden"

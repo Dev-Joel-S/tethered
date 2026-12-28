@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="Rudelhund" type="Rudelhund"]
+z_index = 9
+collision_layer = 0
+collision_mask = 32
+floor_max_angle = 0.87
+floor_snap_length = 6.0
+
+[node name="Form" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+
+[node name="Koerper" type="Koerper" parent="."]
+blattname = "hund_gross"

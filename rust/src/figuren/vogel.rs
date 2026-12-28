@@ -30,6 +30,11 @@ pub struct Vogel {
 
     #[var]
     pub fliegt: bool,
+    /// Kommt nach einer Weile zurück, wenn es gerade niemand sieht.
+    #[export]
+    pub kehrt_wieder: bool,
+    platz: Vector2,
+    weg_seit: f32,
 
     tempo: Vector2,
     zeit: f32,
@@ -53,6 +58,8 @@ impl INode2D for Vogel {
         self.koerper.set_flip_h(spiegeln);
         self.koerper.set_frame(zufallszahl(3) as i32);
         self.bis = zufall(0.5, 3.0);
+        self.platz = self.base().get_position();
+        self.base_mut().add_to_group("vogel");
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -65,7 +72,11 @@ impl INode2D for Vogel {
             let weg = self.tempo * delta;
             self.base_mut().translate(weg);
             if self.zeit > 5.0 {
-                self.base_mut().queue_free();
+                if self.kehrt_wieder {
+                    self.wiederkommen(delta);
+                } else {
+                    self.base_mut().queue_free();
+                }
             }
             return;
         }
@@ -87,6 +98,32 @@ impl INode2D for Vogel {
 impl Vogel {
     #[signal]
     pub fn aufgeflogen();
+
+    fn wiederkommen(&mut self, delta: f32) {
+        self.base_mut().hide();
+        self.weg_seit += delta;
+        let kamera = self.base().get_viewport().and_then(|v| v.get_camera_2d());
+        let gesehen = kamera.is_some_and(|k| (k.get_screen_center_position().x - self.platz.x).abs() < 270.0);
+        if self.weg_seit > 45.0 && !gesehen {
+            self.neuer_tag();
+        }
+    }
+
+    /// Sitzt wieder da, als wäre nichts gewesen.
+    #[func]
+    pub fn neuer_tag(&mut self) {
+        if !self.kehrt_wieder {
+            return;
+        }
+        (self.fliegt, self.weg_seit, self.zeit) = (false, 0.0, 0.0);
+        let platz = self.platz;
+        let mut ich = self.base_mut();
+        ich.set_position(platz);
+        ich.reset_physics_interpolation();
+        ich.show();
+        drop(ich);
+        self.koerper.bind_mut().zeige("sitzen", 1.0);
+    }
 
     #[func]
     pub fn auffliegen(&mut self, richtung: f32) {

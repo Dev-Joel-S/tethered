@@ -27,8 +27,12 @@ var _bummelzeit := INF
 var _erst := 0.0
 var _raum := ""
 var _leise := false
+## Wie er durchs Verfallsviertel geht, siehe bot.gd
+var _weg := "dach"
 var _neugierig := true
 var _lag := false
+var _schlief := false
+var _glocke := false
 var _er_da := false
 var _auftritte := 0
 var _auftritte_neubau := 0
@@ -68,21 +72,24 @@ func _ready() -> void:
 				_bummelt = true
 			"erst": _erst = float(teile[1])
 			"raum": _raum = teile[1]
+			"weg": _weg = teile[1]
 			"leise": _leise = teile[1] == "ja"
 			"neugierig": _neugierig = teile[1] == "ja"
 			"zuzweit": _zu_zweit = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
+	Spielstand.datei = ""
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
 	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "land", "terrasse"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
 	_bot.bummelt = _bummelt
 	_bot.leise = _leise
+	_bot.weg = _weg
 	_bot.neugierig = _neugierig
 	_bot.zu_zweit = _zu_zweit
 	if _zu_zweit:
@@ -175,6 +182,13 @@ func _process(delta: float) -> void:
 		_lag = not _lag
 		if _lag:
 			print("[%6.1f s] Hauptperson umgestoßen bei x=%.0f" % [_zeit, hauptperson.global_position.x])
+	var lauf := _haupt.aktuell.get_node_or_null("Tageslauf") as Tageslauf if _haupt.aktuell != null else null
+	if lauf != null and lauf.get_node("../Welt/Losen").unterwegs() != _glocke:
+		_glocke = not _glocke
+		print("[%6.1f s] %s, x=%.0f" % [_zeit, "Die Glocke schlägt" if _glocke else "Die Losen sind weg", hauptperson.global_position.x])
+	if lauf != null and lauf.schlaeft != _schlief:
+		_schlief = lauf.schlaeft
+		print("[%6.1f s] %s, Tag %d, x=%.0f" % [_zeit, "Es wird schwarz" if _schlief else "Er ist wieder wach", Spielstand.tag, hauptperson.global_position.x])
 	if (get_tree().get_first_node_in_group("verrueckter") != null) != _er_da:
 		_er_da = not _er_da
 		_auftritte += 1 if _er_da else 0

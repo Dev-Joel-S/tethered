@@ -10,13 +10,13 @@ der Heimweg wird länger als gedacht.
 
 | | |
 |---|---|
-| ![Heller Morgen hinter den Häusern, jemand steht vor seiner Tür, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
-| ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
+| ![Heller Morgen hinter den Häusern, jemand geht an ihnen vorbei, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
+| ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Verfallene Hütten mit einem Weg über die Dächer, unten streunen Hunde](doku/verfall.png) |
 | ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
 
-Das hier ist der spielbare Anfang, gut eine Viertelstunde am Stück und länger, wenn man sich Zeit
+Das hier ist der spielbare Anfang, etwa zwanzig Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
@@ -68,6 +68,9 @@ Schalter, eine Leiter. Kein Text sagt, wo das geht. Es glimmt, dampft, klappert 
 
 Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin. In dunklen Türen kann er
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
+
+Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und beim nächsten Start geht
+es dort weiter. „Von vorn“ steht in der Pause. Bisher gibt es Schlafplätze nur im Verfallsviertel.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 

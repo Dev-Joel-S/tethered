@@ -10,6 +10,7 @@ var _grundsaat := 0
 
 
 func _ready() -> void:
+	Spielstand.datei = ""
 	var teile := {
 		"eingaben": _eingaben, "faden": _faden, "dialoge": _dialoge, "gespraeche": _gespraeche, "stoerungen": _stoerungen,
 		"viertel": _viertel, "ausweichen": _ausweichen, "ohne_fuehrung": _ohne_fuehrung, "stadtrand": _stadtrand,
@@ -19,6 +20,8 @@ func _ready() -> void:
 		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke, "zweiter_abend": _zweiter_abend, "spuren": _spuren,
 		"hinueber": _hinueber, "wiese": _wiese, "pferde": _pferde, "sturm": _sturm, "see": _see,
 		"aufbruch": _aufbruch, "jagd": _jagd, "forst": _forst, "zu_zweit": _zu_zweit, "schulter": _schulter, "weich": _weich,
+		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "losen": _losen,
+		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -250,6 +253,16 @@ func _druck(aktion: String) -> void:
 	await _bilder(2)
 
 
+## Wie ein echter Tastendruck. Die Pause hört auf Ereignisse und fragt nicht ab.
+func _ereignis(aktion: String) -> void:
+	for an: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = aktion
+		e.pressed = an
+		Input.parse_input_event(e)
+		await _bilder(2)
+
+
 ## „Von vorn“ am Ende führt zurück an den Anfang, und alles ist wie am Anfang.
 func _neustart() -> void:
 	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
@@ -325,7 +338,7 @@ func _viertel() -> void:
 	await _bilder(80)
 	var hauptperson := viertel.hauptperson
 	var wagen: Schiebbar = viertel.get_node("Welt/Wagen")
-	var mauer := 2320.0
+	var mauer := 3550.0
 	# Gesund und mit Anlauf: Die Mauer allein ist zu hoch.
 	hauptperson.global_position = Vector2(mauer - 8.0, 203.0)
 	Input.action_press("rechts")
@@ -959,7 +972,7 @@ func _kabel() -> void:
 	await _druck("hochziehen")
 	await _bilder(6)
 	pruefe(dose.getragen(), "die Dose am Schrott geht nicht aufzuheben")
-	await _gehe(hauptperson, 848.0)
+	await _gehe(hauptperson, 998.0)
 	await _druck("hochziehen")
 	await _bilder(90)
 	pruefe(kasten.durch and strom.tot, "die Dose trifft den Kasten nicht, sie liegt bei %s" % dose.global_position)
@@ -1764,7 +1777,7 @@ func _see() -> void:
 	await _zu(gebiet)
 
 
-## Es beginnt hell, hinter seinem Haus. Seinen eigenen Faden sieht man, die der anderen nicht.
+## Es beginnt hell, hinter seinem Haus. Zu sehen ist nur er, mit seinem Faden. Die anderen hört man höchstens.
 func _aufbruch() -> void:
 	var gebiet := await _oeffne("aufbruch")
 	var hauptperson := gebiet.hauptperson
@@ -1773,9 +1786,8 @@ func _aufbruch() -> void:
 	for n in gebiet.get_node("Figuren").get_children():
 		if n is Npc:
 			leute += 1
-			var f := n.get_node_or_null("Faden") as Faden
-			pruefe(f == null or not f.is_visible_in_tree() or f.sichtbarkeit == 0.0, "%s hat schon einen sichtbaren Faden" % n.name)
-	pruefe(leute >= 4, "hinter dem Haus ist niemand")
+	pruefe(leute == 0, "hinter dem Haus ist jemand zu sehen")
+	pruefe(gebiet.find_children("*", "Gemurmel", true, false).size() >= 2, "man hört auch niemanden")
 	pruefe(gebiet.palette.vignette < 0.2 and gebiet.palette.himmel_unten.v > 0.7, "der Anfang ist zu dunkel")
 	var katze := gebiet.get_node("Figuren/Katze") as Katze
 	var weiter: Array[String] = []
@@ -1853,6 +1865,8 @@ func _forst() -> void:
 	pruefe(k.drin == 3 and Spielstand.zutaten == 0, "es kommt nichts in den Topf: %d" % k.drin)
 	await _bilder(560)
 	pruefe(k.fertig(), "es wird nicht gar")
+	# Ganz gut wird das Bein erst, wenn er einmal geschlafen hat.
+	Spielstand.geschlafen = true
 	var bein: float = Spielstand.verletzung
 	await _druck("hochziehen")
 	await _bilder(320)
@@ -1966,3 +1980,276 @@ func _weich() -> void:
 		ruck = maxf(ruck, absf(schritte[i] - schritte[i - 1]))
 	pruefe(ruck < 0.12 and schritte.min() > 0.2, "die Kamera ruckt: %.2f von einem Bild zum nächsten" % ruck)
 	await _zu(gebiet)
+
+## Fünf Hunde, die auch ohne ihn etwas zu tun haben. Niemand verlässt das Revier, niemand kommt auf ein Dach.
+func _rudel() -> void:
+	seed(_grundsaat + 7)
+	var gebiet := await _oeffne("verfall", 0.6)
+	(gebiet.get_node("Tageslauf") as Tageslauf).steht = true
+	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+	var hunde := rudel.hunde()
+	pruefe(hunde.size() >= 3 and hunde.size() <= 5, "es sind %d Hunde" % hunde.size())
+	var getan := {}
+	for i in 60 * 150:
+		await get_tree().physics_frame
+		for h: Rudelhund in hunde:
+			getan[h.tun] = getan.get(h.tun, 0) + 1
+			var ort := h.global_position
+			if ort.x < rudel.revier.x - 40.0 or ort.x > rudel.revier.y + 40.0 or ort.y < 150.0 or ort.y > 230.0:
+				pruefe(false, "%s ist bei %s" % [h.name, ort])
+				await _zu(gebiet)
+				return
+	for was: Array in [[1, "schläft"], [2, "streunt"], [3, "frisst"], [4, "streitet"]]:
+		pruefe(getan.get(was[0], 0) > 60, "keiner %s" % was[1])
+	pruefe(getan.get(8, 0) == 0, "sie jagen ihn, obwohl er weit weg ist")
+	await _zu(gebiet)
+
+
+func _allein_mit(gebiet: Gebiet, name: String, x: float) -> Rudelhund:
+	(gebiet.get_node("Tageslauf") as Tageslauf).steht = true
+	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+	var seiner: Rudelhund = null
+	for h: Rudelhund in rudel.hunde():
+		if h.name == name:
+			seiner = h
+			h.hunger = 0.48
+			h.muede = 0.0
+			h.tun = 0
+			h.global_position = Vector2(x, 199.0)
+		else:
+			h.hunger = 0.0
+			h.muede = 0.9
+			h.tun = 1
+			h.global_position = Vector2(3270.0, 202.0)
+	return seiner
+
+
+## Er knurrt erst, dann rennt er. Auf dem Dach, unter Brettern und in der Tür hat er ihn nicht. Ein Stein hält ihn auf,
+## Futter lenkt ihn ab.
+func _beute() -> void:
+	for fall: String in ["stehen", "dach", "graben", "tuer", "stein", "futter"]:
+		seed(_grundsaat + 3)
+		var gebiet := await _oeffne("verfall", 0.6)
+		var hauptperson := gebiet.hauptperson
+		var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+		var ort: Vector2 = {"dach": Vector2(1530, 119), "graben": Vector2(1760, 223), "tuer": Vector2(1521, 200)}.get(fall, Vector2(1600, 200))
+		await _stelle(hauptperson, ort.x, ort.y)
+		if fall == "graben":
+			Input.action_press("ducken")
+			await _bilder(10)
+		var hund := _allein_mit(gebiet, "Schnelle" if fall != "stein" else "Junger1", ort.x + 110.0)
+		var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+		var geknurrt := 0
+		var erwischt := -1
+		if fall == "tuer":
+			await _druck("hochziehen")
+		if fall == "futter":
+			var brocken: Wurfding = gebiet.get_node("Welt/Futter2")
+			brocken.global_position = Vector2(ort.x + 170.0, 196.0)
+		if fall == "stein":
+			(gebiet.get_node("Welt/Stein3") as Wurfding).global_position = Vector2(ort.x + 4.0, 197.0)
+			await _bilder(4)
+			hauptperson.blick = 1.0
+			await _druck("hochziehen")
+			pruefe(hauptperson.haende_voll, "er hebt den Stein nicht auf")
+		var geflohen := false
+		for i in 60 * 12:
+			await get_tree().physics_frame
+			geknurrt += 1 if hund.tun == 7 else 0
+			geflohen = geflohen or hund.tun == 11
+			if fall == "stein" and hauptperson.haende_voll and hund.tun in [7, 8, 10]:
+				hauptperson.blick = signf(hund.global_position.x - ort.x)
+				await _druck("hochziehen")
+			if lauf.schlaeft:
+				erwischt = i
+				break
+		match fall:
+			"stehen":
+				pruefe(erwischt > 120 and geknurrt >= 80, "er hat ihn nach %d Bildern, geknurrt hat er %d" % [erwischt, geknurrt])
+			"stein":
+				pruefe(geflohen, "vor dem Stein läuft er nicht weg")
+			"futter":
+				pruefe(erwischt < 0 and hund.hunger < 0.4, "das Futter lenkt ihn nicht ab, Hunger %.2f" % hund.hunger)
+			_:
+				pruefe(erwischt < 0, "%s: er hat ihn trotzdem" % fall)
+		Input.action_release("ducken")
+		pruefe(rudel.erwischt_zahl == (1 if erwischt >= 0 else 0), "%s: gezählt wurden %d" % [fall, rudel.erwischt_zahl])
+		await _zu(gebiet)
+
+
+## Nach dem Zupacken ist es ein Tag später. Was er bewegt hat, bleibt, und das Bein wird erst danach ganz gut.
+func _schlafen() -> void:
+	var gebiet := await _oeffne("verfall", 0.7)
+	Spielstand.datei = "user://pruefung.json"
+	Spielstand.vergessen()
+	var hauptperson := gebiet.hauptperson
+	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+	var dose: Wurfding = gebiet.get_node("Welt/Dose1")
+	var lampe: CanvasItem = gebiet.get_node("Welt/Licht5")
+	Spielstand.verletzung = 0.6
+	await _halte("rechts", 200)
+	pruefe(Spielstand.verletzung >= 0.6, "das Bein heilt, ohne dass er geschlafen hat: %.2f" % Spielstand.verletzung)
+	pruefe(lampe.visible, "die Tonne brennt am ersten Tag nicht")
+	var wagen: Schiebbar = gebiet.get_node("Welt/Wagen")
+	wagen.global_position.x = 3480.0
+	await _stelle(hauptperson, 1000.0, 200.0)
+	gebiet.get_node("Figuren/Rudel").emit_signal("erwischt", 1.0)
+	await _bilder(40)
+	pruefe(lauf.schlaeft and hauptperson.zustand == Hauptperson.GESTOSSEN, "er geht nicht zu Boden")
+	await _bilder(60 * 9)
+	var bett: Schlafplatz = gebiet.get_node("Welt/Bett1")
+	pruefe(not lauf.schlaeft and hauptperson.zustand == Hauptperson.FREI and absf(hauptperson.global_position.x - bett.global_position.x) < 6.0, "er wacht nicht am Schlafplatz auf: %s" % hauptperson.global_position)
+	pruefe(Spielstand.tag == 2 and Spielstand.geschlafen, "es ist nicht der nächste Tag")
+	pruefe(absf(wagen.global_position.x - 3480.0) < 2.0, "der Wagen steht wieder am Anfang")
+	pruefe(not lampe.visible and dose != null, "am nächsten Tag brennt die Tonne noch")
+	Spielstand.verletzung = 0.6
+	await _halte("rechts", 200)
+	pruefe(Spielstand.verletzung < 0.6, "nach dem Schlafen heilt das Bein nicht")
+	# Im zweiten Bett schläft er mit E, und von dort geht es nach dem Laden weiter.
+	var bett2: Schlafplatz = gebiet.get_node("Welt/Bett2")
+	await _stelle(hauptperson, bett2.global_position.x - 20.0, bett2.global_position.y)
+	await _druck("hochziehen")
+	await _bilder(60 * 13)
+	pruefe(Spielstand.tag == 3 and absf(hauptperson.global_position.x - bett2.global_position.x) < 6.0, "im zweiten Bett schläft er nicht: Tag %d" % Spielstand.tag)
+	gebiet.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+	pruefe(Spielstand.laden() and Spielstand.tag == 3 and Spielstand.schlaf_szene == "verfall", "der Stand ist nicht gespeichert")
+	gebiet = (load("res://gebiete/verfall.tscn") as PackedScene).instantiate()
+	add_child(gebiet)
+	await _bilder(60 * 9)
+	hauptperson = gebiet.hauptperson
+	pruefe(absf(hauptperson.global_position.x - 3750.0) < 8.0 and hauptperson.zustand == Hauptperson.FREI, "nach dem Laden wacht er woanders auf: %s" % hauptperson.global_position)
+	pruefe(absf((gebiet.get_node("Welt/Wagen") as Node2D).global_position.x - 3480.0) < 2.0, "nach dem Laden steht der Wagen am Anfang")
+	Spielstand.vergessen()
+	pruefe(not Spielstand.laden(), "nach dem Ende ist der Stand noch da")
+	Spielstand.datei = ""
+	await _zu(gebiet)
+
+
+## Erst werden die Hunde still, dann schlägt die Glocke, dann kommen die Losen. Unterm Dach fasst ihn keiner an,
+## Tiere nie, und die Katze beißt ihn frei.
+func _losen() -> void:
+	for fall: String in ["dach", "offen", "katze"]:
+		seed(_grundsaat + 5)
+		var gebiet := await _oeffne("verfall", 0.6)
+		var hauptperson := gebiet.hauptperson
+		var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+		var losen: Losen = gebiet.get_node("Welt/Losen")
+		var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
+		var mantel: Mantel = gebiet.get_node("Welt/Mantel2")
+		if fall == "katze":
+			Eingabe.katze_an_tastatur()
+			await _bilder(30)
+		await _stelle(hauptperson, 2500.0 if fall == "dach" else 1200.0, 200.0)
+		if fall == "dach":
+			Spielstand.uhr = 0.989
+			var still_seit := -1
+			var glocke := -1
+			for i in 60 * 40:
+				await get_tree().physics_frame
+				if still_seit < 0 and rudel.verkriechen:
+					still_seit = i
+				if losen.unterwegs():
+					glocke = i
+					break
+			pruefe(still_seit >= 0 and glocke > still_seit + 200, "die Hunde verkriechen sich nicht vorher: %d, Glocke %d" % [still_seit, glocke])
+		else:
+			lauf.glocke()
+		var gehalten := false
+		var frei_gebissen := false
+		for i in 60 * 110:
+			await get_tree().physics_frame
+			if fall != "dach" and losen.da() and not gehalten:
+				for e: Vector2 in losen.enden():
+					if e.y > 178.0 and absf(e.x - 1200.0) < 400.0 and i % 30 == 0:
+						hauptperson.global_position = Vector2(e.x, hauptperson.global_position.y)
+						break
+			if losen.haelt_ihn() and not gehalten:
+				gehalten = true
+				var vorher := hauptperson.global_position.x
+				await _bilder(150)
+				pruefe(hauptperson.global_position.x > vorher + 40.0, "er läuft nicht Richtung Stadt")
+				if fall == "katze":
+					var katze := (gebiet.get_node("Begleitung") as Begleitung).katze()
+					katze.global_position = hauptperson.global_position + Vector2(-14, 0)
+					await _bilder(2)
+					Input.action_press("katze_machen")
+					await _bilder(3)
+					Input.action_release("katze_machen")
+					await _bilder(120)
+					frei_gebissen = not losen.haelt_ihn() and hauptperson.zustand == Hauptperson.FREI and not lauf.schlaeft
+					break
+			if not losen.unterwegs():
+				break
+		if fall == "dach":
+			pruefe(not gehalten and Spielstand.tag == 1, "unter dem Dach hat ihn einer")
+			pruefe(not is_instance_valid(mantel) or not mantel.haengt(), "der Mantel hängt noch da")
+		elif fall == "offen":
+			await _bilder(60 * 9)
+			pruefe(gehalten and Spielstand.tag == 2 and absf(hauptperson.global_position.x - 552.0) < 6.0, "er wacht danach nicht im Bett auf: Tag %d, %s" % [Spielstand.tag, hauptperson.global_position])
+		else:
+			pruefe(frei_gebissen, "die Katze beißt ihn nicht los")
+			Eingabe.allein()
+		await _zu(gebiet)
+
+
+## Die gespielte Katze miaut, und der Hund lässt von ihm ab. Ihr selbst passiert nichts.
+func _weglocken() -> void:
+	seed(_grundsaat + 9)
+	var gebiet := await _oeffne("verfall", 0.6)
+	Eingabe.katze_an_tastatur()
+	await _bilder(30)
+	(gebiet.get_node("Tageslauf") as Tageslauf).steht = true
+	_allein_mit(gebiet, "Schnelle", 3100.0)
+	await _stelle(gebiet.hauptperson, 1640.0, 200.0)
+	await _bilder(60)
+	var katze := _spielkatze(gebiet)
+	for i in 600:
+		await get_tree().physics_frame
+		if katze.lage == Spielkatze.FREI:
+			break
+	var hund := _allein_mit(gebiet, "Schnelle", 1720.0)
+	for i in 400:
+		await get_tree().physics_frame
+		katze.global_position = Vector2(1860.0, 199.0)
+		if hund.tun == 7:
+			break
+	pruefe(hund.tun == 7, "der Hund knurrt ihn nicht an")
+	await _druck("katze_machen")
+	var hinter_ihr := 0
+	for i in 200:
+		await get_tree().physics_frame
+		hinter_ihr += 1 if hund.tun == 13 else 0
+	pruefe(hinter_ihr > 100 and hund.global_position.x > 1760.0, "er läuft der Katze nicht nach: %d Bilder, x %d" % [hinter_ihr, hund.global_position.x])
+	pruefe(not (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft, "er hat ihn trotzdem")
+	Eingabe.allein()
+	await _zu(gebiet)
+
+
+## Mit einem gespeicherten Stand geht es am Schlafplatz weiter. „Von vorn“ in der Pause führt an den Anfang.
+func _weiterspielen() -> void:
+	Spielstand.neu_beginnen()
+	Spielstand.datei = "user://pruefung2.json"
+	Spielstand.frei = true
+	Spielstand.ausgeschlafen("verfall", "Bett2")
+	Spielstand.speichern()
+	Spielstand.neu_beginnen()
+	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
+	add_child(haupt)
+	await _bilder(60 * 9)
+	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	pruefe(haupt.aktueller_name == "verfall" and absf(hauptperson.global_position.x - 3750.0) < 8.0, "es geht nicht am Schlafplatz weiter: %s, %s" % [haupt.aktueller_name, hauptperson.global_position])
+	await _ereignis("pause")
+	await _bilder(10)
+	pruefe(get_tree().paused, "die Pause geht nicht auf")
+	for i in 2:
+		await _ereignis("menue_runter")
+	await _ereignis("menue_ok")
+	await _bilder(60 * 5)
+	pruefe(haupt.aktueller_name == "aufbruch" and not get_tree().paused and Spielstand.tag == 1, "Von vorn führt nach %s" % haupt.aktueller_name)
+	Spielstand.vergessen()
+	Spielstand.datei = ""
+	haupt.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()

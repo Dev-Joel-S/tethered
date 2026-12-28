@@ -1,7 +1,7 @@
 # Ausbau
 
-Der Plan für das größere Spiel. **Gebaut ist davon noch nichts.** Fett steht, was du festgelegt hast. Alles andere ist
-ein Vorschlag von mir. Wo der Plan etwas Bisherigem widerspricht, steht in [OFFEN.md](OFFEN.md).
+Der Plan für das größere Spiel. **Gebaut ist davon das Verfallsviertel**, mit Hunden, Losen, Schlafplatz und Speichern.
+Alles Weitere wartet, bis du es gespielt hast.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
 **Wesen, Orte und Namen sind eigene.** Es bleibt freundlicher als das Vorbild. Wege sind kurz, Gefahr kündigt sich
@@ -20,14 +20,17 @@ an, und ein Fehler kostet Minuten und nie eine Stunde.
 | der Alte | grau | liegt heute schon dort und hebt den Kopf. Er bleibt, wo er ist, und bellt früh |
 | zwei Junge | gefleckt | neugierig und feige, laufen schon bei einem Stein weg |
 
-- Sie schlafen, streunen, fressen und jagen Krähen und Ratten, auch wenn er gar nicht da ist.
+- Sie schlafen, streunen, fressen, streiten und jagen Krähen, auch wenn er gar nicht da ist.
 - Wittern sie ihn, stehen sie erst und schauen. Knurren und eine geduckte Haltung kommen immer vor dem Losrennen.
-- Klettern können sie nicht. Busdach, Wagen, Leitern und Wellblech sind sicher.
-- Ihr Revier endet am Graben und am Kabel. Dahinter kehren sie um.
+- Klettern können sie nicht. Dächer, Stege und Leitern sind sicher, und unter die Bretter im Graben passen sie nicht.
+- Ihr Revier beginnt an den Kisten hinter dem Kabel und endet vor der Mauer. Dahinter kehren sie um.
 - Haben sie gefressen, ist er ihnen egal.
+- **Kurz bevor die Losen kommen, verstummen sie und verkriechen sich.**
 
-Das Viertel wird etwa anderthalbmal so lang und bekommt einen Weg über die Dächer. Tisch, Wäsche, Radio, Kabel und
-Bus bleiben, auch die ruhigen Stellen dazwischen.
+Drei Wege führen hindurch: über die Dächer und Stege, geduckt durch zwei Gräben unter Brettern, oder unten zwischen
+den Hütten mit Steinen und Futter. Man kann jederzeit wechseln. Am Anfang und oben hinter der Mauer steht je eine
+Hütte zum Schlafen. Tisch, Wäsche, Radio, Kabel, Wagen und Bus sind geblieben. Nach der ersten Nacht ist dort alles
+kalt, die Lampen sind aus und das Radio schweigt.
 
 ### Verlassene Häuser: der Jäger
 
@@ -87,14 +90,15 @@ So läuft es ab:
 2. Etwa zwanzig Sekunden bleiben, um ein Dach zu finden.
 3. Die Losen kommen aus den Wolken. Rot, gerade und dünn wie bei den Leuten in der Stadt, nur dass unten ein loses Ende
    pendelt. Sie sinken langsam, treiben ein Stück und schleifen kurz über den Boden.
-4. Nach gut einer Minute heben sie sich wieder.
+4. Nach knapp einer Minute heben sie sich wieder.
 
 - Sie folgen ihm nie. Man kann zwischen ihnen hindurch, wenn man sich traut.
 - Als Dach zählt alles Feste über dem Kopf: Hütte, Wellblech, Busdach von innen, Fels, Baumstamm.
 - Berührt ihn einer am Kopf, wird der Faden straff und er richtet sich auf. Er geht los, in gleichmäßigem Schritt und
   ohne Humpeln. Nach ein paar Sekunden wird das Bild dunkel.
+- **Sie greifen nur nach Menschen, nie nach Tieren.**
+- **Zu zweit kann die Katze einen durchbeißen, der ihn gepackt hat.** Allein geht das nicht.
 - Treffen und abwehren kann man sie nicht. Steine fliegen hindurch, Feuer stört sie nicht.
-- Tiere haben keinen Faden, und an Tieren bleibt auch keiner hängen.
 - **Ein Dach schützt vor den Losen und nicht vor den Hunden.** Manchmal liegt unter dem nächsten Dach das Rudel.
 
 Beim ersten Mal sitzt er sicher unter einem Dach und sieht zu, wie sich einer in einem Mantel an der Wäscheleine
@@ -108,9 +112,10 @@ ihnen aus dem Weg gehen.
 | Mittel | Was es bringt | Wo es aufhört |
 |---|---|---|
 | **Steine** | Ein Treffer erschreckt. Ein Wurf daneben lockt dorthin, wo er aufschlägt | den Großen beeindruckt erst der dritte |
-| **Stöcke** | Hält man ihn vor sich, bleiben Hunde auf Abstand. Ein Schlag, dann bricht er meistens | nur in eine Richtung |
-| **Feuer** | Ein Stock am Feuer wird zur Fackel. Alle Tiere weichen aus | brennt eine Minute, Regen löscht sie |
-| **Verstecken** | Schrank, Tonne, dunkle Tür, hohes Gras | nicht, wenn sie es gesehen haben |
+| **Futter** | Wo es liegt, wird erst gefressen, manchmal auch gestritten. Danach sind sie satt | drei Stück, mehr gibt es nicht |
+| **Stöcke** (später) | Hält man ihn vor sich, bleiben Hunde auf Abstand. Ein Schlag, dann bricht er meistens | nur in eine Richtung |
+| **Feuer** (später) | Ein Stock am Feuer wird zur Fackel. Alle Tiere weichen aus | brennt eine Minute, Regen löscht sie |
+| **Verstecken** | Tonne, Wäsche, dunkle Tür, Graben, hohes Gras | nicht, wenn sie es gesehen haben |
 | **Weglaufen** | bis zur nächsten Leiter reicht es | auf gerader Strecke sind sie schneller |
 
 Bedient wird das alles mit den Tasten, die es schon gibt: E nimmt, wirft und versteckt, geduckt legt er ab.
@@ -122,9 +127,10 @@ gebaut hat.
 
 ## Anzeigen und Speichern
 
-**Keine Lebensanzeige, keine Erklärtexte.** Wie es ihm geht, sieht man am Gang, an der Haltung und am Atem. Gebissen
-humpelt er, noch einmal gebissen kriecht er. Beim dritten Mal wird es dunkel, und er wacht am letzten Schlafplatz
-auf. Wärme, Essen und Schlaf heilen.
+**Keine Lebensanzeige, keine Erklärtexte.** Wie es ihm geht, sieht man am Gang, an der Haltung und am Atem. **Erwischen
+ihn die Hunde, wird es schwarz, und er wacht am letzten Schlafplatz auf. Die Welt ist nicht zurückgesetzt, es ist der
+nächste Tag.** Wärme und Essen helfen dem Bein, **ganz heilt es erst, wenn er zum ersten Mal an einem Schlafplatz
+geschlafen hat.**
 
 **Gespeichert wird an Schlafplätzen.** Eine Matratze, ein Heuhaufen, eine Höhle, immer unter einem Dach. E legt ihn
 hin, das Bild wird dunkel, und es ist der nächste Morgen. Beim Starten geht es dort weiter, „Von vorn“ steht im
@@ -143,11 +149,12 @@ nach, und damit kann sie das Rudel von ihm weglocken.
 
 | Schritt | Was entsteht |
 |---|---|
-| 1 | Tiere mit Hunger, Angst und Revier, dazu das Rudel. In einem Testraum, bis es sich lebendig anfühlt |
-| 2 | Steine, Stöcke und Fackel, Verstecke |
-| 3 | Schlafplatz, Speichern, Aufwachen |
-| 4 | Glocke und Lose |
-| 5 | Das Viertel umbauen und alles zusammensetzen |
+| 1 | Tiere mit Hunger, Angst und Revier, dazu das Rudel. Gebaut |
+| 2 | Steine, Futter, Verstecke. Gebaut |
+| 3 | Schlafplatz, Speichern, Aufwachen. Gebaut |
+| 4 | Glocke und Lose. Gebaut |
+| 5 | Das Viertel umbauen und alles zusammensetzen. Gebaut |
+| 6 | Stöcke und Fackel, zusammen mit dem Jäger |
 
 Gut spielt es sich, wenn
 

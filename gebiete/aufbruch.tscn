@@ -32,8 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/falter.png" id="30"]
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="31"]
 [ext_resource type="PackedScene" path="res://figuren/hase.tscn" id="32"]
-[ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="33"]
-[ext_resource type="PackedScene" path="res://figuren/katze.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://figuren/katze.tscn" id="33"]
 
 [node name="Aufbruch" instance=ExtResource("1")]
 palette = ExtResource("2")
@@ -392,55 +391,19 @@ position = Vector2(704, 200)
 blattname = "taube"
 scheu = 32
 
-[node name="Nachbarin" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(252, 200)
-blattname = "nachbarin"
-bewegungen = Array[StringName]([&"waesche", &"waesche", &"stehen"])
-gespraech = "morgen_nachbarin"
-ansprechweite = 60
-faden_zu_sehen = false
+[node name="Kueche" type="Gemurmel" parent="Welt"]
+position = Vector2(428, 160)
+stimmen = PackedStringArray("hoch", "tief")
+geraeusch = "deckel"
 
-[node name="Mutter" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(470, 200)
-blattname = "mutter"
-bewegungen = Array[StringName]([&"stehen", &"reden"])
-faden_zu_sehen = false
+[node name="Fenster" type="Gemurmel" parent="Welt"]
+position = Vector2(590, 150)
+stimmen = PackedStringArray("kind", "hoch")
 
-[node name="Kind" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(500, 200)
-blattname = "kind"
-bewegungen = Array[StringName]([&"stehen"])
-weg_von = 488
-weg_bis = 560
-tempo = 34
-pause_am_ende = 1.6
-faden_zu_sehen = false
-
-[node name="AlterMann" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(640, 200)
-blattname = "alter_mann"
-bewegungen = Array[StringName]([&"stehen"])
-faden_zu_sehen = false
-
-[node name="Passant" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(760, 200)
-blattname = "passant"
-bewegungen = Array[StringName]([&"stehen"])
-weg_von = 380
-weg_bis = 790
-tempo = 36
-pause_am_ende = 3
-spiegeln = true
-faden_zu_sehen = false
-
-[node name="FrauKorb" parent="Figuren" instance=ExtResource("33")]
-position = Vector2(1085, 200)
-blattname = "frau_korb"
-bewegungen = Array[StringName]([&"stehen"])
-gespraech = "morgen_garten"
-ansprechweite = 54
-spiegeln = true
-faden_zu_sehen = false
+[node name="Gartenhaus" type="Gemurmel" parent="Welt"]
+position = Vector2(1085, 176)
+stimmen = PackedStringArray("mittel", "hoch")
+laut = -24.0
 
 [node name="Katzenweg" type="Node2D" parent="Figuren"]
 
@@ -504,7 +467,7 @@ art = 0
 warten = false
 naehe = 120
 
-[node name="Katze" parent="Figuren" node_paths=PackedStringArray("weg") instance=ExtResource("34")]
+[node name="Katze" parent="Figuren" node_paths=PackedStringArray("weg") instance=ExtResource("33")]
 position = Vector2(212, 200)
 weg = NodePath("../Katzenweg")
 

@@ -80,6 +80,7 @@ impl INode for Haupt {
         let fenster = baum.get_root();
         fenster.signals().close_requested().connect_other(&*self, |ich: &mut Self| ich.beenden());
         self.pause.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
+        self.pause.signals().von_vorn_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.von_vorn());
         // Ist der Controller der Katze weg, wartet das Spiel.
         eingabe::eingabe().signals().verloren().connect_other(&*self, |ich: &mut Self| {
             if !ich.wechselt && !ich.pause.is_visible() {
@@ -90,6 +91,15 @@ impl INode for Haupt {
         // Gespielt wird mit Tasten oder Gamepad, der Zeiger stünde nur im Bild.
         Input::singleton().set_mouse_mode(MouseMode::HIDDEN);
         self.blende.set_color(Color::BLACK);
+        let mut stand = spielstand::spielstand();
+        if self.start == SZENEN[0].name && stand.bind_mut().laden() {
+            let szene = stand.bind().schlaf_szene.to_string();
+            if SZENEN.iter().any(|s| s.name == szene) {
+                self.wechseln(szene, Color::BLACK, 0.0, 0.1);
+                return;
+            }
+            stand.bind_mut().neu_beginnen();
+        }
         self.wechseln(self.start.to_string(), Color::BLACK, 0.0, 2.5);
     }
 
@@ -137,6 +147,15 @@ impl Haupt {
                 baum.quit();
             }
         });
+    }
+
+    /// Der gespeicherte Stand bleibt liegen, bis er das nächste Mal schläft.
+    fn von_vorn(&mut self) {
+        if self.wechselt {
+            return;
+        }
+        spielstand::spielstand().bind_mut().neu_beginnen();
+        self.wechseln(SZENEN[0].name.to_string(), Color::BLACK, 0.6, 2.5);
     }
 
     fn testsprung(&mut self, nummer: usize) {
@@ -213,7 +232,9 @@ impl Haupt {
         match name.as_str() {
             "beenden" => self.beenden(),
             "anfang" => {
-                spielstand::spielstand().bind_mut().neu_beginnen();
+                let mut stand = spielstand::spielstand();
+                stand.bind_mut().neu_beginnen();
+                stand.bind_mut().vergessen();
                 self.wechseln(SZENEN[0].name.to_string(), farbe, raus, rein);
             }
             _ => self.wechseln(name, farbe, raus, rein),
