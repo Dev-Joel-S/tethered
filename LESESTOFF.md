@@ -50,6 +50,20 @@ was er will.
 anderen Schutz ist, ist für ihn ein Labyrinth.
 *Im Spiel:* Für den Helden ist es sogar seine eigene Stadt.
 
+**Alfred Schütz, „The Homecomer“ (1945).** Der Fremde weiß, dass ihn Unbekanntes erwartet. Der Heimkehrer
+glaubt, alles zu kennen, und erschrickt gerade deshalb. Schütz beginnt mit Odysseus, der schlafend an Land
+gebracht wird, auf seiner eigenen Insel aufwacht und sie nicht erkennt. Das Zuhause nennt er den Nullpunkt,
+von dem aus man sich in der Welt zurechtfindet. Wer weggeht, behält davon nur ein stehen gebliebenes Bild. Die
+anderen haben jede Veränderung zusammen erlebt und sich daran gewöhnt. Erzählt der Heimkehrer, was ihm passiert
+ist, stecken sie es in Schubladen, die sie schon haben. Er kommt in ein anderes Zuhause zurück als das, das er
+verlassen hat, und er ist nicht mehr derselbe, auch wenn sich dort nichts Wesentliches verändert hat. Das
+wichtigste Beispiel sind Soldaten nach dem Krieg. Im zivilen Leben, schreibt Schütz, müssen sie ihre Ziele
+selbst wählen und können sich nicht mehr auf Befehl und Führung verlassen.
+*Im Spiel:* der Held, der nach dem Sturz aufwacht und in eine Stadt kommt, die seine ist und fremd wirkt. Die
+Nachbarin macht genau das mit den Schubladen: „Gestürzt? Du stehst doch.“ Einen Unterschied gibt es: Bei
+Schütz wirkt der Heimkehrer auf die anderen genauso fremd wie sie auf ihn. In der Stadt spricht ihn niemand
+darauf an, dass er sich verändert hat.
+
 **Heidegger, nach Todres und Galvin (2010).** Das Vertraute kann betäuben. Wer es verlässt, ist erst einmal
 nirgends zu Hause, und gerade das bringt ihn in Bewegung.
 *Im Spiel:* die Leere zwischen dem Wald und der Stadt.
@@ -95,13 +109,10 @@ kaum. Die Aufgaben am Bildschirm waren allerdings sehr einfach, auf ein Spiel l�
 
 | Umfang | Texte |
 |---|---|
-| ganz | Kleist, Young |
+| ganz | Kleist, Young, Schütz über den Heimkehrer |
 | fast ganz | Freud, Caspar 2016, Wilkinson, Testoni, Todres und Galvin |
 | die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons |
-| nur über andere | Frankfurt (bei Young und im Lexikon), Pettit (im Lexikon), Schütz (bei López), Heidegger (bei Todres und Galvin) |
-
-Noch nicht gelesen, aber passend: Alfred Schütz, „The Homecomer“ (1945), über Heimkehrer, denen die
-eigene Stadt fremd geworden ist.
+| nur über andere | Frankfurt (bei Young und im Lexikon), Pettit (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin) |
 
 ## Quellen
 
@@ -113,7 +124,9 @@ eigene Stadt fremd geworden ist.
 - Frankfurt: [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/alternative-possibilities/)
   und [Young 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC6099989/)
 - Pettit: [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/liberty-positive-negative/)
-- Schütz: [López 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8091636/)
+- Schütz: [The Homecomer](https://archive.org/details/sim_american-journal-of-sociology_1945-03_50_5), im Heft
+  der American Journal of Sociology vom März 1945, S. 369 bis 376, und über den Fremden
+  [López 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8091636/)
 - Heidegger: [Todres und Galvin 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2938924/)
 - [Caspar u. a. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4791480/) und
   [Caspar u. a. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8553174/)
