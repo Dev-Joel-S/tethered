@@ -6,7 +6,7 @@ use godot::prelude::*;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::klippe::{Klippe, Lage};
 use crate::gebiete::nebel::Nebel;
-use crate::hilfe::{lerp, sanft, zufall};
+use crate::hilfe::{hin_zu, lerp, sanft, zufall};
 use crate::spiel::klang;
 
 /// Nebelschichten und wie dicht sie vor der Klippe werden.
@@ -42,6 +42,8 @@ pub struct Wald {
     dickicht: OnReady<Gd<Node2D>>,
     schichten: Vec<Schicht>,
     glocke: f32,
+    /// Dreht er um, lässt der Faden locker. 1 heißt, er ist auf dem Rückweg.
+    zurueck: f32,
     wind_an: bool,
 
     base: Base<Node>,
@@ -54,6 +56,10 @@ impl INode for Wald {
     }
 
     fn physics_process(&mut self, delta: f64) {
+        let geht = self.gebiet.bind().held.get_velocity().x;
+        if geht.abs() > 8.0 {
+            self.zurueck = hin_zu(self.zurueck, if geht < 0.0 { 1.0 } else { 0.0 }, delta as f32 * 1.6);
+        }
         self.weg_wirkt();
         // Die Katze ist im Nebel verschwunden, nur ihr Glöckchen ist noch zu hören.
         if self.held_x() > 3080.0 && self.klippe.bind().lage == Lage::Ruhe {
@@ -108,7 +114,8 @@ impl Wald {
         // Hält ihn etwas auf, ist auch der Faden straff.
         let halt = 1.0 - gebremst;
         if let Some(mut faden) = faden {
-            faden.bind_mut().spannung = t.max(halt);
+            // Den Faden spürt er nur, solange er dorthin geht, wohin er nicht soll.
+            faden.bind_mut().spannung = (t * (1.0 - 0.8 * self.zurueck)).max(halt);
         }
         self.gebiet.bind_mut().spannung = halt * 0.6;
         // Vor der Klippe endet das Dickicht im Vordergrund.

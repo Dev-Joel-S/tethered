@@ -224,6 +224,146 @@ def haeuser():
     ab("haeuser/kellerlampe", bl)
 
 
+def strasse():
+    """Die Straße, in der er dreimal ankommt: Torhaus, Spiegel, Käfig mit Vogel, Zettel und die Tür am Ende."""
+    z = random.Random(131)
+    b, h, frei = 110, 226, 62                               # Torhaus, unten offen
+    bl = Blatt(b, h)
+    oben = h - frei
+    bl.kasten(0, 0, b, oben, c("#5b6765"))
+    for y in range(0, oben, 5):
+        for x in range(-(y // 5 % 2) * 6, b, 12):
+            if z.random() < .3:
+                bl.kasten(x, y, 11, 4, c("#5b6765", z.uniform(.86, 1.06)))
+    for _ in range(5):
+        x, y = z.randint(6, 80), z.randint(20, oben - 34)
+        bl.oval(x + 9, y + 7, z.randint(7, 12), z.randint(4, 8), c("#6f6453", z.uniform(.8, .95)))
+    for y in (46, 98):                                      # blinde Fenster
+        for x in (20, 74):
+            bl.kasten(x - 1, y - 1, 18, 26, c("#7d8883"))
+            bl.kasten(x, y, 16, 24, c("#48524f"))
+            for k in range(0, 24, 5):
+                bl.kasten(x, y + k, 16, 1, c("#3d4644"))
+    bl.kasten(0, oben - 7, b, 7, c("#6c7773"))
+    bl.kasten(0, oben - 7, b, 1, c("#8a958f"))
+    bl.kasten(0, oben, b, frei, c("#12181a"))
+    for y in range(oben + 1, h, 5):                         # Durchgang, in der Mitte am dunkelsten
+        for x in range(-(y // 5 % 2) * 5, b, 10):
+            rand = max(0, abs(x + 5 - b / 2) / (b / 2) - .25)
+            if z.random() < .9:
+                bl.kasten(max(x, 0), y, 9, 4, c("#46514e", .34 + .62 * rand * z.uniform(.85, 1.1)))
+    for x in (0, b - 6):
+        bl.kasten(x, oben, 6, frei, c("#68736f"))
+        bl.kasten(x, oben, 1, frei, c("#87928c"))
+        for y in range(oben + 4, h, 9):
+            bl.kasten(x, y, 6, 1, c("#515b58"))
+    ab("haeuser/torhaus", bl)
+
+    bl = Blatt(34, 50)                                      # Spiegel, der auf der Straße steht
+    bl.linie([(4, 49), (7, 40)], c("#5d4f38"), 2)
+    bl.linie([(29, 49), (26, 40)], c("#5d4f38"), 2)
+    bl.kasten(1, 0, 32, 47, c("#8d7850"))
+    bl.kasten(1, 0, 32, 1, c("#b8a274"))
+    bl.kasten(1, 0, 1, 47, c("#b8a274"))
+    bl.kasten(4, 3, 26, 41, c("#2c3a40"))
+    for y in range(41):
+        bl.kasten(4, 3 + y, 26, 1, c("#5f7780", 1.0 - .55 * y / 41))
+    for x, l in ((8, 15), (13, 7)):
+        bl.linie([(4 + x, 4), (4, 4 + x)], c("#90a7ab", .95), 2 if l > 10 else 1)
+    bl.linie([(29, 27), (24, 32), (26, 37), (21, 43)], c("#a9bcbd"))
+    bl.linie([(24, 32), (18, 30)], c("#8ea3a6"))
+    ab("haeuser/spiegel", bl)
+
+    aus = Image.new("RGBA", (22 * 2, 34), (0, 0, 0, 0))     # Käfig an einem Haken: zu und offen
+    for k in range(2):
+        bl = Blatt(22, 34)
+        E, H = c("#3a4342"), c("#a89c6a")
+        bl.linie([(0, 1), (11, 1)], E, 2)
+        bl.linie([(0, 9), (7, 2)], E)
+        bl.linie([(11, 2), (11, 8)], E)
+        for x in (4, 7, 11, 15, 18):
+            if k == 1 and x in (15,):
+                continue
+            bl.linie([(x, 14), (x, 30)], H)
+        bl.linie([(4, 14), (6, 10), (11, 8), (16, 10), (18, 14)], H)
+        bl.linie([(7, 14), (11, 9), (15, 14)], c("#8a7f55"))
+        bl.kasten(3, 30, 17, 2, c("#c2b680"))
+        bl.kasten(4, 21, 15, 1, c("#8a7f55"))
+        if k == 1:                                          # das Türchen steht offen
+            for x in (19, 21):
+                bl.linie([(x, 18), (x, 28)], c("#c2b680"))
+            bl.kasten(19, 18, 3, 1, c("#c2b680"))
+            bl.kasten(19, 28, 3, 1, c("#c2b680"))
+        aus.paste(bl.im, (22 * k, 0))
+    speichern(aus, GRAFIK / "haeuser/kaefig.png")
+
+    # Vogel: sitzt, schaut sich um, duckt sich, Flügel oben, Flügel unten
+    G, D, W, S = c("#d8c25e"), c("#9c8a3c"), c("#efe3a4"), c("#23292b")
+    aus = Image.new("RGBA", (11 * 5, 10), (0, 0, 0, 0))
+    for k in range(5):
+        bl = Blatt(11, 10)
+        t = 1 if k == 2 else 0
+        if k < 3:
+            bl.oval(5, 6 + t, 2, 2, G)
+            bl.kasten(4, 7 + t, 3, 1, W)
+            bl.kasten(1, 7 + t, 3, 1, D)
+            bl.kasten(3, 5 + t, 3, 2, D)
+            kopf = 7 if k != 1 else 5
+            bl.kasten(kopf - 1, 2 + t, 3, 3, G)
+            bl.im.putpixel((kopf if k == 1 else kopf + 1, 3 + t), S)
+            bl.im.putpixel((kopf + 2 if k != 1 else kopf - 2, 4 + t), c("#bfa04a"))
+            if t == 0:
+                bl.kasten(5, 9, 1, 1, c("#8a6d3a"))
+        else:
+            bl.oval(5, 5, 3, 1, G)
+            bl.kasten(8, 3, 2, 2, G)
+            bl.im.putpixel((9, 3), S)
+            bl.kasten(0, 5, 3, 1, D)
+            bl.flaeche([(4, 4), (3, 0), (6, 4)] if k == 3 else [(4, 6), (3, 9), (6, 6)], D)
+        aus.paste(bl.im, (11 * k, 0))
+    speichern(aus, GRAFIK / "haeuser/vogel.png")
+
+    aus = Image.new("RGBA", (14 * 3, 18), (0, 0, 0, 0))     # Zettel: ausgeblichenes Bild, leer, nur noch der helle Fleck
+    for k in range(3):
+        bl = Blatt(14, 18)
+        if k < 2:
+            bl.kasten(1, 1, 12, 16, c("#cfcdb9" if k == 0 else "#dad9cc"))
+            bl.kasten(1, 16, 12, 1, c("#a5a492"))
+            bl.im.putpixel((7, 1), c("#4c5452"))
+        if k == 0:
+            bl.kasten(4, 3, 6, 7, c("#aeb1a4"))
+            bl.kasten(6, 4, 3, 3, c("#979c91"))
+            bl.kasten(5, 8, 5, 2, c("#979c91"))
+            for y, l in ((11, 8), (13, 6), (15, 7)):
+                bl.kasten(3, y, l, 1, c("#b2b1a0"))
+        if k == 2:
+            bl.kasten(1, 1, 12, 16, (232, 226, 190, 62))
+            bl.im.putpixel((7, 1), c("#4c5452"))
+        aus.paste(bl.im, (14 * k, 0))
+    speichern(aus, GRAFIK / "haeuser/zettel.png")
+
+    # Tür im letzten Torhaus. Sie geht zu ihm hin auf, nach links. Der Rahmen steht am rechten Rand.
+    b, h = 40, 60
+    aus = Image.new("RGBA", (b * 5, h), (0, 0, 0, 0))
+    for k, l in enumerate((3, 9, 17, 25, 31)):
+        bl = Blatt(b, h)
+        x = b - 5 - l
+        for i in range(l):
+            zug = round(3 * (1 - i / max(1, l - 1)) * min(1, l / 20))   # das freie Ende ist näher, also etwas größer
+            bl.kasten(x + i, 6 - zug, 1, 54 + zug, c("#6d5a3c", .82 + .22 * ((x + i) % 6 > 0)))
+        if l > 12:
+            for y in (13, 36):
+                bl.kasten(x + 4, y, l - 8, 16, c("#584830"))
+                bl.kasten(x + 4, y, l - 8, 1, c("#463925"))
+            bl.kasten(x + 2, 33, 2, 2, c("#c2b680"))
+        elif l > 5:
+            bl.kasten(x + 1, 33, 1, 2, c("#c2b680"))
+        bl.kasten(b - 5, 2, 5, 58, c("#7b8680"))
+        bl.kasten(b - 5, 2, 1, 58, c("#98a39c"))
+        aus.paste(bl.im, (b * k, 0))
+    speichern(aus, GRAFIK / "haeuser/tuer.png")
+
+
 # ------------------------------------------------------------------ Neubau
 
 def neubau():
@@ -268,4 +408,5 @@ if __name__ == "__main__":
     wald()
     verfall()
     haeuser()
+    strasse()
     neubau()

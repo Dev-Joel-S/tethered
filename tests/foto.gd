@@ -2,6 +2,7 @@ extends Node
 ## Fotografiert eine Szene an bestimmten Stellen, ohne dass jemand hinlaufen muss.
 ##
 ## godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau --bei=80,200;600,200 --bilder=/pfad
+## Mit --vogel=ja hat der Held den Käfig aufgemacht.
 
 var _szene := "stadt"
 var _bei: Array[Vector2] = []
@@ -19,6 +20,7 @@ func _ready() -> void:
 			"bilder": _bilder = teile[1]
 			"warte": _warte = float(teile[1])
 			"saat": seed(int(teile[1]))
+			"vogel": Spielstand.vogel_frei = teile[1] == "ja"
 			"bei":
 				for paar in teile[1].split(";"):
 					_bei.append(Vector2(float(paar.get_slice(",", 0)), float(paar.get_slice(",", 1))))

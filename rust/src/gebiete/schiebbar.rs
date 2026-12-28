@@ -4,7 +4,7 @@
 use godot::classes::{CollisionShape2D, IStaticBody2D, RectangleShape2D, Sprite2D, StaticBody2D, Texture2D};
 use godot::prelude::*;
 
-use crate::spiel::klang;
+use crate::spiel::{klang, spielstand};
 
 #[derive(GodotClass)]
 #[class(init, base = StaticBody2D)]
@@ -92,6 +92,9 @@ impl Schiebbar {
         ort.x = (vorher + weg).min(self.bis).max(self.von);
         self.base_mut().set_global_position(ort);
         let ging = ort.x - vorher;
+        if ging > 0.0 && ort.x == self.bis {
+            spielstand::geschafft(&self.to_gd().upcast());
+        }
         for r in &mut self.raeder_bilder {
             r.rotate(ging / self.radius);
         }

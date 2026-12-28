@@ -1,6 +1,8 @@
 //! Der Held. Läuft, springt, duckt sich, hängt an Kanten und zieht sich hoch, klettert Leitern und versteckt sich.
 //! Ohne Faden und mit heilem Bein rennt er von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
+use std::collections::VecDeque;
+
 use godot::classes::{
     CharacterBody2D, CollisionShape2D, ICharacterBody2D, Input, Marker2D, PhysicsShapeQueryParameters2D,
     RectangleShape2D,
@@ -32,6 +34,9 @@ const TEMPO: f32 = 78.0;
 const BESCHLEUNIGUNG: f32 = 430.0;
 const BREMSE: f32 = 620.0;
 const LUFTKONTROLLE: f32 = 0.7;
+/// Bilder zwischen Tastendruck und Bewegung, solange er am Faden hängt: 67 Millisekunden. Um so viel länger kommt
+/// Menschen der Abstand zwischen Tun und Folge vor, wenn sie etwas auf Befehl tun (Caspar u. a. 2016).
+const VERSPAETUNG: usize = 4;
 const SPRUNG: f32 = 204.0;
 const FALLEN_MAX: f32 = 330.0;
 const DUCK_TEMPO: f32 = 0.45;
@@ -50,6 +55,12 @@ const RENNT_BIS: f32 = 0.25;
 const KLETTERN: f32 = 52.0;
 /// Fällt er tiefer, geht er bei der Landung in die Knie.
 const TIEFER_FALL: f32 = 84.0;
+
+#[derive(Clone, Copy, Default)]
+struct Wunsch {
+    x: f32,
+    springt: bool,
+}
 
 #[derive(GodotClass)]
 #[class(init, base = CharacterBody2D)]
@@ -125,6 +136,9 @@ pub struct Held {
     landepause: f32,
     leiter: Option<Gd<Leiter>>,
     versteck: Option<Gd<Versteck>>,
+    /// Was er zuletzt wollte. Solange er am Faden hängt, folgt der Körper mit etwas Verspätung.
+    wuensche: VecDeque<Wunsch>,
+    wunsch: Wunsch,
     /// Bewegung und Bild beim letzten Mal, für die Schrittgeräusche.
     letztes_bild: (String, i32),
 
@@ -153,6 +167,7 @@ impl ICharacterBody2D for Held {
         {
             self.zaehigkeit = faden.bind().spannung;
         }
+        self.wollen();
         match self.zustand {
             Zustand::Frei => self.bewegen(delta),
             Zustand::Haengt => self.haengen(),
@@ -208,8 +223,21 @@ impl Held {
         if !self.steuerbar {
             return 0.0;
         }
-        let x = Input::singleton().get_axis("links", "rechts");
-        if x.abs() < 0.2 { 0.0 } else { (x * 1.2).clamp(-1.0, 1.0) }
+        self.wunsch.x
+    }
+
+    /// Hängt er noch? Dann vergeht zwischen Wollen und Tun ein Augenblick mehr.
+    fn wollen(&mut self) {
+        let input = Input::singleton();
+        let x = input.get_axis("links", "rechts");
+        let x = if x.abs() < 0.2 { 0.0 } else { (x * 1.2).clamp(-1.0, 1.0) };
+        self.wuensche.push_back(Wunsch { x, springt: input.is_action_just_pressed("springen") });
+        let spaeter = if self.faden_bremst && self.faden.is_some() { VERSPAETUNG } else { 0 };
+        self.wunsch = Wunsch::default();
+        while self.wuensche.len() > spaeter {
+            let w = self.wuensche.pop_front().unwrap_or_default();
+            self.wunsch = Wunsch { x: w.x, springt: w.springt || self.wunsch.springt };
+        }
     }
 
     fn tempo(&self) -> f32 {
@@ -264,7 +292,7 @@ impl Held {
         self.luftzeit = if am_boden { 0.0 } else { self.luftzeit + delta };
         self.haenge_sperre = (self.haenge_sperre - delta).max(0.0);
         self.sprungwunsch = (self.sprungwunsch - delta).max(0.0);
-        if frei_waehlbar && input.is_action_just_pressed("springen") {
+        if frei_waehlbar && self.wunsch.springt {
             self.sprungwunsch = VORLAUF;
         }
 
@@ -563,6 +591,7 @@ impl Held {
         self.base_mut().set_global_position(ort);
         if ort.y < oben + 34.0 && v < 0.0 {
             // Oben angekommen, zieht er sich über die Kante.
+            spielstand::geschafft(&leiter.clone().upcast());
             self.kante = Vector2::new(ort.x + self.blick * 5.0, oben);
             self.zustand = Zustand::ZiehtHoch;
             self.zugzeit = 0.0;

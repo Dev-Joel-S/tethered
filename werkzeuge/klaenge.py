@@ -455,9 +455,37 @@ def strecken():
     schreiben("spannung_schleife", x + .9 * puls, .6)
 
 
+def strasse():
+    """Der Vogel im Käfig und die Tür, die er selbst zudrückt."""
+    s = .9
+    x = np.zeros(int(R * s))
+    for w, f, l in ((.02, 3900, .07), (.13, 4500, .05), (.2, 4200, .09), (.42, 4700, .05), (.5, 4100, .11)):
+        t = zeit(l)
+        ton = np.sin(2 * np.pi * np.cumsum(f + 700 * np.sin(np.pi * t / l) + 160 * np.sin(2 * np.pi * 38 * t)) / R)
+        i = int(w * R)
+        x[i:i + len(t)] += ton * np.sin(np.pi * t / l) ** 1.5
+    schreiben("vogel", x, .3)
+    s = .5
+    n = int(R * s)
+    x = np.zeros(n)
+    for _ in range(9):                                      # schlagende Flügel
+        i = int(Z.uniform(0, .36) * R)
+        m = int(R * .05)
+        x[i:i + m] += band(rausch(.05), 300, 1900)[:m] * np.hanning(m)
+    schreiben("fluegel", x, .3)
+    s = 1.4
+    x = knarren(s, 210, 13) * np.minimum(1, zeit(s) / .15)
+    schreiben("tuer_auf", x, .4)
+    s = .5
+    n = int(R * s)
+    x = norm(band(rausch(s), 70, 420) * huelle(n, .002, .07), 1) + .35 * norm(blech(s, 340), 1) * huelle(n, .002, .08)
+    schreiben("tuer_zu", x, .6)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
     fenstermusik()
     neubau()
     strecken()
+    strasse()

@@ -88,6 +88,10 @@ impl Wurfding {
         self.wo == Wo::Fliegt
     }
 
+    pub fn drehung(&self) -> f32 {
+        self.bild.as_ref().map_or(0.0, |b| b.get_rotation())
+    }
+
     fn griff(&self) -> bool {
         let held = self.held.bind();
         held.steuerbar

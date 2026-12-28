@@ -363,6 +363,10 @@ impl Verrueckter {
                 continue;
             };
             let x = z.get_global_position().x;
+            // Lauert er, bleibt er in seiner Ecke. Sonst liefe er quer am Versteck vorbei.
+            if self.lauert && (x < self.revier.x - 120.0 || x > self.revier.y + 120.0) {
+                continue;
+            }
             if (x - held).abs() < 230.0 && !self.geschlagen.contains(&z.instance_id()) {
                 da.push(((x - hier).abs(), z));
             }

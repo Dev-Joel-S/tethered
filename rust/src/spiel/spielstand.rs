@@ -1,13 +1,15 @@
 //! Was über Gebiete hinweg gilt. Wird nicht gespeichert, der Abschnitt ist kurz.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;
 use godot::tools::get_autoload_by_name;
 
-/// So lange dauert die Heilung in Sekunden Spielzeit.
-const HEILZEIT: f32 = 180.0;
+/// So lange dauert die Heilung in Sekunden Spielzeit, wenn er nichts weiter tut.
+const HEILZEIT: f32 = 210.0;
+/// Bekommt er etwas aus eigener Kraft hin, trägt das Bein gleich etwas besser.
+const GESCHAFFT: f32 = 0.05;
 
 /// Autoload "Spielstand".
 #[derive(GodotClass)]
@@ -22,6 +24,11 @@ pub struct SpielstandKnoten {
     /// So oft hat er oben auf der Bank gesessen. Der Titel kommt nur beim ersten Mal.
     #[var]
     pub abende: i32,
+    /// Hat er dem Vogel den Käfig aufgemacht?
+    #[var]
+    pub vogel_frei: bool,
+    /// Was er schon hinbekommen hat. Jedes zählt nur einmal.
+    geschafft: HashSet<String>,
     /// Zuletzt gesagte Sätze, damit sich niemand direkt wiederholt.
     pub letzte_saetze: HashMap<String, String>,
 
@@ -38,6 +45,8 @@ impl SpielstandKnoten {
         self.frei = false;
         self.verletzung = 0.0;
         self.abende = 0;
+        self.vogel_frei = false;
+        self.geschafft.clear();
         self.letzte_saetze.clear();
     }
 
@@ -63,4 +72,15 @@ pub fn heilen(delta: f32) {
     let mut stand = spielstand();
     let mut stand = stand.bind_mut();
     stand.verletzung = (stand.verletzung - delta / HEILZEIT).max(0.0);
+}
+
+/// Er hat hier etwas bewirkt.
+pub fn geschafft(was: &Gd<Node>) {
+    let gebiet = was.get_owner().map_or(String::new(), |g| g.get_name().to_string());
+    let wo = format!("{gebiet}/{}", was.get_name());
+    let mut stand = spielstand();
+    let mut stand = stand.bind_mut();
+    if stand.geschafft.insert(wo) {
+        stand.verletzung = (stand.verletzung - GESCHAFFT).max(0.0);
+    }
 }

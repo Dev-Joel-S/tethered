@@ -2,13 +2,16 @@
 //! Irgendwo in der Straße lauert der Verrückte, jedes Mal an einer anderen Stelle. Danach ist die Straße eingebrochen,
 //! und der Weg geht durch den Keller, während er oben hin und her läuft. In die Stadt kommt er nicht mit.
 
-use godot::classes::{CpuParticles2D, INode, Node};
+use godot::classes::{ColorRect, CpuParticles2D, INode, Node};
 use godot::prelude::*;
 
 use crate::figuren::koerper::Koerper;
 use crate::figuren::verrueckter::Verrueckter;
 use crate::gebiete::gebiet::Gebiet;
-use crate::hilfe::{hin_zu, lade_szene, lebt, sanft, vorzeichen, zufall};
+use crate::gebiete::nebel::Nebel;
+use crate::gebiete::schleife::Schleife;
+use crate::gebiete::tuer::Tuer;
+use crate::hilfe::{hin_zu, lade_szene, lebt, mit_alpha, sanft, vorzeichen, zufall};
 use crate::spiel::klang;
 
 /// Ihn sieht man nur, er kann dem Helden dort nichts tun.
@@ -54,8 +57,15 @@ pub struct Haeuser {
     pub steg_kante: f32,
     /// Dazwischen (x) steht nichts im Vordergrund, damit man in die Grube sieht.
     #[export]
-    #[init(val = Vector2::new(2000.0, 3300.0))]
+    #[init(val = Vector2::new(2000.0, 5060.0))]
     pub offen: Vector2,
+    /// Von hier bis hier (x) kommt dreimal dieselbe Straße, im Nebel.
+    #[export]
+    #[init(val = Vector2::new(3300.0, 5052.0))]
+    pub strasse: Vector2,
+    /// Dunkle Fenster. In einem davon geht kurz Licht an, während der Held auf jemand anderen achten muss.
+    #[export]
+    pub fenster: PackedVector2Array,
 
     war_zu_hoeren: bool,
     er: Option<Gd<Verrueckter>>,
@@ -65,6 +75,10 @@ pub struct Haeuser {
     hinten: Option<Statist>,
     kam: [bool; 3],
     schritt: i32,
+    /// Das Fenster, und wie lange es noch hell ist.
+    hell: Option<(Gd<ColorRect>, f32)>,
+    war_hell: bool,
+    leise: bool,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
@@ -72,6 +86,16 @@ pub struct Haeuser {
     vorn: OnReady<Gd<Node2D>>,
     #[init(node = "../Welt/Rieseln")]
     rieseln: OnReady<Gd<CpuParticles2D>>,
+    #[init(node = "../Hintergrund/NebelStrasse")]
+    nebel: OnReady<Gd<Nebel>>,
+    #[init(node = "../Hintergrund/Fern")]
+    fern: OnReady<Gd<Node2D>>,
+    #[init(node = "../Hintergrund/Mitte")]
+    mitte: OnReady<Gd<Node2D>>,
+    #[init(node = "../Welt/Schleife")]
+    schleife: OnReady<Gd<Schleife>>,
+    #[init(node = "../Welt/Tuer")]
+    tuer: OnReady<Gd<Tuer>>,
 
     base: Base<Node>,
 }
@@ -100,10 +124,12 @@ impl INode for Haeuser {
         self.lauern(held);
         self.ueber_ihm(held, delta);
         self.am_steg(held, delta);
+        self.am_fenster(held, delta);
         let nah = lebt(&self.er).map_or(0.0, |er| er.bind().gefahr());
         let oben = self.oben.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.5 });
         let hinten = self.hinten.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.7 });
-        self.gebiet.bind_mut().spannung = nah.max(oben).max(hinten);
+        let immer = self.immer_dieselbe(held);
+        self.gebiet.bind_mut().spannung = nah.max(oben).max(hinten).max(immer);
     }
 }
 
@@ -158,7 +184,7 @@ impl Haeuser {
     /// Während der Held unten durch den Keller geht, schlurft er oben über die Straße.
     fn ueber_ihm(&mut self, held: Vector2, delta: f32) {
         let unten = self.keller.contains_point(held);
-        if !self.kam[1] && unten && held.x > self.keller.position.x + 170.0 {
+        if !self.kam[1] && unten && held.x > self.keller.position.x + 370.0 {
             self.kam[1] = true;
             let s = self.statist(Vector2::new(held.x - 215.0, 200.0), -1);
             self.oben = Some(s);
@@ -232,6 +258,82 @@ impl Haeuser {
                 klang::spiele("verrueckter_lachen", -8.0, 0.95, 0.0);
             }
         }
+    }
+}
+
+impl Haeuser {
+    /// Achtet man auf den Verrückten, übersieht man das leicht. Es dauert genau anderthalb Sekunden.
+    fn am_fenster(&mut self, held: Vector2, delta: f32) {
+        if let Some((bild, zeit)) = &mut self.hell {
+            *zeit -= delta;
+            if *zeit <= 0.0 {
+                bild.queue_free();
+                self.hell = None;
+            }
+            return;
+        }
+        let Some(er) = lebt(&self.er) else {
+            return;
+        };
+        if self.war_hell || !er.bind().hat_ihn_bemerkt() {
+            return;
+        }
+        self.war_hell = true;
+        // Auf der anderen Seite, dort, wo gerade niemand hinschaut.
+        let seite = if er.get_global_position().x > held.x { -1.0 } else { 1.0 };
+        let wunsch = held.x + seite * 90.0;
+        let Some(ort) = self
+            .fenster
+            .as_slice()
+            .iter()
+            .copied()
+            .filter(|f| (f.x - held.x).abs() < 215.0)
+            .min_by(|a, b| (a.x - wunsch).abs().total_cmp(&(b.x - wunsch).abs()))
+        else {
+            return;
+        };
+        let mut teile =
+            [(-6.0, -10.0, 12.0, 20.0), (-2.0, -4.0, 5.0, 5.0), (-4.0, 1.0, 9.0, 9.0)].map(|(x, y, b, h)| {
+                let mut r = ColorRect::new_alloc();
+                r.set_position(Vector2::new(x, y));
+                r.set_size(Vector2::new(b, h));
+                r.set_color(Color::from_rgb(0.1, 0.12, 0.12));
+                r
+            });
+        let [glas, kopf, schultern] = &mut teile;
+        glas.set_color(Color::from_rgb(0.86, 0.8, 0.52));
+        glas.set_position(ort + Vector2::new(-6.0, -10.0));
+        glas.set_z_index(-5);
+        for (teil, stelle) in [(kopf, Vector2::new(4.0, 6.0)), (schultern, Vector2::new(2.0, 11.0))] {
+            teil.set_position(stelle);
+            glas.add_child(&*teil);
+        }
+        self.gebiet.get_node_as::<Node>("Welt").add_child(&*glas);
+        self.hell = Some((glas.clone(), 1.5));
+    }
+
+    /// Dreimal dieselbe Straße. Es wird stiller, und hinter dem Nebel ist nichts mehr zu sehen.
+    fn immer_dieselbe(&mut self, held: Vector2) -> f32 {
+        let (von, bis) = (self.strasse.x, self.strasse.y);
+        let dicht = sanft(von - 230.0, von + 70.0, held.x) * (1.0 - sanft(bis + 20.0, bis + 330.0, held.x));
+        self.nebel.bind_mut().dichte = 0.97 * dicht;
+        self.nebel.set_visible(dicht > 0.0);
+        // Die Häuser dahinter stehen jedes Mal woanders, das würde ihn verraten.
+        for schicht in [&mut *self.fern, &mut *self.mitte] {
+            let ton = mit_alpha(schicht.get_modulate(), 1.0 - dicht);
+            schicht.set_modulate(ton);
+        }
+        let raum = self.schleife.bind().raum(held.x - self.schleife.get_global_position().x);
+        let auf = self.tuer.bind().auf;
+        let leise = raum >= 2 && !auf;
+        if leise != self.leise {
+            self.leise = leise;
+            klang::umgebung("haeuser_schleife", if leise { 5.0 } else { 2.5 }, if leise { -34.0 } else { -8.0 });
+        }
+        if auf || raum < 0 {
+            return 0.0;
+        }
+        [0.0, 0.32, 0.65][(raum as usize).min(2)]
     }
 }
 

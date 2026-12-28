@@ -1,10 +1,12 @@
 extends Node
 ## Automatische Prüfungen ohne Bild. Start:
 ## godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
+## Mit --saat=1000 fällt beim Lauern der Zufall anders aus.
 ## Nur einzelne Teile, zum Beispiel:  ... res://tests/pruefung.tscn -- --nur=dialoge,stadtrand
 
 var _fehler := 0
 var _anzahl := 0
+var _grundsaat := 0
 
 
 func _ready() -> void:
@@ -13,11 +15,14 @@ func _ready() -> void:
 		"viertel": _viertel, "ausweichen": _ausweichen, "ohne_fuehrung": _ohne_fuehrung, "stadtrand": _stadtrand,
 		"neubau": _neubau, "neustart": _neustart, "rennen": _rennen, "wald": _wald, "kabel": _kabel, "bus": _bus,
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
+		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="):
 			nur = a.trim_prefix("--nur=").split(",")
+		elif a.begins_with("--saat="):
+			_grundsaat = int(a.trim_prefix("--saat="))
 	for teil: String in teile:
 		if nur.is_empty() or teil in nur:
 			await (teile[teil] as Callable).call()
@@ -886,8 +891,8 @@ func _bus() -> void:
 ## Wer sich rechtzeitig versteckt, wird nicht gefunden. Krach lockt ihn weg. Erwischt er den Helden, haut er danach ab.
 func _lauern() -> void:
 	for art: String in ["tuer", "ducken", "krach", "stehen"]:
-		for saat in 6:
-			seed(100 + saat)
+		for saat in 8:
+			seed(_grundsaat + 100 + saat)
 			var gebiet := await _oeffne("haeuser", 0.2)
 			var held := gebiet.held
 			await _stelle(held, 1100.0, 202.0)
@@ -1061,3 +1066,179 @@ func _last() -> void:
 	await _gehe(held, wo.y + 20.0)
 	pruefe(held.global_position.y < 74.0 and held.global_position.x > wo.y, "von der Last kommt er nicht aufs zweite Dach: %s" % held.global_position)
 	await _zu(gebiet)
+
+
+## Am Faden folgt er 4 Bilder später als danach. Dreht er um, wird der Faden locker.
+func _am_faden() -> void:
+	var dauer: Array[int] = []
+	for frei: bool in [false, true]:
+		var gebiet := await _oeffne("wald" if not frei else "verfall")
+		var held := gebiet.held
+		await _stelle(held, 420.0, 200.0)
+		await _bilder(30)
+		var start := held.global_position.x
+		Input.action_press("rechts")
+		for i in 40:
+			await get_tree().physics_frame
+			if absf(held.global_position.x - start) > 0.05:
+				dauer.append(i)
+				break
+		Input.action_release("rechts")
+		if not frei:
+			await _stelle(held, 2700.0, 198.0)
+			await _halte("rechts", 90)
+			var straff := held.faden.spannung
+			await _halte("links", 110)
+			var locker := held.faden.spannung
+			pruefe(straff > 0.3 and locker < straff * 0.4, "der Faden lässt nicht locker: %.2f, dann %.2f" % [straff, locker])
+		await _zu(gebiet)
+	pruefe(dauer.size() == 2 and dauer[0] - dauer[1] == 4, "die Verspätung stimmt nicht: %s Bilder" % [dauer])
+
+
+## Was er in der ersten Straße tut, ist in den nächsten schon passiert. Das Spiegelbild bleibt am Ende stehen.
+func _strasse() -> void:
+	var gebiet := await _oeffne("haeuser")
+	var held := gebiet.held
+	var schleife: Schleife = gebiet.get_node("Welt/Schleife")
+	var dose: Wurfding = gebiet.get_node("Welt/Dose5")
+	var anfang := schleife.global_position.x
+	var lang := schleife.laenge
+	pruefe(lang > 480.0, "zwei gleiche Stellen sind zugleich zu sehen")
+	# Der Nebel verdeckt die Häuser dahinter nur hier, und ihre Farbe behalten sie.
+	for n: String in ["Fern", "Mitte"]:
+		var schicht: CanvasItem = gebiet.get_node("Hintergrund/" + n)
+		pruefe(schicht.modulate.a == 1.0 and schicht.modulate.get_luminance() < 0.8, n + " hat die falsche Farbe: %s" % schicht.modulate)
+		await _stelle(held, anfang + lang + 200.0, 200.0)
+		pruefe(schicht.modulate.a < 0.01, n + " ist hinter dem Nebel zu sehen")
+		await _stelle(held, 80.0, 200.0)
+	# Alles steht dreimal an derselben Stelle.
+	for n: String in ["Haus1", "Haus2", "Zaun", "Laterne", "Zettel"]:
+		var eins: Node2D = gebiet.get_node("Welt/Gleich1" + n)
+		for k in [1, 2]:
+			var da: Node2D = gebiet.get_node("Welt/Gleich%d%s" % [k + 1, n])
+			pruefe(da.position == eins.position + Vector2(lang * k, 0), n + " steht nicht an derselben Stelle")
+	await _stelle(held, dose.global_position.x, 200.0)
+	await _druck("hochziehen")
+	await _bilder(4)
+	pruefe(dose.getragen(), "die Dose lässt sich nicht aufheben")
+	await _halte("links", 8)
+	await _druck("hochziehen")
+	await _bilder(200)
+	var wo := dose.global_position.x - anfang
+	pruefe(schleife.raum(wo) == 0, "die Dose liegt woanders: %.0f" % wo)
+	await _stelle(held, anfang + lang + 300.0, 200.0)
+	await _bilder(5)
+	pruefe(is_equal_approx(dose.global_position.x - anfang, wo + lang), "in der zweiten Straße liegt die Dose falsch")
+	await _stelle(held, dose.global_position.x, 200.0)
+	await _druck("hochziehen")
+	await _bilder(4)
+	pruefe(dose.getragen(), "in der zweiten Straße lässt sie sich nicht aufheben")
+	await _stelle(held, anfang + 2.0 * lang + 250.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(200)
+	pruefe(schleife.raum(dose.global_position.x - anfang) == 2, "mitgenommen bleibt sie nicht bei ihm")
+	# Der Käfig: In der zweiten Straße sitzt der Vogel noch drin, in der dritten nicht mehr.
+	await _stelle(held, anfang + schleife.kaefig.x + 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(10)
+	pruefe(schleife.offen_seit == 0 and Spielstand.vogel_frei, "der Käfig geht nicht auf")
+	pruefe(schleife.vogel_da(0) and schleife.vogel_da(1) and not schleife.vogel_da(2), "der Vogel ist zur falschen Zeit weg")
+	# Der Spiegel
+	for k in [1, 2, 3]:
+		var spiegel: Spiegel = gebiet.get_node("Welt/Spiegel%d" % k)
+		await _stelle(held, spiegel.global_position.x - 60.0, 200.0)
+		await _gehe(held, spiegel.global_position.x + 60.0)
+		pruefe(spiegel.steht == (k == 3), "Spiegel %d macht das Falsche" % k)
+	await _zu(gebiet)
+
+
+## Wer drückt, hält die Tür zu. Lässt er sie los, geht sie auf. Zurück durch die Straße kommt er auch.
+func _tuer() -> void:
+	var gebiet := await _oeffne("haeuser")
+	var held := gebiet.held
+	var tuer: Tuer = gebiet.get_node("Welt/Tuer")
+	var x := tuer.global_position.x
+	await _stelle(held, x - 90.0, 200.0)
+	Input.action_press("rechts")
+	await _bilder(900)
+	pruefe(not tuer.auf and held.global_position.x < x, "sie geht auf, obwohl er drückt")
+	pruefe(tuer.weit < 0.05, "sie ist nicht zu")
+	for i in 6:
+		await _halte("springen", 20)
+		await _bilder(30)
+	pruefe(held.global_position.x < x and held.zustand == Held.FREI, "er kommt über die Tür: %s" % held.global_position)
+	Input.action_release("rechts")
+	await _bilder(130)
+	pruefe(tuer.auf, "sie geht nicht auf")
+	await _gehe(held, x + 60.0)
+	pruefe(held.global_position.x > x + 50.0, "er kommt nicht hindurch")
+	await _gehe(held, x - 200.0)
+	pruefe(held.global_position.x < x - 190.0, "er kommt nicht zurück")
+	await _zu(gebiet)
+
+
+## Im neuen Viertel sitzt der Vogel nur, wenn der Held ihm aufgemacht hat. Kommt er näher, fliegt er auf die Laterne.
+func _vogel() -> void:
+	for frei: bool in [false, true]:
+		Spielstand.neu_beginnen()
+		Spielstand.frei = true
+		Spielstand.vogel_frei = frei
+		var gebiet: Gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+		add_child(gebiet)
+		await _bilder(60)
+		var vogel := gebiet.get_node_or_null("Welt/Vogel") as Node2D
+		pruefe((vogel != null) == frei, "der Vogel ist zur falschen Zeit am Brunnen")
+		if vogel != null:
+			var heim := vogel.position
+			await _stelle(gebiet.held, vogel.global_position.x - 20.0, 200.0)
+			await _bilder(150)
+			pruefe(vogel.position.distance_to(heim) > 80.0, "er fliegt nicht weg")
+			await _bilder(200)
+			pruefe(vogel.position.y < 100.0, "er bleibt nicht oben sitzen")
+		await _zu(gebiet)
+
+
+## Bekommt er etwas selbst hin, heilt das Bein ein Stück. Jedes zählt nur einmal.
+func _bewirken() -> void:
+	var gebiet := await _oeffne("haeuser", 0.9)
+	var held := gebiet.held
+	var tuer: Tuer = gebiet.get_node("Welt/Tuer")
+	await _stelle(held, tuer.global_position.x - 24.0, 200.0)
+	var vorher: float = Spielstand.verletzung
+	await _bilder(180)
+	var nachher: float = Spielstand.verletzung
+	pruefe(tuer.auf and vorher - nachher > 0.05 and vorher - nachher < 0.08, "die Tür hilft dem Bein nicht: %.3f" % (vorher - nachher))
+	var leiter: Leiter = gebiet.get_node("Welt/Stegleiter")
+	for i in 2:
+		await _stelle(held, leiter.global_position.x, 278.0)
+		vorher = Spielstand.verletzung
+		await _halte("hochziehen", 220)
+		var weg: float = vorher - Spielstand.verletzung
+		pruefe((weg > 0.05) == (i == 0), "beim %d. Mal hilft die Leiter um %.3f" % [i + 1, weg])
+	await _zu(gebiet)
+
+
+## Während er auf den Verrückten achtet, ist ein Fenster genau anderthalb Sekunden hell.
+func _fenster() -> void:
+	for saat in 3:
+		seed(40 + saat)
+		var gebiet := await _oeffne("haeuser", 0.2)
+		var held := gebiet.held
+		await _stelle(held, 1100.0, 202.0)
+		await _bilder(5)
+		var er := get_tree().get_first_node_in_group("verrueckter") as Verrueckter
+		er.global_position.x = 1450.0
+		er.revier = Vector2(1440.0, 1460.0)
+		await _stelle(held, 1358.0, 202.0)
+		var hell := 0
+		for i in 1500:
+			await get_tree().physics_frame
+			for n in gebiet.get_node("Welt").get_children():
+				if n is ColorRect and n.z_index == -5 and not n.is_queued_for_deletion():
+					hell += 1
+					pruefe(absf(n.global_position.x - held.global_position.x) < 240.0, "das Fenster ist nicht im Bild")
+			if hell > 0 and i > 1400:
+				break
+		pruefe(hell >= 88 and hell <= 92, "das Fenster ist %d Bilder lang hell" % hell)
+		await _zu(gebiet)
+	seed(1)

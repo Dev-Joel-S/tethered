@@ -9,7 +9,7 @@ der Heimweg wird länger als gedacht.
 | ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Abend am Kanal, neben dem Helden sitzt ein Angler](doku/stadt.png) |
 | ![Nacht, Laternen gehen über einem bunten Haus und einer Schaukel an](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 
-Das hier ist der spielbare Anfang, etwa zehn Minuten am Stück und länger, wenn man sich Zeit
+Das hier ist der spielbare Anfang, gut zehn Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
@@ -49,11 +49,16 @@ Einstellungen für beide Systeme.
 | Laufen | A und D oder ← und → | linker Stick, Steuerkreuz |
 | Springen | Leertaste | A |
 | Ducken | S oder ↓ | nach unten |
-| Hochziehen, Greifen, Treppe, Hinsetzen | W, ↑ oder E | nach oben oder X |
+| Hochziehen, Leiter, Greifen, Werfen, Verstecken, Treppe, Hinsetzen | W, ↑ oder E | nach oben oder X |
 | Antwort wählen | W und S oder ↑ und ↓ | nach oben, nach unten |
 | Antwort bestätigen | E, Enter oder Leertaste | A |
 | Pause | Esc | Start |
 | Vollbild | F11 | |
+
+Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin. In dunklen Türen kann er
+sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
+
+Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 
 In Gesprächen gibt es kein Zeitlimit. Man kann dabei weiterlaufen, und Schweigen ist auch eine
 Antwort.

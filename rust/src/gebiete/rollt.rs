@@ -7,7 +7,7 @@ use godot::prelude::*;
 use crate::figuren::held::Held;
 use crate::hilfe;
 use crate::kamera::Kamera;
-use crate::spiel::klang;
+use crate::spiel::{klang, spielstand};
 
 #[derive(GodotClass)]
 #[class(init, base = AnimatableBody2D)]
@@ -108,6 +108,7 @@ impl IAnimatableBody2D for Rollt {
         }
         if self.gerollt >= self.strecke - 0.01 {
             self.angekommen = true;
+            spielstand::geschafft(&self.to_gd().upcast());
             klang::spiele("aufprall_blech", -2.0, 1.0, 0.0);
             self.wackeln(4.0, 0.5);
             self.signals().aufgeprallt().emit();

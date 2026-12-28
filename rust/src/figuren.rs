@@ -1,5 +1,6 @@
 //! Alle, die sich bewegen: der Held, die Bewohner, die Tiere und der Verrückte.
 
+pub mod abbild;
 pub mod blatt;
 pub mod held;
 pub mod hund;

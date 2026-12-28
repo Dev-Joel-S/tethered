@@ -5,6 +5,7 @@ extends Node
 ## Mit --geraet=wasd, pfeile, kreuz oder stick drückt der Bot echte Tasten und Knöpfe.
 ## Mit --leise=ja schleicht er am Verrückten vorbei.
 ## Mit --bummeln=ja läuft er planlos herum, --max begrenzt dann die Sekunden.
+## Mit --erst=30 spielt er vorher so viele Sekunden normal.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
 var _start := ""
@@ -18,8 +19,11 @@ var _bummelt := false
 ## Ob er in diesem Gebiet gebummelt hat. Dann darf er etwas übersehen.
 var _hier_gebummelt := false
 var _bummelzeit := INF
+## Bis dahin spielt er erst normal, dann bummelt er.
+var _erst := 0.0
 var _raum := ""
 var _leise := false
+var _neugierig := true
 var _lag := false
 var _er_da := false
 var _auftritte := 0
@@ -56,8 +60,10 @@ func _ready() -> void:
 			"bummelzeit":
 				_bummelzeit = float(teile[1])
 				_bummelt = true
+			"erst": _erst = float(teile[1])
 			"raum": _raum = teile[1]
 			"leise": _leise = teile[1] == "ja"
+			"neugierig": _neugierig = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
@@ -70,6 +76,7 @@ func _ready() -> void:
 	_bot.geraet = _geraet
 	_bot.bummelt = _bummelt
 	_bot.leise = _leise
+	_bot.neugierig = _neugierig
 	if _raum.is_empty():
 		add_child(_haupt)
 	else:
@@ -135,7 +142,8 @@ func _process(delta: float) -> void:
 	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
 		_letztes_bild = _zeit
 		_foto(held)
-	if _bummelt and _zeit > _bummelzeit:
+	_bot.bummelt = _bummelt and _zeit >= _erst
+	if _bummelt and _zeit > _erst + _bummelzeit:
 		_bummelt = false
 		_bot.bummelt = false
 		print("[%6.1f s] Schluss mit Bummeln in %s" % [_zeit, _letzte_szene])

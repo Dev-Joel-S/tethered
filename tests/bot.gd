@@ -31,6 +31,11 @@ var geraet := ""
 var aktiv := true
 ## Schleicht er am Verrückten vorbei, oder geht er einfach weiter?
 var leise := false
+## Macht er den Käfig auf?
+var neugierig := true
+var _gegen := 0
+## Er ist an der Kiste vorbei, bevor sie dort steht, wo er sie braucht.
+var _hinter_der_last := false
 
 var _takt := 0
 var _sprung_rest := 0
@@ -110,6 +115,12 @@ func _strecke(held: Held) -> bool:
 		return true
 	if held.zustand != Held.FREI:
 		return false
+	if _last_holen(held):
+		return true
+	var schleife := held.get_node_or_null("../../Welt/Schleife") as Schleife
+	if schleife != null and neugierig and schleife.offen_seit < 0 and absf(ort.x - schleife.global_position.x - schleife.kaefig.x - 11.0) < 9.0:
+		_drueck(0, false, false, _takt % 30 < 3)
+		return true
 	for n in get_tree().get_nodes_in_group("leiter"):
 		var l := n as Leiter
 		var weg := l.global_position.x - ort.x
@@ -128,6 +139,14 @@ func _strecke(held: Held) -> bool:
 			return true
 		if t.art == 0 and ort.x > wo.x - 24.0 and ort.x < wo.x - 6.0 and (t.gefaehrlich() or t.bis_dahin() < 2.9):
 			_drueck(0)
+			return true
+	for n in get_tree().get_nodes_in_group("tuer"):
+		var t := n as Tuer
+		var weg := t.global_position.x - ort.x
+		if not t.auf and weg > 0.0 and weg < 20.0:
+			# Erst rennt er dagegen, dann lässt er sie in Ruhe.
+			_gegen += 1
+			_drueck(1 if _gegen < 60 else 0)
 			return true
 	for n in get_tree().get_nodes_in_group("rollt"):
 		var b := n as Rollt
@@ -153,6 +172,24 @@ func _strecke(held: Held) -> bool:
 			var zur_mitte := p.mitte().x + 6.0 - ort.x
 			_drueck(0 if absf(zur_mitte) < 4.0 else int(signf(zur_mitte)))
 		return true
+	return false
+
+
+## Steht die Kiste noch nicht richtig, geht er über sie zurück und schiebt weiter.
+func _last_holen(held: Held) -> bool:
+	for name: String in ["Kellerkiste", "Wagen"]:
+		var last := held.get_node_or_null("../../Welt/" + name) as Schiebbar
+		if last == null or not last.frei(1.0) or absf(held.global_position.y - last.global_position.y) > 72.0:
+			continue
+		var halb := last.form.size.x / 2.0
+		var weg := held.global_position.x - last.global_position.x
+		if weg < -halb - 14.0:
+			_hinter_der_last = false
+		elif weg > -halb - 2.0 and held.global_position.x < last.bis + halb + 8.0:
+			_hinter_der_last = true
+		if _hinter_der_last:
+			_drueck(-1, _takt % 50 < 26)
+			return true
 	return false
 
 

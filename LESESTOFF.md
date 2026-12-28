@@ -1,8 +1,8 @@
 # Lesestoff
 
 Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered passen. **Verrät die ganze
-Geschichte.** Es sind Beobachtungen, keine Vorgaben: Nichts davon ist im Spiel umgesetzt, und die Fragen
-in [OFFEN.md](OFFEN.md) bleiben offen. Gelesen Ende Dezember 2026.
+Geschichte.** Manches davon kann man inzwischen spielen, das steht jeweils unter „Gebaut“. Erklärt wird es im
+Spiel nirgends, und die Fragen in [OFFEN.md](OFFEN.md) bleiben offen. Gelesen Ende Dezember 2026.
 
 ## Philosophie und Literatur
 
@@ -12,13 +12,17 @@ abwickelt, sieht hunderttausend, ja Millionen an einer Schnur am Tyrannen hänge
 Jupiter, der bei Homer damit prahlt, alle Götter an einer Kette zu sich ziehen zu können. Bei ihm besteht
 die Schnur allerdings aus Vorteilen, die einer dem nächsten weiterreicht. Als ersten Grund für die
 Knechtschaft nennt er die Gewohnheit: Wer so geboren ist, hält es für natürlich.
+Den Tyrannen stoßen muss man bei ihm auch nicht. Es reicht, ihn nicht länger zu stützen, dann fällt er von selbst.
 *Im Spiel:* die Totale, und dass das Kind und der alte Mann ihre Grenze einfach hinnehmen.
+*Gebaut:* die Tür am Ende der Straße, die nur zubleibt, solange der Held dagegen drückt. Und der Vogel, der im
+offenen Käfig sitzen bleibt.
 
 **Heinrich von Kleist, „Über das Marionettentheater“ (1810).** Ein Tänzer erklärt, warum Puppen anmutiger
 tanzen als Menschen: Sie zieren sich nicht, weil sie nichts von sich wissen. Ein junger Mann verliert
 seine Anmut in dem Moment, in dem er sich im Spiegel sieht. Am reinsten zeige sich die Grazie dort, wo
 einer „entweder gar keins oder ein unendliches Bewußtsein hat, d. h. in dem Gliedermann oder in dem Gott“.
 *Im Spiel:* Die anderen gehen glatt ihren Weg, und der Held humpelt, sobald er frei ist.
+*Gebaut:* der Spiegel auf der Straße. Es ist die einzige Stelle, an der er sich selbst sieht.
 
 **Sigmund Freud, „Das Unheimliche“ (1919).** Unheimlich ist für ihn etwas Altvertrautes, das fremd
 geworden ist und wiederkommt. Dazu zählt er die ungewollte Wiederholung, zum Beispiel wenn man in einer
@@ -27,24 +31,30 @@ Dichter „uns lange Zeit über nicht erraten läßt, welche Voraussetzungen er 
 angenommene Welt gewählt hat“.
 *Im Spiel:* das heile Schaukelpferd, der alte Mann, der immer auf derselben Stufe umdreht, und die Regel,
 dass Faden und Gott nie erklärt werden.
+*Gebaut:* Zwischen den verlassenen Häusern kommt er dreimal in dieselbe Straße. Auch das Spiegelbild, das sich
+selbstständig macht, passt hierher: Freud schreibt über den Doppelgänger und erzählt, wie er im Zug sein eigenes
+Spiegelbild für einen fremden älteren Herrn hielt.
 
 **Platon, Höhlengleichnis (Der Staat, Buch VII).** Menschen sitzen gefesselt in einer Höhle und halten
 Schatten für die Welt. Die Mauer, hinter der die Figuren getragen werden, vergleicht Platon mit der Blende
 von Puppenspielern. Einer wird befreit, und das tut ihm zuerst weh. Als er zurückkommt, sieht er im
 Dunkeln schlecht, und die anderen lachen ihn aus.
 *Im Spiel:* der Aufprall und der Heimweg. In seiner Stadt lacht allerdings niemand, es fällt keinem auf.
+*Gebaut:* die Schatten an der Kellerwand. Sie tragen etwas vorbei, und oben ist niemand, zu dem sie gehören.
 
 **Harry Frankfurt, das Beispiel von Black und Jones (1969).** Black will, dass Jones etwas Bestimmtes tut,
 und greift nur ein, falls Jones sich anders entscheidet. Jones tut es von selbst, also passiert nichts, und
 er erfährt nie davon. Frankfurt fragt, ob Jones trotzdem verantwortlich ist. Garry Young antwortet 2016: ja,
 wenn er in einer Welt mit echter Wahl dasselbe getan hätte.
 *Im Spiel:* Den Faden spürt niemand, solange er dorthin will, wohin er darf.
+*Gebaut:* Im Wald zieht es immer stärker, je weiter er der Katze folgt. Dreht er um, lässt der Zug sofort nach.
 
 **Philip Pettit, Freiheit als Nicht-Beherrschung.** Unfrei ist, wer der Willkür eines anderen ausgesetzt
 ist, auch wenn der sie nie benutzt. Ein Sklave mit einem gutmütigen Herrn bleibt ein Sklave. Im selben
 Lexikonartikel steht die Gegenfrage, ob ein zufriedener Sklave nicht doch frei ist, weil er alles tun kann,
 was er will.
 *Im Spiel:* die Leute in der Stadt, die ruhig ihrem Tag nachgehen.
+*Gebaut:* auch dafür der Vogel im Käfig. Macht man ihm auf, ändert sich für ihn erst einmal nichts.
 
 **Alfred Schütz, der Fremde.** Wer in eine Gruppe kommt, hat ihre Selbstverständlichkeiten nicht. Was für die
 anderen Schutz ist, ist für ihn ein Labyrinth.
@@ -81,12 +91,16 @@ Studentinnen.
 Menschen unterschieden sich aber: Wer sich auch unter Befehl als Urheber erlebte, hatte mehr Aktivität in
 einem Bereich im Stirnhirn, der mit eigenem Wollen zu tun hat.
 *Im Spiel, zu beiden:* wie es sich anfühlen könnte, am Faden zu gehen.
+*Gebaut:* genau dieser Unterschied. Am Faden folgt der Körper den Tasten 67 Millisekunden später (437 minus 370).
+Nach dem Riss humpelt der Held, aber er gehorcht sofort.
 
 **Maier und Seligman (2016), 50 Jahre erlernte Hilflosigkeit.** Die beiden drehen ihre berühmte Theorie um.
 Passiv zu werden, wenn etwas Schlimmes lange anhält, wird nicht gelernt, es ist die Grundreaktion. Gelernt
 wird das Gegenteil: dass man etwas bewirken kann. Das stammt vor allem aus Tierversuchen, und ihre Folgerungen
 für Menschen nennen sie selbst Spekulation.
 *Im Spiel:* der Heimweg, auf dem das Humpeln nach und nach heilt.
+*Gebaut:* Bekommt er etwas aus eigener Kraft hin (das Kabel, den Wagen, die Leiter, die Tür), heilt das Bein ein
+Stück schneller.
 
 **Wilkinson (2016), warum man jemanden nicht wiedererkennt.** Beim Capgras-Syndrom sieht jemand einen
 vertrauten Menschen ganz genau und ist trotzdem sicher, dass es ein anderer ist. Wilkinson schlägt vor:
@@ -98,12 +112,16 @@ nicht gefunden, sondern eine neue aufgemacht.
 passiert ist, hört das Warten nicht auf. Die Nachbarn helfen in den ersten Wochen, danach ziehen sie sich
 zurück. Eine Frau fragt: „Er ist verschwunden. Aber was heißt verschwunden?“
 *Im Spiel:* das Verfallsviertel, über das in der Stadt niemand spricht.
+*Gebaut:* der Zettel in der immer gleichen Straße. Beim ersten Mal ist das Bild ausgeblichen, dann ist er leer,
+zuletzt bleibt nur ein heller Fleck an der Wand.
 
 **„Now or never“ (Wood und Simons, 2019), Übersehen.** Wer auf etwas anderes achtet, bemerkt ein unerwartetes
 Ding in den ersten anderthalb Sekunden oder gar nicht. Etwa die Hälfte sah es nie, und längeres Zeigen half
 kaum. Die Aufgaben am Bildschirm waren allerdings sehr einfach, auf ein Spiel lässt sich das nur mit Vorsicht
 übertragen.
 *Im Spiel:* die Störungen in der Stadt. Der Stillstand dauert genau 1,5 Sekunden.
+*Gebaut:* Wenn der Verrückte aufhorcht, steht auf der anderen Seite 1,5 Sekunden lang jemand an einem hellen
+Fenster. Die meisten werden es wohl nicht sehen.
 
 ## Wie viel ich gelesen habe
 

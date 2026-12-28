@@ -29,19 +29,20 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 
 | # | Gebiet | Was passiert | Farbe |
 |---|---|---|---|
-| 1 | Wald | Der Held folgt seiner Katze und lernt dabei die Steuerung. Die Bewegung wird zäher, Nebel zieht auf. Der Faden ist unsichtbar. | blass, kühl |
+| 1 | Wald | Der Held folgt seiner Katze und lernt dabei die Steuerung. Die Bewegung wird zäher, Nebel zieht auf. Ein Stamm über einer Schlucht bricht hinter ihm. Dreimal hält ihn etwas fest und lässt dann los. Der Faden ist unsichtbar. | blass, kühl |
 | 2 | Klippe | Er rutscht ab, hängt an der Kante und will sich an einem Ast hochziehen. | blass, kühl |
 | 3 | Cutscene | Der Ast bricht. Der Faden wird sichtbar, dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
 | 4 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
 | 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
-| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Er schiebt einen Wagen an eine Mauer und klettert über den Bus. Am Rand reißt der Nebel auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
-| 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
+| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
+| 7 | Verlassene Häuser | Leere Fenster. Der Verrückte lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
 | 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
 | 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
 | 10 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
-| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie war jemand hier. Kein Mensch, kein Faden. Der Held hinterlässt die ersten Spuren im Staub, schaltet das Licht ein und fährt mit einem Bauaufzug über den Rohbau. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf. | am kräftigsten |
+| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie war jemand hier. Kein Mensch, kein Faden. Der Held hinterlässt die ersten Spuren im Staub, schaltet das Licht ein fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf. | am kräftigsten |
 
-Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
+Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
+selbst los, wenn er eine Weile in dieselbe Richtung läuft.
 
 ## Steuerung (Godot Input Map)
 
@@ -50,7 +51,7 @@ Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 | Laufen | A/D, ←/→ | linker Stick, Steuerkreuz |
 | Springen | Leertaste | A |
 | Ducken | S, ↓ | Stick/Kreuz unten |
-| Hochziehen, Greifen, Treppe, Hinsetzen | W, ↑, E | Stick/Kreuz oben, X |
+| Hochziehen, Leiter, Greifen, Werfen, Verstecken, Treppe, Hinsetzen | W, ↑, E | Stick/Kreuz oben, X |
 | Antwort wählen | W/S, ↑/↓ | Stick/Kreuz oben, unten |
 | Antwort bestätigen | E, Enter, Leertaste | A |
 | Pause | Esc | Start |
@@ -59,6 +60,41 @@ Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt der Held nicht; laufen kann er weiter.
+
+## Unterwegs
+
+Alles Neue läuft über dieselbe Taste wie das Hochziehen. An jeder Stelle geht es um eine Sache, davor und
+danach ist Ruhe. Nichts läuft davon, nichts verfolgt ihn über längere Strecken, und wer etwas falsch macht,
+verliert höchstens ein paar Schritte. Sterben kann er nicht.
+
+| Stelle | Was dort zu tun ist | Knotentyp |
+|---|---|---|
+| Schlucht im Wald | Der Stamm trägt, bis er drüben ist. Fällt er später hinein, kommt er auf beiden Seiten wieder hoch. | `Bruch` |
+| Drei Stellen im Wald | Etwas hält ihn auf. Geht er weiter, gibt es nach einer guten Sekunde nach. | `Zerren` |
+| Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
+| Bus | Er rollt los, sobald der Held weit genug vorn auf dem Dach steht. Steht er davor, bleibt der Bus stehen. | `Rollt` |
+| Der Verrückte bei den Häusern | Er sieht aufrecht Gehende von Weitem und Geduckte erst aus der Nähe. Bevor er losrennt, horcht er zwei Sekunden. Dunkle Türen und Wracks verstecken, eine Dose lockt ihn weg. Erwischt er den Helden, stößt er ihn um und haut ab. | `Verrueckter`, `Versteck` |
+| Keller | Unter dem Dampf kommt er geduckt immer durch. Die Kiste gehört unter die Leiter, weil unten Sprossen fehlen. | `Takt`, `Schiebbar`, `Leiter` |
+| Steg | Bleibt er lange stehen, bricht das Brett. Unten steht eine Leiter. | `Bruch`, `Leiter` |
+| Tür nach der dritten Straße | Sie geht zu ihm hin auf. Solange er drückt, drückt er sie zu. | `Tuer` |
+| Kran im Neubau | Die Last schwingt langsam. Er steigt auf, wartet und steigt drüben ab. Fällt er, führt eine Leiter zurück. | `Pendel` |
+
+Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannung` am Gebiet).
+
+## Immer dieselbe Straße
+
+Hinter dem Steg liegt ein Stück Straße, das dreimal hintereinander kommt, jedes Mal hinter einem Torhaus.
+Die drei Stücke stehen wirklich nebeneinander und sind 560 Pixel lang, also immer länger, als das Bild breit
+ist. Dichter Nebel verdeckt den Hintergrund, der sonst verraten würde, dass er weitergeht.
+
+- **Was er tut, bleibt.** Wirft er die Dose, liegt sie in der nächsten Straße schon dort. Macht er den Käfig
+  auf, ist er in der nächsten auch offen (Knoten `Schleife`).
+- **Der Vogel.** Er hüpft an die offene Tür, schaut hinaus und setzt sich wieder in den Käfig. Erst in der
+  übernächsten Straße ist er weg. Dann sitzt er später am Brunnen im Neubauviertel.
+- **Der Spiegel.** Beim ersten Mal stimmt alles. Beim zweiten Mal hängt das Bild eine halbe Sekunde
+  hinterher. Beim dritten Mal bleibt es stehen, wenn er weitergeht, und schaut ihm nach (Knoten `Spiegel`).
+- **Der Rest.** Der Zettel an der Wand bleicht aus und verschwindet, die Laterne flackert und ist dann aus,
+  und es wird stiller.
 
 ## Die Straße
 
@@ -222,7 +258,9 @@ verblasst.
 | `schein` | weicher Rand, 0 ist nur die feine Linie |
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
-Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt.
+Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich der Held bewegt. Dreht er um, wird der
+Faden locker, und er geht leichter. Solange er am Faden hängt, folgt der Körper den Tasten 67 Millisekunden
+später. Nach dem Riss ist diese Verzögerung weg.
 Tiere haben keinen Faden. Der Faden des Helden ist zwei Spielpixel breit, die der anderen sind
 schmaler (`hauchduenn`): `rust/src/spiel/bild.rs` rechnet das Bild dafür doppelt oder dreifach so fein, alles
 andere bleibt im Raster von 480x270.
@@ -252,7 +290,8 @@ Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
 ## Vorschläge von mir (gelten mit deinem Okay)
 
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
-- Das Humpeln heilt in etwa 3 Minuten Spielzeit.
+- Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
+  gleich etwas besser.
 - Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“ und „Beenden“.
 - Der Verrückte stößt den Helden nur um.
 - Das erste längere Gespräch führt der Held mit einer älteren Nachbarin vor seinem Haus.
@@ -287,7 +326,7 @@ Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_fa
 **Automatische Prüfungen**
 
 ```bash
-# Eingaben, Faden, Dialoge, Ball, Treppe, Aufzug, Neustart
+# Eingaben, Faden, Dialoge, Ball, Treppe, Aufzug, alle Strecken, Neustart
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 # Nur einzelne Teile davon
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dialoge,ohne_fuehrung
@@ -298,6 +337,8 @@ godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=w
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=stadt --bis=ende --bummeln=ja --max=1800
 # Vier Minuten planlos durchs Neubauviertel, danach muss der Bot trotzdem ans Ende kommen
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=neubau --bis=ende --bummelzeit=240
+# Erst 40 Sekunden normal spielen, dann 70 planlos, danach muss der Bot trotzdem in der Stadt ankommen
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=haeuser --bis=stadt --erst=40 --bummelzeit=70
 # Einzelne Stellen eines Gebiets fotografieren, braucht einen Bildschirm
 godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau "--bei=80,200;600,200" --bilder=/pfad
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende

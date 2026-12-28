@@ -30,6 +30,11 @@ neutral.
 | Warum nach Nacht und Tag wieder derselbe Abend ist | Auf der Bank sieht der Held es einmal, niemand spricht darüber. |
 | Wer das Viertel hinter der Terrasse gebaut hat und für wen | Alles ist fertig und unbenutzt, auf den Schildern steht nichts. |
 | Von wem die Fußspuren dort sind | Sie laufen kreuz und quer und hören mitten auf der Straße auf. |
+| Warum dieselbe Straße dreimal kommt | Beim dritten Mal endet sie an einer Tür. Danach geht es normal weiter. |
+| Was da im Spiegel stehen bleibt | Es schaut ihm nach. Geht er zurück, steht es immer noch da. |
+| Wer auf dem Zettel gesucht wird | Das Bild ist ausgeblichen. Beim zweiten Mal ist der Zettel leer, beim dritten Mal ist er weg. |
+| Wer im Keller die Schatten wirft | Drei gehen über die Wand und tragen etwas. Oben auf der Straße ist niemand. |
+| Wer am Fenster stand | Es ist anderthalb Sekunden lang hell, danach ist es wieder dunkel. |
 
 ## Zurückgestellt
 

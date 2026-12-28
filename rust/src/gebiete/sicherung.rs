@@ -5,7 +5,7 @@ use godot::prelude::*;
 
 use crate::gebiete::licht::Licht;
 use crate::gebiete::takt::Takt;
-use crate::spiel::klang;
+use crate::spiel::{klang, spielstand};
 
 #[derive(GodotClass)]
 #[class(init, base = Sprite2D)]
@@ -52,6 +52,7 @@ impl Sicherung {
         }
         self.durch = true;
         self.base_mut().set_frame(1);
+        spielstand::geschafft(&self.to_gd().upcast());
         klang::spiele("funken", -3.0, 0.8, 0.0);
         klang::spiele("glas", -10.0, 1.0, 0.0);
         for mut k in self.haengt_dran() {
