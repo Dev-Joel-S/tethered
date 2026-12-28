@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/thema.tres" id="thema"]
+
 [node name="Pause" type="Pause"]
 layer = 100
 
@@ -23,6 +25,7 @@ offset_right = 60.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("thema")
 alignment = 1
 
 [node name="Weiter" type="Label" parent="Mitte"]

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/thema.tres" id="thema"]
 [ext_resource type="Script" path="res://tests/testraum_faden.gd" id="1"]
 [ext_resource type="PackedScene" path="res://figuren/held.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="4"]
@@ -35,6 +36,7 @@ grenze_rechts = 960
 layer = 50
 
 [node name="Text" type="Label" parent="Anzeige"]
+theme = ExtResource("thema")
 offset_left = 6
 offset_top = 4
 offset_right = 474

@@ -5,17 +5,15 @@ pub mod ende;
 pub mod pause;
 pub mod sprechblase;
 
-use godot::classes::{Font, ThemeDb};
+use godot::classes::{Font, Theme};
 use godot::prelude::*;
 
 pub const SCHRIFTGROESSE: i32 = 10;
 
-/// Die Schrift aus ui/thema.tres.
+/// Die Schrift aus ui/thema.tres. Das Thema steht nicht in den Projekteinstellungen, denn dort bräuchte
+/// Godot die Schrift schon, bevor es sie beim ersten Öffnen importiert hat.
 pub fn schrift() -> Gd<Font> {
-    ThemeDb::singleton()
-        .get_project_theme()
-        .and_then(|t| t.get_default_font())
-        .expect("ui/thema.tres hat keine Schrift.")
+    load::<Theme>("res://ui/thema.tres").get_default_font().expect("ui/thema.tres hat keine Schrift.")
 }
 
 pub fn textbreite(schrift: &Gd<Font>, text: &str, groesse: i32) -> f32 {

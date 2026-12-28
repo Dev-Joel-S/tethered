@@ -82,6 +82,7 @@ impl Ende {
             let text = zeichen.to_string();
             let mut b = Label::new_alloc();
             b.set_text(&text);
+            b.add_theme_font_override("font", &schrift);
             b.add_theme_font_size_override("font_size", GROSS);
             b.add_theme_color_override("font_color", HELL);
             b.set_position(Vector2::new(x, 84.0));

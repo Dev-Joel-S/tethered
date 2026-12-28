@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/thema.tres" id="thema"]
+
 [node name="Ende" type="Ende"]
 layer = 20
 
@@ -16,6 +18,7 @@ offset_left = 180
 offset_top = 184
 offset_right = 300
 offset_bottom = 214
+theme = ExtResource("thema")
 
 [node name="Neu" type="Label" parent="Auswahl"]
 text = "Von vorn"

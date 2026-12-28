@@ -97,7 +97,7 @@ const TABU: Array[String] = ["faden", "fäden", "gott", "götter", "marionette",
 
 ## Jede Datei: Sprünge stimmen, Schweigen geht überall, jeder Weg endet, alle Zeichen sind in der Schrift.
 func _dialoge() -> void:
-	var schrift := ThemeDB.get_project_theme().default_font
+	var schrift := (load("res://ui/thema.tres") as Theme).default_font
 	var dateien := DirAccess.get_files_at("res://daten/dialoge")
 	pruefe(dateien.size() > 0, "keine Dialoge gefunden")
 	for datei in dateien:
