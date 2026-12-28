@@ -1,0 +1,123 @@
+# Lesestoff
+
+Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered passen. **Verrät die ganze
+Geschichte.** Es sind Beobachtungen, keine Vorgaben: Nichts davon ist im Spiel umgesetzt, und die Fragen
+in [OFFEN.md](OFFEN.md) bleiben offen. Gelesen Ende Dezember 2026.
+
+## Philosophie und Literatur
+
+**Étienne de La Boétie, „Von der freiwilligen Knechtschaft“ (um 1548).** Er fragt, warum so viele einem
+Einzigen gehorchen, der nur die Macht hat, die sie ihm geben. Gegen Ende schreibt er: Wer das Knäuel
+abwickelt, sieht hunderttausend, ja Millionen an einer Schnur am Tyrannen hängen. Daneben stellt er
+Jupiter, der bei Homer damit prahlt, alle Götter an einer Kette zu sich ziehen zu können. Bei ihm besteht
+die Schnur allerdings aus Vorteilen, die einer dem nächsten weiterreicht. Als ersten Grund für die
+Knechtschaft nennt er die Gewohnheit: Wer so geboren ist, hält es für natürlich.
+*Im Spiel:* die Totale, und dass das Kind und der alte Mann ihre Grenze einfach hinnehmen.
+
+**Heinrich von Kleist, „Über das Marionettentheater“ (1810).** Ein Tänzer erklärt, warum Puppen anmutiger
+tanzen als Menschen: Sie zieren sich nicht, weil sie nichts von sich wissen. Ein junger Mann verliert
+seine Anmut in dem Moment, in dem er sich im Spiegel sieht. Am reinsten zeige sich die Grazie dort, wo
+einer „entweder gar keins oder ein unendliches Bewußtsein hat, d. h. in dem Gliedermann oder in dem Gott“.
+*Im Spiel:* Die anderen gehen glatt ihren Weg, und der Held humpelt, sobald er frei ist.
+
+**Sigmund Freud, „Das Unheimliche“ (1919).** Unheimlich ist für ihn etwas Altvertrautes, das fremd
+geworden ist und wiederkommt. Dazu zählt er die ungewollte Wiederholung, zum Beispiel wenn man in einer
+fremden Stadt dreimal in derselben Straße landet. Für Geschichten nennt er ein besonderes Mittel: dass der
+Dichter „uns lange Zeit über nicht erraten läßt, welche Voraussetzungen er eigentlich für die von ihm
+angenommene Welt gewählt hat“.
+*Im Spiel:* das heile Schaukelpferd, der alte Mann, der immer auf derselben Stufe umdreht, und die Regel,
+dass Faden und Gott nie erklärt werden.
+
+**Platon, Höhlengleichnis (Der Staat, Buch VII).** Menschen sitzen gefesselt in einer Höhle und halten
+Schatten für die Welt. Die Mauer, hinter der die Figuren getragen werden, vergleicht Platon mit der Blende
+von Puppenspielern. Einer wird befreit, und das tut ihm zuerst weh. Als er zurückkommt, sieht er im
+Dunkeln schlecht, und die anderen lachen ihn aus.
+*Im Spiel:* der Aufprall und der Heimweg. In seiner Stadt lacht allerdings niemand, es fällt keinem auf.
+
+**Harry Frankfurt, das Beispiel von Black und Jones (1969).** Black will, dass Jones etwas Bestimmtes tut,
+und greift nur ein, falls Jones sich anders entscheidet. Jones tut es von selbst, also passiert nichts, und
+er erfährt nie davon. Frankfurt fragt, ob Jones trotzdem verantwortlich ist. Garry Young antwortet 2016: ja,
+wenn er in einer Welt mit echter Wahl dasselbe getan hätte.
+*Im Spiel:* Den Faden spürt niemand, solange er dorthin will, wohin er darf.
+
+**Philip Pettit, Freiheit als Nicht-Beherrschung.** Unfrei ist, wer der Willkür eines anderen ausgesetzt
+ist, auch wenn der sie nie benutzt. Ein Sklave mit einem gutmütigen Herrn bleibt ein Sklave. Im selben
+Lexikonartikel steht die Gegenfrage, ob ein zufriedener Sklave nicht doch frei ist, weil er alles tun kann,
+was er will.
+*Im Spiel:* die Leute in der Stadt, die ruhig ihrem Tag nachgehen.
+
+**Alfred Schütz, der Fremde.** Wer in eine Gruppe kommt, hat ihre Selbstverständlichkeiten nicht. Was für die
+anderen Schutz ist, ist für ihn ein Labyrinth.
+*Im Spiel:* Für den Helden ist es sogar seine eigene Stadt.
+
+**Heidegger, nach Todres und Galvin (2010).** Das Vertraute kann betäuben. Wer es verlässt, ist erst einmal
+nirgends zu Hause, und gerade das bringt ihn in Bewegung.
+*Im Spiel:* die Leere zwischen dem Wald und der Stadt.
+
+## Psychologie und Hirnforschung
+
+**Caspar u. a. (2016), Zwang und Urheberschaft.** Versuchspersonen konnten einer anderen Person Geld
+wegnehmen oder leichte Stromstöße geben, mal aus eigener Wahl, mal auf Befehl. Auf Befehl kam ihnen der
+Abstand zwischen Tastendruck und Folge länger vor (437 statt 370 Millisekunden), ähnlich wie bei einer
+Bewegung, die jemand anderes mit ihrem Finger macht. Verantwortlich fühlten sie sich zu 87 Prozent bei
+freier Wahl und zu 35 Prozent auf Befehl. Es waren kleine Gruppen im Labor, und alle waren
+Studentinnen.
+
+**Caspar u. a. (2021), dasselbe im Hirnscanner.** Im Durchschnitt zeigte sich der Effekt dort nicht. Die
+Menschen unterschieden sich aber: Wer sich auch unter Befehl als Urheber erlebte, hatte mehr Aktivität in
+einem Bereich im Stirnhirn, der mit eigenem Wollen zu tun hat.
+*Im Spiel, zu beiden:* wie es sich anfühlen könnte, am Faden zu gehen.
+
+**Maier und Seligman (2016), 50 Jahre erlernte Hilflosigkeit.** Die beiden drehen ihre berühmte Theorie um.
+Passiv zu werden, wenn etwas Schlimmes lange anhält, wird nicht gelernt, es ist die Grundreaktion. Gelernt
+wird das Gegenteil: dass man etwas bewirken kann. Das stammt vor allem aus Tierversuchen, und ihre Folgerungen
+für Menschen nennen sie selbst Spekulation.
+*Im Spiel:* der Heimweg, auf dem das Humpeln nach und nach heilt.
+
+**Wilkinson (2016), warum man jemanden nicht wiedererkennt.** Beim Capgras-Syndrom sieht jemand einen
+vertrauten Menschen ganz genau und ist trotzdem sicher, dass es ein anderer ist. Wilkinson schlägt vor:
+Aussehen und Identität laufen getrennt. Wir legen für jeden eine Art Akte an, und manchmal wird die alte
+nicht gefunden, sondern eine neue aufgemacht.
+*Im Spiel:* das Kind, das seinen Ball anschaut. Warum es ihn nicht erkennt, bleibt offen.
+
+**Testoni u. a. (2020), Angehörige von Vermissten.** Acht Gespräche in Italien. Solange niemand weiß, was
+passiert ist, hört das Warten nicht auf. Die Nachbarn helfen in den ersten Wochen, danach ziehen sie sich
+zurück. Eine Frau fragt: „Er ist verschwunden. Aber was heißt verschwunden?“
+*Im Spiel:* das Verfallsviertel, über das in der Stadt niemand spricht.
+
+**„Now or never“ (Wood und Simons, 2019), Übersehen.** Wer auf etwas anderes achtet, bemerkt ein unerwartetes
+Ding in den ersten anderthalb Sekunden oder gar nicht. Etwa die Hälfte sah es nie, und längeres Zeigen half
+kaum. Die Aufgaben am Bildschirm waren allerdings sehr einfach, auf ein Spiel lässt sich das nur mit Vorsicht
+übertragen.
+*Im Spiel:* die Störungen in der Stadt. Der Stillstand dauert genau 1,5 Sekunden.
+
+## Wie viel ich gelesen habe
+
+| Umfang | Texte |
+|---|---|
+| ganz | Kleist, Young |
+| fast ganz | Freud, Caspar 2016, Wilkinson, Testoni, Todres und Galvin |
+| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons |
+| nur über andere | Frankfurt (bei Young und im Lexikon), Pettit (im Lexikon), Schütz (bei López), Heidegger (bei Todres und Galvin) |
+
+Noch nicht gelesen, aber passend: Alfred Schütz, „The Homecomer“ (1945), über Heimkehrer, denen die
+eigene Stadt fremd geworden ist.
+
+## Quellen
+
+- La Boétie: [französisch](https://www.gutenberg.org/ebooks/62051),
+  [englisch von Harry Kurz](https://archive.org/details/anarchy_is_order_2003_boetie_dictator)
+- Kleist: [Über das Marionettentheater, Aufsätze und Anekdoten](https://archive.org/details/berdasmarionet00kleiuoft)
+- Freud: [Das Unheimliche](https://www.gutenberg.org/ebooks/34222)
+- Platon: [The Republic](https://www.gutenberg.org/ebooks/1497), englische Übersetzung
+- Frankfurt: [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/alternative-possibilities/)
+  und [Young 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC6099989/)
+- Pettit: [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/liberty-positive-negative/)
+- Schütz: [López 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8091636/)
+- Heidegger: [Todres und Galvin 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2938924/)
+- [Caspar u. a. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4791480/) und
+  [Caspar u. a. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8553174/)
+- [Maier und Seligman 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4920136/)
+- [Wilkinson 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4901085/)
+- [Testoni u. a. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7408511/)
+- [Wood und Simons 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6894580/)

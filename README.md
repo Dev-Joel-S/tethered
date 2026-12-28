@@ -61,4 +61,5 @@ godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=w
 ```
 
 Mehr steht in [PROJEKT.md](PROJEKT.md) (Konzept, Aufbau, Austauschen, **verrät die ganze
-Geschichte**) und in [OFFEN.md](OFFEN.md) (was noch nicht entschieden ist, verrät auch einiges).
+Geschichte**), in [OFFEN.md](OFFEN.md) (was noch nicht entschieden ist, verrät auch einiges) und in
+[LESESTOFF.md](LESESTOFF.md) (Texte, die zum Spiel passen, verrät ebenfalls alles).
