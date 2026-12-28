@@ -32,38 +32,64 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 
 | # | Gebiet | Was passiert | Farbe |
 |---|---|---|---|
-| 1 | Wald | Die Hauptperson folgt ihrer Katze und lernt dabei die Steuerung. Die Bewegung wird zäher, Nebel zieht auf. Ein Stamm über einer Schlucht bricht hinter ihm. Dreimal hält ihn etwas fest und lässt dann los. Der Faden ist unsichtbar. | blass, kühl |
-| 2 | Klippe | Er rutscht ab, hängt an der Kante und will sich an einem Ast hochziehen. | blass, kühl |
-| 3 | Cutscene | Der Ast bricht. Der Faden wird sichtbar, dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
-| 4 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
-| 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
-| 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
-| 7 | Verlassene Häuser | Leere Fenster. In einem steht kurz der Verrückte, dann rennt er hinter den Häusern vorbei und lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
-| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn die Hauptperson sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch, und danach kommt kurz die Katze zu ihm. | klar farbig |
-| 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Die Hauptperson geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
-| 10 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
-| 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie hat jemand hier gewohnt. Kein Faden. Die Hauptperson hinterlässt Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf, und man hört nur Vögel. | am kräftigsten |
-| 12 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
+| 1 | Hinter dem Haus | Heller Morgen. Die Hauptperson kommt aus der Hintertür und geht der Katze nach, an Wäsche und Nachbarn vorbei, durch einen Garten und über eine Wiese bis an den Waldrand. Seinen eigenen Faden sieht man von Anfang an, die der anderen nicht. | hell und freundlich |
+| 2 | Wald | Die Katze macht die Steuerung vor. Je tiefer er hineingeht, desto blasser wird es. Die Bewegung wird zäher, Nebel zieht auf. Ein Stamm über einer Schlucht bricht hinter ihm. Dreimal hält ihn etwas fest und lässt dann los. | wird blass und kühl |
+| 3 | Klippe | Die Katze rennt los und verschwindet im Nebel. Er rennt ihr nach und über die Kante, hängt daran und will sich an einem Ast hochziehen. | blass, kühl |
+| 4 | Cutscene | Der Ast bricht. Der Faden dehnt sich, bremst ihn und reißt. Er fällt noch ein paar Meter. | kühl, nur der Faden rot |
+| 5 | Aufprall | Er liegt einige Sekunden still, nur Wind, keine Kontrolle. Er wacht verletzt auf, fasst sich an den Kopf, hält das abgerissene Stück und lässt es fallen. Kein Item. | kühl, Nebel weg |
+| 6 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
+| 7 | Wald im Regen | Ein langes Stück Wald vor dem Viertel. Ein Bach, ein Hochsitz, ein hohler Baum, und unter einer Plane ein verlassenes Lager mit Glut und einem Topf. Er kann Pilze und Kräuter sammeln, das Feuer anpusten, kochen und essen. Am Ende stehen Masten und ein Zaun, und der Regen hört auf. | nasses Grün |
+| 8 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Ein loses Kabel schlägt in eine Pfütze. Er schiebt einen Wagen an eine Mauer und steigt auf den Bus. Der rollt mit ihm los, der Nebel reißt auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
+| 9 | Verlassene Häuser | Leere Fenster. In einem steht kurz der Verrückte, dann rennt er hinter den Häusern vorbei und lauert irgendwo in der Straße, man kann schleichen, sich verstecken oder ihn weglocken. Dann ist die Straße eingebrochen, und der Weg geht durch den Keller und über einen morschen Steg. Danach kommt dreimal dieselbe Straße, bis zu einer Tür. | mehr Grün und Blau |
+| 10 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn die Hauptperson sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch, und danach kommt kurz die Katze zu ihm. | klar farbig |
+| 11 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Die Hauptperson geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
+| 12 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
+| 13 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie hat jemand hier gewohnt. Kein Faden. Die Hauptperson hinterlässt Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf, und man hört nur Vögel. | am kräftigsten |
+| 14 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
 
 ## Steuerung (Godot Input Map)
 
-| Aktion | Tastatur | Gamepad |
-|---|---|---|
-| Laufen | A/D, ←/→ | linker Stick, Steuerkreuz |
-| Springen | Leertaste | A |
-| Ducken | S, ↓ | Stick/Kreuz unten |
-| Hochziehen, Leiter, Greifen, Werfen, Verstecken, Treppe, Hinsetzen | W, ↑, E | Stick/Kreuz oben, X |
-| Antwort wählen | W/S, ↑/↓ | Stick/Kreuz oben, unten |
-| Antwort bestätigen | E, Enter, Leertaste | A |
-| Pause | Esc | Start |
-| Vollbild | F11 | – |
+| Aktion | Tastatur | Xbox und andere | Nintendo Switch |
+|---|---|---|---|
+| Laufen | A/D, ←/→ | linker Stick, Steuerkreuz | linker Stick, Steuerkreuz |
+| Springen | Leertaste | A | A, B |
+| Ducken | S, ↓ | Stick/Kreuz unten | Stick/Kreuz unten |
+| Benutzen, Greifen, Werfen, Hochziehen, Leiter, Verstecken, Hinsetzen | E, W, ↑ | X, Stick/Kreuz oben | X, Y, Stick/Kreuz oben |
+| Antwort wählen | W/S, ↑/↓ | Stick/Kreuz oben, unten | Stick/Kreuz oben, unten |
+| Antwort bestätigen | E, Enter, Leertaste | A | A, B |
+| Pause | Esc | Start | Plus, Minus |
+| Vollbild | F11 | | |
+
+**E benutzt alles.** Dafür gibt es keine eigene Aktion, E gehört zu `hochziehen`. Was davor steht, entscheidet, was
+passiert. Text steht nirgends, die Dinge fallen von selbst auf: Glut glimmt, der Deckel klappert.
 
 Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt sich die Hauptperson nicht. Laufen kann sie weiter.
+
+## Controller
+
+`rust/src/spiel/eingabe.rs` (Autoload `Eingabe`) verteilt alle Geräte. Erkannt werden Pro Controller, ein
+Joy-Con-Paar und einzelne Joy-Cons, die quer gehalten werden. Bei Nintendo sind A und B sowie X und Y vertauscht
+aufgedruckt, darum gelten dort beide.
+
+Fällt ein Controller aus, geht das Spiel in die Pause.
+
+## Zu zweit
+
+In der Pause „Zu zweit“ wählen, dann auf dem zweiten Gerät einen Knopf drücken. Bei einem Joy-Con-Paar geht auch
+eine Hälfte, dort SL oder SR drücken. Ab da spielt die zweite Person die Katze (`Spielkatze`), mit einem Controller
+oder den Pfeiltasten und Enter. Die Kamera folgt weiter der Hauptperson und rückt nur ein kleines Stück zur Katze.
+
+- Die Katze läuft, springt, schleicht, maunzt und stupst Dinge an. Sie kann ihm auf die Schulter springen und kommt
+  so auch Leitern hinauf.
+- Bleibt sie zurück und ist nicht mehr im Bild, läuft sie ihm von selbst nach.
+- Ist in dem Gebiet schon eine Katze unterwegs, übernimmt man genau die. Es gibt nie zwei.
+- An der Klippe fällt nur er. Die Katze bleibt oben und ist später im Wald wieder da.
+- Nötig ist sie nirgends. Alles geht auch allein, dann bleibt die Geschichte, wie sie ist.
 
 ## Bewegung
 
@@ -80,7 +106,7 @@ deshalb prüft `--nur=gefuehl` sie mit.
 
 ## Unterwegs
 
-Alles Neue läuft über dieselbe Taste wie das Hochziehen. An jeder Stelle geht es um eine Sache, davor und
+Alles läuft über E oder W, dieselbe Taste wie das Hochziehen. An jeder Stelle geht es um eine Sache, davor und
 danach ist Ruhe. Nichts läuft davon, nichts verfolgt ihn über längere Strecken, und wer etwas falsch macht,
 verliert höchstens ein paar Schritte. Sterben kann er nicht.
 
@@ -88,6 +114,9 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 |---|---|---|
 | Schlucht im Wald | Der Stamm trägt, bis er drüben ist. Fällt er später hinein, kommt er auf beiden Seiten wieder hoch. | `Bruch` |
 | Drei Stellen im Wald | Etwas hält ihn auf. Geht er weiter, gibt es nach einer guten Sekunde nach. | `Zerren` |
+| Pilze, Kräuter, Beutel im Wald | E nimmt sie mit. Wer nichts sammelt, dem fehlt nichts. | `Sammelbar` |
+| Kochstelle | E pustet in die Glut, setzt sich ans Feuer, rührt um und isst, wenn der Deckel klappert. Wärme und Essen helfen dem Bein. Loslaufen steht jederzeit wieder auf. | `Kochstelle` |
+| Stamm am Seil | Er schwingt über einem Schlammloch. Mitfahren geht, durch den Schlamm waten auch. | `Pendel` |
 | Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
 | Bus | Er rollt los, sobald die Hauptperson weit genug vorn auf dem Dach steht. Steht sie davor, bleibt der Bus stehen. | `Rollt` |
 | Der Verrückte bei den Häusern | Er sieht aufrecht Gehende von Weitem und Geduckte erst aus der Nähe. Bevor er losrennt, horcht er zwei Sekunden. Dunkle Türen und Wracks verstecken, eine Dose lockt ihn weg. Erwischt er die Hauptperson, stößt er ihn um und haut ab. | `Verrueckter`, `Versteck` |
@@ -241,7 +270,10 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 - Godot 4.7.2, Standard-Version (ohne .NET)
 - Der Spielcode ist Rust und läuft als GDExtension ([godot-rust](https://godot-rust.github.io)).
   GDScript gibt es nur noch in den Prüfungen (`tests/`) und in `werkzeuge/pruefe_farben.gd`.
-- Viewport 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
+- Spielraster 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
+- Bewegt wird feiner als im Spielraster: `rust/src/spiel/bild.rs` zeichnet das Bild bis zu viermal so fein, die
+  Physik-Interpolation gleitet zwischen zwei Rechenschritten. So laufen Kamera, Ebenen und Figuren zusammen weich.
+  Deshalb bleibt `snap_2d_transforms_to_pixel` aus, und was sich bewegt, tut das im Physiktakt.
 - Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde
 - Testgerät: Laptop mit Intel Core Ultra 7 (Lunar Lake) und NixOS
 - Fäden außerhalb des Bildes werden nicht berechnet.
@@ -256,18 +288,18 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 ```
 rust/src/    der ganze Spielcode, geordnet wie die Ordner hier
 bin/         der gebaute Code für Linux (.so) und Windows (.dll)
-spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Spielstand, Klang, Dialog
+spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Eingabe, Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
-figuren/     hauptperson, katze, vogel, hund, hase, pferd, npc, verrueckter
+figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, hase, pferd, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt, neubau, land
+gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
 logo/        der Schriftzug als SVG
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
 werkzeuge/   bauen.sh, Farbprüfung, Skripte für Platzhalter-Grafik und -Sounds
-tests/       automatische Durchläufe und Prüfungen
+tests/       automatische Durchläufe und Prüfungen, controller/ ahmt Switch-Controller nach
 ```
 
 Jede Rust-Klasse ist in Godot ein eigener Knotentyp. Ein Boden ist also ein Knoten vom Typ
@@ -284,7 +316,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser, Stadt, Neubau oder Land)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau oder Land)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
@@ -311,12 +343,11 @@ verblasst.
 | `schein` | weicher Rand, 0 ist nur die feine Linie |
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
-Im Wald ist er unsichtbar, und seine Spannung bestimmt, wie zäh sich die Hauptperson bewegt. Dreht er um, wird der
+Den eigenen Faden sieht man vom ersten Bild an. Im Wald bestimmt seine Spannung, wie zäh sich die Hauptperson bewegt. Dreht er um, wird der
 Faden locker, und er geht leichter. Solange er am Faden hängt, folgt der Körper den Tasten 67 Millisekunden
 später. Nach dem Riss ist diese Verzögerung weg.
 Tiere haben keinen Faden. Der Faden der Hauptperson ist zwei Spielpixel breit, die der anderen sind
-schmaler (`hauchduenn`): `rust/src/spiel/bild.rs` rechnet das Bild dafür doppelt oder dreifach so fein, alles
-andere bleibt im Raster von 480x270.
+schmaler (`hauchduenn`). Das geht, weil das Bild feiner gezeichnet wird als das Spielraster.
 
 Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
 
@@ -345,7 +376,7 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
   gleich etwas besser.
-- Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“ und „Beenden“.
+- Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“, „Zu zweit“ und „Beenden“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.
@@ -366,13 +397,15 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 
 | Taste | Stelle | Taste | Stelle |
 |---|---|---|---|
-| 1 | Wald | 6 | Verfallsviertel |
-| 2 | Klippe | 7 | Verlassene Häuser |
-| 3 | Sturz | 8 | Stadt |
-| 4 | Aufprall | 9 | Treppe, das Gespräch ist schon vorbei |
-| 5 | Leere | 0 | der erste Titel |
-| ß | Zeitraffer, wieder Abend | ´ | Neubauviertel |
-| Rücktaste | Offenes Land | | |
+| 1 | Hinter dem Haus | 7 | Wald im Regen |
+| 2 | Wald | 8 | Verfallsviertel |
+| 3 | Klippe | 9 | Verlassene Häuser |
+| 4 | Sturz | 0 | Stadt |
+| 5 | Aufprall | ß | Treppe, das Gespräch ist schon vorbei |
+| 6 | Leere | ´ | der erste Titel |
+| Rücktaste | Zeitraffer, wieder Abend | | |
+
+Das Neubauviertel und das offene Land startest du über den Durchlauf unten mit `--start=neubau` oder `--start=land`.
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.
@@ -386,7 +419,7 @@ godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dialoge,ohne_fuehrung
 # Ein Bot spielt den ganzen Abschnitt durch und muss in der Stadt alles entdecken
 # Dasselbe mit echten Tasten oder Knöpfen: wasd, pfeile, kreuz (Steuerkreuz) oder stick
-godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende --geraet=stick
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=aufbruch --bis=ende --geraet=stick
 # Eine halbe Stunde planlos durch die Stadt bummeln
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=stadt --bis=ende --bummeln=ja --max=1800
 # Vier Minuten planlos durchs Neubauviertel, danach muss der Bot trotzdem ans Ende kommen
@@ -395,7 +428,11 @@ godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=n
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=haeuser --bis=stadt --erst=40 --bummelzeit=70
 # Einzelne Stellen eines Gebiets fotografieren, braucht einen Bildschirm
 godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau "--bei=80,200;600,200" --bilder=/pfad
-godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=aufbruch --bis=ende
+# Dasselbe zu zweit, ein zweiter Bot spielt die Katze
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=aufbruch --bis=ende --zuzweit=ja
+# Switch-Controller, nur unter Linux: legt nachgemachte Geräte an und drückt jeden Knopf
+sudo python3 tests/controller/pruefe.py
 # Was ein Bild kostet, braucht einen Bildschirm. Mit --aus=Nebel bleibt ein Teil weg
 godot --path . --fixed-fps 60 --audio-driver Dummy res://tests/messung.tscn -- --szene=stadt --bei=1400
 # Nur der Faden ist rot

@@ -8,7 +8,7 @@ use crate::figuren::katze::Katze;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::klippe::{Klippe, Lage};
 use crate::gebiete::nebel::Nebel;
-use crate::hilfe::{hin_zu, lerp, sanft, zufall};
+use crate::hilfe::{hin_zu, lebt, lerp, sanft, zufall};
 use crate::spiel::{eingabe, klang};
 
 /// Nebelschichten und wie dicht sie vor der Klippe werden.
@@ -128,7 +128,7 @@ impl Wald {
             let hell = if gruen {
                 Color::from_rgb(2.7, 3.7, 1.35)
             } else if braun {
-                Color::from_rgb(3.3, 2.5, 1.5)
+                Color::from_rgb(2.95, 2.82, 1.7)
             } else {
                 continue;
             };
@@ -140,7 +140,7 @@ impl Wald {
     /// Die Katze ist weg, und er rennt ihr nach. So kurz hält ihn auch der Faden nicht auf.
     fn hinterher(&mut self, delta: f32) {
         let mut hauptperson = self.gebiet.bind().hauptperson.clone();
-        let laeuft_weg = self.katze.as_ref().is_none_or(|k| k.bind().rennt() || !k.is_visible());
+        let laeuft_weg = lebt(&self.katze).is_none_or(|k| k.bind().rennt() || !k.is_visible());
         let jagt = laeuft_weg && self.hauptperson_x() > JAGD && self.zurueck < 0.5;
         let mut er = hauptperson.bind_mut();
         er.jagt = jagt;

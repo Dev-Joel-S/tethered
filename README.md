@@ -5,17 +5,18 @@
 </picture>
 </h1>
 
-Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand folgt seiner Katze in den Wald, und
+Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand geht an einem hellen Morgen seiner Katze nach, und
 der Heimweg wird länger als gedacht.
 
 | | |
 |---|---|
+| ![Heller Morgen hinter den Häusern, jemand steht vor seiner Tür, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
 | ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
 | ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
 
-Das hier ist der spielbare Anfang, gut zwölf Minuten am Stück und länger, wenn man sich Zeit
+Das hier ist der spielbare Anfang, gut eine Viertelstunde am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
@@ -51,21 +52,45 @@ Einstellungen für beide Systeme.
 
 ## Steuerung
 
-| | Tastatur | Gamepad |
-|---|---|---|
-| Laufen | A und D oder ← und → | linker Stick, Steuerkreuz |
-| Springen | Leertaste | A |
-| Ducken | S oder ↓ | nach unten |
-| Hochziehen, Leiter, Greifen, Werfen, Verstecken, Treppe, Hinsetzen | W, ↑ oder E | nach oben oder X |
-| Antwort wählen | W und S oder ↑ und ↓ | nach oben, nach unten |
-| Antwort bestätigen | E, Enter oder Leertaste | A |
-| Pause | Esc | Start |
-| Vollbild | F11 | |
+| | Tastatur | Xbox und andere | Nintendo Switch |
+|---|---|---|---|
+| Laufen | A und D oder ← und → | linker Stick, Steuerkreuz | linker Stick, Steuerkreuz |
+| Springen | Leertaste | A | A oder B |
+| Ducken | S oder ↓ | nach unten | nach unten |
+| Benutzen, Greifen, Werfen, Hochziehen, Leiter, Verstecken, Hinsetzen | E, W oder ↑ | X oder nach oben | X, Y oder nach oben |
+| Antwort wählen | W und S oder ↑ und ↓ | nach oben, nach unten | nach oben, nach unten |
+| Antwort bestätigen | E, Enter oder Leertaste | A | A oder B |
+| Pause | Esc | Start | Plus oder Minus |
+| Vollbild | F11 | | |
+
+Mit E benutzt er, was vor ihm ist: die Glut unter einem Kochtopf anpusten, Pilze pflücken, eine Pumpe, einen
+Schalter, eine Leiter. Kein Text sagt, wo das geht. Es glimmt, dampft, klappert oder liegt einfach da.
 
 Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin. In dunklen Türen kann er
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
+
+### Zu zweit
+
+Eine zweite Person kann die Katze spielen, am selben Gerät und jederzeit. In der Pause „Zu zweit“ wählen und auf dem
+Gerät, mit dem die Katze gespielt werden soll, irgendeinen Knopf drücken. Mit „Allein“ geht sie wieder.
+
+| Katze | Pfeiltasten | Controller |
+|---|---|---|
+| Laufen | ← und → | Stick, Steuerkreuz |
+| Springen | ↑ | A, bei Nintendo auch B |
+| Ducken, schleichen | ↓ | nach unten |
+| Maunzen, anstupsen, auf die Schulter springen | Enter | X, bei Nintendo auch Y |
+
+Spielt die Katze mit den Pfeiltasten, bleiben WASD, E und die Leertaste bei der Hauptperson. Kommt sie nicht mit,
+holt sie von selbst wieder auf.
+
+### Switch-Controller
+
+Pro Controller, ein Paar Joy-Cons und einzelne Joy-Cons gehen. Unter Linux verbindest du sie über Bluetooth, ein
+Joy-Con-Paar fasst das System selbst zusammen. Einen einzelnen Joy-Con hält man quer. Zu zweit kann sich jeder eine
+Hälfte vom selben Paar nehmen, dann meldet sich die Katze in der Pause mit SL oder SR auf ihrer Hälfte.
 
 In Gesprächen gibt es kein Zeitlimit. Man kann dabei weiterlaufen, und Schweigen ist auch eine
 Antwort.
@@ -83,7 +108,7 @@ zweiten spielt ein Bot alles einmal durch:
 
 ```bash
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
-godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=aufbruch --bis=ende
 ```
 
 Mehr steht in [PROJEKT.md](PROJEKT.md) (Konzept, Aufbau, Austauschen, **verrät die ganze

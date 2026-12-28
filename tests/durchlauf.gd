@@ -3,6 +3,7 @@ extends Node
 ##
 ## godot --path . res://tests/durchlauf.tscn --fixed-fps 60 -- --start=wald --bis=ende --bilder=/pfad --abstand=2
 ## Mit --geraet=wasd, pfeile, kreuz oder stick drückt der Bot echte Tasten und Knöpfe.
+## Mit --zuzweit=ja läuft die Katze als zweiter Spieler mit.
 ## Mit --leise=ja schleicht er am Verrückten vorbei.
 ## Mit --bummeln=ja läuft er planlos herum, --max begrenzt dann die Sekunden.
 ## Mit --erst=30 spielt er vorher so viele Sekunden normal.
@@ -16,6 +17,9 @@ var _hoechstens := 1200.0
 var _antwort := "zufall"
 var _geraet := ""
 var _bummelt := false
+## Ein zweiter Bot spielt die Katze.
+var _zu_zweit := false
+var _katze_weit_weg := 0
 ## Ob er in diesem Gebiet gebummelt hat. Dann darf er etwas übersehen.
 var _hier_gebummelt := false
 var _bummelzeit := INF
@@ -66,19 +70,23 @@ func _ready() -> void:
 			"raum": _raum = teile[1]
 			"leise": _leise = teile[1] == "ja"
 			"neugierig": _neugierig = teile[1] == "ja"
+			"zuzweit": _zu_zweit = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "land", "terrasse"]:
+	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "land", "terrasse"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
 	_bot.bummelt = _bummelt
 	_bot.leise = _leise
 	_bot.neugierig = _neugierig
+	_bot.zu_zweit = _zu_zweit
+	if _zu_zweit:
+		Eingabe.katze_an_tastatur()
 	if _raum.is_empty():
 		add_child(_haupt)
 	else:
@@ -102,8 +110,24 @@ func _verrueckte() -> int:
 	return n
 
 
+## Die gespielte Katze darf nie lange irgendwo weit weg festsitzen.
+func _katze_pruefen() -> void:
+	var er := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	var begleitung := _haupt.find_child("Begleitung", true, false) as Begleitung
+	var katze := begleitung.katze() if begleitung != null else null
+	if er == null or katze == null or katze.bleibt or katze.global_position.distance_to(er.global_position) < 420.0:
+		_katze_weit_weg = 0
+		return
+	_katze_weit_weg += 1
+	if _katze_weit_weg > 1200:
+		print("FEHLER: Die Katze hängt in %s bei %s fest, er ist bei %s" % [_letzte_szene, katze.global_position, er.global_position])
+		_ende(1)
+
+
 func _process(delta: float) -> void:
 	_zeit += delta
+	if _zu_zweit:
+		_katze_pruefen()
 	if _haupt.aktueller_name != _letzte_szene:
 		if _letzte_szene == "haeuser" and _auftritte != 1 and _haupt.aktueller_name == "stadt":
 			print("FEHLER: Der Verrückte war nicht genau einmal da")

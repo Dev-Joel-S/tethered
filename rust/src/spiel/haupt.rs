@@ -114,7 +114,9 @@ impl INode for Haupt {
                 Key::MINUS => 10,
                 Key::EQUAL => 11,
                 Key::BACKSPACE => 12,
-                t => t.ord() - Key::KEY_1.ord(),
+                // Nur die Ziffern. Sonst zählen auch Buchstaben, und A springt auf die Terrasse, statt nach links zu laufen.
+                t if (Key::KEY_1.ord()..=Key::KEY_9.ord()).contains(&t.ord()) => t.ord() - Key::KEY_1.ord(),
+                _ => return,
             };
             if (0..SZENEN.len() as i32).contains(&nummer) {
                 self.testsprung(nummer as usize);

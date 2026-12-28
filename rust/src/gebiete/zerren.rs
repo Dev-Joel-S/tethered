@@ -7,6 +7,7 @@ use godot::prelude::*;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe::{self, zufall};
 use crate::kamera::Kamera;
+use crate::spiel::bild::raste;
 use crate::spiel::klang;
 
 struct Laubblatt {
@@ -90,7 +91,7 @@ impl INode2D for Zerren {
         let farbe = self.laubfarbe;
         let blaetter: Vec<Vector2> = self.laub.iter().map(|b| b.ort).collect();
         for ort in blaetter {
-            self.base_mut().draw_rect(Rect2::new(ort.round(), Vector2::new(2.0, 1.0)), farbe);
+            self.base_mut().draw_rect(Rect2::new(raste(ort), Vector2::new(2.0, 1.0)), farbe);
         }
     }
 }

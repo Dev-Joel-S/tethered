@@ -44,6 +44,9 @@ var _denkpause := 0
 var _ziel_zeile := -1
 ## Läuft in der Stadt ohne Plan herum wie jemand, der sich umschaut.
 var bummelt := false
+## Die Katze läuft als zweiter Spieler mit und macht, was ihr einfällt.
+var zu_zweit := false
+var _katze_noch := 0
 
 ## So lange (in Bildern) hat er bei den Pferden schon gewartet.
 var _gewartet := 0
@@ -58,6 +61,8 @@ var _gedrueckt := {}
 
 func _physics_process(_delta: float) -> void:
 	_takt += 1
+	if zu_zweit:
+		_katze_spielen()
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
 	if hauptperson == null or not aktiv:
 		alles_los()
@@ -493,6 +498,25 @@ func _braucht(belegung: Dictionary, was: Variant) -> bool:
 		if typeof(belegung[a]) == typeof(was) and belegung[a] == was and _gedrueckt.get(a, false):
 			return true
 	return false
+
+
+func _katze_spielen() -> void:
+	_katze_noch -= 1
+	if _katze_noch <= 0:
+		_katze_noch = randi_range(20, 110)
+		var wohin: int = [-1, 0, 1, 1, 1].pick_random()
+		_katze("katze_links", wohin < 0)
+		_katze("katze_rechts", wohin > 0)
+		_katze("katze_ducken", randf() < 0.12)
+	_katze("katze_springen", _katze_noch % 40 < 12 and _katze_noch > 30)
+	_katze("katze_machen", _katze_noch == 25)
+
+
+func _katze(aktion: String, an: bool) -> void:
+	if an:
+		Input.action_press(aktion)
+	else:
+		Input.action_release(aktion)
 
 
 func alles_los() -> void:

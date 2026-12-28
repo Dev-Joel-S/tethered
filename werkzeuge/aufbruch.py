@@ -96,7 +96,7 @@ def garten():
     for i in range(16):
         x, h = 3 + i * 4.2 + z.uniform(-1, 1), z.uniform(7, 17)
         bl.linie([(x, 20), (x + z.uniform(-1, 1), 20 - h)], c("#5b8f45"), 1)
-        ton = z.choice(("#f2cf52", "#f0e6c8", "#e8b64a", "#b7a4dc"))
+        ton = z.choice(("#f2cf52", "#f0e6c8", "#e8c64a", "#b7a4dc"))
         bl.oval(x, 19 - h, 1.8, 1.6, c(ton))
         bl.kasten(int(x), int(19 - h), 1, 1, c("#8b6a35"))
     for x in range(0, 70, 2):

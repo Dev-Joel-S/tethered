@@ -18,6 +18,7 @@ func _ready() -> void:
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
 		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke, "zweiter_abend": _zweiter_abend, "spuren": _spuren,
 		"hinueber": _hinueber, "wiese": _wiese, "pferde": _pferde, "sturm": _sturm, "see": _see,
+		"aufbruch": _aufbruch, "jagd": _jagd, "forst": _forst, "zu_zweit": _zu_zweit, "schulter": _schulter, "weich": _weich,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -40,9 +41,13 @@ func pruefe(bedingung: bool, was: String) -> void:
 		printerr("FEHLER: " + was)
 
 
-## Jede Aktion braucht Tastatur und Gamepad, und echte Ereignisse müssen sie auslösen.
+## E benutzt alles, und jede Aktion braucht Tastatur und Gamepad, und echte Ereignisse müssen sie auslösen.
 func _eingaben() -> void:
-	for aktion: String in ["links", "rechts", "springen", "ducken", "hochziehen", "auswahl_hoch", "auswahl_runter", "bestaetigen", "pause"]:
+	var e_taste := InputEventKey.new()
+	e_taste.physical_keycode = KEY_E
+	e_taste.pressed = true
+	pruefe(e_taste.is_action_pressed("hochziehen"), "E benutzt nichts")
+	for aktion: String in ["links", "rechts", "springen", "ducken", "hochziehen", "auswahl_hoch", "auswahl_runter", "bestaetigen", "pause", "menue_hoch", "menue_runter", "menue_ok"]:
 		var tasten := 0
 		var pad := 0
 		for e in InputMap.action_get_events(aktion):
@@ -245,7 +250,7 @@ func _druck(aktion: String) -> void:
 	await _bilder(2)
 
 
-## „Von vorn“ am Ende führt zurück in den Wald, und alles ist wie am Anfang.
+## „Von vorn“ am Ende führt zurück an den Anfang, und alles ist wie am Anfang.
 func _neustart() -> void:
 	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	haupt.start = "ende"
@@ -253,12 +258,22 @@ func _neustart() -> void:
 	Spielstand.frei = true
 	Spielstand.verletzung = 0.3
 	await _bilder(330)
-	await _druck("bestaetigen")
+	await _druck("menue_ok")
 	await _bilder(200)
-	pruefe(haupt.aktueller_name == "wald", "„Von vorn“ führt nicht in den Wald, sondern nach: " + haupt.aktueller_name)
+	pruefe(haupt.aktueller_name == "aufbruch", "„Von vorn“ führt nicht an den Anfang, sondern nach: " + haupt.aktueller_name)
 	pruefe(not Spielstand.frei and Spielstand.verletzung == 0.0, "der Spielstand wird nicht zurückgesetzt")
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
-	pruefe(hauptperson != null and hauptperson.faden != null and hauptperson.faden.sichtbarkeit == 0.0, "der Faden der Hauptperson ist am Anfang nicht unsichtbar")
+	pruefe(hauptperson != null and hauptperson.faden != null and hauptperson.faden.sichtbarkeit == 1.0, "den Faden der Hauptperson sieht man am Anfang nicht")
+	# Keine Taste zum Spielen darf ein Testsprung sein. A lag schon einmal auf der Terrasse.
+	for k: Key in range(KEY_A, KEY_Z + 1) + [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SPACE, KEY_ENTER]:
+		for an: bool in [true, false]:
+			var e := InputEventKey.new()
+			e.physical_keycode = k
+			e.pressed = an
+			Input.parse_input_event(e)
+			await _bilder(2)
+	await _bilder(200)
+	pruefe(haupt.aktueller_name == "aufbruch", "eine Taste zum Spielen springt in ein anderes Gebiet: " + haupt.aktueller_name)
 	haupt.queue_free()
 	await _bilder(3)
 
@@ -518,7 +533,6 @@ func _stadtrand() -> void:
 	pruefe(is_equal_approx(stadt.kamera.zoom.x, 0.32) and enden == (["titel"] as Array[String]), "die Totale endet nicht: Zoom %.2f, %s" % [stadt.kamera.zoom.x, enden])
 	stadt.queue_free()
 	await _bilder(3)
-	pruefe(get_viewport().snap_2d_transforms_to_pixel, "nach der Totalen fehlt das Pixelraster")
 	Spielstand.neu_beginnen()
 
 
@@ -693,7 +707,7 @@ func _ausweichen() -> void:
 
 func _oeffne(name: String, verletzung := 0.0) -> Gebiet:
 	Spielstand.neu_beginnen()
-	Spielstand.frei = name != "wald"
+	Spielstand.frei = name not in ["aufbruch", "wald"]
 	Spielstand.verletzung = verletzung
 	var gebiet: Gebiet = (load("res://gebiete/%s.tscn" % name) as PackedScene).instantiate()
 	add_child(gebiet)
@@ -1747,4 +1761,208 @@ func _see() -> void:
 		if not wohin.is_empty():
 			break
 	pruefe(ablauf.tageszeit() > 1.77 and wohin == (["ende"] as Array[String]), "nach der Nacht kommt kein Ende: %.2f, %s" % [ablauf.tageszeit(), wohin])
+	await _zu(gebiet)
+
+
+## Es beginnt hell, hinter seinem Haus. Seinen eigenen Faden sieht man, die der anderen nicht.
+func _aufbruch() -> void:
+	var gebiet := await _oeffne("aufbruch")
+	var hauptperson := gebiet.hauptperson
+	pruefe(hauptperson.faden != null and hauptperson.faden.is_visible_in_tree() and hauptperson.faden.sichtbarkeit == 1.0, "sein Faden ist am Anfang nicht zu sehen")
+	var leute := 0
+	for n in gebiet.get_node("Figuren").get_children():
+		if n is Npc:
+			leute += 1
+			var f := n.get_node_or_null("Faden") as Faden
+			pruefe(f == null or not f.is_visible_in_tree() or f.sichtbarkeit == 0.0, "%s hat schon einen sichtbaren Faden" % n.name)
+	pruefe(leute >= 4, "hinter dem Haus ist niemand")
+	pruefe(gebiet.palette.vignette < 0.2 and gebiet.palette.himmel_unten.v > 0.7, "der Anfang ist zu dunkel")
+	var katze := gebiet.get_node("Figuren/Katze") as Katze
+	var weiter: Array[String] = []
+	gebiet.weiter.connect(func(ziel: String, _f: Color, _a: float, _b: float) -> void: weiter.append(ziel))
+	Input.action_press("rechts")
+	for i in 3600:
+		await get_tree().physics_frame
+		if i % 400 == 399:
+			pruefe(not is_instance_valid(katze) or katze.global_position.x > hauptperson.global_position.x - 30.0, "bei %d hat er die Katze überholt" % hauptperson.global_position.x)
+		if not weiter.is_empty():
+			break
+	pruefe(weiter == (["wald"] as Array[String]), "aus dem Garten geht es nicht in den Wald: %s, x %d" % [weiter, hauptperson.global_position.x])
+	await _zu(gebiet)
+
+
+## Die Katze rennt weg und verschwindet im Nebel. Er rennt hinterher und über die Kante.
+func _jagd() -> void:
+	var gebiet := await _oeffne("wald")
+	var hauptperson := gebiet.hauptperson
+	var katze := gebiet.get_node("Figuren/Katze") as Katze
+	var klippe := gebiet.get_node("Welt/Klippe") as Klippe
+	katze.zurueck(3000.0)
+	await _stelle(hauptperson, 3090.0, 199.0)
+	var kante := klippe.global_position.x
+	Input.action_press("rechts")
+	var rannte := false
+	var weg_bei := INF
+	var stand := 0
+	var laengste := 0
+	var gefallen := false
+	for i in 900:
+		await get_tree().physics_frame
+		rannte = rannte or hauptperson.rennt()
+		if weg_bei == INF and (not is_instance_valid(katze) or not katze.visible):
+			weg_bei = hauptperson.global_position.x
+		if hauptperson.zustand == Hauptperson.FREI:
+			stand = stand + 1 if hauptperson.velocity.x < 5.0 else 0
+			laengste = maxi(laengste, stand)
+		if hauptperson.global_position.y > 215.0:
+			gefallen = true
+			break
+	Input.action_release("rechts")
+	pruefe(weg_bei < kante - 60.0, "die Katze ist noch da, wenn er an die Kante kommt: %.0f" % weg_bei)
+	pruefe(rannte, "er rennt ihr nicht nach")
+	pruefe(laengste < 12, "er bleibt vor der Kante stehen, %d Bilder lang" % laengste)
+	pruefe(gefallen, "er fällt nicht, er steht bei %s" % hauptperson.global_position)
+	await _bilder(90)
+	pruefe(hauptperson.faden != null, "der Faden reißt schon, bevor er hängt")
+	await _zu(gebiet)
+
+
+## Er sammelt etwas, pustet in die Glut, kocht und isst. Danach geht es dem Bein besser.
+func _forst() -> void:
+	var gebiet := await _oeffne("forst", 0.9)
+	var hauptperson := gebiet.hauptperson
+	for name: String in ["Pilze1", "Kraut1", "Beutel"]:
+		var s := gebiet.get_node("Welt/" + name) as Sammelbar
+		var vorher: int = Spielstand.zutaten
+		await _stelle(hauptperson, s.global_position.x - 8.0, s.global_position.y)
+		await _druck("hochziehen")
+		await _bilder(30)
+		pruefe(s.genommen and Spielstand.zutaten == vorher + 1, "%s lässt sich nicht mitnehmen" % name)
+	var k := gebiet.get_node("Welt/Kochstelle") as Kochstelle
+	await _stelle(hauptperson, k.global_position.x + 30.0, 200.0)
+	pruefe(k.feuer == 0.0, "das Feuer brennt schon")
+	await _druck("hochziehen")
+	await _bilder(330)
+	pruefe(k.feuer > 0.9, "das Feuer geht nicht an")
+	pruefe(hauptperson.zustand == Hauptperson.FREI, "nach dem Pusten hängt er fest")
+	await _druck("hochziehen")
+	await _bilder(80)
+	pruefe(k.sitzt() and hauptperson.koerper.animation == &"am_feuer", "er setzt sich nicht ans Feuer")
+	await _druck("hochziehen")
+	await _bilder(150)
+	pruefe(k.drin == 3 and Spielstand.zutaten == 0, "es kommt nichts in den Topf: %d" % k.drin)
+	await _bilder(560)
+	pruefe(k.fertig(), "es wird nicht gar")
+	var bein: float = Spielstand.verletzung
+	await _druck("hochziehen")
+	await _bilder(320)
+	pruefe(k.gegessen == 3 and Spielstand.verletzung < bein - 0.3, "das Essen hilft nicht: %.2f, vorher %.2f" % [Spielstand.verletzung, bein])
+	await _bilder(20)
+	await _druck("rechts")
+	pruefe(not k.sitzt() and hauptperson.zustand == Hauptperson.FREI, "er steht nicht wieder auf")
+	# Unter dem Stamm am Seil kommt er auch zu Fuß durch.
+	await _stelle(hauptperson, 2720.0, 236.0)
+	await _gehe(hauptperson, 2860.0)
+	pruefe(hauptperson.global_position.x > 2858.0 and hauptperson.global_position.y < 200.0, "aus dem Schlamm kommt er nicht heraus: %s" % hauptperson.global_position)
+	await _zu(gebiet)
+	pruefe(Spielstand.zutaten == 0, "die Pilze bleiben über den Neuanfang hinweg")
+
+
+func _spielkatze(gebiet: Gebiet) -> Spielkatze:
+	return (gebiet.get_node("Begleitung") as Begleitung).katze()
+
+
+## Der zweite Spieler übernimmt die Katze, die schon da ist, und gibt sie wieder her.
+func _zu_zweit() -> void:
+	var gebiet := await _oeffne("wald")
+	var hauptperson := gebiet.hauptperson
+	var alte := gebiet.get_node("Figuren/Katze") as Katze
+	pruefe(_spielkatze(gebiet) == null, "allein ist schon eine zweite Katze da")
+	Eingabe.katze_an_tastatur()
+	await _bilder(10)
+	var katze := _spielkatze(gebiet)
+	pruefe(katze != null and not alte.visible, "die Katze lässt sich nicht übernehmen")
+	if katze == null:
+		Eingabe.allein()
+		await _zu(gebiet)
+		return
+	var x := katze.global_position.x
+	await _halte("katze_rechts", 40)
+	pruefe(katze.global_position.x > x + 30.0, "sie läuft nicht nach rechts")
+	await _bilder(20)
+	var boden := katze.global_position.y
+	Input.action_press("katze_springen")
+	var hoechster := boden
+	for i in 40:
+		await get_tree().physics_frame
+		hoechster = minf(hoechster, katze.global_position.y)
+	Input.action_release("katze_springen")
+	pruefe(hoechster < boden - 30.0, "sie springt nur %.0f hoch" % (boden - hoechster))
+	# Läuft er davon, kommt sie nach.
+	await _stelle(hauptperson, 1100.0, 190.0)
+	await _bilder(420)
+	pruefe(is_instance_valid(katze) and absf(katze.global_position.x - hauptperson.global_position.x) < 260.0, "sie bleibt zurück: %s" % katze.global_position)
+	# An der Klippe fällt nur er.
+	var kante := (gebiet.get_node("Welt/Klippe") as Node2D).global_position.x
+	await _stelle(hauptperson, 3120.0, 199.0)
+	katze.global_position = Vector2(3140.0, 190.0)
+	Input.action_press("katze_rechts")
+	Input.action_press("rechts")
+	for i in 700:
+		await get_tree().physics_frame
+		if hauptperson.global_position.y > 230.0:
+			break
+	await _bilder(60)
+	pruefe(hauptperson.global_position.y > 205.0, "zu zweit fällt er nicht")
+	pruefe(is_instance_valid(katze) and katze.global_position.x < kante and katze.global_position.y < 215.0, "sie fällt mit: %s" % katze.global_position)
+	Input.action_release("katze_rechts")
+	Eingabe.allein()
+	await _zu(gebiet)
+
+
+## Sie springt ihm auf die Schulter, reitet mit und springt wieder ab. Hört der zweite Spieler auf, läuft sie weg.
+func _schulter() -> void:
+	var gebiet := await _oeffne("forst")
+	var hauptperson := gebiet.hauptperson
+	Eingabe.katze_an_tastatur()
+	await _bilder(200)
+	var katze := _spielkatze(gebiet)
+	pruefe(katze != null, "im Wald kommt keine Katze dazu")
+	if katze != null:
+		if katze.lage != Spielkatze.GETRAGEN:
+			katze.global_position = hauptperson.global_position + Vector2(-12.0, -2.0)
+			await _bilder(20)
+			await _druck("katze_machen")
+			await _bilder(60)
+		pruefe(katze.lage == Spielkatze.GETRAGEN, "sie kommt nicht auf seine Schulter: %d" % katze.lage)
+		await _gehe(hauptperson, hauptperson.global_position.x + 120.0)
+		pruefe(katze.global_position.distance_to(hauptperson.global_position) < 34.0, "sie bleibt beim Tragen zurück")
+		await _druck("katze_springen")
+		await _bilder(60)
+		pruefe(katze.lage == Spielkatze.FREI, "sie kommt nicht herunter: %d" % katze.lage)
+	Eingabe.allein()
+	await _bilder(420)
+	pruefe(_spielkatze(gebiet) == null, "sie geht nicht wieder")
+	pruefe(Input.is_action_pressed("links") == false and not Eingabe.zu_zweit(), "die Tasten bleiben geteilt")
+	await _zu(gebiet)
+
+
+## Zwischen zwei Rechenschritten gleitet das Bild, und nichts rastet einzeln ein.
+func _weich() -> void:
+	pruefe(get_tree().physics_interpolation, "die Bewegung wird nicht geglättet")
+	pruefe(not get_viewport().snap_2d_transforms_to_pixel, "jedes Bild rastet für sich ein")
+	var gebiet := await _oeffne("wald")
+	var schritte: Array[float] = []
+	Input.action_press("rechts")
+	await _bilder(180)
+	var vorher := gebiet.kamera.global_position.x
+	for i in 60:
+		await get_tree().physics_frame
+		schritte.append(gebiet.kamera.global_position.x - vorher)
+		vorher = gebiet.kamera.global_position.x
+	Input.action_release("rechts")
+	var ruck := 0.0
+	for i in range(1, schritte.size()):
+		ruck = maxf(ruck, absf(schritte[i] - schritte[i - 1]))
+	pruefe(ruck < 0.12 and schritte.min() > 0.2, "die Kamera ruckt: %.2f von einem Bild zum nächsten" % ruck)
 	await _zu(gebiet)

@@ -194,21 +194,31 @@ impl Kochstelle {
         }
     }
 
-    fn sitzen(&mut self, delta: f32) {
+    /// Es wärmt. Wahr, wenn er wieder aufstehen will, das geht jederzeit.
+    fn am_feuer(&mut self, delta: f32) -> bool {
         spielstand::heilen(delta * (WAERME - 1.0));
-        if self.seit < 0.5 {
+        let input = Input::singleton();
+        let will = ["links", "rechts", "springen"].iter().any(|a| input.is_action_just_pressed(*a));
+        if will && self.seit > 0.2 {
+            self.loslassen();
+            return true;
+        }
+        false
+    }
+
+    fn sitzen(&mut self, delta: f32) {
+        if self.am_feuer(delta) || self.seit < 0.4 {
             return;
         }
-        let input = Input::singleton();
-        if ["links", "rechts", "springen"].iter().any(|a| input.is_action_just_pressed(*a)) {
-            self.loslassen();
-        } else if Self::druckt() {
+        if Self::druckt() {
             self.tue(if self.fertig() { Tut::Isst } else { Tut::Ruehrt });
         }
     }
 
     fn ruehren(&mut self, delta: f32) {
-        spielstand::heilen(delta * (WAERME - 1.0));
+        if self.am_feuer(delta) {
+            return;
+        }
         if self.seit >= 0.3 && self.seit - delta < 0.3 {
             let gesammelt = std::mem::take(&mut spielstand::spielstand().bind_mut().zutaten);
             if gesammelt > 0 {
@@ -222,7 +232,9 @@ impl Kochstelle {
     }
 
     fn essen(&mut self, delta: f32) {
-        spielstand::heilen(delta * (WAERME - 1.0));
+        if self.am_feuer(delta) {
+            return;
+        }
         if self.seit > ISST {
             spielstand::staerken(MAHLZEIT);
             self.gegessen += self.drin;

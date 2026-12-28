@@ -456,7 +456,7 @@ impl Spielkatze {
     fn schulter(&self) -> Vector2 {
         let er = self.hauptperson.bind();
         let kopf = er.koerper.get_position() + er.koerper.bind().kopf();
-        self.hauptperson.get_global_position() + kopf + Vector2::new(-1.0 * er.blick, 17.0)
+        self.hauptperson.get_global_position() + kopf + Vector2::new(-4.0 * er.blick, 20.0)
     }
 
     fn fliegen(&mut self, delta: f32) {
