@@ -145,6 +145,36 @@ def schleifen():
     schreiben("faden_summen_schleife", flaeche(s, [110, 110.6, 165, 220.4, 330.2], 2) + .1 * band(rausch(s), 1500, 2600), .3)
 
 
+def fenstermusik():
+    """Ein langsamer Walzer von einer alten Platte, durch ein Fenster gehört."""
+    viertel, takte = .5, 16
+    s = viertel * 3 * takte
+    x = np.zeros(int(R * s))
+    a4 = 440.0
+    def note(halb, dauer, laut, ab=.9):
+        t = zeit(dauer)
+        f = a4 * 2 ** (halb / 12)
+        leiern = 1 + .003 * np.sin(2 * np.pi * .7 * t)
+        ph = 2 * np.pi * np.cumsum(f * leiern) / R
+        return sum(np.sin(ph * m) / m ** 1.6 for m in (1, 2, 3)) * huelle(len(t), .02, ab) * laut
+    bass = [-24, -17, -19, -12, -16, -9, -17, -17, -24, -17, -19, -12, -16, -17, -24, -24]
+    drei = {-24: (-12, -9), -17: (-10, -5), -19: (-7, -4), -12: (-9, -5), -16: (-9, -5), -9: (-5, 0)}
+    melodie = [(7, 3), (5, 2), (3, 1), (8, 3), (7, 3), (3, 2), (5, 1), (7, 3), (2, 3), (-2, 3),
+               (7, 3), (5, 2), (3, 1), (8, 3), (12, 3), (10, 2), (8, 1), (7, 2), (2, 1), (3, 3), (3, 3)]
+    for i, b in enumerate(bass):
+        streuen(x, note(b, 1.4, .5), i * 3 * viertel, 1)
+        for q in (1, 2):
+            for h in drei[b]:
+                streuen(x, note(h, .6, .16, .25), (i * 3 + q) * viertel, 1)
+    wann = 0
+    for h, d in melodie:
+        streuen(x, note(h - 12, min(2.4, d * viertel + .5), .55), wann * viertel, 1)
+        wann += d
+    knacken = rausch(s) * (Z.random(len(x)) > .9994)
+    x = norm(band(x, 180, 1300), 1) + .05 * norm(band(knacken, 1500, 5000), 1) + .015 * norm(band(rausch(s), 800, 3000), 1)
+    schreiben("fenstermusik_schleife", x, .4)
+
+
 def blech(s, f):
     t = zeit(s)
     x = sum(a * np.sin(2 * np.pi * f * m * t + Z.random() * 6) * np.exp(-t * (2.5 + m * 1.1))
@@ -279,7 +309,46 @@ def einzeln():
     x[-int(R * .3):] += blech(.3, 330) * .5
     schreiben("tor", x, .4)
 
+    # Kleinigkeiten an der Straße
+    n = int(R * .22)
+    t = zeit(.22)
+    schreiben("platte", norm(np.sin(2 * np.pi * 330 * t) * huelle(n, .001, .02), 1) + .7 * norm(band(rausch(.22), 700, 2600) * huelle(n, .001, .01), 1), .45)
+    n = int(R * .55)
+    t = zeit(.55)
+    x = norm(band(rausch(.55), 500, 3800) * huelle(n, .004, .07), 1)
+    x += .5 * np.sin(2 * np.pi * np.cumsum(380 + 900 * t) / R) * huelle(n, .03, .06)
+    schreiben("platsch", x, .45)
+    x = glocke(1320, 1.4)
+    x[int(R * .28):] += glocke(1046, 1.4)[:len(x) - int(R * .28)]
+    schreiben("klingel", x, .35)
+    x = np.zeros(int(R * .9))
+    for i in range(9):
+        k = glocke(2480, .4) * (.5 + .5 * (i % 2))
+        w = int(R * (.028 * i))
+        x[w:w + len(k)] += k[:len(x) - w]
+    schreiben("fahrradklingel", x, .3)
+    x = np.zeros(int(R * .9))
+    for w, f, l in ((0, 900, .5), (.09, 700, .5), (.3, 1500, 1), (.38, 1750, .8), (.45, 1600, .6), (.58, 2100, .4)):
+        k = np.sin(2 * np.pi * f * zeit(.08)) * huelle(int(R * .08), .001, .012) + .5 * band(rausch(.08), 1200, 5000) * huelle(int(R * .08), .001, .006)
+        x[int(R * w):int(R * w) + len(k)] += k * l
+    schreiben("automat", x, .4)
+    n = int(R * .3)
+    x = .5 * norm(band(rausch(.3), 1800, 6000) * huelle(n, .02, .04), 1)
+    k = norm(blech(.16, 720) * huelle(int(R * .16), .001, .03), 1)
+    x[int(R * .12):int(R * .12) + len(k)] += k
+    schreiben("klappe", x, .35)
+    t = zeit(.5)
+    x = (np.sin(2 * np.pi * 1180 * t) + .8 * np.sin(2 * np.pi * 1480 * t) + .25 * band(rausch(.5), 1000, 3000)) * np.sin(np.pi * t / .5) ** .4
+    schreiben("pfiff", x * (1 - .7 * ((t > .17) & (t < .23))), .3)
+    x = np.zeros(int(R * .6))
+    for w, f0 in ((0, 3100), (.13, 3700), (.3, 3300)):
+        t = zeit(.09)
+        k = np.sin(2 * np.pi * np.cumsum(f0 + 900 * np.sin(np.pi * t / .09)) / R) * np.sin(np.pi * t / .09)
+        x[int(R * w):int(R * w) + len(k)] += k
+    schreiben("piep", x, .25)
+
 
 if __name__ == "__main__":
     schleifen()
     einzeln()
+    fenstermusik()

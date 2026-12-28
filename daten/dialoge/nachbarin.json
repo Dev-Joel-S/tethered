@@ -12,43 +12,48 @@
     {"text": "Guten Abend.", "weiter": "abend"},
     {"text": "Ich war im Wald.", "weiter": "wald"}
    ],
-   "schweigen": {"weiter": "laub"}
+   "schweigen": {"weiter": "klammern"}
   },
   "abend": {
    "saetze": ["Abend ist gut. Ich wollte längst fertig sein.", "Guten Abend, sagt er. Und kommt jetzt erst heim."],
-   "weiter": "laub"
+   "weiter": "klammern"
   },
   "wald": {
    "saetze": ["Bei dem Nebel? Na, du musst es wissen.", "Im Wald. Da ist doch nichts."],
-   "weiter": "laub"
+   "weiter": "klammern"
   },
-  "laub": {
-   "saetze": ["Du hast da Laub im Haar.", "Da hängt noch Laub an dir. Nein, weiter links."],
+  "klammern": {
+   "saetze": ["Halt mal kurz die Klammern.", "Kannst du mal die Klammern halten?"],
    "antworten": [
     {"text": "Ich bin gestürzt.", "weiter": "sturz"},
-    {"text": "Das geht wieder raus.", "weiter": "laub_raus"},
+    {"text": "Klar.", "weiter": "klar"},
     {"text": "Haben Sie meine Katze gesehen?", "weiter": "katze"}
    ],
-   "schweigen": {"weiter": "laub_still"}
+   "schweigen": {"weiter": "klammern_still"}
   },
   "sturz": {
-   "saetze": ["Gestürzt? Du stehst doch.", "Wer steht, dem fehlt nichts. Hat mein Mann immer gesagt."],
+   "fest": true,
+   "saetze": ["Gestürzt? Du stehst doch."],
+   "weiter": "kartoffeln"
+  },
+  "kartoffeln": {
+   "saetze": ["Morgen sollen die Kartoffeln billiger werden. Da muss ich früh los.", "Das Laken hier braucht wieder am längsten. Ist halt dicker Stoff."],
    "weiter": "waschtag"
   },
-  "laub_raus": {
-   "saetze": ["Geht alles wieder raus. Man muss nur warm waschen.", "Bei vierzig Grad geht alles raus."],
+  "klar": {
+   "saetze": ["Nein, die aus Holz. Die anderen brechen immer.", "Nicht alle auf einmal. So, gib mal eine."],
    "weiter": "waschtag"
   },
   "katze": {
    "saetze": ["Die kommt schon wieder. Die kommen alle wieder.", "Katzen finden heim. Da mach dir mal keine Gedanken."],
    "weiter": "waschtag"
   },
-  "laub_still": {
-   "saetze": ["Na, dann nicht. Hat ja Zeit.", "Musst ja nichts sagen."],
+  "klammern_still": {
+   "saetze": ["Na, dann nicht. Geht auch so.", "Ach, geht schon."],
    "weiter": "waschtag"
   },
   "waschtag": {
-   "saetze": ["Halt mal die Klammern. Ach, geht schon. Heute ist Waschtag.", "Ich mach nur schnell fertig. Ist ja Waschtag heute."],
+   "saetze": ["So, jetzt noch die Hemden. Heute ist Waschtag.", "Ich mach nur schnell fertig. Ist ja Waschtag heute."],
    "antworten": [
     {"text": "Was ist denn heute für ein Tag?", "weiter": "tag"},
     {"text": "Soll ich helfen?", "weiter": "helfen"}
@@ -82,13 +87,13 @@
    "weiter": "alles_da"
   },
   "alles_da": {
-   "saetze": ["Die Bank da drüben haben sie neu gestrichen. Dieselbe Farbe wie vorher.", "Beim Händler gibt es wieder die Äpfel. Dieselben wie letztes Jahr."],
+   "saetze": ["Die Bänke haben sie neu gestrichen. Dieselbe Farbe wie vorher.", "Beim Händler gibt es wieder die Äpfel. Dieselben wie letztes Jahr."],
    "antworten": [
     {"text": "Merken Sie nichts?", "weiter": "merken"},
     {"text": "Schauen Sie mal nach oben.", "weiter": "oben"},
     {"text": "Schön.", "weiter": "schoen"}
    ],
-   "schweigen": {"weiter": "guckst"}
+   "schweigen": {"weiter": "laken"}
   },
   "merken": {
    "saetze": ["Was soll ich denn merken?", "Merken? Dass es bald dunkel wird."],
@@ -96,13 +101,13 @@
     {"text": "Da oben. Über Ihnen.", "weiter": "oben"},
     {"text": "Ach, nichts.", "weiter": "schoen"}
    ],
-   "schweigen": {"weiter": "guckst"}
+   "schweigen": {"weiter": "laken"}
   },
-  "guckst": {
-   "saetze": ["Was guckst du denn so? Hab ich was im Haar?", "Du guckst, als wär jemand hinter mir."],
+  "laken": {
+   "saetze": ["Hängt das Laken schief?", "Ist das Laken schon wieder schief?"],
    "antworten": [
     {"text": "Schauen Sie mal nach oben.", "weiter": "oben"},
-    {"text": "Nein. Alles gut.", "weiter": "schoen"}
+    {"text": "Nein. Hängt gut.", "weiter": "schoen"}
    ],
    "schweigen": {"weiter": "schoen"}
   },
@@ -117,11 +122,11 @@
    "weiter": "weg"
   },
   "weg": {
-   "saetze": ["Du siehst aus, als wolltest du schon wieder los.", "Du stehst da wie einer, der gleich wieder geht."],
+   "saetze": ["Der Schneider verreist wieder. Jedes Jahr an denselben See.", "Der Schneider packt schon wieder Koffer. Versteh ich nicht."],
    "antworten": [
     {"text": "Wollten Sie nie weg von hier?", "weiter": "nie_weg"},
     {"text": "Ich bin müde.", "weiter": "muede"},
-    {"text": "Vielleicht.", "weiter": "vielleicht"}
+    {"text": "Vielleicht ist es schön dort.", "weiter": "dort"}
    ],
    "schweigen": {"weiter": "weg_still"}
   },
@@ -158,16 +163,16 @@
    "saetze": ["Dann schlaf dich aus. Morgen sieht alles aus wie immer.", "Leg dich hin. Du verpasst hier nichts."],
    "weiter": "abschied"
   },
-  "vielleicht": {
-   "saetze": ["Vielleicht, vielleicht. Und zum Essen bist du wieder da.", "Das hat schon mancher gesagt. Sind alle noch hier."],
+  "dort": {
+   "saetze": ["Schön ist es hier auch.", "Ach, da hängt auch bloß Wäsche."],
    "weiter": "abschied"
   },
   "weg_still": {
-   "saetze": ["Siehst du. Ist doch gut hier.", "Na also. Bleibst ja doch."],
+   "saetze": ["Na, muss er selber wissen. Hier ist doch alles da.", "Und dann kommt er heim und sagt, daheim ist es am schönsten."],
    "weiter": "abschied"
   },
   "abschied": {
-   "saetze": ["So. Jetzt geh rein, in deinem Fenster brennt noch Licht.", "So, das war das letzte Laken. Geh mal rein, du hast das Licht angelassen."],
+   "saetze": ["So, das war das letzte Laken. Bei dir brennt übrigens noch Licht.", "So, fertig. Du hast übrigens dein Licht angelassen."],
    "antworten": [
     {"text": "Ich hab kein Licht angemacht.", "weiter": "licht"},
     {"text": "Bis morgen.", "weiter": "bis_morgen"}

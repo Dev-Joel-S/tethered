@@ -7,13 +7,15 @@ var _start := ""
 var _bis := ""
 var _bilder := ""
 var _abstand := 2.0
-var _hoechstens := 900.0
+var _hoechstens := 1200.0
 var _antwort := "zufall"
 var _raum := ""
 var _lag := false
 var _er_da := false
 var _auftritte := 0
 var _stoerungen: Array[String] = []
+## Was es in der Stadt zu entdecken gibt und der Bot noch nicht gefunden hat.
+var _uebrig: Array[String] = []
 
 var _haupt: Haupt
 var _bot: Bot
@@ -66,9 +68,19 @@ func _process(delta: float) -> void:
 			print("FEHLER: Störungen unvollständig: ", _stoerungen)
 			_ende(1)
 			return
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "ende" and not _uebrig.is_empty():
+			print("FEHLER: nicht entdeckt: ", _uebrig)
+			_ende(1)
+			return
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
+			_uebrig.clear()
+			for n in get_tree().get_nodes_in_group("entdeckung"):
+				var k := n as Kleinigkeit
+				if k != null:
+					_uebrig.append(String(k.name))
+					k.bemerkt.connect(_bei_entdeckung.bind(String(k.name)))
 		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])
 		if _letzte_szene == _bis:
 			_ende(0)
@@ -102,6 +114,13 @@ func _bei_stoerung(welche: String) -> void:
 	_stoerungen.append(welche)
 	var held := get_tree().get_first_node_in_group("held") as Held
 	print("[%6.1f s] Störung: %s, Held bei x=%.0f" % [_zeit, welche, held.global_position.x])
+
+
+func _bei_entdeckung(welche: String) -> void:
+	if welche in _uebrig:
+		_uebrig.erase(welche)
+		var held := get_tree().get_first_node_in_group("held") as Held
+		print("[%6.1f s] Entdeckt: %s, Held bei x=%.0f, noch %d" % [_zeit, welche, held.global_position.x, _uebrig.size()])
 
 
 func _foto(held: Held) -> void:

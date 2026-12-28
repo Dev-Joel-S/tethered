@@ -151,11 +151,6 @@ impl Ballspiel {
         self.phase == Phase::Steht
     }
 
-    /// Läuft gerade nichts, was der Held sehen sollte, bevor es weitergeht?
-    pub fn vorbei(&self) -> bool {
-        matches!(self.phase, Phase::Zurueck | Phase::OhneBall | Phase::Schaut)
-    }
-
     fn weiter(&mut self, phase: Phase, bewegung: &str) {
         self.phase = phase;
         self.zeit = 0.0;

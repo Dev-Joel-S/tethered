@@ -5,6 +5,7 @@
 //!   rueckkehr: Sätze, wenn der Held weggelaufen war und wiederkommt
 //!   knoten: { name: {
 //!       saetze:     mehrere Fassungen desselben Satzes, eine wird gewählt
+//!       fest:       wahr, wenn es mit Absicht nur eine Fassung gibt
 //!       zoegern:    Sekunden mit Pünktchen davor
 //!       straff:     wahr, wenn sich beim Zögern der Faden der Figur strafft
 //!       weicht_aus: wahr, wenn die Figur sich dabei abwendet und ein paar Schritte weggeht

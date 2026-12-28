@@ -443,6 +443,14 @@ def kiste(d, g, glied, flaeche, kreis, F, wann):
             kreis(x + .8 + i * 2.4, y - 4.6, 1.3, F["obst"])
 
 
+def angel(d, g, glied, flaeche, kreis, F, wann):
+    """Rute nach schräg oben. Die Schnur ist ein eigenes Bild, weil sie bis unter die Straße reicht."""
+    if wann == "vor_arm":
+        x, y = g["handv"]
+        glied((x - 3, y + 1.6), (x + 12, y - 6.4), .55, F["holz"])
+        glied((x + 12, y - 6.4), (x + 27, y - 12), .4, F["holz"])
+
+
 def laken(d, g, glied, flaeche, kreis, F, wann):
     if wann == "vor_arm":
         x, y = g["handv"]
@@ -565,6 +573,7 @@ def npcs():
                       "reden": (reden(av=96, ev=40), 6, True)})
 
     ballkind()
+    am_kanal()
 
     f = farben("#5a5f86", "#686e97", "#434766", "#3b4152", "#2e3341", "#54483a")
     p = Puppe(f, .98, "mantel", "lang", mantel=8)
@@ -605,6 +614,27 @@ def npcs():
     f = farben("#4d6b7a", "#5a7a8a", "#3a5260", "#3b3f45", "#2d3035", "#8b8674", hut="#6f6a4c", krempe="#5a563d")
     p = Puppe(f, 1.06, "mantel", "kurz", mantel=6.5)
     blatt("passant", p, grund(7))
+
+
+def am_kanal():
+    """Die Leute im linken Teil der Straße."""
+    f = farben("#5d6a4a", "#6b7956", "#454f37", "#46505a", "#353e47", "#9a978c", hut="#77704a", krempe="#5f593a",
+               holz="#8a7a55")
+    p = Puppe(f, 1.0, "jacke", "kurz", breite=96, extra=angel)
+    still = [pose(lean=-3 + a, tv=84, th=78, kv=84, kh=80, av=52, ah=46, ev=34, eh=40, kopf=12) for a in (0, .4, .8, .4)]
+    blatt("angler", p, {"stehen": (still, 2, True), "sitzen": (still, 2, True), "laufen": (still, 2, True),
+                        "reden": (still, 2, True)})
+
+    f = farben("#6f8f9f", "#7d9dac", "#546d7a", "#5a5148", "#463f38", "#7a6238", rock="#7a8a4a", tuch="#d2c48c",
+               tasche="#8a7a4a")
+    p = Puppe(f, .95, "rock", "kurz", mantel=8, extra=tasche)
+    blatt("frau_korb", p, {"stehen": (stehen(lean=5), 3, True), "laufen": (gehzyklus(8, lean=7), 8, True),
+                           "reden": (reden(lean=5), 6, True)})
+
+    f = farben("#7a6f94", "#887da2", "#5c5371", "#3f4a52", "#303a41", "#4a3f30", kragen="#c9b46a")
+    p = Puppe(f, 1.01, "jacke", "wirr")
+    blatt("student", p, {"stehen": (stehen(lean=2), 3, True), "laufen": (gehzyklus(8, lean=4, weite=30), 9, True),
+                         "reden": (reden(lean=2), 6, True)})
 
 
 def ballkind():

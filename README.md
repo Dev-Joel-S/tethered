@@ -6,9 +6,9 @@ der Heimweg wird länger als gedacht.
 | | |
 |---|---|
 | ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
-| ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Bunte Häuser am Abend, ein Gespräch vor der Wäscheleine](doku/stadt.png) |
+| ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Abend am Kanal, neben dem Helden sitzt ein Angler](doku/stadt.png) |
 
-Das hier ist der spielbare Anfang, etwa sieben Minuten am Stück und länger, wenn man sich Zeit
+Das hier ist der spielbare Anfang, etwa acht Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.

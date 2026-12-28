@@ -1,11 +1,10 @@
 //! Der alte Mann vom Brunnen geht jeden Abend die Treppe hoch und dreht immer auf derselben Stufe um.
+//! Das tut er auch, wenn niemand zusieht.
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
 use crate::figuren::npc::Npc;
-use crate::gebiete::ballspiel::Ballspiel;
 use crate::gebiete::treppe::Treppe;
 use crate::hilfe::sanft;
 use crate::spiel::klang;
@@ -17,7 +16,6 @@ enum Phase {
     /// Sitzt noch am Brunnen, der Knoten tut nichts.
     #[default]
     Brunnen,
-    Wartet,
     Oeffnet,
     Hoch,
     Haelt,
@@ -36,14 +34,10 @@ pub struct Abendgang {
     #[export]
     #[init(val = 4)]
     pub faden_stufen: i32,
-    /// Hier wartet er, bis der Held ihn sehen kann (x).
+    /// Hier unten dreht er wieder um (x).
     #[export]
     #[init(val = 2400.0)]
     pub platz: f32,
-    /// Ab hier geht er in jedem Fall los, auch wenn das Kind noch beschäftigt ist.
-    #[export]
-    #[init(val = 2330.0)]
-    pub spaetestens: f32,
 
     /// Die Totale läuft, ab jetzt macht er kein Geräusch mehr.
     #[var]
@@ -54,12 +48,8 @@ pub struct Abendgang {
 
     #[init(node = "../Figuren/AlterMann")]
     mann: OnReady<Gd<Npc>>,
-    #[init(node = "../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
     #[init(node = "../Welt/Treppe")]
     treppe: OnReady<Gd<Treppe>>,
-    #[init(node = "../Ballspiel")]
-    ballspiel: OnReady<Gd<Ballspiel>>,
 
     base: Base<Node>,
 }
@@ -76,13 +66,6 @@ impl INode for Abendgang {
         let x = self.mann.get_global_position().x;
         match self.phase {
             Phase::Brunnen => {}
-            Phase::Wartet => {
-                let held = self.held.get_global_position().x;
-                let sichtbar = held > self.platz - 230.0;
-                if (sichtbar && self.ballspiel.bind().vorbei()) || held > self.spaetestens {
-                    self.weiter(Phase::Oeffnet, "stehen");
-                }
-            }
             Phase::Oeffnet => {
                 if self.zeit > 0.9 {
                     self.treppe.bind_mut().oeffnen();
@@ -146,7 +129,7 @@ impl Abendgang {
             mann.gespraech = GString::new();
         }
         self.schaue_links(false);
-        self.weiter(Phase::Wartet, "stehen");
+        self.weiter(Phase::Oeffnet, "stehen");
     }
 
     fn weiter(&mut self, phase: Phase, bewegung: &str) {

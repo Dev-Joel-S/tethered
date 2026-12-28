@@ -47,6 +47,40 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/ball.png" id="61"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/panorama.png" id="62"]
 [ext_resource type="Shader" path="res://gebiete/shader/stufenlos.gdshader" id="63"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/kanal.png" id="k1"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/pfosten.png" id="k2"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/sitzkiste.png" id="k3"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/fisch.png" id="k11"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/schnur.png" id="k12"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/nistkasten.png" id="k13"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/winkekatze.png" id="k14"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/gardine.png" id="k15"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/klingel.png" id="k16"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/kreidezahlen.png" id="k17"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/platte.png" id="k18"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/schach.png" id="k19"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/schnecke.png" id="k20"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/grammophon.png" id="k21"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/brief.png" id="k22"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/gully.png" id="k23"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/fahrrad.png" id="k24"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/laub.png" id="k25"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/mauseloch.png" id="k26"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/maus.png" id="k27"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/apfel.png" id="k28"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/boot.png" id="k29"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/blumentopf.png" id="k30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/falter.png" id="k31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/pfuetze.png" id="k32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/automat.png" id="k33"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/schiene.png" id="k34"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/zug.png" id="k35"]
+[ext_resource type="PackedScene" path="res://figuren/hund.tscn" id="k36"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/napf.png" id="k37"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/uhren.png" id="k38"]
+
+[sub_resource type="RectangleShape2D" id="gelaender"]
+size = Vector2(8, 108)
 
 [sub_resource type="RectangleShape2D" id="wand"]
 size = Vector2(36, 108)
@@ -59,7 +93,8 @@ palette = ExtResource("2")
 breite = 3160
 umgebungston = "stadt_schleife"
 schritt_ton = "schritt_stein"
-hereinlaufen = true
+links = -1040
+frei = true
 
 [node name="Fern" type="Ebene" parent="Hintergrund"]
 scroll_scale = Vector2(0.14, 0.39)
@@ -95,15 +130,117 @@ drift = Vector2(-7, 4)
 farbe = Color(1, 0.949, 0.7843, 0.4)
 
 [node name="Boden" type="Boden" parent="Welt"]
-profil = PackedVector2Array(-80, 200, 3700, 200)
+profil = PackedVector2Array(-1040, 200, 3700, 200)
 tiefe = 300
 kante = 3
 saat = 6
 farbe = Color(0.1373, 0.1686, 0.2, 1)
 licht = Color(0.5765, 0.6275, 0.6118, 1)
 
+[node name="Kanal" type="Sprite2D" parent="Welt"]
+position = Vector2(-1300, 200)
+z_index = 2
+texture = ExtResource("k1")
+centered = false
+offset = Vector2(0, -2)
+
+[node name="Pfosten" type="Sprite2D" parent="Welt"]
+position = Vector2(-1036, 202)
+z_index = 3
+texture = ExtResource("k2")
+centered = false
+offset = Vector2(-11, -30)
+
+[node name="Sitzkiste" type="Sprite2D" parent="Welt"]
+position = Vector2(-1017, 201)
+z_index = -1
+texture = ExtResource("k3")
+centered = false
+offset = Vector2(-8, -9)
+
+[node name="Baum6" type="Sprite2D" parent="Welt"]
+position = Vector2(-945, 202)
+z_index = -3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-35, -116)
+
+[node name="Haus16" type="Sprite2D" parent="Welt"]
+position = Vector2(-838, 202)
+z_index = -5
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-78, -190)
+
+[node name="Haus15" type="Sprite2D" parent="Welt"]
+position = Vector2(-700, 202)
+z_index = -5
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-58, -196)
+
+[node name="Laterne6" type="Sprite2D" parent="Welt"]
+position = Vector2(-770, 202)
+z_index = -2
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-12, -112)
+
+[node name="LichtL6" parent="Welt" instance=ExtResource("25")]
+position = Vector2(-770, 102)
+scale = Vector2(0.5, 0.5)
+farbe = Color(1, 0.902, 0.6431, 0.34)
+
+[node name="Baum5" type="Sprite2D" parent="Welt"]
+position = Vector2(-395, 202)
+z_index = -3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-35, -116)
+flip_h = true
+
+[node name="Bank4" type="Sprite2D" parent="Welt"]
+position = Vector2(-500, 202)
+z_index = -1
+texture = ExtResource("22")
+centered = false
+offset = Vector2(-23, -24)
+
+[node name="Haus14" type="Sprite2D" parent="Welt"]
+position = Vector2(-283, 202)
+z_index = -5
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-71, -188)
+
+[node name="Haus13" type="Sprite2D" parent="Welt"]
+position = Vector2(-142, 202)
+z_index = -5
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-66, -178)
+
+[node name="Laterne5" type="Sprite2D" parent="Welt"]
+position = Vector2(-180, 202)
+z_index = -2
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-12, -112)
+
+[node name="LichtL5" parent="Welt" instance=ExtResource("25")]
+position = Vector2(-180, 102)
+scale = Vector2(0.5, 0.5)
+farbe = Color(1, 0.902, 0.6431, 0.34)
+
+[node name="EndeLinks" type="StaticBody2D" parent="Welt"]
+position = Vector2(-1036, 146)
+collision_mask = 0
+
+[node name="Form" type="CollisionShape2D" parent="Welt/EndeLinks"]
+shape = SubResource("gelaender")
+
 [node name="Haus1" type="Sprite2D" parent="Welt"]
-position = Vector2(64, 202)
+position = Vector2(-10, 202)
 z_index = -5
 texture = ExtResource("10")
 centered = false
@@ -188,14 +325,14 @@ offset = Vector2(-71, -188)
 flip_h = true
 
 [node name="Laterne2" type="Sprite2D" parent="Welt"]
-position = Vector2(1336, 202)
+position = Vector2(1060, 202)
 z_index = -2
 texture = ExtResource("13")
 centered = false
 offset = Vector2(-12, -112)
 
 [node name="Licht2" parent="Welt" instance=ExtResource("25")]
-position = Vector2(1336, 102)
+position = Vector2(1060, 102)
 scale = Vector2(0.5, 0.5)
 farbe = Color(1, 0.902, 0.6431, 0.34)
 
@@ -231,14 +368,14 @@ centered = false
 offset = Vector2(-35, -116)
 
 [node name="Laterne3" type="Sprite2D" parent="Welt"]
-position = Vector2(1626, 202)
+position = Vector2(1632, 202)
 z_index = -2
 texture = ExtResource("13")
 centered = false
 offset = Vector2(-12, -112)
 
 [node name="Licht3" parent="Welt" instance=ExtResource("25")]
-position = Vector2(1626, 102)
+position = Vector2(1632, 102)
 scale = Vector2(0.5, 0.5)
 farbe = Color(1, 0.902, 0.6431, 0.34)
 
@@ -298,27 +435,22 @@ texture = ExtResource("23")
 centered = false
 offset = Vector2(-39, -48)
 
-[node name="Licht4" parent="Welt" instance=ExtResource("25")]
-position = Vector2(2004, 94)
-scale = Vector2(0.4, 0.4)
-farbe = Color(1, 0.8784, 0.5412, 0.4)
-
 [node name="Baum4" type="Sprite2D" parent="Welt"]
-position = Vector2(2222, 202)
+position = Vector2(2300, 202)
 z_index = -4
 texture = ExtResource("16")
 centered = false
 offset = Vector2(-35, -116)
 
 [node name="Laterne4" type="Sprite2D" parent="Welt"]
-position = Vector2(2336, 202)
+position = Vector2(2206, 202)
 z_index = -2
 texture = ExtResource("13")
 centered = false
 offset = Vector2(-12, -112)
 
 [node name="Licht5" parent="Welt" instance=ExtResource("25")]
-position = Vector2(2336, 102)
+position = Vector2(2206, 102)
 scale = Vector2(0.5, 0.5)
 farbe = Color(1, 0.902, 0.6431, 0.34)
 
@@ -540,12 +672,6 @@ scale = Vector2(1.1, 1.5)
 z_index = 5
 farbe = Color(0.74, 0.86, 0.9, 0.34)
 
-[node name="Eingang" parent="Welt" instance=ExtResource("25")]
-position = Vector2(2622, 160)
-scale = Vector2(0.9, 1.3)
-z_index = -5
-farbe = Color(0.9, 0.86, 0.68, 0.22)
-
 [node name="Vorderwand" type="Vorderwand" parent="Welt" node_paths=PackedStringArray("mit")]
 position = Vector2(2634, 84)
 z_index = 30
@@ -555,10 +681,458 @@ offset = Vector2(0, 0)
 raum = Rect2(2642, 90, 330, 112)
 mit = NodePath("../../Vordergrund/Vorn")
 
+[node name="Entdeckungen" type="Node2D" parent="Welt"]
+
+[node name="Fisch" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-1112, 208)
+z_index = 4
+texture = ExtResource("k11")
+centered = false
+offset = Vector2(0, -32)
+hframes = 9
+anlass = 1
+weite = 26.0
+stelle = Vector2(98, -8)
+geduld = 2.6
+tempo = 9.0
+ton = "platsch"
+ton_db = -20.0
+
+[node name="Schnur" type="Bewegt" parent="Welt/Entdeckungen" groups=["entdeckung"]]
+position = Vector2(-1054, 174)
+z_index = 4
+texture = ExtResource("k12")
+centered = false
+offset = Vector2(-2, 0)
+pendel = 0.03
+takt = 0.16
+
+[node name="Nistkasten" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-945, 168)
+z_index = -2
+texture = ExtResource("k13")
+centered = false
+offset = Vector2(-7, -18)
+hframes = 3
+anlass = 1
+weite = 26.0
+stelle = Vector2(0, 32)
+geduld = 1.4
+tempo = 7.0
+bleibt = true
+fern = 34.0
+ton = "piep"
+ton_db = -24.0
+
+[node name="Winkekatze" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-850, 193)
+z_index = -4
+texture = ExtResource("k14")
+centered = false
+offset = Vector2(-6, -15)
+hframes = 6
+weite = 44.0
+schleife = true
+fern = 60.0
+tempo = 6.0
+
+[node name="Gardine" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-675, 121)
+z_index = -4
+texture = ExtResource("k15")
+centered = false
+offset = Vector2(-7, -19)
+hframes = 12
+anlass = 2
+weite = 14.0
+stelle = Vector2(6, 79)
+tempo = 3.4
+ton = "klingel"
+ton_db = -18.0
+
+[node name="Klingel" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(-662, 182)
+z_index = -4
+texture = ExtResource("k16")
+centered = false
+offset = Vector2(-2, -7)
+
+[node name="Kreidezahlen" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(-602, 202)
+z_index = 1
+texture = ExtResource("k17")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Platte1" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-595, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 1.0
+
+[node name="Platte2" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-581, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 1.12
+
+[node name="Platte3" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-567, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 1.26
+
+[node name="Platte4" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-553, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 1.5
+
+[node name="Platte5" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-539, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 1.68
+
+[node name="Platte6" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-525, 200)
+z_index = 1
+texture = ExtResource("k18")
+centered = false
+offset = Vector2(-7, -1)
+hframes = 4
+weite = 6.0
+tempo = 18.0
+ton = "platte"
+ton_db = -22.0
+ton_hoehe = 2.0
+
+[node name="Schach" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-440, 202)
+z_index = 6
+texture = ExtResource("k19")
+centered = false
+offset = Vector2(-23, -22)
+hframes = 3
+anlass = 2
+weite = 16.0
+tempo = 9.0
+bleibt = true
+fern = 260.0
+ton = "greifen"
+ton_db = -22.0
+
+[node name="Schnecke1" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-300, 193)
+z_index = -4
+texture = ExtResource("k20")
+centered = false
+offset = Vector2(-5, -6)
+hframes = 4
+weite = 24.0
+bleibt = true
+fern = 36.0
+tempo = 5.0
+
+[node name="Grammophon" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(-110, 72)
+z_index = -4
+texture = ExtResource("k21")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Musik" type="Tonquelle" parent="Welt/Entdeckungen" groups=["entdeckung"]]
+position = Vector2(-103, 150)
+tonname = "fenstermusik_schleife"
+volume_db = -12
+max_distance = 190
+attenuation = 1.8
+
+[node name="Brief" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(-38, 184)
+z_index = -4
+texture = ExtResource("k22")
+centered = false
+offset = Vector2(-4, -2)
+hframes = 4
+anlass = 2
+weite = 14.0
+stelle = Vector2(0, 16)
+tempo = 8.0
+bleibt = true
+fern = 100000.0
+ton = "klappe"
+ton_db = -19.0
+
+[node name="Gully" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(118, 200)
+z_index = 1
+texture = ExtResource("k23")
+centered = false
+offset = Vector2(-9, -1)
+hframes = 4
+weite = 8.0
+tempo = 14.0
+ton = "blech"
+ton_db = -27.0
+ton_hoehe = 1.5
+
+[node name="Fahrrad" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(232, 201)
+z_index = -1
+texture = ExtResource("k24")
+centered = false
+offset = Vector2(-20, -26)
+hframes = 5
+anlass = 2
+weite = 20.0
+tempo = 9.0
+ton = "fahrradklingel"
+ton_db = -19.0
+
+[node name="Laub" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(372, 201)
+z_index = 5
+texture = ExtResource("k25")
+centered = false
+offset = Vector2(-24, -28)
+hframes = 8
+weite = 12.0
+mit_ihm = true
+tempo = 10.0
+bleibt = true
+fern = 280.0
+ton = "schritt_laub"
+ton_db = -12.0
+
+[node name="Mauseloch" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(472, 200)
+z_index = -4
+texture = ExtResource("k26")
+centered = false
+offset = Vector2(-4, -7)
+
+[node name="Maus" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(516, 200)
+z_index = -1
+texture = ExtResource("k27")
+centered = false
+offset = Vector2(-6, -5)
+hframes = 8
+weite = 48.0
+weg = Vector2(-42, 0)
+tempo = 11.0
+bleibt = true
+fern = 280.0
+
+[node name="Apfel" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(684, 200)
+z_index = 6
+texture = ExtResource("k28")
+centered = false
+offset = Vector2(-3, -6)
+hframes = 6
+weite = 8.0
+mit_ihm = true
+weg = Vector2(20, 0)
+tempo = 9.0
+bleibt = true
+fern = 280.0
+
+[node name="Boot" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(866, 183)
+z_index = -1
+texture = ExtResource("k29")
+centered = false
+offset = Vector2(-6, -10)
+hframes = 6
+anlass = 1
+weite = 46.0
+stelle = Vector2(39, 17)
+geduld = 1.4
+weg = Vector2(66, 0)
+tempo = 0.9
+bleibt = true
+fern = 280.0
+
+[node name="Blumentopf" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(1147, 156)
+z_index = -4
+texture = ExtResource("k30")
+centered = false
+offset = Vector2(-6, -14)
+
+[node name="Falter1" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(1147, 143)
+z_index = 6
+texture = ExtResource("k31")
+centered = false
+offset = Vector2(-3, -5)
+hframes = 14
+weite = 30.0
+stelle = Vector2(0, 57)
+weg = Vector2(34, -86)
+tempo = 8.0
+bleibt = true
+fern = 280.0
+
+[node name="Pfuetze" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(1290, 201)
+z_index = 1
+texture = ExtResource("k32")
+centered = false
+offset = Vector2(-21, -12)
+hframes = 5
+weite = 12.0
+tempo = 12.0
+ton = "platsch"
+ton_db = -19.0
+ton_hoehe = 1.2
+
+[node name="Automat" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(1404, 176)
+z_index = -4
+texture = ExtResource("k33")
+centered = false
+offset = Vector2(-6, -22)
+hframes = 5
+anlass = 2
+weite = 16.0
+stelle = Vector2(0, 24)
+tempo = 5.0
+ton = "automat"
+ton_db = -17.0
+
+[node name="Schiene" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(1520, 180)
+z_index = -4
+texture = ExtResource("k34")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Zug" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(1518, 180)
+z_index = -4
+texture = ExtResource("k35")
+centered = false
+offset = Vector2(0, -8)
+hframes = 14
+anlass = 1
+weite = 40.0
+stelle = Vector2(48, 20)
+geduld = 1.2
+weg = Vector2(74, 0)
+tempo = 2.4
+ton = "pfiff"
+ton_db = -23.0
+
+[node name="Hund" parent="Welt/Entdeckungen" groups=["entdeckung"] instance=ExtResource("k36")]
+position = Vector2(1742, 200)
+naehe = 54.0
+spiegeln = true
+modulate = Color(1.7, 1.6, 1.45, 1)
+
+[node name="Napf" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(1968, 201)
+z_index = -1
+texture = ExtResource("k37")
+centered = false
+offset = Vector2(-7, -7)
+hframes = 5
+weite = 8.0
+tempo = 16.0
+ton = "platte"
+ton_db = -25.0
+ton_hoehe = 2.2
+
+[node name="Uhren" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(2074, 168)
+z_index = -4
+texture = ExtResource("k38")
+centered = false
+offset = Vector2(0, 0)
+hframes = 8
+weite = 44.0
+stelle = Vector2(24, 32)
+schleife = true
+fern = 60.0
+tempo = 8.0
+
+[node name="Drachen" type="Bewegt" parent="Welt/Entdeckungen" groups=["entdeckung"]]
+position = Vector2(2292, 132)
+z_index = -2
+texture = ExtResource("53")
+centered = false
+offset = Vector2(-14, -13)
+rotation = 0.5
+pendel = 0.07
+takt = 0.21
+
+[node name="Schnecke2" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(2544, 193)
+z_index = 1
+texture = ExtResource("k20")
+centered = false
+offset = Vector2(-5, -6)
+hframes = 4
+weite = 24.0
+bleibt = true
+fern = 36.0
+tempo = 5.0
+
+[node name="Falter2" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+position = Vector2(2752, 70)
+z_index = 6
+texture = ExtResource("k31")
+centered = false
+offset = Vector2(-3, -5)
+hframes = 14
+weite = 30.0
+stelle = Vector2(0, 3)
+weg = Vector2(-30, -70)
+tempo = 8.0
+bleibt = true
+fern = 280.0
+
 [node name="FrauTasche" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(470, 200)
 blattname = "frau_tasche"
-weg_von = 110
+weg_von = -330
 weg_bis = 500
 tempo = 27
 spiegeln = true
@@ -653,6 +1227,29 @@ gespraech = "nachbarin"
 ansprechweite = 66
 spiegeln = true
 
+[node name="Angler" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(-1018, 200)
+z_index = -1
+blattname = "angler"
+spiegeln = true
+
+[node name="FrauKorb" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(-820, 200)
+blattname = "frau_korb"
+weg_von = -930
+weg_bis = -360
+tempo = 26
+pause_am_ende = 3
+
+[node name="Student" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(-230, 200)
+blattname = "student"
+weg_von = -640
+weg_bis = -60
+tempo = 36
+pause_am_ende = 2
+spiegeln = true
+
 [node name="Ballkind" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(2240, 200)
 blattname = "ballkind"
@@ -662,39 +1259,44 @@ position = Vector2(2246, 180)
 z_index = 9
 texture = ExtResource("61")
 hframes = 8
+von = -1000
 
-[node name="Taube1" parent="Figuren" instance=ExtResource("27")]
+[node name="Taube1" parent="Figuren" groups=["entdeckung"] instance=ExtResource("27")]
 position = Vector2(872, 200)
 blattname = "taube"
 scheu = 26
 spiegeln = false
 
-[node name="Taube2" parent="Figuren" instance=ExtResource("27")]
+[node name="Taube2" parent="Figuren" groups=["entdeckung"] instance=ExtResource("27")]
 position = Vector2(884, 200)
 blattname = "taube"
 scheu = 31
 spiegeln = true
 
-[node name="Taube3" parent="Figuren" instance=ExtResource("27")]
+[node name="Taube3" parent="Figuren" groups=["entdeckung"] instance=ExtResource("27")]
 position = Vector2(899, 200)
 blattname = "taube"
 scheu = 36
 spiegeln = false
 
-[node name="Taube4" parent="Figuren" instance=ExtResource("27")]
+[node name="Taube4" parent="Figuren" groups=["entdeckung"] instance=ExtResource("27")]
 position = Vector2(934, 200)
 blattname = "taube"
 scheu = 41
 spiegeln = true
 
-[node name="Taube5" parent="Figuren" instance=ExtResource("27")]
+[node name="Taube5" parent="Figuren" groups=["entdeckung"] instance=ExtResource("27")]
 position = Vector2(952, 200)
 blattname = "taube"
 scheu = 46
 spiegeln = false
 
 [node name="Held" parent="Figuren" index="0"]
-position = Vector2(16, 200)
+position = Vector2(90, 200)
+
+[node name="Kamera" parent="." index="5"]
+vorausblick = 0.0
+grenze_links = -1290.0
 
 [node name="Fernsicht" type="CanvasLayer" parent="."]
 layer = -5

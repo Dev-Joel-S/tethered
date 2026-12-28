@@ -1,6 +1,7 @@
 class_name Bot
 extends Node
 ## Spielt mit simulierten Eingaben: läuft nach rechts, springt, duckt sich, zieht sich hoch, antwortet.
+## In der Stadt schaut er sich erst links und dann rechts alles an und geht zuletzt die Treppe hoch.
 
 ## "erste", "letzte", "schweigen" oder "zufall"
 var antwortart := "zufall"
@@ -10,6 +11,8 @@ var _takt := 0
 var _sprung_rest := 0
 var _denkpause := 0
 var _ziel_zeile := -1
+var _abschnitt := 0
+var _bilder_davor := 0
 
 
 func _physics_process(_delta: float) -> void:
@@ -19,24 +22,19 @@ func _physics_process(_delta: float) -> void:
 		alles_los()
 		return
 	if Dialog.laeuft() and not Dialog.pausiert:
-		_setze("rechts", false)
+		_laufe(0)
+		_setze("hochziehen", false)
 		_antworten()
 		return
 	_setze("bestaetigen", false)
+	var gebiet := held.get_node_or_null("../..") as Gebiet
+	if gebiet != null and gebiet.frei:
+		_stadt(gebiet, held)
+		return
+	_abschnitt = 0
+	_setze("links", false)
 	_setze("rechts", true)
-	var hoch := held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT
-	var treppe := get_tree().get_first_node_in_group("treppe") as Treppe
-	if treppe != null and held.zustand == Held.FREI:
-		var weg := treppe.global_position.x - held.global_position.x
-		if treppe.offen:
-			hoch = absf(weg) < 14.0 and not treppe.drauf
-		elif weg < 60.0:
-			# Das Törchen ist noch zu: davor warten.
-			_setze("rechts", false)
-	if _an_der_bank(held):
-		hoch = _takt % 20 < 2
-		_setze("rechts", false)
-	_setze("hochziehen", hoch)
+	_setze("hochziehen", held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT)
 	if held.zustand != Held.FREI:
 		_setze("ducken", false)
 		return
@@ -50,9 +48,55 @@ func _physics_process(_delta: float) -> void:
 	_setze("springen", _sprung_rest > 0)
 
 
-func _an_der_bank(held: Held) -> bool:
-	var bank := held.get_node_or_null("../../Welt/BankOben") as Node2D
-	return bank != null and held.global_position.distance_to(bank.global_position) < 12.0
+## Erst nach links bis ans Wasser, dann nach rechts bis hinter die Fundstücke, dann die Treppe hoch zur Bank.
+func _stadt(gebiet: Gebiet, held: Held) -> void:
+	var x := held.global_position.x
+	var treppe := gebiet.get_node("Welt/Treppe") as Treppe
+	var bank := gebiet.get_node("Welt/BankOben") as Node2D
+	var vor := _etwas_vor_ihm(held)
+	if vor != null:
+		_bilder_davor += 1
+		_laufe(0)
+		_setze("hochziehen", vor.anlass == 2 and _takt % 30 < 2)
+		return
+	_bilder_davor = 0
+	if _abschnitt == 0:
+		_laufe(-1)
+		_setze("hochziehen", false)
+		if x < gebiet.links + 18.0:
+			_abschnitt = 1
+	elif _abschnitt == 1:
+		_laufe(1)
+		_setze("hochziehen", false)
+		if x > 2950.0:
+			_abschnitt = 2
+	elif treppe.drauf:
+		var da := held.global_position.distance_to(bank.global_position) < 12.0
+		_laufe(0 if da else 1)
+		_setze("hochziehen", da and _takt % 20 < 2)
+	else:
+		var weg := treppe.global_position.x - x
+		_laufe(0 if absf(weg) < 8.0 and not treppe.offen else (1 if weg > -4.0 else -1))
+		_setze("hochziehen", treppe.offen and absf(weg) < 12.0)
+
+
+## Eine Kleinigkeit, für die er stehen bleiben oder zugreifen muss. Nach einer Weile gibt er auf.
+func _etwas_vor_ihm(held: Held) -> Kleinigkeit:
+	if _bilder_davor > 400 or held.zustand != Held.FREI:
+		return null
+	for n in get_tree().get_nodes_in_group("entdeckung"):
+		var k := n as Kleinigkeit
+		if k == null or k.entdeckt or k.anlass == 0:
+			continue
+		var weg := k.abstand()
+		if absf(weg.x) < minf(k.weite - 5.0, 10.0) and absf(weg.y) < 20.0:
+			return k
+	return null
+
+
+func _laufe(richtung: int) -> void:
+	_setze("links", richtung < 0)
+	_setze("rechts", richtung > 0)
 
 
 ## Lässt sich kurz Zeit, wählt dann nach antwortart und bestätigt.

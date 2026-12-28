@@ -1,21 +1,25 @@
 extends Node
 ## Automatische Prüfungen ohne Bild. Start:
-## godot --headless --path . res://tests/pruefung.tscn
+## godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
+## Nur einzelne Teile, zum Beispiel:  ... res://tests/pruefung.tscn -- --nur=dialoge,stadtrand
 
 var _fehler := 0
 var _anzahl := 0
 
 
 func _ready() -> void:
-	_eingaben()
-	await _faden()
-	_dialoge()
-	await _gespraeche()
-	await _stoerungen()
-	await _viertel()
-	await _ausweichen()
-	await _stadtrand()
-	await _neustart()
+	var teile := {
+		"eingaben": _eingaben, "faden": _faden, "dialoge": _dialoge, "gespraeche": _gespraeche, "stoerungen": _stoerungen,
+		"viertel": _viertel, "ausweichen": _ausweichen, "ohne_fuehrung": _ohne_fuehrung, "stadtrand": _stadtrand,
+		"neustart": _neustart,
+	}
+	var nur: PackedStringArray = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nur="):
+			nur = a.trim_prefix("--nur=").split(",")
+	for teil: String in teile:
+		if nur.is_empty() or teil in nur:
+			await (teile[teil] as Callable).call()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
 	await Klang.still()
 	get_tree().quit(1 if _fehler > 0 else 0)
@@ -112,7 +116,7 @@ func _dialoge() -> void:
 		for k: String in knoten:
 			var wo := "%s/%s" % [datei, k]
 			var n: Dictionary = knoten[k]
-			pruefe((n["saetze"] as Array).size() >= 2, wo + " hat keine zweite Fassung")
+			pruefe((n["saetze"] as Array).size() >= 2 or n.get("fest", false), wo + " hat keine zweite Fassung")
 			texte.append_array(n["saetze"])
 			if n.has("antworten"):
 				var antworten: Array = n["antworten"]
@@ -132,6 +136,18 @@ func _dialoge() -> void:
 				pruefe(not t.to_lower().contains(wort), "%s: „%s“ in: %s" % [datei, wort, t])
 			for i in t.length():
 				pruefe(schrift.has_char(t.unicode_at(i)), "%s: Zeichen „%s“ fehlt in der Schrift" % [datei, t[i]])
+
+
+	# Auf den Sturz gibt es genau eine Antwort, danach geht es um Alltägliches.
+	var nachbarin: Dictionary = Dialog.lies("nachbarin")["knoten"]
+	var wege: Array[String] = []
+	for k: String in nachbarin:
+		for a: Dictionary in nachbarin[k].get("antworten", []):
+			if a["text"] == "Ich bin gestürzt.":
+				wege.append(a["weiter"])
+	pruefe(wege == (["sturz"] as Array[String]), "der Held kann der Nachbarin nicht vom Sturz erzählen")
+	pruefe(nachbarin["sturz"]["saetze"] == ["Gestürzt? Du stehst doch."], "die Nachbarin antwortet anders auf den Sturz")
+	pruefe(nachbarin["sturz"]["weiter"] == "kartoffeln", "nach dem Sturz kommt nichts Alltägliches")
 
 
 func _ziele(n: Dictionary) -> Array[String]:
@@ -324,6 +340,78 @@ func _viertel() -> void:
 	Input.action_release("rechts")
 	Input.action_release("hochziehen")
 	viertel.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+## In der Stadt zeigt nichts den Weg: weder Kamera noch Licht noch Leute. Überall gibt es etwas zu entdecken.
+func _ohne_fuehrung() -> void:
+	Spielstand.frei = true
+	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	add_child(stadt)
+	await _bilder(100)
+	var held := stadt.held
+	var anfang := held.global_position.x
+	pruefe(anfang == 90.0 and held.steuerbar and held.automatik == 0.0, "der Held läuft am Anfang von selbst los")
+	for richtung: int in [1, -1]:
+		await _bilder(40)
+		held.global_position.x = -500.0
+		stadt.kamera.springen()
+		var taste := "rechts" if richtung > 0 else "links"
+		Input.action_press(taste)
+		var voraus := -99.0
+		for i in 150:
+			await get_tree().physics_frame
+			voraus = maxf(voraus, (stadt.kamera.global_position.x - held.global_position.x) * richtung)
+		Input.action_release(taste)
+		pruefe(voraus <= 1.0, "die Kamera schaut nach %s %.0f Punkte voraus" % [taste, voraus])
+		pruefe(absf(held.global_position.x + 500.0) > 120.0, "nach %s geht es nicht weiter" % taste)
+	# Gleich starke Laternen in gleichmäßigem Abstand, sonst kein Licht auf der Straße.
+	var lampen: Array[float] = []
+	var staerken := {}
+	for l: Node in stadt.get_node("Welt").find_children("*", "Licht", true, false):
+		if l.name == "Lichtschacht":
+			continue
+		var licht := l as Licht
+		lampen.append(licht.global_position.x)
+		staerken["%s %s" % [licht.farbe, licht.scale]] = true
+	lampen.sort()
+	pruefe(staerken.size() == 1, "die Lichter sind unterschiedlich stark")
+	for i in range(1, lampen.size()):
+		var weit := lampen[i] - lampen[i - 1]
+		pruefe(weit > 540.0 and weit < 660.0, "zwischen zwei Laternen liegen %.0f Punkte" % weit)
+	# In jedem Bildausschnitt liegt etwas, links wie rechts.
+	var stellen: Array[float] = [stadt.links, 2976.0]
+	for n in get_tree().get_nodes_in_group("entdeckung"):
+		stellen.append((n as Node2D).global_position.x)
+	for n: Node in stadt.get_node("Welt/Funde").get_children():
+		stellen.append((n as Node2D).global_position.x)
+	stellen.sort()
+	for i in range(1, stellen.size()):
+		pruefe(stellen[i] - stellen[i - 1] < 260.0, "zwischen %.0f und %.0f gibt es nichts zu entdecken" % [stellen[i - 1], stellen[i]])
+	# Niemand schickt ihn irgendwohin.
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		var gespraech: String = (b as Npc).gespraech
+		if gespraech.is_empty():
+			continue
+		var knoten: Dictionary = Dialog.lies(gespraech)["knoten"]
+		for k: String in knoten:
+			for satz: String in knoten[k]["saetze"]:
+				for wort: String in ["da lang", "geh rein", "geh mal", "komm mit", "nach rechts", "nach links", "treppe", "da drüben"]:
+					pruefe(not satz.to_lower().contains(wort), "%s weist einen Weg: %s" % [gespraech, satz])
+	# Der alte Mann geht seinen Weg, auch wenn der Held nicht kommt.
+	held.global_position.x = 1700.0
+	Dialog.beendet.emit("nachbarin")
+	await _bilder(480)
+	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf den Helden")
+	# Auf die Bank setzt er sich nur, wenn man will.
+	var treppe: Treppe = stadt.get_node("Welt/Treppe")
+	held.global_position.x = 2416.0
+	await _gehe(held, 2700.0, true)
+	await _gehe(held, (stadt.get_node("Welt/BankOben") as Node2D).global_position.x - 4.0)
+	await _bilder(600)
+	pruefe(treppe.drauf and not (stadt.get_node("Ablauf") as Stadt).sitzt(), "der Held setzt sich von selbst")
+	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
 

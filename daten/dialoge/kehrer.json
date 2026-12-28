@@ -6,7 +6,7 @@
  "start": "gruss",
  "knoten": {
   "gruss": {
-   "saetze": ["Abend. Nicht da lang, da hab ich schon.", "Abend. Füße hoch, bitte."],
+   "saetze": ["Abend. Hier hab ich gerade gekehrt.", "Abend. Füße hoch, bitte."],
    "antworten": [
     {"text": "Guten Abend.", "weiter": "abend"},
     {"text": "Hier liegt doch gar nichts.", "weiter": "nichts"}

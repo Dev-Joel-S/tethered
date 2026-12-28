@@ -17,6 +17,13 @@ pub struct Gebiet {
     #[export]
     #[init(val = 2000.0)]
     pub breite: f32,
+    /// Weiter links kommt der Held nicht (x).
+    #[export]
+    pub links: f32,
+    /// Der Held darf in beide Richtungen. Die Farben werden dann mit allem kräftiger, was er schon gesehen hat,
+    /// egal auf welcher Seite.
+    #[export]
+    pub frei: bool,
     #[export]
     pub umgebungston: GString,
     #[export]
@@ -44,6 +51,8 @@ pub struct Gebiet {
     #[init(node = "Kamera")]
     pub kamera: OnReady<Gd<Kamera>>,
     nach: Option<Gd<ShaderMaterial>>,
+    /// Wie weit er schon links und rechts war (x).
+    gesehen: Option<(f32, f32)>,
 
     base: Base<Node2D>,
 }
@@ -81,12 +90,15 @@ impl INode2D for Gebiet {
     }
 
     fn physics_process(&mut self, _delta: f64) {
-        self.farbkraft();
         let ort = self.held.get_global_position();
+        let (von, bis) = self.gesehen.unwrap_or((ort.x, ort.x));
+        self.gesehen = Some((von.min(ort.x), bis.max(ort.x)));
+        self.farbkraft();
         let gefuehrt = self.held.bind().zustand == Zustand::Gefuehrt;
         let rechter_rand = self.breite - 10.0;
-        if ort.x < 10.0 && !gefuehrt {
-            self.held.set_global_position(Vector2::new(10.0, ort.y));
+        let linker_rand = self.links + 10.0;
+        if ort.x < linker_rand && !gefuehrt {
+            self.held.set_global_position(Vector2::new(linker_rand, ort.y));
         } else if self.danach.is_empty() && ort.x > rechter_rand {
             self.held.set_global_position(Vector2::new(rechter_rand, ort.y));
         }
@@ -109,10 +121,16 @@ impl Gebiet {
     #[signal]
     pub fn bereit();
 
-    /// 0 am linken Rand, 1 am rechten.
+    /// 0 am linken Rand, 1 am rechten. Ist er frei, zählt der Teil der Straße, den er schon gesehen hat.
     #[func]
     pub fn fortschritt(&self) -> f32 {
-        (self.held.get_global_position().x / self.breite).clamp(0.0, 1.0)
+        let weite = self.breite - self.links;
+        let weit = match self.gesehen {
+            _ if !self.frei => self.held.get_global_position().x - self.links,
+            Some((von, bis)) => bis - von,
+            None => 0.0,
+        };
+        (weit / weite).clamp(0.0, 1.0)
     }
 
     fn einfaerben(&mut self) {

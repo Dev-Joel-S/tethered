@@ -19,6 +19,7 @@ pub mod bewegt;
 pub mod boden;
 pub mod ebene;
 pub mod hindernis;
+pub mod kleinigkeit;
 pub mod klippe;
 pub mod licht;
 pub mod nebel;

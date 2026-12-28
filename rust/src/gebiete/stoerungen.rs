@@ -18,10 +18,11 @@ use crate::spiel::{dialog, klang};
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Stoerungen {
-    /// Zwischen diesen Stellen (x) fängt der Held die Störung ein.
+    /// Die Fenster gehen an, wenn er so weit von seinem Anfang weg ist, egal auf welcher Seite.
     #[export]
-    #[init(val = Vector2::new(430.0, 560.0))]
+    #[init(val = Vector2::new(340.0, 470.0))]
     pub fenster_ab: Vector2,
+    /// Die beiden anderen brauchen Leute. Zwischen diesen Stellen (x) fängt der Held sie ein.
     #[export]
     #[init(val = Vector2::new(770.0, 940.0))]
     pub stillstand_ab: Vector2,
@@ -50,6 +51,8 @@ pub struct Stoerungen {
     /// Was noch kommt, und ab welcher Stelle.
     offen: VecDeque<(&'static str, f32)>,
     ruhe: f32,
+    /// Wo der Held angefangen hat (x).
+    anfang: Option<f32>,
     takt: f32,
     #[init(val = -1)]
     letztes_bild: i32,
@@ -81,13 +84,15 @@ impl INode for Stoerungen {
             self.takt -= delta;
             self.schritte();
         }
+        let held = self.held.get_global_position().x;
+        let anfang = *self.anfang.get_or_insert(held);
         let Some((welche, ab)) = self.offen.front().copied() else {
             return;
         };
         if self.ruhe > 0.0 || dialog::im_gespraech() {
             return;
         }
-        let x = self.held.get_global_position().x;
+        let x = if welche == "fenster" { (held - anfang).abs() } else { held };
         if x < ab || (welche == "takt" && x < self.takt_spaetestens && self.gehende_im_bild() < 2) {
             return;
         }

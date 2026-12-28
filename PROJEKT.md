@@ -36,7 +36,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
 | 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Er schiebt einen Wagen an eine Mauer und klettert über den Bus. Am Rand reißt der Nebel auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
 | 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
-| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
+| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Er kommt zwischen zwei Häusern heraus und kann nach links bis zum Kanal und nach rechts bis unter die Terrasse. Nichts zeigt ihm, wohin. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
 | 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann der Titel. | klar farbig |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
@@ -58,6 +58,25 @@ Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt der Held nicht; laufen kann er weiter.
 
+## Die Straße
+
+Die Straße läuft vom Kanal links bis unter die Terrasse rechts, der Held fängt in der Mitte an. Nichts
+schickt ihn in eine Richtung: Die Kamera schaut nicht voraus, die Laternen sind gleich hell und stehen
+gleich weit auseinander, niemand geht vor oder wartet auf ihn, und kein Satz nennt einen Ort. Bunter wird
+es mit jedem Stück, das er gesehen hat, egal in welche Richtung.
+
+Dafür liegt überall etwas Kleines. Manches passiert im Vorbeigehen (Laub, eine Pfütze, klingende
+Gehwegplatten), manches nur, wenn er stehen bleibt (ein Fisch, ein Papierboot, eine Spielzeugbahn), und
+manches will angefasst werden (eine Klingel, ein Schachbrett, ein Kaugummiautomat). Keine dieser Sachen
+hat eine Folge, und das Spiel zählt sie nicht.
+
+Jede ist ein Knoten vom Typ `Kleinigkeit` unter `Welt/Entdeckungen` in `gebiete/stadt.tscn`. Bild, Anlass,
+Reichweite, Tempo und Ton stellst du dort im Inspektor ein. Die Bilder liegen in
+`assets/grafik/stadt/klein/`.
+
+**Die Nachbarin.** Erzählt der Held vom Sturz, sagt sie: „Gestürzt? Du stehst doch.“ Danach geht es um
+Kartoffeln. Dass er anders ist als vorher, spricht sie nicht an.
+
 ## Das Ende der Straße
 
 **Der Ball.** Geht der Held nach dem letzten Haus weiter, fliegt dem Kind der Ball daneben. Es rennt
@@ -70,8 +89,8 @@ Darauf weist im Spiel nichts hin.
 **Die Treppe.** Nach dem Gespräch mit der Nachbarin geht der alte Mann vom Brunnen zur Treppe und öffnet
 das Törchen, vorher ist es zu. Er steigt bis zur 17. Stufe, dort wird sein Faden straff, und er dreht um.
 Das wiederholt er für immer. Bis zu dieser Stufe ist die Treppe ausgetreten, darüber ist sie wie neu.
-Oben setzt sich der Held mit derselben Taste auf die Bank, oder von selbst, wenn er eine Weile davor stehen
-bleibt.
+Auf den Helden wartet er nicht. Oben setzt sich der Held mit derselben Taste auf die Bank, aber nur, wenn
+man es will.
 
 **Die Totale.** Die Stadt ist ein gemaltes Bild (`assets/grafik/stadt/panorama.png`), davor steht die
 echte Straße. Die 536 Fäden darin sind einfache Linien ohne Physik, sie werden einmal gebaut und danach
@@ -247,7 +266,9 @@ Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_fa
 ```bash
 # Eingaben, Faden, Dialoge, Ball, Treppe, Neustart
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
-# Ein Bot spielt den ganzen Abschnitt durch
+# Nur einzelne Teile davon
+godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dialoge,ohne_fuehrung
+# Ein Bot spielt den ganzen Abschnitt durch und muss in der Stadt alles entdecken
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende
 # Nur der Faden ist rot
 godot --headless --path . -s werkzeuge/pruefe_farben.gd
@@ -257,6 +278,7 @@ godot --headless --path . -s werkzeuge/pruefe_farben.gd
 
 | Was | Wo | Hinweis |
 |---|---|---|
+| Kleine Entdeckungen | `assets/grafik/stadt/klein/` | Alle Bilder einer Bewegung liegen nebeneinander, die Anzahl steht als `hframes` am Knoten. |
 | Figuren | `assets/grafik/figuren/` | PNG ersetzen. Ändern sich Bildgröße oder Kopfhöhe, auch die JSON daneben. |
 | Hintergründe, Häuser | `assets/grafik/<gebiet>/` | Bei Ebenen liegt der Boden auf Bildzeile 300. |
 | Cutscene | `assets/cutscenes/sturz/` | Dauer, Fahrt und Faden stellst du in `cutscenes/sturz.tscn` ein. |

@@ -17,8 +17,6 @@ use crate::spiel::{dialog, klang};
 
 /// So nah an der Bank kann er sich setzen.
 const SITZWEITE: f32 = 17.0;
-/// Bleibt er so lange davor stehen, setzt er sich von selbst.
-const VON_SELBST: f32 = 6.0;
 
 #[derive(GodotClass)]
 #[class(init, base = Node)]
@@ -50,7 +48,6 @@ pub struct Stadt {
 
     #[init(val = 9.0)]
     bis_glocke: f32,
-    vor_der_bank: f32,
     sitzt: bool,
     oben: bool,
 
@@ -94,7 +91,7 @@ impl INode for Stadt {
             }
         }
         self.wind_oben();
-        self.bank_pruefen(delta);
+        self.bank_pruefen();
     }
 }
 
@@ -142,19 +139,17 @@ impl Stadt {
         }
     }
 
-    fn bank_pruefen(&mut self, delta: f32) {
+    /// Er setzt sich nur, wenn er will.
+    fn bank_pruefen(&mut self) {
         let weg = self.held.get_global_position() - self.bank.get_global_position();
         let held = self.held.bind();
         let bereit = held.steuerbar && held.zustand == Zustand::Frei && self.held.is_on_floor();
         if !bereit || weg.x.abs() > SITZWEITE || weg.y.abs() > 12.0 {
-            self.vor_der_bank = 0.0;
             return;
         }
-        let steht = self.held.get_velocity().x.abs() < 2.0;
-        self.vor_der_bank = if steht { self.vor_der_bank + delta } else { 0.0 };
         let input = Input::singleton();
         let will = input.is_action_just_pressed("hochziehen") || input.is_action_just_pressed("ducken");
-        if !will && self.vor_der_bank < VON_SELBST {
+        if !will {
             return;
         }
         drop(held);
