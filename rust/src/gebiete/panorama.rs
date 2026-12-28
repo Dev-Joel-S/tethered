@@ -13,6 +13,9 @@ use crate::hilfe::{lerp, mit_alpha, sanft, wurf, zahl, zufall};
 use crate::kamera::Kamera;
 
 const LEUTE: Color = Color::from_rgb(0.13, 0.17, 0.21);
+/// So lange dauert ein Zug durch alle Fäden, und so weit hebt er sie an (Bildpunkte des Panoramas).
+const ZUG: f32 = 0.9;
+const HUB: f32 = 5.0;
 /// Gruppen von Leuten, die auf den Straßen langsam hin und her gehen.
 const GRUPPEN: usize = 5;
 
@@ -108,6 +111,8 @@ pub struct Fernfaeden {
 
     netze: Vec<Netz>,
     zeit: f32,
+    /// Sekunden, die der Zug noch dauert.
+    zug: f32,
 
     base: Base<Node2D>,
 }
@@ -156,23 +161,41 @@ impl INode2D for Fernfaeden {
     }
 
     fn physics_process(&mut self, delta: f64) {
-        self.zeit += delta as f32;
+        let delta = delta as f32;
+        if self.zug > 0.0 {
+            self.zug -= delta;
+            if self.zug <= 0.0 {
+                // Alle stehen wieder da, wo sie angefangen haben, und gehen von dort aus los.
+                self.zeit = 0.0;
+                self.netze.iter_mut().for_each(|n| n.phase = 0.0);
+            }
+        } else {
+            self.zeit += delta;
+        }
         if self.base().is_visible_in_tree() {
             self.base_mut().queue_redraw();
         }
     }
 
     fn draw(&mut self) {
+        let zieht = (self.zug / ZUG).clamp(0.0, 1.0);
+        let hoch = -HUB * (zieht * std::f32::consts::PI).sin();
+        let noch = if self.zug > 0.0 { sanft(0.2, 1.0, zieht) } else { 1.0 };
         for i in 0..self.netze.len() {
             let n = &self.netze[i];
-            let x = n.weite * (TAU * n.takt * self.zeit + n.phase).sin();
-            let (linien, lage) = (n.linien.clone(), Transform2D::from_angle_origin(0.0, Vector2::new(x, 0.0)));
+            let x = noch * n.weite * (TAU * n.takt * self.zeit + n.phase).sin();
+            let (linien, lage) = (n.linien.clone(), Transform2D::from_angle_origin(0.0, Vector2::new(x, hoch)));
             self.base_mut().draw_mesh_ex(&linien, Gd::null_arg()).transform(lage).done();
         }
     }
 }
 
 impl Fernfaeden {
+    /// Ein Zug nach oben, der alle zugleich an ihre Stelle zurückholt.
+    pub fn ruck(&mut self) {
+        self.zug = ZUG;
+    }
+
     /// Gerade nach oben, nach der Hälfte wird er blasser und hört auf.
     fn faden(&self, gruppe: &mut Linien, fuss: Vector2, naehe: f32) {
         let laenge = lerp(self.laenge.x, self.laenge.y, naehe) * zufall(0.85, 1.15);

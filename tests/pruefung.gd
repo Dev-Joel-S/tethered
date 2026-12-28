@@ -16,7 +16,7 @@ func _ready() -> void:
 		"neubau": _neubau, "neustart": _neustart, "rennen": _rennen, "wald": _wald, "kabel": _kabel, "bus": _bus,
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
-		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze,
+		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -1425,4 +1425,36 @@ func _katze() -> void:
 		await _bilder(300)
 		pruefe(gebiet.get_node("Figuren").find_children("*", "Katze", true, false).is_empty(), fall + ": sie kommt ein zweites Mal")
 		pruefe(Spielstand.katze_war_da, "der Besuch zählt nicht")
+		await _zu(gebiet)
+
+
+## Den Abend über schlägt keine Glocke. Fängt er von vorn an, schlägt sie einmal, und alle Fäden ziehen zugleich.
+func _glocke() -> void:
+	for fall: String in ["", "wieder"]:
+		Spielstand.neu_beginnen()
+		Spielstand.frei = true
+		var gebiet: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+		gebiet.einstieg = fall
+		add_child(gebiet)
+		var stadt: Stadt = gebiet.get_node("Ablauf")
+		var schlaege := [0]
+		stadt.glockenschlag.connect(func() -> void: schlaege[0] += 1)
+		var leute := gebiet.get_node("Figuren").find_children("*", "Npc", true, false)
+		var gezogen := 0
+		for i in 3600:
+			await get_tree().physics_frame
+			if schlaege[0] == 1 and gezogen == 0:
+				await _bilder(20)
+				for n: Npc in leute:
+					gezogen += 1 if n.faden.spannung > 0.6 else 0
+		if fall == "wieder":
+			pruefe(schlaege[0] == 1, "zu Beginn des Abends schlägt es %d-mal" % schlaege[0])
+			pruefe(leute.size() > 5 and gezogen == leute.size(), "nur %d von %d Fäden ziehen mit" % [gezogen, leute.size()])
+			# Auch nach dem Aufstehen bleibt es still.
+			await _druck("rechts")
+			await _bilder(1800)
+			pruefe(gebiet.hauptperson.steuerbar, "er steht nicht auf")
+			pruefe(schlaege[0] == 1, "nach dem Aufstehen schlägt es noch einmal")
+		else:
+			pruefe(schlaege[0] == 0, "mitten am Abend schlägt es %d-mal" % schlaege[0])
 		await _zu(gebiet)

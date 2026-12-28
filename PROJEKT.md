@@ -157,7 +157,8 @@ du in `gebiete/stadt.tscn` am Knoten `Ablauf` ein.
 
 ## Hinter der Terrasse
 
-**Wieder derselbe Abend.** Der Zeitraffer läuft auf der Totalen, `gebiete/tageszeit.rs` kennt Himmel und
+**Wieder derselbe Abend.** Fängt der Abend von vorn an, schlägt einmal die Glocke, und ein kurzer Zug geht durch
+alle Fäden, auch durch die in der Totalen. Sonst schlägt sie nie. Der Zeitraffer läuft auf der Totalen, `gebiete/tageszeit.rs` kennt Himmel und
 Licht zu jeder Tageszeit. Danach darf die Hauptperson die ganze Straße noch einmal ablaufen. Setzt sie sich wieder
 auf die Bank, läuft der Tag noch einmal durch. Der Titel kommt nur beim ersten Mal.
 

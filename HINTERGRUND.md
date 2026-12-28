@@ -44,7 +44,7 @@ Wo etwas im Spiel dem hier noch widerspricht, steht es in [OFFEN.md](OFFEN.md).
 
 | Frage | Antwort |
 |---|---|
-| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. |
+| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, ein einziges Mal. |
 | Warum ist es wieder derselbe Abend? | Der Tag wiederholt sich. Nur die Hauptperson merkt es. |
 | Was sind die drei Störungen? | Dieselben Fäden ziehen an mehreren Menschen gleichzeitig. |
 | Warum werden Fäden an bestimmten Stellen straff? | Dort endet der Bereich, der für diesen Menschen vorgesehen ist. |

@@ -11,6 +11,7 @@ use crate::gebiete::abendgang::Abendgang;
 use crate::gebiete::ball::Ball;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::katzenbesuch::Katzenbesuch;
+use crate::gebiete::panorama::Fernfaeden;
 use crate::gebiete::stoerungen::Stoerungen;
 use crate::gebiete::tageszeit::sonne_um;
 use crate::gebiete::treppe::Treppe;
@@ -23,10 +24,6 @@ const SITZWEITE: f32 = 17.0;
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Stadt {
-    /// Abstand der Glockenschläge in Sekunden.
-    #[export]
-    #[init(val = 24.0)]
-    pub glocke_alle: f32,
     /// Nach diesem Gespräch geht es zur Treppe.
     #[export]
     #[init(val = "nachbarin".into())]
@@ -61,8 +58,6 @@ pub struct Stadt {
     #[init(val = 9.0)]
     pub raffer_rueckweg: f32,
 
-    #[init(val = 9.0)]
-    bis_glocke: f32,
     sitzt: bool,
     /// Er darf aufstehen, sobald er will.
     wach: bool,
@@ -84,6 +79,8 @@ pub struct Stadt {
     stoerungen: OnReady<Gd<Stoerungen>>,
     #[init(node = "../Abendgang")]
     abendgang: OnReady<Gd<Abendgang>>,
+    #[init(node = "../Fernsicht/Panorama/Faeden")]
+    ferne: OnReady<Gd<Fernfaeden>>,
     #[init(node = "../Katzenbesuch")]
     katzenbesuch: OnReady<Gd<Katzenbesuch>>,
 
@@ -110,15 +107,6 @@ impl INode for Stadt {
                 self.starte(Self::aufstehen(self.to_gd()));
             }
             return;
-        }
-        self.bis_glocke -= delta;
-        if self.bis_glocke <= 0.0 {
-            self.bis_glocke = self.glocke_alle;
-            // Mit dem Schlag geht ein Zug durch alle Fäden zugleich. Niemand schaut auf.
-            klang::spiele("stadt_glocke", -13.0, 1.0, 0.0);
-            for mut b in bewohner(&self.to_gd().upcast()) {
-                b.bind_mut().ruck(0.7);
-            }
         }
         self.wind_oben();
         self.bank_pruefen();
@@ -248,6 +236,19 @@ impl Stadt {
 
     #[signal]
     fn derselbe_abend();
+    #[signal]
+    fn glockenschlag();
+
+    /// Nur wenn der Abend von vorn beginnt, schlägt die Glocke, ein einziges Mal. Mit dem Schlag geht ein Zug durch
+    /// alle Fäden zugleich, auch durch die fernen. Niemand schaut auf.
+    fn schlagen(&mut self) {
+        klang::spiele("stadt_glocke", -10.0, 1.0, 0.0);
+        for mut b in bewohner(&self.to_gd().upcast()) {
+            b.bind_mut().ruck(0.9);
+        }
+        self.ferne.bind_mut().ruck();
+        self.signals().glockenschlag().emit();
+    }
 
     async fn nacht_und_tag(mut ich: Gd<Self>) -> Result<(), Weg> {
         // Erst wenn alles einmal gezeichnet ist, weiß die Totale, wo sie steht.
@@ -264,10 +265,8 @@ impl Stadt {
         }
         ich.signals().derselbe_abend().to_fallible_future().await.map_err(|_| Weg)?;
         hilfe::noch_da(&ich)?;
-        // Die Uhr schlägt wie gestern.
-        ich.bind_mut().bis_glocke = 0.0;
-        klang::spiele("stadt_glocke", -13.0, 1.0, 0.0);
-        warte(&ich, 1.5).await?;
+        ich.bind_mut().schlagen();
+        warte(&ich, 2.2).await?;
         let rueckweg = ich.bind().raffer_rueckweg;
         kamera.bind_mut().fahre_heran(rueckweg);
         warte(&ich, rueckweg as f64 + 0.2).await?;

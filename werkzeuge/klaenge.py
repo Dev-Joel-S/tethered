@@ -133,8 +133,7 @@ def schleifen():
         f0 = Z.uniform(110, 210)
         stimme = band(np.sign(np.sin(2 * np.pi * np.cumsum(f0 * (1 + .06 * np.sin(5 * t + Z.random() * 6))) / R)), 280, 760, .4)
         streuen(x, stimme * silben * np.sin(np.pi * t / d), Z.random() * s, Z.uniform(.05, .13))
-    for _ in range(3):
-        streuen(x, glocke(196, 3.0), Z.random() * s, .05)
+    # Keine Glocken: In der Stadt schlägt es nur, wenn der Abend von vorn beginnt.
     schreiben("stadt_schleife", x, .4)
     s = 14.0                      # Radio ohne Sender
     x = band(rausch(s), 700, 5200) * (.8 + .2 * boeen(s, ((1, .5), (3, .4), (7, .2))))

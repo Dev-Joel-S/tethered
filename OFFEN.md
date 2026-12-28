@@ -5,7 +5,6 @@ Hintergrund widerspricht. Bis du entscheidest, ändere ich daran nichts.
 
 | Stelle | Im Spiel | Im Hintergrund |
 |---|---|---|
-| Glocke | Sie schlägt alle 24 Sekunden, jedes Mal geht ein Zug durch die Fäden. | Mit ihr beginnt der Tag von vorn. |
 | Morgen im Neubauviertel | Es wird Nacht und danach wirklich Morgen. | Der Tag wiederholt sich. |
 | Zweiter Abend | Die drei Störungen kommen nicht noch einmal. | Es ist derselbe Tag. |
 | Licht | Man kann der Nachbarin sagen: „Ich hab kein Licht angemacht.“ Sie meint: „Na, irgendwer wird es schon gewesen sein.“ | Er hat es selbst angelassen. |
