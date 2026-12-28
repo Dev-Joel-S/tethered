@@ -3,8 +3,8 @@
 Was hinter der Geschichte steckt. Nur für uns: Im Spiel spricht das nie jemand aus, auch nicht in Andeutungen.
 Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md).
 
-Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten in einem eigenen Abschnitt. Zeilen mit
-**(Ausbau)** gelten erst, wenn die Punkte in OFFEN.md entschieden sind.
+Was der [Ausbau](AUSBAU.md) dazubringt, ist entschieden und steht unten in zwei eigenen Abschnitten. Gebaut ist davon
+bisher nur das Verfallsviertel.
 
 ## Grundlogik
 
@@ -20,7 +20,7 @@ Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten 
 
 | Frage | Antwort |
 |---|---|
-| Taucht er auf? | Nein. Die Fäden enden oben im Nichts. **(Ausbau)** Über den Wolken liegt das Fadenmeer. Auch dort taucht er nicht auf. |
+| Taucht er auf? | Nein. Die Fäden enden oben im Nichts, so sieht es von unten aus. In Wirklichkeit liegt über den Wolken das Fadenmeer. Auch dort taucht er nicht auf, und was darüber kommt, sieht man nicht. |
 | Merkt er, dass die Hauptperson frei ist? | Nein. Nichts reagiert auf den Riss. |
 | Was ist er? | Bleibt für immer offen, auch hier. |
 
@@ -31,6 +31,9 @@ Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten 
 | Was ist die Katze? | Eine gewöhnliche Katze. In der Stadt kommt sie einmal wieder und geht zu ihm. |
 | Wer hat in seinem Haus Licht gemacht? | Er selbst. Er hat es angelassen, als er der Katze nachlief, und weiß es nicht mehr. Am Faden hat er vieles getan, ohne es zu bemerken. |
 | Merken andere, dass sein Faden fehlt? | Nein. Sie können es nicht wahrnehmen. |
+| Wann sieht er die Fäden der anderen? | In der Stadt, nach seinem Riss. Dort sieht er zum ersten Mal, dass an jedem Menschen einer ist. Am Anfang sieht er nur den eigenen, und andere Leute hört man höchstens. |
+| Kann er sterben? | Nein. Er wacht auf. |
+| Wann heilt sein Bein? | Wenn er zum ersten Mal an einem Schlafplatz schläft. Bis dahin humpelt er. Feuer und Essen lindern es nur. |
 | Was zeigt der Spiegel? | Ihn selbst, so wie er mit Faden war. Nur ein Bild, keine zweite Person. |
 
 ## Der Verrückte
@@ -39,6 +42,7 @@ Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten 
 |---|---|
 | Warum hat er keinen Faden? | Er ist auch gerissen, aber woanders. Wie, bleibt offen. |
 | Wer kennt ihn? | Niemand in der Stadt. Er zieht nur durch. |
+| Wem gehört das Lager im Wald? | Ihm. Er hat es aufgebaut und ist dann weitergerannt, deshalb ist die Glut noch warm. |
 | Wer steht am Fenster? | Er, bevor er auf die Straße hinausläuft. |
 | Wer hat die Bank auf die Terrasse gestellt? | Er. Gesessen hat er dort nie, er kommt nicht zur Ruhe. |
 | Von wem sind die Fußspuren im Neubauviertel? | Von ihm. Sie hören auf, weil er in den eigenen Spuren zurückgegangen ist. |
@@ -47,7 +51,7 @@ Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten 
 
 | Frage | Antwort |
 |---|---|
-| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, ein einziges Mal. **(Ausbau)** Man hört sie auch draußen, und bei jeder Glocke senken sich die Losen herab. |
+| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, also jeden Abend einmal. |
 | Warum ist es wieder derselbe Abend? | Der Tag wiederholt sich. Nur die Hauptperson merkt es. |
 | Warum wird es im Neubauviertel trotzdem Morgen? | Der Tag wiederholt sich nur dort, wo Menschen an Fäden leben. Hinter der Grenze läuft die Zeit normal weiter. In der Stadt ist danach wieder derselbe Abend. |
 | Was sind die drei Störungen? | Dieselben Fäden ziehen an mehreren Menschen gleichzeitig. |
@@ -57,27 +61,44 @@ Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten 
 ## Die anderen Viertel
 
 Die Leute wurden schon oft umgezogen, und jeder Ort wird nach demselben Plan gebaut. Zuletzt wohnten sie im
-Verfallsviertel, jetzt in der Stadt, und das Viertel hinter der Terrasse wartet schon.
+Verfallsviertel, jetzt in der Stadt, und das Viertel hinter der Terrasse wartet schon. Der allererste Ort ist die
+versunkene Stadt weit hinter dem See. Nach ihrem Plan wurden alle anderen gebaut.
 
 | Frage | Antwort |
 |---|---|
 | Was ist im Verfallsviertel passiert? | Die Leute wurden an ihren Fäden in die Stadt geholt. Sie wissen es nicht mehr. |
+| Warum dampft dort noch der Becher? | Sie sind gerade erst weg. Nach der ersten Nacht ist alles kalt, das Radio ist still und die Lampen sind aus. |
 | Warum gibt es das Schaukelpferd kaputt und heil? | Es sind zwei. Das kaputte blieb im Verfallsviertel zurück. In der Stadt bekamen die Leute alles genauso noch einmal, nur heil. Das heile ist später hinter die Grenze geraten. |
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
 | Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |
 
-## Die Losen und die Welt draußen (Ausbau)
+## Die Losen
 
 | Frage | Antwort |
 |---|---|
-| Was sind die Losen? | Herrenlose Fäden. Sie senken sich bei jeder Glocke herab. |
-| Suchen sie die Hauptperson? | Nein, sie suchen niemanden. Sie sind wie Wetter. Dass er frei ist, merkt weiterhin nichts und niemand. |
-| Wo ist man sicher? | Unter jedem Dach. |
-| Was passiert, wenn ihn einer erwischt? | Er läuft ohne eigenen Willen Richtung Stadt und wacht am letzten Schlafplatz auf. |
-| Kann er sich wehren? | Gegen die Losen nicht. Gegen Tiere ein wenig, mit Steinen, Stöcken und Feuer. Er ist schwach und bleibt es. |
+| Was sind die Losen? | Herrenlose Fäden. Sie haben noch nie jemandem gehört, mehr legen wir nicht fest. |
+| Wann kommen sie? | Jeden Abend, wenn in der Stadt die Glocke schlägt und der Tag dort von vorn beginnt. Draußen hört man sie von Weitem. Ein Tag draußen dauert etwa zwölf Minuten. |
+| Suchen sie ihn? | Nein, sie suchen niemanden. Sie sind wie Wetter. Dass er frei ist, merkt weiterhin nichts und niemand. |
+| Wonach greifen sie? | Nur nach Menschen, nie nach Tieren. Trotzdem fürchten die Hunde sie. Kurz vorher verstummen sie und verkriechen sich. |
+| Wo ist man sicher? | Unter jedem Dach. Über der Stadt und der Terrasse kommen keine herunter. |
+| Was passiert, wenn ihn einer erwischt? | Er läuft ohne eigenen Willen Richtung Stadt. Irgendwann lässt der Lose ihn los, und er geht allein zurück zum letzten Schlafplatz. Er weiß davon nichts mehr. Das Spiel zeigt nur, dass er dort aufwacht. |
+| Kann er sich wehren? | Nein. Nur die Katze kann einen Losen durchbeißen, und auch nur, wenn sie jemand spielt. |
+| Wo hört man die Glocke noch? | Im offenen Land an einer festen Stelle, abends, wenn er vom Höhenrücken herunterkommt. Im Neubauviertel nicht. |
+
+## Die Welt draußen
+
+| Frage | Antwort |
+|---|---|
 | Was wollen die Tiere? | Fressen, ihre Ruhe und ihr Revier. Sie jagen auch einander. Keins ist böse, und keins ist seinetwegen da. |
+| Was passiert, wenn ihn die Hunde erwischen? | Es wird schwarz, und er wacht am letzten Schlafplatz auf. Die Welt läuft weiter, es ist der nächste Tag. |
+| Kann er gegen sie kämpfen? | Nein. Er kann sie erschrecken, ablenken und ihnen aus dem Weg gehen. Er ist schwach und bleibt es. |
+| Was ist der Jäger in den Häusern? | Ein Tier. |
+| Was ist die versunkene Stadt? | Der allererste Ort, nach dem alle anderen gebaut wurden. „Noch nie gebaut“ gilt nur für das Land bis zum See. |
 | Was ist Eden? | Ein Ort, an dem man bleiben kann. Bleibt er, ist das ein Ende. Der Name fällt im Spiel nie. |
 | Was ist das Fadenmeer? | Der Ort über den Wolken, zu dem alle Fäden hinaufführen. |
+| Wo endet das Spiel? | Am See, bis der Sumpf gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
+
+Jedes neue Rätsel bekommt hier eine Antwort, bevor es gebaut wird. Im Spiel bleibt es unerklärt.
 
 ## Entfernt und verworfen
 
