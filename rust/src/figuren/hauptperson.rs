@@ -109,6 +109,9 @@ pub struct Hauptperson {
     #[var]
     #[init(val = 1.0)]
     pub gebremst: f32,
+    /// Eine Böe von rechts, 0 bis 1. Aufrecht kommt er kaum gegen sie an, geduckt schon.
+    #[var]
+    pub gegenwind: f32,
     /// Er trägt etwas, das er werfen kann. Dann wirft er es, statt sich zu verstecken.
     #[var]
     pub haende_voll: bool,
@@ -150,6 +153,8 @@ pub struct Hauptperson {
     wuensche: VecDeque<Wunsch>,
     wunsch: Wunsch,
     /// Er kommt gerade aus dem Rennen zum Stehen.
+    /// Er will nach rechts, gegen den Wind.
+    stemmt: bool,
     bremst: bool,
     /// So lange federt er nach einer Landung noch nach.
     federn: f32,
@@ -290,7 +295,8 @@ impl Hauptperson {
             && self.automatik == 0.0
             && !self.geduckt
             && !self.schiebt
-            && !self.traegt_schwer;
+            && !self.traegt_schwer
+            && self.gegenwind < 0.3;
         let laeuft = x.abs() > 0.9 && x * self.blick > 0.0 && self.base().get_velocity().x.abs() > 50.0;
         if !kann || !laeuft {
             self.anlauf = 0.0;
@@ -336,6 +342,13 @@ impl Hauptperson {
         if let Some(last) = &last {
             let hoechstens = last.bind().tempo;
             ziel = ziel.clamp(-hoechstens, hoechstens);
+        }
+        let wind = if self.geduckt { 0.0 } else { self.gegenwind };
+        if wind > 0.0 {
+            ziel *= if ziel > 0.0 { 1.0 - 0.94 * wind } else { 1.0 + 0.15 * wind };
+            if !am_boden {
+                ziel -= 74.0 * wind;
+            }
         }
         let mut kraft = if ziel.abs() > 1.0 { BESCHLEUNIGUNG } else { BREMSE };
         kraft *= lerp(1.0, 0.42, self.zaehigkeit);
@@ -403,6 +416,7 @@ impl Hauptperson {
         if x.abs() > 0.1 && !self.bremst {
             self.blick = x.signum();
         }
+        self.stemmt = x > 0.1;
         let v = self.base().get_velocity();
         if !am_boden && v.y > -70.0 && self.haenge_sperre == 0.0 && frei_waehlbar {
             self.kante_suchen();
@@ -490,7 +504,9 @@ impl Hauptperson {
     }
 
     fn bild_waehlen(&mut self, tempo: Vector2, verletzung: f32) {
-        let v = tempo.x.abs();
+        // Drückt er gegen etwas, zuckt sein Tempo jedes zweite Bild. Von der Stelle kommt er nicht, also steht er.
+        let gegen_wand = self.base().is_on_wall() && tempo.x.abs() < 12.0;
+        let v = if gegen_wand { 0.0 } else { tempo.x.abs() };
         if self.geste {
             return;
         }
@@ -508,6 +524,8 @@ impl Hauptperson {
             self.zeige("bremsen", 1.0);
         } else if self.schiebt {
             self.zeige("schieben", (v / 30.0).clamp(0.4, 1.2));
+        } else if self.gegenwind > 0.35 && self.stemmt {
+            self.zeige("laufen_schwer", 0.6);
         } else if v > 7.0 {
             if verletzung > 0.55 {
                 self.zeige("humpeln", (v / 44.0).clamp(0.5, 1.3));

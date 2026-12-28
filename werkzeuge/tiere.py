@@ -1,4 +1,4 @@
-"""Zeichnet die Tiere: Katze, Krähe, Hund, Taube. Gleiches Format wie figuren.py."""
+"""Zeichnet die Tiere: Katze, Krähe, Hund, Taube, Lerche, Hase und Pferde. Gleiches Format wie figuren.py."""
 import math
 
 from PIL import Image, ImageDraw
@@ -269,8 +269,175 @@ def hund():
     blatt("hund", 40, 26, {"liegen": (liegen(0), 4, 2, True), "heben": (heben, 4, 7, False), "wach": (liegen(1), 4, 3, True)})
 
 
+# ------------------------------------------------------------------ Pferde
+
+def bein(l, oben, fuss, hoch, dick, f, huf, vorn):
+    """Zwei Stücke mit Gelenk. Vorn knickt es nach vorn, hinten nach hinten."""
+    (x, y), (u, v) = oben, fuss
+    lang = hoch * .53
+    dx, dy = u - x, v + 1.6 - y
+    weit = min(math.hypot(dx, dy), lang * 1.985)
+    a = math.atan2(dy, dx) + (1 if vorn else -1) * math.acos(max(-1, min(1, weit / (2 * lang))))
+    knie = (x + lang * math.cos(a), y + lang * math.sin(a))
+    fessel = (u - .3, v + 1.6)
+    l.linie([(x, y), knie], dick, f)
+    l.linie([knie, fessel], dick * .62, f)
+    l.flaeche([(u - 1.5, v + 1.9), (u + 1.0, v + 1.9), (u + 1.7, v), (u - 1.6, v)], huf)
+
+
+def pferd(name, fell, dunkel, maehne, bauch, hell, huf="#2c2d2c"):
+    """Schaut nach rechts. Ein Mensch reicht ihm gerade bis über den Rücken."""
+    B, H = 76, 50
+
+    def malen(fuesse, kopf, hebe=0.0, nick=0.0, schweif=0.0, ohr=0.0, atem=0.0):
+        """fuesse: hinten fern, vorn fern, hinten nah, vorn nah. kopf: 0 am Boden, 1 oben, dazwischen gestreckt."""
+        l = Leinwand(B, H)
+        hx, hy = -11.5, 21.5 + hebe - nick
+        vx, vy = 9.5, 21 + hebe + nick
+        hinten, vorne = 18.2, 16.4                          # Vorn steht es auf fast geraden Beinen
+        fern = [(hx + 2.2, hy - 2), (vx + 1.8, vy - 3)]
+        nah = [(hx + .4, hy - 2), (vx, vy - 3)]
+        for (o, f, v) in ((fern[0], fuesse[0], False), (fern[1], fuesse[1], True)):
+            bein(l, o, f, vorne if v else hinten, 1.45 if v else 1.6, dunkel, huf, v)
+        # Schweif
+        sx, sy = hx - 6.6, hy + 2.6
+        l.linie([(sx + 1, sy), (sx - 2 - schweif * 3, sy - 3 + schweif * 3), (sx - 2.4 - schweif * 7, sy - 10 + schweif * 9),
+                 (sx - 1.6 - schweif * 9, sy - 14 + schweif * 13)], 1.25, maehne)
+        # Hals und Kopf
+        hals = (vx + 2.6, vy + 2.2)
+        if kopf >= .5:
+            t = (kopf - .5) * 2
+            g = (vx + 9.5 + 5 * (1 - t), vy + 6 + 7.2 * t)
+            richtung = -.62 + .25 * (1 - t)
+        else:
+            t = kopf * 2
+            g = (vx + 12.5 + 2 * t, 4.2 + (vy + 1.8) * t)
+            richtung = -1.05 + .68 * t
+        mitte = ((hals[0] + g[0]) / 2 + (-.8 if kopf > .5 else .9), (hals[1] + g[1]) / 2 + (.4 if kopf > .5 else 1.2))
+        n = (-(g[1] - hals[1]), g[0] - hals[0])
+        r = math.hypot(*n) or 1
+        n = (n[0] / r, n[1] / r)
+        for a, b, w in ((hals, mitte, 4.7), (mitte, g, 3.5)):
+            l.linie([a, b], w, fell)
+        # Rumpf
+        l.oval(hx + .6, hy + .3, 6.9, 5.7, fell)
+        l.oval(-1, (hy + vy) / 2 - 1.1 - atem * .3, 11.5, 5.1 + atem * .3, fell)
+        l.oval(vx - 1.2, vy - .3, 6.3, 5.6, fell)
+        l.oval(-1.5, (hy + vy) / 2 - 5.2 - atem * .4, 9.5, 1.1, bauch)
+        l.linie([(hx + 1, hy + 5.1), (vx - 3, vy + 3.6)], .5, hell)
+        # Mähne liegt oben auf dem Hals
+        kamm = [(hals[0] - 1.8 + n[0] * 3.4, hals[1] + 1.4 + n[1] * 3.4), (mitte[0] + n[0] * 3.9, mitte[1] + n[1] * 3.9),
+                (g[0] + n[0] * 3.3, g[1] + n[1] * 3.3)]
+        l.linie(kamm, 1.35, maehne)
+        c, s = math.cos(richtung), math.sin(richtung)
+        m = (g[0] + 9.0 * c, g[1] + 9.0 * s)
+        l.linie([(g[0] - .4 * c, g[1] - .4 * s), (g[0] + 3 * c - .3 * s, g[1] + 3 * s - .3 * c)], 3.0, fell)
+        l.linie([(g[0] + 3 * c, g[1] + 3 * s), m], 2.0, fell)
+        l.oval(m[0] + .4 * c, m[1] + .4 * s, 1.8, 1.7, dunkel)
+        # Ohren und Stirnschopf
+        o = (g[0] - 1.2 * c - 2.0 * s, g[1] - 1.2 * s + 2.0 * c)
+        q = richtung + 1.35 + ohr
+        l.flaeche([(o[0] - .9 * c, o[1] - .9 * s), (o[0] + 3.8 * math.cos(q), o[1] + 3.8 * math.sin(q)), (o[0] + 1.1 * c, o[1] + 1.1 * s)], fell)
+        l.linie([o, (g[0] + 1.6 * c - 1.6 * s, g[1] + 1.6 * s + 1.6 * c)], .7, maehne)
+        l.pixel(g[0] + 1.9 * c - .7 * s, g[1] + 1.9 * s + .7 * c, "#15171a")
+        # Beine auf unserer Seite
+        l.linie([nah[0], (nah[0][0] + .2, nah[0][1] - 3)], 3.3, fell)
+        l.linie([nah[1], (nah[1][0] - .2, nah[1][1] - 2)], 2.4, fell)
+        bein(l, nah[0], fuesse[2], hinten, 1.8, fell, huf, False)
+        bein(l, nah[1], fuesse[3], vorne, 1.6, fell, huf, True)
+        return l, (g[0], g[1] + 3)
+
+    steh = [(-10.5, 0), (12.3, 0), (-13.5, 0), (9.3, 0)]
+
+    def grasen(i, n):
+        a = 2 * math.pi * i / n
+        return malen(steh, .02 + .05 * max(0, math.sin(a)), nick=0, schweif=.12 * math.sin(a), ohr=.25 * math.sin(2 * a), atem=math.sin(a))
+
+    def schauen(i, n):
+        a = 2 * math.pi * i / n
+        return malen(steh, 1.0, schweif=.1 * math.sin(a), ohr=.35 if i == 2 else 0, atem=math.sin(a))
+
+    def heben(i, n):
+        return malen(steh, (i + 1) / n)
+
+    def beugen(i, n):
+        a = 2 * math.pi * i / n
+        return malen(steh, .62 + .04 * math.sin(a), schweif=.1 * math.sin(a), ohr=.2 * math.sin(a), atem=math.sin(a))
+
+    def gang(phasen, weit, hoch, stand):
+        def ort(p, i, n, x):
+            t = (i / n + p) % 1.0
+            if t < stand:
+                return (x + weit * (1 - 2 * t / stand), 0)
+            u = (t - stand) / (1 - stand)
+            return (x + weit * (2 * u - 1), hoch * math.sin(math.pi * u))
+        return lambda i, n: [ort(p, i, n, x) for p, (x, _) in zip(phasen, steh)]
+
+    schritt = gang((.5, .75, 0, .25), 5.2, 2.6, .62)
+
+    def gehen(i, n):
+        a = 2 * math.pi * i / n
+        return malen(schritt(i, n), .84 + .05 * math.sin(2 * a), hebe=.3 * math.sin(2 * a), schweif=.15 + .08 * math.sin(a))
+
+    lauf = gang((.0, .52, .12, .4), 12.5, 6.6, .3)
+
+    def galopp(i, n):
+        a = 2 * math.pi * (i / n + .06)
+        return malen(lauf(i, n), .7 + .06 * math.sin(a), hebe=1.6 + 1.5 * math.sin(a), nick=1.5 * math.cos(a), schweif=.95 + .12 * math.sin(a), ohr=.45)
+
+    blatt(name, B, H, {
+        "grasen": (grasen, 8, 4, True), "stehen": (schauen, 6, 3, True), "heben": (heben, 6, 9, False),
+        "beugen": (beugen, 6, 4, True), "laufen": (gehen, 12, 12, True), "rennen": (galopp, 10, 17, True)})
+
+
+def pferde():
+    pferd("pferd_falbe", "#a89468", "#7d6d4c", "#3b372f", "#93805a", "#b9a677")
+    pferd("pferd_grau", "#aab2ae", "#808a89", "#dfe3da", "#959e9b", "#c0c7c1")
+    pferd("pferd_dunkel", "#4c4a45", "#35343a", "#23242a", "#403f3e", "#5b5850")
+
+
+# ------------------------------------------------------------------ Hase
+def hase():
+    F, D, W = "#8d8468", "#6a634f", "#dcdac8"
+
+    def sitzen(i, n):
+        l = Leinwand(20, 16)
+        a = .25 * math.sin(2 * math.pi * i / n)
+        l.oval(-3.4, 2.2, 1.0, 1.0, W)
+        l.oval(-1, 3 + a, 3.2, 3, F)
+        l.linie([(1.6, 3), (2.4, .8)], .7, D)
+        l.linie([(-2.6, 1), (.6, .8)], .8, D)
+        l.oval(2.2, 6.4 + a, 1.8, 1.6, F)
+        w = .35 if i == 2 else 0
+        l.linie([(1.5, 7.5), (.6 - w, 11.2 - w)], .55, F)
+        l.linie([(2.2, 7.5), (2.2 - w, 11.6 - w)], .5, D)
+        l.pixel(2.8, 6.6 + a, "#15171a")
+        return l, (2, 8)
+
+    def rennen(i, n):
+        l = Leinwand(20, 16)
+        t = i / n
+        a = 2 * math.pi * t
+        s = math.sin(a)
+        y = 3.2 + 1.8 * max(0, math.cos(a))
+        l.oval(-4.6, y + 1.2, 1.0, 1.0, W)
+        l.linie([(-2.6, y), (-2.6 - 3.4 * s, max(.6, y - 2.4))], .8, D)
+        l.linie([(-2.6, y + .3), (2, y + .6)], 2.0 + .3 * s, F)
+        l.linie([(1.8, y), (1.8 + 3.2 * s, max(.6, y - 2.2))], .6, D)
+        l.oval(3.8, y + 2, 1.7, 1.5, F)
+        l.linie([(3, y + 3), (-.4, y + 4.6)], .5, F)
+        l.linie([(3.2, y + 2.8), (0, y + 3.4)], .5, D)
+        l.pixel(4.4, y + 2.2, "#15171a")
+        return l, (3.6, y + 4)
+
+    blatt("hase", 20, 16, {"sitzen": (sitzen, 6, 3, True), "rennen": (rennen, 6, 15, True)})
+
+
 if __name__ == "__main__":
     katze()
     vogel("kraehe", 1.0, "#1b2029", "#12161d", "#3b4048", "#c8ccd0")
     vogel("taube", .62, "#7f8c98", "#5f6b77", "#c2a65a", "#1a1e24")
     hund()
+    vogel("lerche", .5, "#8f8562", "#6e664c", "#b5a066", "#1a1e24")
+    pferde()
+    hase()

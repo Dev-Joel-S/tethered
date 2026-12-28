@@ -2,11 +2,13 @@
 
 pub mod abbild;
 pub mod blatt;
+pub mod hase;
 pub mod hauptperson;
 pub mod hund;
 pub mod katze;
 pub mod koerper;
 pub mod npc;
+pub mod pferd;
 pub mod verrueckter;
 pub mod vogel;
 pub mod wegpunkt;

@@ -1,9 +1,11 @@
 //! Das Viertel hinter der Terrasse. Alles ist fertig, und noch nie hat jemand hier gewohnt. Während er hindurchgeht,
-//! wird es Nacht und wieder Morgen. Am Ende hört die Straße auf, und die Sonne geht auf.
+//! wird es Nacht und wieder Morgen. Am Ende hört die Straße auf, und die Sonne geht auf. Danach geht es weiter ins
+//! offene Land.
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;
 
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::verrueckter::Verrueckter;
 use crate::gebiete::aufzug::Aufzug;
 use crate::gebiete::gebiet::Gebiet;
@@ -11,7 +13,7 @@ use crate::gebiete::kleinigkeit::Kleinigkeit;
 use crate::gebiete::strassenlampe::Strassenlampe;
 use crate::gebiete::tageszeit::AUFGANG;
 use crate::hilfe::{Weg, lade_szene, lebt, lerp, mit_alpha, sanft, warte, wurf, zufall};
-use crate::spiel::klang;
+use crate::spiel::{klang, spielstand};
 
 /// So weit ist der Tag am Schluss.
 const MORGEN: f32 = 0.775;
@@ -52,6 +54,9 @@ pub struct Neubau {
     ueberfall_bei: f32,
     er: Option<Gd<Verrueckter>>,
     schluss: Option<f32>,
+    /// So spät ist es, wenn die Sonne da ist. Kommt er später noch einmal her, ist es so spät wie im offenen Land.
+    #[init(val = MORGEN)]
+    morgen_um: f32,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
@@ -66,7 +71,11 @@ pub struct Neubau {
 #[godot_api]
 impl INode for Neubau {
     fn ready(&mut self) {
-        self.ueberfall_bei = zufall(self.ueberfall.x, self.ueberfall.y);
+        if self.gebiet.bind().einstieg == "zurueck" {
+            self.zurueck();
+        } else {
+            self.ueberfall_bei = zufall(self.ueberfall.x, self.ueberfall.y);
+        }
         self.kasten.signals().bemerkt().connect_other(&*self, |ich: &mut Self| ich.strom = Some(0.0));
         self.gebiet.signals().bereit().connect_other(&*self, Self::licht);
         // Nach der Kamera, sonst hinken die Lichtkreise der Laternen hinterher.
@@ -126,6 +135,24 @@ impl INode for Neubau {
 
 #[godot_api]
 impl Neubau {
+    /// Er kommt aus dem offenen Land zurück. Der Strom ist an, und es ist so spät wie dort.
+    fn zurueck(&mut self) {
+        let zeit = spielstand::spielstand().bind().im_land.map_or(MORGEN, |l| l.zeit);
+        self.morgen_um = if zeit > 1.0 { zeit - 1.0 } else { zeit };
+        self.weit = self.ende;
+        (self.schluss, self.strom) = (Some(self.sonnenaufgang), Some(60.0));
+        let mut gebiet = self.gebiet.bind_mut();
+        gebiet.hereinlaufen = false;
+        gebiet.umgebungston = "land_schleife".into();
+        gebiet.umgebung_db = -6.0;
+        let x = gebiet.breite - 30.0;
+        drop(gebiet);
+        let mut hauptperson = self.gebiet.get_node_as::<Hauptperson>("Figuren/Hauptperson");
+        let y = hauptperson.get_position().y;
+        hauptperson.set_position(Vector2::new(x, y));
+        hauptperson.bind_mut().blick = -1.0;
+    }
+
     fn lampen(&self) -> Vec<Gd<Strassenlampe>> {
         let gruppe = self.base().get_tree().get_nodes_in_group("lampe");
         gruppe.iter_shared().filter_map(|l| l.try_cast().ok()).collect()
@@ -138,7 +165,7 @@ impl Neubau {
         let (a, b) = (z[bis - 1], z[bis]);
         let mut zeit = lerp(a.y, b.y, ((self.weit - a.x) / (b.x - a.x)).clamp(0.0, 1.0));
         if let Some(seit) = self.schluss {
-            zeit = lerp(zeit, MORGEN, (seit / self.sonnenaufgang).min(1.0));
+            zeit = lerp(zeit, self.morgen_um, (seit / self.sonnenaufgang).min(1.0));
         }
         self.zeit = zeit;
         let bild = self.base().get_viewport().map(|v| v.get_canvas_transform()).unwrap_or_default();
@@ -154,7 +181,7 @@ impl Neubau {
             }
         }
         let mut gebiet = self.gebiet.bind_mut();
-        let auf = (zeit - AUFGANG) / (MORGEN - AUFGANG);
+        let auf = if zeit < 0.9 { (zeit - AUFGANG) / (MORGEN - AUFGANG) } else { 3.0 };
         let ort = Vector2::new(338.0, 200.0 - 92.0 * auf.max(0.0));
         let sonne = if auf > 0.0 { Vector3::new(ort.x, ort.y, 15.0) } else { Vector3::ZERO };
         gebiet.tageszeit(zeit, sonne);
@@ -187,7 +214,11 @@ impl Neubau {
         klang::spiele("morgen", -7.0, 1.0, 0.0);
         let dauer = ich.bind().sonnenaufgang;
         warte(&ich, dauer as f64 + 3.0).await?;
-        gebiet.signals().weiter().emit("ende", Color::from_rgb(0.9, 0.88, 0.78), 4.0, 2.0);
+        // Dahinter hat noch niemand etwas gebaut. Es geht trotzdem weiter.
+        klang::umgebung("land_schleife", 5.0, -6.0);
+        kamera.bind_mut().schaue_zurueck(3.5);
+        hauptperson.bind_mut().steuerbar = true;
+        gebiet.clone().bind_mut().verlassen = false;
         Ok(())
     }
 }

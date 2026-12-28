@@ -28,6 +28,8 @@ var _lag := false
 var _er_da := false
 var _auftritte := 0
 var _auftritte_neubau := 0
+## Hat im offenen Land ein Pferd den Kopf vor ihm gesenkt?
+var _vertraut := false
 var _stoerungen: Array[String] = []
 ## Was es in der Stadt zu entdecken gibt und der Bot noch nicht gefunden hat.
 var _uebrig: Array[String] = []
@@ -68,9 +70,9 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "terrasse"]:
+	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "land", "terrasse"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
@@ -115,15 +117,19 @@ func _process(delta: float) -> void:
 			print("FEHLER: nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
-		if _letzte_szene == "neubau" and _haupt.aktueller_name == "ende" and not _hier_gebummelt and (_auftritte_neubau != 1 or not _uebrig.is_empty()):
+		if _letzte_szene == "neubau" and _haupt.aktueller_name == "land" and not _hier_gebummelt and (_auftritte_neubau != 1 or not _uebrig.is_empty()):
 			print("FEHLER: Neubau, Auftritte: %d, nicht entdeckt: %s" % [_auftritte_neubau, _uebrig])
+			_ende(1)
+			return
+		if _letzte_szene == "land" and _haupt.aktueller_name == "ende" and not _hier_gebummelt and not (_vertraut and _uebrig.is_empty()):
+			print("FEHLER: Land, ein Pferd kam: %s, nicht entdeckt: %s" % [_vertraut, _uebrig])
 			_ende(1)
 			return
 		_auftritte_neubau = 0
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
-		if _letzte_szene in ["stadt", "treppe", "neubau"]:
+		if _letzte_szene in ["stadt", "treppe", "neubau", "land"]:
 			_uebrig.clear()
 			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):
@@ -150,6 +156,10 @@ func _process(delta: float) -> void:
 		_auftritte += 1 if _er_da else 0
 		_auftritte_neubau += 1 if _er_da else 0
 		print("[%6.1f s] Der Verrückte %s, Hauptperson bei x=%.0f" % [_zeit, "ist da" if _er_da else "ist weg", hauptperson.global_position.x if hauptperson != null else 0.0])
+	for p in get_tree().get_nodes_in_group("pferd"):
+		if (p as Pferd).vertraut and not _vertraut:
+			_vertraut = true
+			print("[%6.1f s] %s senkt den Kopf vor ihm, x=%.0f" % [_zeit, p.name, hauptperson.global_position.x])
 	if _bis.is_valid_float() and hauptperson != null and hauptperson.global_position.x >= float(_bis):
 		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, hauptperson.global_position.x])
 		_ende(0)
@@ -166,7 +176,7 @@ func _process(delta: float) -> void:
 		_bummelt = false
 		_bot.bummelt = false
 		print("[%6.1f s] Schluss mit Bummeln in %s" % [_zeit, _letzte_szene])
-	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau"] and hauptperson != null:
+	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau", "land", "zurueck"] and hauptperson != null:
 		_von = minf(_von, hauptperson.global_position.x)
 		_weit = maxf(_weit, hauptperson.global_position.x)
 		if hauptperson.global_position.y > 215.0:

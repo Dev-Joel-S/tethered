@@ -5,7 +5,7 @@ use godot::prelude::*;
 
 use crate::daten::Palette;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
-use crate::gebiete::tageszeit::stimmung_um;
+use crate::gebiete::tageszeit::{Stimmung, stimmung_um};
 use crate::hilfe::{Weg, hin_zu, lerp, warte};
 use crate::kamera::Kamera;
 use crate::spiel::{dialog, klang};
@@ -169,7 +169,10 @@ impl Gebiet {
 
     /// Himmel und Licht zu einer Tageszeit, siehe tageszeit.rs. `sonne`: Mitte und Halbmesser im Bild.
     pub fn tageszeit(&mut self, zeit: f32, sonne: Vector3) {
-        let s = stimmung_um(zeit);
+        self.stimme(&stimmung_um(zeit), sonne);
+    }
+
+    pub fn stimme(&mut self, s: &Stimmung, sonne: Vector3) {
         if let Some(himmel) = &mut self.himmel {
             himmel.set_shader_parameter("oben", &s.oben.to_variant());
             himmel.set_shader_parameter("unten", &s.unten.to_variant());

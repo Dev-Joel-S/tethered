@@ -11,6 +11,16 @@ const HEILZEIT: f32 = 210.0;
 /// Bekommt er etwas aus eigener Kraft hin, trägt das Bein gleich etwas besser.
 const GESCHAFFT: f32 = 0.05;
 
+#[derive(Clone, Copy)]
+pub struct ImLand {
+    /// So weit rechts war er schon (x).
+    pub weit: f32,
+    /// Tageszeit, siehe gebiete/tageszeit.rs. Über 1 heißt, es ist schon der nächste Tag.
+    pub zeit: f32,
+    /// Hat er am See gesessen? Von da an wird es von allein später.
+    pub laeuft: bool,
+}
+
 /// Autoload "Spielstand".
 #[derive(GodotClass)]
 #[class(init, base = Node)]
@@ -30,6 +40,8 @@ pub struct SpielstandKnoten {
     /// War die Katze schon da? Sie kommt nur einmal.
     #[var]
     pub katze_war_da: bool,
+    /// Wie weit er im offenen Land schon war, und wie spät es dort ist.
+    pub im_land: Option<ImLand>,
     /// Wo er war, als eine Störung kam (x). Beim nächsten Mal kommt sie genau dort wieder.
     pub stoerungen_bei: HashMap<String, f32>,
     /// Welche es an diesem Abend schon gab.
@@ -54,6 +66,7 @@ impl SpielstandKnoten {
         self.abende = 0;
         self.vogel_frei = false;
         self.katze_war_da = false;
+        self.im_land = None;
         self.stoerungen_bei.clear();
         self.stoerungen_heute.clear();
         self.geschafft.clear();

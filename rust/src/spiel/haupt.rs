@@ -22,7 +22,7 @@ const fn eintrag(name: &'static str, pfad: &'static str, einstieg: &'static str)
 }
 
 /// Reihenfolge des Abschnitts. In Testversionen springen die Zifferntasten hierher.
-const SZENEN: [Eintrag; 14] = [
+const SZENEN: [Eintrag; 16] = [
     eintrag("wald", "res://gebiete/wald.tscn", ""),
     eintrag("klippe", "res://gebiete/wald.tscn", "klippe"),
     eintrag("sturz", "res://cutscenes/sturz.tscn", ""),
@@ -35,8 +35,10 @@ const SZENEN: [Eintrag; 14] = [
     eintrag("titel", "res://ui/ende.tscn", "mitte"),
     eintrag("wieder", "res://gebiete/stadt.tscn", "wieder"),
     eintrag("neubau", "res://gebiete/neubau.tscn", ""),
+    eintrag("land", "res://gebiete/land.tscn", ""),
     eintrag("ende", "res://ui/ende.tscn", ""),
     eintrag("terrasse", "res://gebiete/stadt.tscn", "terrasse"),
+    eintrag("zurueck", "res://gebiete/neubau.tscn", "zurueck"),
 ];
 
 /// Ab hier ist die Hauptperson frei und verletzt.
@@ -98,11 +100,12 @@ impl INode for Haupt {
             && !event.is_echo()
             && let Ok(taste) = event.try_cast::<InputEventKey>()
         {
-            // 1 bis 9, danach die Tasten rechts daneben: 0, ß und die nächste.
+            // 1 bis 9, danach die Tasten rechts daneben: 0, ß, die nächste und die Rücktaste.
             let nummer = match taste.get_physical_keycode() {
                 Key::KEY_0 => 9,
                 Key::MINUS => 10,
                 Key::EQUAL => 11,
+                Key::BACKSPACE => 12,
                 t => t.ord() - Key::KEY_1.ord(),
             };
             if (0..SZENEN.len() as i32).contains(&nummer) {

@@ -3,6 +3,7 @@ extends Node
 ## Spielt mit simulierten Eingaben: läuft nach rechts, springt, duckt sich, zieht sich hoch, antwortet.
 ## In der Stadt schaut er sich erst links und dann rechts alles an und geht zuletzt die Treppe hoch. Am zweiten
 ## Abend steht er von der Bank auf und geht über die Terrasse weiter. Im Neubau holt er die Steine für den Aufzug.
+## Im offenen Land wartet er auf ein Pferd, duckt sich in den Böen und setzt sich an den See.
 
 ## Was welches Gerät für eine Aktion schickt: eine Taste (Zahl), ein Knopf ("b0") oder eine Achse ("a1+").
 const GERAETE := {
@@ -44,6 +45,9 @@ var _ziel_zeile := -1
 ## Läuft in der Stadt ohne Plan herum wie jemand, der sich umschaut.
 var bummelt := false
 
+## So lange (in Bildern) hat er bei den Pferden schon gewartet.
+var _gewartet := 0
+
 var _abschnitt := 0
 var _richtung := 1
 var _noch := 0
@@ -71,6 +75,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	if gebiet != null and gebiet.has_node("Welt/Aufzug"):
 		_neubau(gebiet, hauptperson)
+		return
+	if gebiet != null and gebiet.has_node("Welt/Sitzstein"):
+		_land(gebiet, hauptperson)
 		return
 	if gebiet != null and gebiet.einstieg in ["wieder", "terrasse"]:
 		var fuss := (gebiet.get_node("Welt/Treppe") as Treppe).global_position.x - hauptperson.global_position.x
@@ -289,6 +296,36 @@ func _neubau(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 	# Aus dem Schacht kommt er nur mit einem Sprung an die Kante.
 	_setze("springen", (im_schacht or weg < 0.0) and x > aufzug.global_position.x - 50.0 and hauptperson.global_position.y > 190.0 and _takt % 40 < 20)
 	_setze("hochziehen", da and _takt % 30 < 2)
+
+
+## Bleibt bei den Pferden stehen, bis eins kommt. In einer Böe geht er geduckt weiter. Am See setzt er sich.
+func _land(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
+	_setze("springen", false)
+	_setze("ducken", false)
+	_setze("hochziehen", hauptperson.zustand == Hauptperson.HAENGT)
+	if hauptperson.zustand != Hauptperson.FREI:
+		_laufe(0)
+		return
+	var x := hauptperson.global_position.x
+	if x > 1230.0 and x < 1300.0 and _gewartet < 1200:
+		var vertraut := get_tree().get_nodes_in_group("pferd").any(func(p: Pferd) -> bool: return p.vertraut)
+		if not vertraut:
+			_gewartet += 1
+			_laufe(0)
+			return
+	var stein := (gebiet.get_node("Welt/Sitzstein") as Node2D).global_position.x - x
+	if stein < 60.0:
+		_laufe(0 if absf(stein) < 8.0 else (1 if stein > 0.0 else -1))
+		_setze("hochziehen", absf(stein) < 8.0 and _takt % 30 < 3)
+		return
+	# Rennt er auf sie zu, laufen sie weg. Also lässt er die Taste immer wieder kurz los.
+	_laufe(0 if x > 900.0 and x < 1300.0 and _takt % 25 < 2 else 1)
+	_setze("ducken", hauptperson.gegenwind > 0.2)
+	if hauptperson.is_on_floor() and (_belegt(hauptperson, -5.0, 15.0) or _belegt(hauptperson, -10.0, 15.0)) and _sprung_rest <= -8:
+		_sprung_rest = 26
+	_sprung_rest -= 1
+	if hauptperson.gegenwind < 0.2:
+		_setze("springen", _sprung_rest > 0)
 
 
 ## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.

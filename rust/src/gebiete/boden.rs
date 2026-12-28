@@ -141,6 +141,15 @@ impl Boden {
         self.malen();
     }
 
+    /// Höhe der Oberkante an dieser Stelle (Weltkoordinaten).
+    pub fn hoehe_bei(&self, x: f32) -> Option<f32> {
+        let hier = self.base().get_global_position();
+        let x = x - hier.x;
+        let p = self.profil.as_slice();
+        let (a, b) = p.windows(2).map(|w| (w[0], w[1])).find(|(a, b)| a.x <= x && x < b.x)?;
+        Some(hier.y + lerp(a.y, b.y, (x - a.x) / (b.x - a.x)))
+    }
+
     /// So dunkel ist er ganz unten.
     fn tief(&self) -> Color {
         self.farbe.darkened(1.0 - abdunkeln(self.kante, TIEFE as f32) as f64)

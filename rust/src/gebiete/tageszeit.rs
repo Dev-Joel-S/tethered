@@ -36,19 +36,25 @@ const TAG: [(f32, Stimmung); 8] = [
     (1.0, stimmung(f(0.247, 0.435, 0.62), f(0.941, 0.855, 0.596), f(1.0, 0.914, 0.627), f(1.0, 1.0, 1.0), 0.0)),
 ];
 
+impl Stimmung {
+    /// Ein Stück hin zu einer anderen, bei 1 ganz.
+    pub fn misch(&self, zu: &Stimmung, t: f32) -> Stimmung {
+        let misch = |x: Color, y: Color| x.lerp(y, t as f64);
+        Stimmung {
+            oben: misch(self.oben, zu.oben),
+            unten: misch(self.unten, zu.unten),
+            licht: misch(self.licht, zu.licht),
+            ton: misch(self.ton, zu.ton),
+            sterne: self.sterne + (zu.sterne - self.sterne) * t,
+        }
+    }
+}
+
 pub fn stimmung_um(zeit: f32) -> Stimmung {
     let zeit = zeit.clamp(0.0, 1.0);
     let i = TAG.iter().rposition(|(t, _)| *t <= zeit).unwrap_or(0).min(TAG.len() - 2);
     let ((von, a), (bis, b)) = (&TAG[i], &TAG[i + 1]);
-    let t = sanft(*von, *bis, zeit);
-    let misch = |x: Color, y: Color| x.lerp(y, t as f64);
-    Stimmung {
-        oben: misch(a.oben, b.oben),
-        unten: misch(a.unten, b.unten),
-        licht: misch(a.licht, b.licht),
-        ton: misch(a.ton, b.ton),
-        sterne: a.sterne + (b.sterne - a.sterne) * t,
-    }
+    a.misch(b, sanft(*von, *bis, zeit))
 }
 
 /// Die Sonne zieht von links nach rechts über den Himmel: Mitte und Halbmesser. Halbmesser 0, solange sie nicht zu

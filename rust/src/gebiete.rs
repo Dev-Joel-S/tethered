@@ -1,13 +1,14 @@
 //! Die Gebiete und alles, was in ihnen steht.
 //!
 //! Jedes Gebiet ist eine Szene, die von gebiete/gebiet.tscn erbt. Was nur dort passiert, steht in
-//! einem eigenen Knoten "Ablauf" darin: Wald, Leere, Verfall, Haeuser, Stadt, Neubau.
+//! einem eigenen Knoten "Ablauf" darin: Wald, Leere, Verfall, Haeuser, Stadt, Neubau, Land.
 
 pub mod gebiet;
 
 pub mod abendgang;
 pub mod ballspiel;
 pub mod haeuser;
+pub mod land;
 pub mod leere;
 pub mod neubau;
 pub mod stadt;
@@ -21,6 +22,7 @@ pub mod bewegt;
 pub mod boden;
 pub mod bruch;
 pub mod ebene;
+pub mod gras;
 pub mod hindernis;
 pub mod kaefigvogel;
 pub mod katzenbesuch;
@@ -48,5 +50,7 @@ pub mod tuer;
 pub mod umstossbar;
 pub mod versteck;
 pub mod vorderwand;
+pub mod wasser;
+pub mod wind;
 pub mod wurfding;
 pub mod zerren;

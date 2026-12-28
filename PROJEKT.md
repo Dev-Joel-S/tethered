@@ -43,6 +43,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Die Hauptperson geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann zum ersten Mal der Titel. | klar farbig |
 | 10 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
 | 11 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie hat jemand hier gewohnt. Kein Faden. Die Hauptperson hinterlässt Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf, und man hört nur Vögel. | am kräftigsten |
+| 12 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
@@ -94,6 +95,9 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Steg | Bleibt er lange stehen, bricht das Brett. Unten steht eine Leiter. | `Bruch`, `Leiter` |
 | Tür nach der dritten Straße | Sie geht zu ihm hin auf. Solange er drückt, drückt er sie zu. | `Tuer` |
 | Kran im Neubau | Die Last schwingt langsam. Er steigt auf, wartet und steigt drüben ab. Fällt er, führt eine Leiter zurück. | `Pendel` |
+| Bach im offenen Land | Trittsteine führen hinüber. Hindurchwaten geht auch, nur langsamer. | `Wasser` |
+| Pferde | Zu tun gibt es nichts. Bleibt er stehen, kommt eins. Rennt er, rennen alle mit. | `Pferd` |
+| Gewitter | Eine Böe sieht man zuerst im Gras, sie kommt immer von rechts. Aufrecht kommt er kaum gegen sie an, geduckt schon, und links von einem Felsen ist es still. | `Land` |
 
 Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannung` am Gebiet).
 
@@ -181,7 +185,26 @@ der Korb ist zu leicht, ruckt sie nur kurz. Festsetzen kann er sich nicht: Aus d
 einem Sprung an die Kante, und eine leere Bühne holt er von unten zurück.
 
 **Der Morgen.** Die Zeit hängt am Weg, stehen bleiben hält sie an, umkehren dreht sie nicht zurück. Die
-Werte stehen in `gebiete/neubau.tscn` am Knoten `Ablauf`.
+Werte stehen in `gebiete/neubau.tscn` am Knoten `Ablauf`. Ist die Sonne da, geht es nach rechts weiter.
+
+## Das offene Land
+
+Kein Mensch, kein Haus, kein Faden, und nichts, das ihm folgt. Der Tag hängt wieder am Weg (`zeiten` am Knoten
+`Ablauf`, Typ `Land`). Kehrt er um, kann er bis ins Neubauviertel zurück, dort ist es dann genauso spät.
+
+**Das Gras.** Es ist ein Bildstreifen, der dem Boden folgt (Knoten `Gras`). Der Shader `halm.gdshader` biegt die
+Halme im Pixelraster: im Wind, in der Böe und dort, wo er geht. Lerchen fliegen daraus auf, Hasen laufen weg.
+
+**Die Pferde.** Drei wilde Pferde grasen auf der Wiese. Steht er gut zwei Sekunden still, kommt das nächste zu ihm
+und senkt den Kopf. Geht er danach weiter, läuft es bis zum Ende der Wiese hinter ihm her und schaut ihm nach. Hat
+eins den Kopf gesenkt, ist es am nächsten Morgen am See. Das steht nirgends, und nötig ist es auch nicht.
+
+**Das Gewitter.** Alle paar Sekunden kommt eine Böe, ab und zu ein Blitz und danach der Donner. Ein Blitz ist ein
+einzelnes, weiches Aufhellen, nichts flackert. Wartet er hinter einem Felsen, ist es nach 80 Sekunden auch vorbei.
+
+**Der See.** Er spiegelt, was im Bild darüber ist (Knoten `Wasser`). Auf den flachen Stein setzt er sich mit derselben
+Taste wie auf die Bank, oder von selbst, wenn er lange daneben steht. Erst dann wird es Nacht. Aufstehen kann er
+jederzeit, die Nacht geht trotzdem weiter. Am Morgen hört der Abschnitt auf.
 
 ## Dialoge
 
@@ -235,9 +258,9 @@ rust/src/    der ganze Spielcode, geordnet wie die Ordner hier
 bin/         der gebaute Code für Linux (.so) und Windows (.dll)
 spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Spielstand, Klang, Dialog
 faden/       faden.tscn, der wiederverwendbare Faden
-figuren/     hauptperson, katze, vogel, hund, npc, verrueckter
+figuren/     hauptperson, katze, vogel, hund, hase, pferd, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt, neubau
+gebiete/     gebiet.tscn (Grundlage), wald, klippe, leere (mit Aufprall), verfall, haeuser, stadt, neubau, land
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          pause, ende, thema.tres
 daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
@@ -261,7 +284,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser, Stadt oder Neubau)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser, Stadt, Neubau oder Land)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
@@ -349,6 +372,7 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 4 | Aufprall | 9 | Treppe, das Gespräch ist schon vorbei |
 | 5 | Leere | 0 | der erste Titel |
 | ß | Zeitraffer, wieder Abend | ´ | Neubauviertel |
+| Rücktaste | Offenes Land | | |
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.

@@ -474,6 +474,85 @@ def strasse():
     schreiben("tuer_zu", x, .6)
 
 
+def land():
+    """Das offene Land: Luft und Lerchen, ein Bach, Wind, Regen und die Grillen am See."""
+    s = 26.0
+    x = norm(band(rausch(s), 170, 800, .5) * (.45 + .55 * boeen(s)), 1) * .5
+    for _ in range(9):                                              # Lerchen: lange, schnelle Triller hoch oben
+        an, d = Z.random() * s, Z.uniform(.9, 2.2)
+        t = zeit(d)
+        takt = Z.uniform(11, 17)
+        f = Z.uniform(2900, 3700) + 520 * np.sign(np.sin(2 * np.pi * takt * t)) * np.sin(2 * np.pi * takt * .37 * t)
+        lied = np.sin(2 * np.pi * np.cumsum(f) / R) * np.abs(np.sin(np.pi * takt * t)) * np.sin(np.pi * t / d) ** .7
+        streuen(x, lied, an, Z.uniform(.03, .09))
+    schreiben("land_schleife", x, .36)
+
+    s = 16.0
+    x = norm(band(rausch(s), 380, 1500, .5) * (.75 + .25 * boeen(s, ((5, .5), (9, .4), (17, .3)))), 1) * .5
+    for _ in range(90):
+        f, d = Z.uniform(420, 1250), Z.uniform(.05, .13)
+        t = zeit(d)
+        streuen(x, np.sin(2 * np.pi * (f * t + f * 1.6 * t ** 2)) * huelle(len(t), .006, d * .4), Z.random() * s, Z.uniform(.05, .2))
+    schreiben("bach_schleife", x, .42)
+
+    s = 18.0
+    x = norm(band(rausch(s), 900, 7000, .5) * (.7 + .3 * boeen(s)), 1) * .6 + norm(band(rausch(s), 160, 700, .5), 1) * .25
+    tropfen = band((Z.random(len(x)) > .9988) * Z.uniform(.4, 1, len(x)), 1400, 6000)
+    schreiben("regen_schleife", x + .5 * norm(tropfen, 1), .42)
+
+    s = 20.0
+    x = norm(band(rausch(s), 120, 420, .5) * (.5 + .5 * boeen(s)), 1) * .16
+    for f, takt, laut in ((4150, 2.1, .16), (4480, 2.6, .1), (3900, 1.7, .08)):  # Grillen
+        t = zeit(s)
+        n = round(takt * s) / s
+        an = np.clip(np.sin(2 * np.pi * n * t) * 3 - 1.2, 0, 1)
+        x += laut * np.sin(2 * np.pi * f * t) * (.5 + .5 * np.sin(2 * np.pi * round(38 * s) / s * t)) * an
+    for _ in range(12):                                             # Wasser am Ufer
+        d = Z.uniform(.5, 1.1)
+        streuen(x, norm(band(rausch(d), 260, 900) * np.sin(np.pi * zeit(d) / d) ** 2, 1), Z.random() * s, Z.uniform(.05, .12))
+    schreiben("see_schleife", x, .3)
+
+    s = 3.4                                                         # eine Böe, die heranrollt und vorbeizieht
+    t = zeit(s)
+    form = np.sin(np.pi * np.clip(t / s, 0, 1) ** .7) ** 1.6
+    x = norm(band(rausch(s), 170, 620, .5) * form, 1) + .35 * norm(band(rausch(s), 760, 1000, .1) * form ** 3, 1)
+    schreiben("boe", x, .7)
+
+    for nr, (s, hart) in enumerate(((5.5, .9), (6.5, .25)), 1):     # Donner, einmal nah und einmal fern
+        t = zeit(s)
+        x = norm(band(rausch(s), 26, 150, .5) * np.exp(-t * .75) * (.4 + .6 * boeen(s, ((3, .5), (7, .5), (11, .4)))), 1)
+        n = int(R * .5)
+        x[:n] += hart * norm(band(rausch(.5)[:n], 120, 1600, .5) * huelle(n, .004, .12), 1)
+        x *= np.minimum(1, t / (.02 if nr == 1 else .8))
+        schreiben(f"donner{nr}", x, .75 if nr == 1 else .55)
+
+    t = zeit(.9)                                                    # Schnauben
+    x = norm(band(rausch(.9), 160, 900, .5) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 21 * t + 3 * t ** 2))) * huelle(len(t), .05, .22), 1)
+    schreiben("schnauben", x, .5)
+    t = zeit(1.5)                                                   # Wiehern
+    f = 760 + 260 * np.exp(-((t - .25) / .18) ** 2) - 300 * np.clip(t - .4, 0, 2) + 52 * np.sin(2 * np.pi * 12 * t)
+    ph = 2 * np.pi * np.cumsum(f) / R
+    x = sum(np.sin(ph * k) / k for k in (1, 2, 3, 4)) * np.sin(np.pi * t / 1.5) ** .6 * (.75 + .25 * np.sin(2 * np.pi * 12 * t))
+    schreiben("wiehern", band(x, 500, 3200, .4), .42)
+    n = int(R * .16)                                                # ein Huf auf weichem Boden
+    x = norm(band(Z.standard_normal(n), 55, 260) * huelle(n, .002, .035), 1) + .2 * norm(band(Z.standard_normal(n), 400, 1300) * huelle(n, .001, .015), 1)
+    schreiben("huf", x, .6)
+
+    s = .5                                                          # ein Schritt im Wasser
+    t = zeit(s)
+    x = norm(band(rausch(s), 420, 3000, .5) * huelle(len(t), .012, .09), 1)
+    for _ in range(5):
+        f, i = Z.uniform(600, 1500), int(Z.uniform(.05, .3) * R)
+        tt = zeit(.07)
+        x[i:i + len(tt)] += .25 * np.sin(2 * np.pi * (f * tt + 5200 * tt ** 2)) * huelle(len(tt), .004, .02)
+    schreiben("waten", x, .5)
+    t = zeit(.3)                                                    # Frosch
+    x = np.sign(np.sin(2 * np.pi * 172 * t)) * (np.sin(2 * np.pi * 27 * t) > -.2) * np.sin(np.pi * t / .3) ** .5
+    schreiben("frosch", band(x, 500, 1800, .4), .36)
+    t = zeit(.45)                                                   # Gras streift am Mantel
+    schreiben("schritt_gras", norm(band(rausch(.45), 1300, 5200, .5) * huelle(len(t), .03, .08), 1) + .5 * norm(band(rausch(.45), 160, 480, .5) * huelle(len(t), .004, .05), 1), .4)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
@@ -481,3 +560,4 @@ if __name__ == "__main__":
     neubau()
     strecken()
     strasse()
+    land()

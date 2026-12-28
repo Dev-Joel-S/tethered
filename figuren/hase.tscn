@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="Hase" type="Hase"]
+z_index = 9
+
+[node name="Koerper" type="Koerper" parent="."]
+blattname = "hase"

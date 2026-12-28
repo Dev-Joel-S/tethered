@@ -45,6 +45,8 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/last.png" id="44"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/sprosse.png" id="45"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/vogel.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/gras_hinten.png" id="47"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/gras_vorn.png" id="48"]
 
 [node name="Neubau" instance=ExtResource("1")]
 palette = ExtResource("2")
@@ -53,6 +55,7 @@ umgebungston = "neubau_schleife"
 umgebung_db = -3.0
 schritt_ton = "schritt_stein"
 davor = "terrasse"
+danach = "land"
 hereinlaufen = true
 frei = true
 
@@ -538,6 +541,18 @@ weg = Vector2(40, -80)
 tempo = 8.0
 bleibt = true
 fern = 99999.0
+
+[node name="HohesGras1" type="Gras" parent="Welt"]
+z_index = -1
+textur = ExtResource("47")
+von = 3226.0
+bis = 3600.0
+
+[node name="HohesGras2" type="Gras" parent="Welt"]
+z_index = 12
+textur = ExtResource("48")
+von = 3262.0
+bis = 3600.0
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(30, 200)

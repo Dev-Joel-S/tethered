@@ -17,6 +17,7 @@ func _ready() -> void:
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
 		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke, "zweiter_abend": _zweiter_abend, "spuren": _spuren,
+		"hinueber": _hinueber, "wiese": _wiese, "pferde": _pferde, "sturm": _sturm, "see": _see,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -1551,4 +1552,199 @@ func _spuren() -> void:
 	pruefe(seine.size() > 15, "er hinterlässt nur %d Abdrücke" % seine.size())
 	for i in range(1, seine.size()):
 		pruefe(seine[i].y == 200.0 and absf(seine[i].x - seine[i - 1].x) >= 12.0, "seine Abdrücke liegen zu dicht")
+	await _zu(gebiet)
+
+
+## Nach dem Sonnenaufgang geht es weiter ins offene Land, und von dort auch wieder zurück.
+func _hinueber() -> void:
+	var gebiet := await _oeffne("neubau")
+	var wohin: Array[String] = []
+	gebiet.weiter.connect(func(ziel: String, _f: Color, _a: float, _b: float) -> void: wohin.append(ziel))
+	var hauptperson := gebiet.hauptperson
+	await _stelle(hauptperson, 3110.0, 199.0)
+	Input.action_press("rechts")
+	await _bilder(600)
+	pruefe(absf(hauptperson.global_position.x - 3110.0) < 30.0, "während die Sonne aufgeht, läuft er weiter")
+	await _bilder(900)
+	pruefe(wohin == (["land"] as Array[String]), "nach dem Sonnenaufgang geht es nicht weiter: %s" % [wohin])
+	await _zu(gebiet)
+	# Aus dem Land zurück: Es ist so spät wie dort, das Licht ist an, und niemand lauert.
+	gebiet = await _oeffne("land")
+	await _stelle(gebiet.hauptperson, 1800.0, 198.0)
+	var zeit := (gebiet.get_node("Ablauf") as Land).tageszeit()
+	gebiet.queue_free()
+	await _bilder(3)
+	gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+	gebiet.einstieg = "zurueck"
+	add_child(gebiet)
+	await _bilder(90)
+	pruefe(gebiet.hauptperson.steuerbar and gebiet.hauptperson.global_position.x > 3300.0, "er kommt nicht am rechten Rand an")
+	pruefe(absf((gebiet.get_node("Ablauf") as Neubau).tageszeit() - zeit) < 0.01, "im Neubau ist es %.2f statt %.2f" % [(gebiet.get_node("Ablauf") as Neubau).tageszeit(), zeit])
+	await _stelle(gebiet.hauptperson, 1100.0, 199.0)
+	pruefe(get_tree().get_nodes_in_group("verrueckter").is_empty(), "der Verrückte kommt ein zweites Mal")
+	gebiet.queue_free()
+	await _bilder(3)
+	# Und wieder ins Land: Dort ist es nicht früher geworden.
+	gebiet = (load("res://gebiete/land.tscn") as PackedScene).instantiate()
+	add_child(gebiet)
+	await _bilder(90)
+	pruefe(absf((gebiet.get_node("Ablauf") as Land).tageszeit() - zeit) < 0.01, "im Land fängt der Tag von vorn an")
+	await _zu(gebiet)
+
+
+## Lerchen, Hasen und der Bach. Und nirgends ein Mensch oder ein Faden.
+func _wiese() -> void:
+	var gebiet := await _oeffne("land")
+	var hauptperson := gebiet.hauptperson
+	pruefe(gebiet.find_children("*", "Npc", true, false).is_empty() and get_tree().get_nodes_in_group("verrueckter").is_empty(), "im offenen Land ist jemand")
+	pruefe(gebiet.find_children("*", "Faden", true, false).size() <= 1, "im offenen Land hängt ein fremder Faden")
+	var lerche: Vogel = gebiet.get_node("Welt/Lerche1")
+	var hase: Hase = gebiet.get_node("Welt/Hase1")
+	pruefe(not lerche.fliegt and not hase.weggelaufen(), "die Tiere fliehen, bevor er da ist")
+	await _stelle(hauptperson, 215.0, 199.0)
+	pruefe(lerche.fliegt, "die Lerche fliegt nicht auf")
+	await _stelle(hauptperson, 480.0, 199.0)
+	pruefe(hase.weggelaufen(), "der Hase bleibt sitzen")
+	# Durch den Bach kommt er zu Fuß, nur langsamer.
+	var bach: Wasser = gebiet.get_node("Welt/Bach")
+	await _stelle(hauptperson, 720.0, 208.0)
+	await _bilder(20)
+	pruefe(bach.steht_er_drin() and hauptperson.schritt_ton == "waten", "er steht nicht im Bach")
+	Input.action_press("rechts")
+	await _bilder(60)
+	var v := hauptperson.velocity.x
+	pruefe(v > 30.0 and v < 60.0, "im Wasser läuft er mit %.0f" % v)
+	await _bilder(200)
+	pruefe(hauptperson.global_position.x > 880.0, "er kommt nicht aus dem Bach heraus, x=%.0f" % hauptperson.global_position.x)
+	pruefe(not bach.steht_er_drin() and hauptperson.gebremst == 1.0 and hauptperson.schritt_ton == "schritt_gras", "am Ufer watet er weiter")
+	Input.action_release("rechts")
+	# Über die Steine bleibt er trocken.
+	await _stelle(hauptperson, 722.0, 190.0)
+	await _bilder(20)
+	pruefe(hauptperson.is_on_floor() and not bach.steht_er_drin(), "auf dem Trittstein steht er im Wasser, y=%.0f" % hauptperson.global_position.y)
+	await _zu(gebiet)
+
+
+## Steht er still, kommt eins. Rennt er, rennen sie mit.
+func _pferde() -> void:
+	var gebiet := await _oeffne("land")
+	var hauptperson := gebiet.hauptperson
+	var pferde := get_tree().get_nodes_in_group("pferd")
+	pruefe(pferde.size() == 3, "es sind %d Pferde" % pferde.size())
+	await _stelle(hauptperson, 1250.0, 199.0)
+	var hat_gesenkt := func(p: Pferd) -> bool: return p.vertraut
+	for i in 1200:
+		await get_tree().physics_frame
+		if pferde.any(hat_gesenkt):
+			break
+	pruefe(pferde.filter(hat_gesenkt).size() == 1, "es kommen %d Pferde" % pferde.filter(hat_gesenkt).size())
+	var eins: Pferd = pferde.filter(hat_gesenkt)[0]
+	pruefe(absf(eins.global_position.x - hauptperson.global_position.x) < 40.0, "es bleibt zu weit weg stehen")
+	# Geht er weiter, geht es mit. Tippt er die Taste nur an, wird er nicht schnell genug zum Rennen.
+	for i in 240:
+		if i % 25 == 0:
+			Input.action_release("rechts")
+		elif i % 25 == 2:
+			Input.action_press("rechts")
+		await get_tree().physics_frame
+	pruefe(absf(eins.global_position.x - hauptperson.global_position.x) < 90.0, "es kommt nicht mit, Abstand %.0f" % absf(eins.global_position.x - hauptperson.global_position.x))
+	Input.action_release("rechts")
+	await _zu(gebiet)
+	gebiet = await _oeffne("land")
+	hauptperson = gebiet.hauptperson
+	pferde = get_tree().get_nodes_in_group("pferd")
+	await _stelle(hauptperson, 1220.0, 199.0)
+	Input.action_press("rechts")
+	var galoppiert := {}
+	for i in 420:
+		await get_tree().physics_frame
+		for p: Pferd in pferde:
+			if p.koerper_bewegung() == "rennen":
+				galoppiert[p.name] = true
+	pruefe(galoppiert.size() == 3, "es rennen nur %d mit" % galoppiert.size())
+	await _bilder(120)
+	for p: Pferd in pferde:
+		pruefe(p.koerper_bewegung() != "rennen", "%s rennt immer noch" % p.name)
+		pruefe(p.global_position.x <= p.bis + 1.0, "%s ist aus der Wiese gelaufen" % p.name)
+	await _zu(gebiet)
+
+
+## In einer Böe kommt er aufrecht nicht voran, geduckt schon, und hinter einem Felsen ist es still. Irgendwann ist
+## das Gewitter vorbei, auch wenn er nur wartet.
+func _sturm() -> void:
+	var gebiet := await _oeffne("land")
+	var hauptperson := gebiet.hauptperson
+	var ablauf: Land = gebiet.get_node("Ablauf")
+	pruefe(ablauf.sturm() == 0.0 and not (gebiet.get_node("Regen/Flaeche") as ColorRect).visible, "es regnet schon am Morgen")
+	await _stelle(hauptperson, 2260.0, 140.0)
+	await _auf_boe(hauptperson)
+	pruefe(ablauf.sturm() > 0.5 and hauptperson.gegenwind > 0.9, "es kommt keine Böe")
+	var x := hauptperson.global_position.x
+	Input.action_press("rechts")
+	await _bilder(60)
+	var aufrecht := hauptperson.global_position.x - x
+	Input.action_release("rechts")
+	await _bilder(300)
+	await _auf_boe(hauptperson)
+	x = hauptperson.global_position.x
+	Input.action_press("ducken")
+	Input.action_press("rechts")
+	await _bilder(60)
+	var geduckt := hauptperson.global_position.x - x
+	Input.action_release("rechts")
+	Input.action_release("ducken")
+	pruefe(aufrecht < 14.0 and geduckt > 25.0, "in der Böe kommt er aufrecht %.0f und geduckt %.0f weit" % [aufrecht, geduckt])
+	# Links von einem Felsen
+	await _stelle(hauptperson, 2400.0, 130.0)
+	var gespuert := 0.0
+	for i in 700:
+		await get_tree().physics_frame
+		gespuert = maxf(gespuert, hauptperson.gegenwind)
+	pruefe(gespuert < 0.3, "hinter dem Felsen weht es mit %.1f" % gespuert)
+	for i in 5400:
+		await get_tree().physics_frame
+		if ablauf.sturm() == 0.0:
+			break
+	pruefe(ablauf.sturm() == 0.0 and not (gebiet.get_node("Regen/Flaeche") as ColorRect).visible, "das Gewitter hört nie auf")
+	await _zu(gebiet)
+
+
+func _auf_boe(hauptperson: Hauptperson) -> void:
+	for i in 1200:
+		await get_tree().physics_frame
+		if hauptperson.gegenwind > 0.95:
+			return
+
+
+## Am See setzt er sich, wenn er will oder wenn er lange dort steht. Dann wird es Nacht und wieder Morgen.
+func _see() -> void:
+	var gebiet := await _oeffne("land")
+	var hauptperson := gebiet.hauptperson
+	var ablauf: Land = gebiet.get_node("Ablauf")
+	var wohin: Array[String] = []
+	gebiet.weiter.connect(func(ziel: String, _f: Color, _a: float, _b: float) -> void: wohin.append(ziel))
+	var stein := (gebiet.get_node("Welt/Sitzstein") as Node2D).global_position.x
+	await _stelle(hauptperson, stein - 40.0, 199.0)
+	var abend := ablauf.tageszeit()
+	await _bilder(180)
+	pruefe(not ablauf.sitzt() and is_equal_approx(ablauf.tageszeit(), abend), "es wird Nacht, ohne dass er sitzt")
+	await _stelle(hauptperson, stein - 6.0, 199.0)
+	await _druck("hochziehen")
+	await _bilder(180)
+	pruefe(ablauf.sitzt() and absf(hauptperson.global_position.x - stein) < 1.0, "er setzt sich nicht")
+	# Er kann jederzeit aufstehen, die Nacht geht trotzdem weiter.
+	await _druck("links")
+	await _bilder(120)
+	pruefe(not ablauf.sitzt() and hauptperson.zustand == Hauptperson.FREI and hauptperson.steuerbar, "er kommt nicht mehr hoch")
+	var zeit := ablauf.tageszeit()
+	await _bilder(60)
+	pruefe(ablauf.tageszeit() > zeit, "die Nacht bleibt stehen")
+	# Bleibt er in der Nähe, setzt er sich von selbst wieder.
+	await _bilder(600)
+	pruefe(ablauf.sitzt(), "er setzt sich nicht von selbst")
+	for i in 3600:
+		await get_tree().physics_frame
+		if not wohin.is_empty():
+			break
+	pruefe(ablauf.tageszeit() > 1.77 and wohin == (["ende"] as Array[String]), "nach der Nacht kommt kein Ende: %.2f, %s" % [ablauf.tageszeit(), wohin])
 	await _zu(gebiet)
