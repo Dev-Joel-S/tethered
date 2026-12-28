@@ -41,8 +41,9 @@ git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethe
 ```
 
 Danach `project.godot` in Godot öffnen und F5 drücken. Das Spiel ist für Linux und Windows
-gedacht und auf schwache Grafik wie die Intel HD 620 ausgelegt. Es ist in Rust geschrieben, der
-fertig gebaute Code liegt in `bin/`. Rust brauchst du nur, wenn du ihn ändern willst.
+gedacht, getestet wird es auf einem Laptop mit Intel Core Ultra 7 (Lunar Lake) und NixOS. Es ist in
+Rust geschrieben, der fertig gebaute Code liegt in `bin/`. Rust brauchst du nur, wenn du ihn ändern
+willst.
 
 Für ein eigenständiges Programm gibt es in Godot unter „Projekt > Exportieren“ fertige
 Einstellungen für beide Systeme.

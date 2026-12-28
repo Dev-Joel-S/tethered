@@ -219,7 +219,8 @@ Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 - Der Spielcode ist Rust und läuft als GDExtension ([godot-rust](https://godot-rust.github.io)).
   GDScript gibt es nur noch in den Prüfungen (`tests/`) und in `werkzeuge/pruefe_farben.gd`.
 - Viewport 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
-- Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde auf Intel HD 620
+- Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde
+- Testgerät: Laptop mit Intel Core Ultra 7 (Lunar Lake) und NixOS
 - Fäden außerhalb des Bildes werden nicht berechnet.
 - Export-Presets für Linux und Windows
 - Keine Netzwerkzugriffe, keine externen Dienste
@@ -263,8 +264,8 @@ Gebiet
 └─ Ablauf        was nur in diesem Gebiet passiert (Typ Wald, Leere, Verfall, Haeuser, Stadt oder Neubau)
 ```
 
-Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das ist auf
-schwacher Grafik billiger. Den Übergang ins nächste Gebiet löst das Gebiet selbst aus.
+Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
+weniger Zeichenzeit. Den Übergang ins nächste Gebiet löst das Gebiet selbst aus.
 
 Die Klippe steckt als Unterszene im Wald, damit dazwischen nicht geladen wird.
 
@@ -314,7 +315,7 @@ importiert und startet, ein Skript den neuen Teil mit simulierten Eingaben durch
 Bildschirmfotos aus dem Compatibility-Renderer stimmen.
 
 Meine Testumgebung hat keine Grafikkarte, keinen Ton und kein Gamepad. Spielgefühl, Klang,
-Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
+Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfen.
 
 ## Vorschläge von mir (gelten mit deinem Okay)
 
@@ -381,8 +382,8 @@ godot --headless --path . -s werkzeuge/pruefe_farben.gd
 
 `messung.tscn` lässt die Hauptperson laufen und schreibt auf, wie lange Rechnen und Zeichnen dauern. Zuletzt lagen
 alle Gebiete bei höchstens 0,8 Millisekunden Rechenzeit und 36 Zeichenaufrufen pro Bild, für 60 Bilder pro
-Sekunde sind 16,7 Millisekunden Zeit. Gemessen ist das ohne echte Grafikkarte, die Zeichenzeit auf der
-HD 620 sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier messen und dann erst etwas ändern.
+Sekunde sind 16,7 Millisekunden Zeit. Gemessen ist das ohne echte Grafikkarte, die Zeichenzeit auf dem
+Testgerät sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier messen und dann erst etwas ändern.
 
 ## So tauschst du etwas aus
 
