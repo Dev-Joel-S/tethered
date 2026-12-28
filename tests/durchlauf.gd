@@ -3,7 +3,8 @@ extends Node
 ##
 ## godot --path . res://tests/durchlauf.tscn --fixed-fps 60 -- --start=wald --bis=ende --bilder=/pfad --abstand=2
 ## Mit --geraet=wasd, pfeile, kreuz oder stick drückt der Bot echte Tasten und Knöpfe.
-## Mit --bummeln=ja läuft er in der Stadt planlos herum, --max begrenzt dann die Sekunden.
+## Mit --leise=ja schleicht er am Verrückten vorbei.
+## Mit --bummeln=ja läuft er planlos herum, --max begrenzt dann die Sekunden.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
 var _start := ""
@@ -18,6 +19,7 @@ var _bummelt := false
 var _hier_gebummelt := false
 var _bummelzeit := INF
 var _raum := ""
+var _leise := false
 var _lag := false
 var _er_da := false
 var _auftritte := 0
@@ -55,6 +57,7 @@ func _ready() -> void:
 				_bummelzeit = float(teile[1])
 				_bummelt = true
 			"raum": _raum = teile[1]
+			"leise": _leise = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
@@ -66,6 +69,7 @@ func _ready() -> void:
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
 	_bot.bummelt = _bummelt
+	_bot.leise = _leise
 	if _raum.is_empty():
 		add_child(_haupt)
 	else:
@@ -148,9 +152,10 @@ func _process(delta: float) -> void:
 			return
 	if _zeit > _hoechstens:
 		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
+		if held != null:
+			print("Zustand %d, steuerbar %s, geduckt %s, Hände voll %s" % [held.zustand, held.steuerbar, held.geduckt, held.haende_voll])
 		var aufzug := get_tree().root.find_child("Aufzug", true, false) as Aufzug
 		if aufzug != null:
-			print("Zustand %d, steuerbar %s, gedrückt %s" % [held.zustand, held.steuerbar, _bot._gedrueckt])
 			print("Aufzug: Stand %.0f, %d Steine im Korb, trägt einen: %s, nächster bei %s" % [aufzug.stand, aufzug.steine_im_korb(), aufzug.traegt_stein(), aufzug.naechster_stein()])
 		_ende(1)
 

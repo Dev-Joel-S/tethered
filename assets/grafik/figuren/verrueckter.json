@@ -3,8 +3,82 @@
  "hoehe": 56,
  "fuss": 2,
  "bewegungen": {
-  "zucken": {
+  "schlurfen": {
    "zeile": 0,
+   "bilder": 8,
+   "fps": 7,
+   "schleife": true,
+   "kopf": [
+    [
+     5.6,
+     -32.3
+    ],
+    [
+     5.9,
+     -31.8
+    ],
+    [
+     7.2,
+     -31.0
+    ],
+    [
+     7.1,
+     -31.4
+    ],
+    [
+     5.6,
+     -32.3
+    ],
+    [
+     5.9,
+     -31.8
+    ],
+    [
+     6.1,
+     -31.5
+    ],
+    [
+     5.9,
+     -31.9
+    ]
+   ],
+   "hand": [
+    [
+     6.7,
+     -10.6
+    ],
+    [
+     4.3,
+     -10.0
+    ],
+    [
+     3.8,
+     -9.4
+    ],
+    [
+     4.8,
+     -9.7
+    ],
+    [
+     6.7,
+     -10.6
+    ],
+    [
+     9.4,
+     -10.9
+    ],
+    [
+     10.4,
+     -11.1
+    ],
+    [
+     9.4,
+     -11.0
+    ]
+   ]
+  },
+  "zucken": {
+   "zeile": 1,
    "bilder": 6,
    "fps": 9,
    "schleife": true,
@@ -62,7 +136,7 @@
    ]
   },
   "rennen": {
-   "zeile": 1,
+   "zeile": 2,
    "bilder": 8,
    "fps": 16,
    "schleife": true,
@@ -136,7 +210,7 @@
    ]
   },
   "schlagen": {
-   "zeile": 2,
+   "zeile": 3,
    "bilder": 6,
    "fps": 14,
    "schleife": false,
@@ -194,7 +268,7 @@
    ]
   },
   "treten": {
-   "zeile": 3,
+   "zeile": 4,
    "bilder": 4,
    "fps": 14,
    "schleife": false,
@@ -236,7 +310,7 @@
    ]
   },
   "kauern": {
-   "zeile": 4,
+   "zeile": 5,
    "bilder": 4,
    "fps": 5,
    "schleife": true,
@@ -278,7 +352,7 @@
    ]
   },
   "sprung": {
-   "zeile": 5,
+   "zeile": 6,
    "bilder": 1,
    "fps": 5,
    "schleife": false,

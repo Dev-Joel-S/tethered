@@ -6,7 +6,7 @@ use godot::prelude::*;
 use crate::daten::Palette;
 use crate::figuren::held::{Held, Zustand};
 use crate::gebiete::tageszeit::stimmung_um;
-use crate::hilfe::{Weg, lerp, warte};
+use crate::hilfe::{Weg, hin_zu, lerp, warte};
 use crate::kamera::Kamera;
 use crate::spiel::{dialog, klang};
 
@@ -59,6 +59,10 @@ pub struct Gebiet {
     pub kamera: OnReady<Gd<Kamera>>,
     himmel: Option<Gd<ShaderMaterial>>,
     nach: Option<Gd<ShaderMaterial>>,
+    /// Wie bedrohlich es gerade ist, 0 bis 1. Der Ablauf des Gebiets setzt es, das Bild und der Ton gehen langsam mit.
+    #[var]
+    pub spannung: f32,
+    spuerbar: f32,
     /// Wie weit er schon links und rechts war (x).
     gesehen: Option<(f32, f32)>,
 
@@ -93,11 +97,13 @@ impl INode2D for Gebiet {
     }
 
     fn exit_tree(&mut self) {
+        klang::spannung(0.0);
         let _frei = self.base_mut();
         dialog::abbrechen();
     }
 
-    fn physics_process(&mut self, _delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
+        self.anspannen(delta as f32);
         let ort = self.held.get_global_position();
         let (von, bis) = self.gesehen.unwrap_or((ort.x, ort.x));
         self.gesehen = Some((von.min(ort.x), bis.max(ort.x)));
@@ -137,6 +143,20 @@ impl Gebiet {
             None => 0.0,
         };
         (weit / weite).clamp(0.0, 1.0)
+    }
+
+    /// Der Rand wird etwas dunkler, und darunter liegt ein tiefer Ton. Es kommt schneller, als es geht.
+    fn anspannen(&mut self, delta: f32) {
+        if self.spuerbar == 0.0 && self.spannung == 0.0 {
+            return;
+        }
+        let tempo = if self.spannung > self.spuerbar { 0.9 } else { 0.35 };
+        self.spuerbar = hin_zu(self.spuerbar, self.spannung, tempo * delta);
+        klang::spannung(self.spuerbar);
+        let vignette = self.palette.as_ref().map_or(0.4, |p| p.bind().vignette);
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("vignette", &(vignette + 0.3 * self.spuerbar).to_variant());
+        }
     }
 
     /// Er läuft aus dem Bild, dann kommt die nächste Szene.

@@ -303,11 +303,18 @@ def held_bewegungen():
     hoch = [zug[2], pose(lean=44, kopf=-24, tv=24, th=-12, kv=52, kh=44, av=26, ah=20, ev=10, eh=10),
             pose(lean=52, kopf=-26, tv=62, th=8, kv=96, kh=70, av=12, ah=8, ev=6, eh=6), HOCKE,
             misch(HOCKE, STEH, .55)]
+    # An der Leiter greift er über Kreuz: linke Hand und rechter Fuß, dann umgekehrt.
+    leiter = []
+    for i in range(6):
+        w = math.sin(2 * math.pi * i / 6)
+        leiter.append(pose(boden=False, lean=7, kopf=-8, av=136 + 24 * w, ev=34 - 20 * w, ah=136 - 24 * w, eh=34 + 20 * w,
+                           tv=44 - 22 * w, kv=62 - 26 * w, th=44 + 22 * w, kh=62 + 26 * w))
     rutsch = [pose(lean=-24, kopf=14, tv=52, th=30, kv=16, kh=44, av=-62, ah=104, ev=16, eh=20),
               pose(lean=-34, kopf=20, tv=62, th=42, kv=20, kh=40, av=-74, ah=116, ev=12, eh=26)]
     return {
         "stehen": (stehen(), 4, True),
         "laufen": (gehzyklus(8), 11, True),
+        "rennen": (gehzyklus(8, weite=40, knie=78, lean=15, arme=48, armknick=74, kopf=-6), 15, True),
         "laufen_schwer": (gehzyklus(8, weite=22, knie=34, lean=17, arme=17, kopf=10), 11, True),
         "humpeln": (humpeln(8, 1.0), 9, True),
         "humpeln_leicht": (humpeln(8, .45), 10, True),
@@ -321,6 +328,7 @@ def held_bewegungen():
         "haengen": (hang, 4, True),
         "zug": (zug, 8, False),
         "ast": (ast, 5, True),
+        "klettern": (leiter, 8, True),
         "hochziehen": (hoch, 10, False),
         "rutschen": (rutsch, 8, True),
         "liegen": ([LIEGEN], 1, False),
@@ -672,7 +680,9 @@ def verrueckter():
                    pose(lean=-22, kopf=10, tv=92, th=-4, kv=6, kh=12, av=-50, ah=60, ev=20, eh=30)], 4)
     kauern = [pose(lean=58 + 2 * math.sin(i * math.pi / 2), kopf=-34, tv=96, th=72, kv=128, kh=120, av=40, ah=30,
                    ev=16, eh=20) for i in range(4)]
-    blatt("verrueckter", p, {"zucken": (zucken, 9, True), "rennen": (lauf, 16, True), "schlagen": (schlag, 14, False),
+    schlurf = [dict(q, lean=q["lean"] + (4 if i in (2, 3) else 0), ah=18, eh=30)
+               for i, q in enumerate(gehzyklus(8, weite=20, knie=30, lean=27, arme=16, kopf=-20))]
+    blatt("verrueckter", p, {"schlurfen": (schlurf, 7, True), "zucken": (zucken, 9, True), "rennen": (lauf, 16, True), "schlagen": (schlag, 14, False),
                              "treten": (tritt, 14, False), "kauern": (kauern, 5, True),
                              "sprung": ([pose(lean=18, tv=58, th=-40, kv=60, kh=50, av=140, ah=120, ev=20, eh=30, kopf=-14)], 5, False)})
 

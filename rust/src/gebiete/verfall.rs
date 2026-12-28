@@ -15,10 +15,10 @@ use crate::hilfe::sanft;
 pub struct Verfall {
     /// Zwischen diesen Stellen (x) reißt der Nebel auf und schließt sich wieder.
     #[export]
-    #[init(val = Vector2::new(2470.0, 2600.0))]
+    #[init(val = Vector2::new(2830.0, 2960.0))]
     pub aussicht_auf: Vector2,
     #[export]
-    #[init(val = Vector2::new(2780.0, 2950.0))]
+    #[init(val = Vector2::new(3300.0, 3470.0))]
     pub aussicht_zu: Vector2,
 
     #[init(node = "..")]

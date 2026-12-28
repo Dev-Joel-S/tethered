@@ -132,6 +132,8 @@ impl INode2D for Aufzug {
             self.zugreifen();
         }
         self.steine_setzen(delta);
+        let schwer = self.traegt_stein();
+        self.held.bind_mut().traegt_schwer = schwer;
         self.base_mut().queue_redraw();
     }
 

@@ -29,6 +29,8 @@ var antwortart := "zufall"
 ## Leer löst die Aktionen direkt aus. Sonst schickt der Bot echte Tasten oder Gamepad-Ereignisse, siehe GERAETE.
 var geraet := ""
 var aktiv := true
+## Schleicht er am Verrückten vorbei, oder geht er einfach weiter?
+var leise := false
 
 var _takt := 0
 var _sprung_rest := 0
@@ -60,6 +62,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	var gebiet := held.get_node_or_null("../..") as Gebiet
+	if _strecke(held):
+		return
 	if gebiet != null and gebiet.has_node("Welt/Aufzug"):
 		_neubau(gebiet, held)
 		return
@@ -88,11 +92,85 @@ func _physics_process(_delta: float) -> void:
 	var tief_belegt := _belegt(held, -5.0, 15.0)
 	var mitte_belegt := _belegt(held, -10.0, 15.0)
 	var hoch_belegt := _belegt(held, -24.0, 15.0) or _belegt_ueber(held)
-	_setze("ducken", hoch_belegt and not mitte_belegt)
+	_setze("ducken", (hoch_belegt or _schleicht(held)) and not mitte_belegt)
 	if held.is_on_floor() and (tief_belegt or mitte_belegt) and _sprung_rest <= -8:
 		_sprung_rest = 26
 	_sprung_rest -= 1
 	_setze("springen", _sprung_rest > 0)
+
+
+## Leitern, Kabel, Dampf, der Bus und die Last am Kran. Wahr, solange er damit beschäftigt ist.
+func _strecke(held: Held) -> bool:
+	var ort := held.global_position
+	if held.zustand == Held.KLETTERT:
+		_drueck(0, false, false, true)
+		return true
+	if held.zustand == Held.VERSTECKT:
+		_drueck(1 if _takt % 30 < 3 else 0)
+		return true
+	if held.zustand != Held.FREI:
+		return false
+	for n in get_tree().get_nodes_in_group("leiter"):
+		var l := n as Leiter
+		var weg := l.global_position.x - ort.x
+		if ort.y > l.oben() + 12.0 and ort.y < l.global_position.y + 45.0 and absf(weg) < 26.0:
+			var da := absf(weg) < 5.0
+			var zu_hoch := ort.y > l.global_position.y + 8.0
+			_drueck(0 if da else int(signf(weg)), da and zu_hoch and _takt % 40 < 20, false, da)
+			return true
+	for n in get_tree().get_nodes_in_group("takt"):
+		var t := n as Takt
+		var wo := t.von_bis()
+		if t.tot or absf(ort.y - t.global_position.y) > 70.0:
+			continue
+		if t.art == 1 and ort.x > wo.x - 16.0 and ort.x < wo.y + 12.0:
+			_drueck(1, false, true)
+			return true
+		if t.art == 0 and ort.x > wo.x - 24.0 and ort.x < wo.x - 6.0 and (t.gefaehrlich() or t.bis_dahin() < 2.9):
+			_drueck(0)
+			return true
+	for n in get_tree().get_nodes_in_group("rollt"):
+		var b := n as Rollt
+		var weg := ort - b.global_position
+		if b.unterwegs and not b.angekommen and absf(weg.x) < 83.0 and weg.y < -50.0:
+			_drueck(0)
+			return true
+	for n in get_tree().get_nodes_in_group("pendel"):
+		var p := n as Pendel
+		var wo := p.von_bis()
+		var hoch := p.mitte().y
+		if ort.x < wo.x - 34.0 or ort.x > wo.y + 2.0:
+			continue
+		if ort.y > hoch + 30.0:
+			_drueck(-1 if ort.x > wo.x else 1)
+			return true
+		if ort.x < wo.x - 3.0:
+			_drueck(1 if p.mitte().x - 26.0 < wo.x + 5.0 else 0)
+			return true
+		if p.mitte().x + 26.0 > wo.y - 6.0:
+			_drueck(1)
+		else:
+			var zur_mitte := p.mitte().x + 6.0 - ort.x
+			_drueck(0 if absf(zur_mitte) < 4.0 else int(signf(zur_mitte)))
+		return true
+	return false
+
+
+func _schleicht(held: Held) -> bool:
+	if not leise:
+		return false
+	for n in get_tree().get_nodes_in_group("verrueckter"):
+		var weg := (n as Node2D).global_position.x - held.global_position.x
+		if weg < 215.0 and weg > -90.0:
+			return true
+	return false
+
+
+func _drueck(richtung: int, springen := false, ducken := false, hochziehen := false) -> void:
+	_laufe(richtung)
+	_setze("springen", springen)
+	_setze("ducken", ducken)
+	_setze("hochziehen", hochziehen)
 
 
 ## Erst nach links bis ans Wasser, dann nach rechts bis hinter die Fundstücke, dann die Treppe hoch zur Bank.
@@ -102,9 +180,7 @@ func _stadt(gebiet: Gebiet, held: Held) -> void:
 	var bank := gebiet.get_node("Welt/BankOben") as Node2D
 	var vor := _etwas_vor_ihm(held)
 	if vor != null:
-		_bilder_davor += 1
-		_laufe(0)
-		_setze("hochziehen", vor.anlass == 2 and _takt % 30 < 2)
+		_davor(vor)
 		return
 	_bilder_davor = 0
 	if _abschnitt == 0:
@@ -136,9 +212,7 @@ func _neubau(gebiet: Gebiet, held: Held) -> void:
 		return
 	var vor := _etwas_vor_ihm(held)
 	if vor != null and gebiet.verlassen == false:
-		_bilder_davor += 1
-		_laufe(0)
-		_setze("hochziehen", vor.anlass == 2 and _takt % 30 < 2)
+		_davor(vor)
 		return
 	_bilder_davor = 0
 	var aufzug := gebiet.get_node("Welt/Aufzug") as Aufzug
@@ -167,21 +241,23 @@ func _neubau(gebiet: Gebiet, held: Held) -> void:
 		_laufe(1)
 		return
 	var weg := ziel - x
-	var da := absf(weg) < 6.0 and not tiefer
+	# Mit einem Stein muss er erst aus dem Schacht heraus, von unten reicht er nicht an den Korb.
+	var im_schacht := aufzug.traegt_stein() and held.global_position.y > 190.0 and x > aufzug.global_position.x - 50.0
+	var da := absf(weg) < 6.0 and not tiefer and not im_schacht
 	# Auf der Bühne wartet er, bis sie steht.
 	if aufzug.stand > 0.0 and aufzug.auf_der_buehne():
 		_laufe(0)
 		return
-	_laufe(0 if da else (1 if weg > 0.0 else -1))
+	_laufe(-1 if im_schacht else (0 if da else (1 if weg > 0.0 else -1)))
 	# Aus dem Schacht kommt er nur mit einem Sprung an die Kante.
-	_setze("springen", weg < 0.0 and x > aufzug.global_position.x - 50.0 and held.global_position.y > 190.0 and _takt % 40 < 20)
+	_setze("springen", (im_schacht or weg < 0.0) and x > aufzug.global_position.x - 50.0 and held.global_position.y > 190.0 and _takt % 40 < 20)
 	_setze("hochziehen", da and _takt % 30 < 2)
 
 
 ## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.
 func _bummeln(held: Held) -> bool:
 	var gebiet := held.get_node_or_null("../..") as Gebiet
-	if gebiet == null or not gebiet.frei or held.zustand != Held.FREI:
+	if gebiet == null or held.zustand not in [Held.FREI, Held.KLETTERT, Held.VERSTECKT]:
 		return false
 	_noch -= 1
 	if _noch <= 0:
@@ -207,9 +283,19 @@ func _etwas_vor_ihm(held: Held) -> Kleinigkeit:
 		if k == null or k.entdeckt or k.anlass == 0:
 			continue
 		var weg := k.abstand()
-		if absf(weg.x) < minf(k.weite - 5.0, 10.0) and absf(weg.y) < 20.0:
+		var nah := minf(k.weite - 5.0, 10.0) + (18.0 if _bilder_davor > 0 else 0.0)
+		if absf(weg.x) < nah and absf(weg.y) < 20.0:
 			return k
 	return null
+
+
+## Ist er im Rennen daran vorbeigerutscht, geht er ein Stück zurück.
+func _davor(k: Kleinigkeit) -> void:
+	_bilder_davor += 1
+	var weg := k.abstand().x
+	var da := absf(weg) < minf(k.weite - 3.0, 10.0)
+	_laufe(0 if da else int(signf(weg)))
+	_setze("hochziehen", da and k.anlass == 2 and _takt % 30 < 2)
 
 
 func _laufe(richtung: int) -> void:

@@ -23,7 +23,7 @@ pub struct Neubau {
     #[export]
     #[init(val = PackedVector2Array::from([
         Vector2::new(0.0, 0.03), Vector2::new(620.0, 0.26), Vector2::new(1420.0, 0.56), Vector2::new(1700.0, 0.62),
-        Vector2::new(2100.0, 0.66), Vector2::new(2520.0, 0.695),
+        Vector2::new(2664.0, 0.66), Vector2::new(3084.0, 0.695),
     ]))]
     pub zeiten: PackedVector2Array,
     /// So schnell läuft das Licht eine Laterne weiter (Bildpunkte je Sekunde).
@@ -36,11 +36,11 @@ pub struct Neubau {
     pub ueberfall: Vector2,
     /// Hier bleibt der Held stehen und schaut (x).
     #[export]
-    #[init(val = 2540.0)]
+    #[init(val = 3104.0)]
     pub ende: f32,
     /// Dazwischen (x) hören die Häuser im Hintergrund auf, und das Land wird frei.
     #[export]
-    #[init(val = Vector2::new(2130.0, 2400.0))]
+    #[init(val = Vector2::new(2694.0, 2964.0))]
     pub weite: Vector2,
     #[export]
     #[init(val = 15.0)]

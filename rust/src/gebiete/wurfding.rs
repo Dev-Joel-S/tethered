@@ -1,0 +1,183 @@
+//! Eine Dose oder ein Stein. Der Held hebt sie mit Hochziehen auf und wirft sie damit auch wieder, geduckt legt er
+//! sie nur hin. Wo sie aufschlägt, macht sie Lärm, und wer lauert, geht dorthin.
+
+use godot::classes::{Input, Sprite2D, Texture2D};
+use godot::prelude::*;
+
+use crate::figuren::held::{Held, Zustand};
+use crate::hilfe;
+use crate::spiel::klang;
+
+const GREIFWEITE: f32 = 13.0;
+const SCHWERKRAFT: f32 = 560.0;
+/// Boden und Hindernisse, dazu loser Kram.
+const MASKE: u32 = 1 | 4;
+
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+enum Wo {
+    #[default]
+    Liegt,
+    Getragen,
+    Fliegt,
+}
+
+#[derive(GodotClass)]
+#[class(init, base = Node2D)]
+pub struct Wurfding {
+    #[export]
+    pub textur: Option<Gd<Texture2D>>,
+    #[export]
+    #[init(val = "blech".into())]
+    pub ton: GString,
+    /// So weit hört man den Aufschlag.
+    #[export]
+    #[init(val = 300.0)]
+    pub weite: f32,
+
+    wo: Wo,
+    v: Vector2,
+    halb: f32,
+    bild: Option<Gd<Sprite2D>>,
+    #[init(val = OnReady::manual())]
+    held: OnReady<Gd<Held>>,
+
+    base: Base<Node2D>,
+}
+
+/// Alle, die lauschen, hören das.
+pub fn laerm(knoten: &Gd<Node>, x: f32, weite: f32) {
+    if knoten.is_inside_tree() {
+        knoten.get_tree().call_group("lauscher", "hoeren", &[x.to_variant(), weite.to_variant()]);
+    }
+}
+
+#[godot_api]
+impl INode2D for Wurfding {
+    fn ready(&mut self) {
+        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
+        self.held.init(held);
+        let textur = self.textur.clone().expect("Wurfding braucht eine Textur.");
+        self.halb = textur.get_height() as f32 / 2.0;
+        let mut bild = Sprite2D::new_alloc();
+        bild.set_texture(&textur);
+        self.base_mut().add_to_group("wurfding");
+        self.base_mut().add_child(&bild);
+        self.bild = Some(bild);
+        self.base_mut().set_physics_process_priority(20);
+    }
+
+    fn physics_process(&mut self, delta: f64) {
+        let delta = delta as f32;
+        match self.wo {
+            Wo::Liegt => self.liegen(),
+            Wo::Getragen => self.tragen(),
+            Wo::Fliegt => self.fliegen(delta),
+        }
+    }
+}
+
+#[godot_api]
+impl Wurfding {
+    #[func]
+    pub fn getragen(&self) -> bool {
+        self.wo == Wo::Getragen
+    }
+
+    #[func]
+    pub fn fliegt(&self) -> bool {
+        self.wo == Wo::Fliegt
+    }
+
+    fn griff(&self) -> bool {
+        let held = self.held.bind();
+        held.steuerbar
+            && held.zustand == Zustand::Frei
+            && self.held.is_on_floor()
+            && Input::singleton().is_action_just_pressed("hochziehen")
+    }
+
+    fn liegen(&mut self) {
+        if !self.griff() || self.held.bind().haende_voll {
+            return;
+        }
+        let weg = self.base().get_global_position() - self.held.get_global_position();
+        if weg.x.abs() < GREIFWEITE && weg.y.abs() < 14.0 {
+            self.wo = Wo::Getragen;
+            self.held.bind_mut().haende_voll = true;
+            klang::spiele(&self.ton.to_string(), -22.0, 1.3, 0.1);
+        }
+    }
+
+    fn tragen(&mut self) {
+        let (hand, blick, geduckt, haelt) = {
+            let held = self.held.bind();
+            let koerper = &held.koerper;
+            let hand = koerper.get_position() + koerper.bind().hand();
+            let haelt = !matches!(held.zustand, Zustand::Gestossen | Zustand::Gefuehrt);
+            (hand, held.blick, held.geduckt, haelt)
+        };
+        let ort = self.held.get_global_position() + hand + Vector2::new(blick * 2.0, 0.0);
+        self.base_mut().set_global_position(ort);
+        if !haelt {
+            self.loslassen(Vector2::new(-blick * 40.0, -60.0));
+        } else if self.griff() {
+            if geduckt {
+                self.loslassen(Vector2::new(blick * 14.0, 0.0));
+            } else {
+                let schwung = self.held.get_velocity().x * 0.4;
+                self.loslassen(Vector2::new(blick * 215.0 + schwung, -185.0));
+                klang::spiele("schwung", -13.0, 1.2, 0.08);
+            }
+        }
+    }
+
+    fn loslassen(&mut self, v: Vector2) {
+        self.wo = Wo::Fliegt;
+        self.v = v;
+        // Erst nach diesem Bild, sonst hebt derselbe Druck gleich das nächste Ding auf.
+        self.held.set_deferred("haende_voll", &false.to_variant());
+    }
+
+    fn fliegen(&mut self, delta: f32) {
+        self.v.y += SCHWERKRAFT * delta;
+        let von = self.base().get_global_position();
+        let nach = von + self.v * delta;
+        if let Some(b) = &mut self.bild {
+            b.rotate(self.v.x * 0.05 * delta);
+        }
+        for z in self.base().get_tree().get_nodes_in_group("wurfziel").iter_shared() {
+            let mut z = z.cast::<Node2D>();
+            let weg = z.get_global_position() - nach;
+            if weg.x.abs() < 13.0 && weg.y.abs() < 16.0 && self.v.length() > 90.0 {
+                z.call("getroffen", &[]);
+                self.v = Vector2::new(-self.v.x * 0.3, self.v.y * 0.3);
+            }
+        }
+        let voraus = self.v.normalized_or_zero() * self.halb;
+        let Some(treffer) = hilfe::strahl(self.base().get_world_2d(), von, nach + voraus, MASKE, None) else {
+            self.base_mut().set_global_position(nach);
+            if nach.y > 900.0 {
+                self.base_mut().queue_free();
+            }
+            return;
+        };
+        let wucht = self.v.length();
+        let ort = treffer.ort + treffer.normale * self.halb;
+        self.base_mut().set_global_position(ort);
+        if wucht > 70.0 {
+            klang::spiele(&self.ton.to_string(), -13.0 + (wucht / 60.0).min(6.0), 1.25, 0.1);
+            laerm(&self.to_gd().upcast(), treffer.ort.x, self.weite);
+            if let Some(mut was) = treffer.was
+                && was.has_method("umstossen")
+            {
+                was.call("umstossen", &[self.v.x.signum().to_variant(), 0.5.to_variant()]);
+            }
+        }
+        let quer = self.v.dot(treffer.normale);
+        self.v = (self.v - treffer.normale * quer * 1.35) * 0.55;
+        if wucht < 55.0 && treffer.normale.y < -0.5 {
+            self.v = Vector2::ZERO;
+            self.wo = Wo::Liegt;
+        }
+    }
+}

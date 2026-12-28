@@ -406,8 +406,58 @@ def neubau():
     schreiben("morgen", x, .6)
 
 
+def strecken():
+    """Kabel, Rohr, Bremse und der tiefe Ton, wenn etwas nah ist."""
+    s = 1.0
+    n = int(R * s)
+    an = (Z.random(n) > .985) * Z.uniform(.4, 1, n)
+    x = norm(band(an, 900, 7000), 1) * huelle(n, .001, .3) + .5 * np.sign(np.sin(2 * np.pi * 50 * zeit(s))) * huelle(n, .002, .16) * band(rausch(s), 400, 3000)
+    schreiben("funken", x, .6)
+    s = 1.0
+    n = int(R * s)
+    x = band((Z.random(n) > .996) * 1.0, 1500, 8000) * np.linspace(.3, 1, n)
+    schreiben("knistern", x, .4)
+    s = 1.3
+    n = int(R * s)
+    x = band(rausch(s), 1600, 7500, .5) * np.minimum(1, zeit(s) / .08) * np.minimum(1, (s - zeit(s)) / .5)
+    schreiben("dampf", x, .4)
+    s = 1.0
+    x = knarren(s, 420, 17) + .3 * norm(blech(s, 300), 1) * huelle(int(R * s), .01, .3)
+    schreiben("rohr", x, .4)
+    s = 1.5
+    t = zeit(s)
+    x = band(np.sign(np.sin(2 * np.pi * np.cumsum(560 - 170 * t + 18 * np.sin(2 * np.pi * 21 * t)) / R)), 400, 2600)
+    x = norm(x, 1) * np.sin(np.pi * t / s) ** .7 + .5 * norm(knarren(s, 180, 22)[:len(t)], 1)
+    schreiben("bremse", x, .5)
+    s = 2.0
+    n = int(R * s)
+    x = norm(blech(s, 92), 1) + norm(band(rausch(s), 60, 700) * huelle(n, .002, .16), 1) + .4 * norm(band(rausch(s), 900, 5000) * huelle(n, .004, .2), 1)
+    schreiben("aufprall_blech", x, .85)
+    s = .7
+    x = np.zeros(int(R * s))
+    for _ in range(14):
+        w, f = Z.uniform(0, .3) ** 1.4, Z.uniform(2400, 6200)
+        k = np.sin(2 * np.pi * f * zeit(.16)) * huelle(int(R * .16), .0005, .03)
+        i = int(w * R)
+        x[i:i + len(k)] += k * Z.uniform(.3, 1)
+    schreiben("glas", x + .3 * norm(band(rausch(s), 2500, 8000) * huelle(len(x), .001, .03), 1), .4)
+    n = int(R * .3)                # Schritte über der Kellerdecke
+    schreiben("schritt_oben", norm(band(rausch(.3), 50, 260) * huelle(n, .004, .05), 1), .6)
+    s = 12.0                       # tief, fast nur zu spüren, dazu ein langsamer Puls
+    t = zeit(s)
+    x = .7 * flaeche(s, (41.2, 43.7, 61.7), 3) + .25 * norm(band(rausch(s), 60, 190, .6) * (.4 + .6 * boeen(s)), 1)
+    puls = np.zeros(len(t))
+    for k in range(10):
+        for d, l in ((0, 1), (.26, .6)):
+            i = int((k * 1.2 + d) * R)
+            m = int(R * .22)
+            puls[i:i + m] += l * np.sin(2 * np.pi * np.cumsum(38 + 34 * np.exp(-zeit(.22) * 30)) / R)[:m] * huelle(m, .006, .06)
+    schreiben("spannung_schleife", x + .9 * puls, .6)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()
     fenstermusik()
     neubau()
+    strecken()

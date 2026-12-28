@@ -119,8 +119,82 @@
     ]
    ]
   },
-  "laufen_schwer": {
+  "rennen": {
    "zeile": 2,
+   "bilder": 8,
+   "fps": 15,
+   "schleife": true,
+   "kopf": [
+    [
+     3.6,
+     -30.9
+    ],
+    [
+     3.9,
+     -29.3
+    ],
+    [
+     4.1,
+     -28.3
+    ],
+    [
+     3.9,
+     -29.7
+    ],
+    [
+     3.6,
+     -30.9
+    ],
+    [
+     3.9,
+     -29.3
+    ],
+    [
+     4.1,
+     -28.3
+    ],
+    [
+     3.9,
+     -29.7
+    ]
+   ],
+   "hand": [
+    [
+     7.0,
+     -16.1
+    ],
+    [
+     2.8,
+     -12.9
+    ],
+    [
+     0.9,
+     -12.0
+    ],
+    [
+     2.8,
+     -13.3
+    ],
+    [
+     7.0,
+     -16.1
+    ],
+    [
+     9.9,
+     -18.3
+    ],
+    [
+     10.4,
+     -19.2
+    ],
+    [
+     9.9,
+     -18.6
+    ]
+   ]
+  },
+  "laufen_schwer": {
+   "zeile": 3,
    "bilder": 8,
    "fps": 11,
    "schleife": true,
@@ -194,7 +268,7 @@
    ]
   },
   "humpeln": {
-   "zeile": 3,
+   "zeile": 4,
    "bilder": 8,
    "fps": 9,
    "schleife": true,
@@ -268,7 +342,7 @@
    ]
   },
   "humpeln_leicht": {
-   "zeile": 4,
+   "zeile": 5,
    "bilder": 8,
    "fps": 10,
    "schleife": true,
@@ -342,7 +416,7 @@
    ]
   },
   "stehen_verletzt": {
-   "zeile": 5,
+   "zeile": 6,
    "bilder": 4,
    "fps": 3,
    "schleife": true,
@@ -384,7 +458,7 @@
    ]
   },
   "sprung": {
-   "zeile": 6,
+   "zeile": 7,
    "bilder": 1,
    "fps": 8,
    "schleife": false,
@@ -402,7 +476,7 @@
    ]
   },
   "fall": {
-   "zeile": 7,
+   "zeile": 8,
    "bilder": 2,
    "fps": 6,
    "schleife": true,
@@ -428,7 +502,7 @@
    ]
   },
   "ducken": {
-   "zeile": 8,
+   "zeile": 9,
    "bilder": 1,
    "fps": 4,
    "schleife": false,
@@ -446,7 +520,7 @@
    ]
   },
   "schleichen": {
-   "zeile": 9,
+   "zeile": 10,
    "bilder": 6,
    "fps": 9,
    "schleife": true,
@@ -504,7 +578,7 @@
    ]
   },
   "haengen": {
-   "zeile": 10,
+   "zeile": 11,
    "bilder": 4,
    "fps": 4,
    "schleife": true,
@@ -546,7 +620,7 @@
    ]
   },
   "zug": {
-   "zeile": 11,
+   "zeile": 12,
    "bilder": 6,
    "fps": 8,
    "schleife": false,
@@ -604,7 +678,7 @@
    ]
   },
   "ast": {
-   "zeile": 12,
+   "zeile": 13,
    "bilder": 4,
    "fps": 5,
    "schleife": true,
@@ -645,8 +719,66 @@
     ]
    ]
   },
+  "klettern": {
+   "zeile": 14,
+   "bilder": 6,
+   "fps": 8,
+   "schleife": true,
+   "kopf": [
+    [
+     1.0,
+     -31.3
+    ],
+    [
+     1.0,
+     -31.3
+    ],
+    [
+     1.0,
+     -31.3
+    ],
+    [
+     1.0,
+     -31.3
+    ],
+    [
+     1.0,
+     -31.3
+    ],
+    [
+     1.0,
+     -31.3
+    ]
+   ],
+   "hand": [
+    [
+     5.4,
+     -31.3
+    ],
+    [
+     3.6,
+     -32.3
+    ],
+    [
+     3.6,
+     -32.3
+    ],
+    [
+     5.4,
+     -31.3
+    ],
+    [
+     6.7,
+     -29.8
+    ],
+    [
+     6.7,
+     -29.8
+    ]
+   ]
+  },
   "hochziehen": {
-   "zeile": 13,
+   "zeile": 15,
    "bilder": 5,
    "fps": 10,
    "schleife": false,
@@ -696,7 +828,7 @@
    ]
   },
   "rutschen": {
-   "zeile": 14,
+   "zeile": 16,
    "bilder": 2,
    "fps": 8,
    "schleife": true,
@@ -722,7 +854,7 @@
    ]
   },
   "liegen": {
-   "zeile": 15,
+   "zeile": 17,
    "bilder": 1,
    "fps": 1,
    "schleife": false,
@@ -740,7 +872,7 @@
    ]
   },
   "aufwachen": {
-   "zeile": 16,
+   "zeile": 18,
    "bilder": 9,
    "fps": 4,
    "schleife": false,
@@ -822,7 +954,7 @@
    ]
   },
   "kopf_fassen": {
-   "zeile": 17,
+   "zeile": 19,
    "bilder": 7,
    "fps": 5,
    "schleife": false,
@@ -888,7 +1020,7 @@
    ]
   },
   "faden_halten": {
-   "zeile": 18,
+   "zeile": 20,
    "bilder": 6,
    "fps": 4,
    "schleife": false,
@@ -946,7 +1078,7 @@
    ]
   },
   "fallen_lassen": {
-   "zeile": 19,
+   "zeile": 21,
    "bilder": 4,
    "fps": 5,
    "schleife": false,
@@ -988,7 +1120,7 @@
    ]
   },
   "aufstehen": {
-   "zeile": 20,
+   "zeile": 22,
    "bilder": 8,
    "fps": 7,
    "schleife": false,
@@ -1062,7 +1194,7 @@
    ]
   },
   "gestossen": {
-   "zeile": 21,
+   "zeile": 23,
    "bilder": 5,
    "fps": 14,
    "schleife": false,
@@ -1112,7 +1244,7 @@
    ]
   },
   "hochkommen": {
-   "zeile": 22,
+   "zeile": 24,
    "bilder": 8,
    "fps": 9,
    "schleife": false,
@@ -1186,7 +1318,7 @@
    ]
   },
   "schieben": {
-   "zeile": 23,
+   "zeile": 25,
    "bilder": 8,
    "fps": 8,
    "schleife": true,
@@ -1260,7 +1392,7 @@
    ]
   },
   "hinsetzen": {
-   "zeile": 24,
+   "zeile": 26,
    "bilder": 5,
    "fps": 6,
    "schleife": false,
@@ -1310,7 +1442,7 @@
    ]
   },
   "sitzen": {
-   "zeile": 25,
+   "zeile": 27,
    "bilder": 4,
    "fps": 1.6,
    "schleife": true,

@@ -42,10 +42,13 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/pflock.png" id="40"]
 [ext_resource type="Texture2D" path="res://assets/grafik/neubau/gras.png" id="41"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/falter.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/grafik/neubau/portal.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/grafik/neubau/last.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/grafik/neubau/sprosse.png" id="45"]
 
 [node name="Neubau" instance=ExtResource("1")]
 palette = ExtResource("2")
-breite = 2800.0
+breite = 3364
 umgebungston = "neubau_schleife"
 umgebung_db = -3.0
 schritt_ton = "schritt_stein"
@@ -97,7 +100,7 @@ drift = Vector2(-4, 3)
 farbe = Color(0.9, 0.94, 0.9, 0.3)
 
 [node name="Boden" type="Boden" parent="Welt"]
-profil = PackedVector2Array(-120, 200, 1400, 200, 1466, 156, 1530, 156, 1530, 200, 1612, 200, 1612, 72, 2000, 72, 2000, 116, 2052, 116, 2052, 160, 2104, 160, 2104, 200, 2360, 200)
+profil = PackedVector2Array(-120, 200, 1400, 200, 1466, 156, 1530, 156, 1530, 200, 1612, 200, 1612, 72, 2000, 72, 2000, 200, 2176, 200, 2176, 72, 2564, 72, 2564, 116, 2616, 116, 2616, 160, 2668, 160, 2668, 200, 2924, 200)
 tiefe = 300
 kante = 0
 saat = 5
@@ -106,14 +109,14 @@ licht = Color(0.66, 0.71, 0.69, 1)
 z_index = -6
 
 [node name="Uebergang" type="Sprite2D" parent="Welt"]
-position = Vector2(2360, 501)
+position = Vector2(2924, 501)
 z_index = -5
 texture = ExtResource("8")
 centered = false
 offset = Vector2(-60, -300)
 
 [node name="Wiese" type="Boden" parent="Welt"]
-profil = PackedVector2Array(2360, 200, 2520, 200, 2700, 203, 3000, 206)
+profil = PackedVector2Array(2924, 200, 3084, 200, 3264, 203, 3564, 206)
 tiefe = 300
 kante = 1
 saat = 9
@@ -123,7 +126,7 @@ z_index = -6
 
 [node name="Spuren" type="Spuren" parent="Welt"]
 z_index = 2
-flaechen = PackedVector3Array(96, 1400, 200, 1530, 1558, 200, 1612, 2000, 72, 2104, 2330, 200)
+flaechen = PackedVector3Array(96, 1400, 200, 1530, 1558, 200, 1612, 2000, 72, 2010, 2166, 200, 2176, 2564, 72, 2668, 2894, 200)
 fremde = PackedVector2Array(884, 200, 895, 200, 907, 200, 916, 200, 922, 200, 917, 200, 909, 200, 915, 200, 926, 200, 939, 200, 950, 200, 958, 200, 955, 200, 947, 200, 953, 200, 964, 200, 977, 200, 990, 200, 1001, 200, 1009, 200, 1020, 200, 1034, 200, 1045, 200, 1053, 200, 1049, 200, 1041, 200, 1036, 200, 1043, 200, 1052, 200, 1050, 200, 1053, 200)
 
 [node name="Schild" type="Sprite2D" parent="Welt"]
@@ -399,7 +402,7 @@ centered = false
 offset = Vector2(0, -190)
 
 [node name="Stufen" type="Sprite2D" parent="Welt"]
-position = Vector2(2000, 200)
+position = Vector2(2564, 200)
 z_index = -5
 texture = ExtResource("32")
 centered = false
@@ -429,105 +432,105 @@ ton_db = -22.0
 ton_hoehe = 1.5
 
 [node name="Pflaster1" type="Sprite2D" parent="Welt"]
-position = Vector2(2160, 202)
+position = Vector2(2724, 202)
 z_index = -3
 texture = ExtResource("37")
 centered = false
 offset = Vector2(-24, -36)
 
 [node name="Sand" type="Sprite2D" parent="Welt"]
-position = Vector2(2236, 202)
+position = Vector2(2800, 202)
 z_index = -3
 texture = ExtResource("38")
 centered = false
 offset = Vector2(-39, -30)
 
 [node name="Pflaster2" type="Sprite2D" parent="Welt"]
-position = Vector2(2300, 202)
+position = Vector2(2864, 202)
 z_index = -4
 texture = ExtResource("37")
 centered = false
 offset = Vector2(-24, -36)
 
 [node name="Bord" type="Sprite2D" parent="Welt"]
-position = Vector2(2392, 203)
+position = Vector2(2956, 203)
 z_index = 1
 texture = ExtResource("39")
 centered = false
 offset = Vector2(-46, -8)
 
 [node name="Pflock1" type="Sprite2D" parent="Welt"]
-position = Vector2(2330, 201)
+position = Vector2(2894, 201)
 z_index = -2
 texture = ExtResource("40")
 centered = false
 offset = Vector2(-2, -18)
 
 [node name="Pflock2" type="Sprite2D" parent="Welt"]
-position = Vector2(2392, 201)
+position = Vector2(2956, 201)
 z_index = -2
 texture = ExtResource("40")
 centered = false
 offset = Vector2(-2, -18)
 
 [node name="Pflock3" type="Sprite2D" parent="Welt"]
-position = Vector2(2454, 201)
+position = Vector2(3018, 201)
 z_index = -2
 texture = ExtResource("40")
 centered = false
 offset = Vector2(-2, -18)
 
 [node name="Pflock4" type="Sprite2D" parent="Welt"]
-position = Vector2(2508, 201)
+position = Vector2(3072, 201)
 z_index = -2
 texture = ExtResource("40")
 centered = false
 offset = Vector2(-2, -18)
 
 [node name="Schnur" type="Line2D" parent="Welt"]
-position = Vector2(2330, 186)
+position = Vector2(2894, 186)
 z_index = -2
 points = PackedVector2Array(0, 0, 31, 3, 62, 0, 93, 3, 124, 0, 151, 3, 178, 0)
 width = 1.0
 default_color = Color(0.86, 0.85, 0.7, 1)
 
 [node name="Gras1" type="Sprite2D" parent="Welt"]
-position = Vector2(2446, 203)
+position = Vector2(3010, 203)
 z_index = 2
 texture = ExtResource("41")
 centered = false
 offset = Vector2(-23, -17)
 
 [node name="Gras2" type="Sprite2D" parent="Welt"]
-position = Vector2(2492, 203)
+position = Vector2(3056, 203)
 z_index = -1
 texture = ExtResource("41")
 centered = false
 offset = Vector2(-23, -17)
 
 [node name="Gras3" type="Sprite2D" parent="Welt"]
-position = Vector2(2560, 203)
+position = Vector2(3124, 203)
 z_index = 2
 texture = ExtResource("41")
 centered = false
 offset = Vector2(-23, -17)
 
 [node name="Gras4" type="Sprite2D" parent="Welt"]
-position = Vector2(2628, 203)
+position = Vector2(3192, 203)
 z_index = -1
 texture = ExtResource("41")
 centered = false
 offset = Vector2(-23, -17)
 
 [node name="Gras5" type="Sprite2D" parent="Welt"]
-position = Vector2(2690, 203)
+position = Vector2(3254, 203)
 z_index = 2
 texture = ExtResource("41")
 centered = false
 offset = Vector2(-23, -17)
 
 [node name="Falter" type="Kleinigkeit" parent="Welt"]
-position = Vector2(2478, 192)
+position = Vector2(3042, 192)
 z_index = 3
 texture = ExtResource("42")
 centered = false
@@ -545,5 +548,43 @@ position = Vector2(30, 200)
 
 [node name="Kamera" parent="." index="5"]
 vorausblick = 30.0
+
+[node name="Rohbau2" type="Sprite2D" parent="Welt"]
+position = Vector2(2176, 200)
+z_index = -5
+texture = ExtResource("31")
+centered = false
+offset = Vector2(0, -190)
+flip_h = true
+
+[node name="Portal" type="Sprite2D" parent="Welt"]
+position = Vector2(2088, 73)
+z_index = -3
+texture = ExtResource("43")
+centered = false
+offset = Vector2(-106, -160)
+
+[node name="Last" type="Pendel" parent="Welt"]
+position = Vector2(2088, -79)
+z_index = 1
+textur = ExtResource("44")
+breite = 52.0
+laenge = 154.0
+ausschlag = 60.0
+dauer = 8.0
+
+[node name="Gerueststiege" type="Leiter" parent="Welt"]
+position = Vector2(2007, 200)
+z_index = 1
+hoehe = 128
+richtung = -1.0
+textur = ExtResource("45")
+
+[node name="Sand2" type="Sprite2D" parent="Welt"]
+position = Vector2(2092, 202)
+z_index = -3
+texture = ExtResource("38")
+centered = false
+offset = Vector2(-39, -30)
 
 [node name="Ablauf" type="Neubau" parent="."]

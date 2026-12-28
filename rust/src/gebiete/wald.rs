@@ -100,10 +100,17 @@ impl Wald {
     fn weg_wirkt(&mut self) {
         let x = self.held_x();
         let t = sanft(self.zaeh_ab, self.zaeh_bis, x);
-        let faden = self.gebiet.bind().held.bind().faden.clone();
+        let (faden, gebremst) = {
+            let gebiet = self.gebiet.bind();
+            let held = gebiet.held.bind();
+            (held.faden.clone(), held.gebremst)
+        };
+        // Hält ihn etwas auf, ist auch der Faden straff.
+        let halt = 1.0 - gebremst;
         if let Some(mut faden) = faden {
-            faden.bind_mut().spannung = t;
+            faden.bind_mut().spannung = t.max(halt);
         }
+        self.gebiet.bind_mut().spannung = halt * 0.6;
         // Vor der Klippe endet das Dickicht im Vordergrund.
         let mut ton = self.dickicht.get_modulate();
         ton.a = 1.0 - sanft(2850.0, 3150.0, x);

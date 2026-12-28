@@ -9,6 +9,7 @@ use godot::classes::node::ProcessMode;
 use godot::classes::{
     AudioStream, AudioStreamMp3, AudioStreamOggVorbis, AudioStreamPlayer, AudioStreamWav, INode, Node, Os, Tween,
 };
+use godot::global::linear_to_db;
 use godot::prelude::*;
 use godot::tools::get_autoload_by_name;
 
@@ -29,6 +30,8 @@ pub struct KlangKnoten {
     umgebung_aktiv: usize,
     umgebung_name: String,
     blenden: [Option<Gd<Tween>>; 2],
+    /// Der tiefe Ton, wenn etwas nah ist.
+    spannung: Option<Gd<AudioStreamPlayer>>,
     /// Ab still() fängt kein Ton mehr an.
     aus: bool,
 
@@ -41,6 +44,7 @@ impl INode for KlangKnoten {
         self.base_mut().set_process_mode(ProcessMode::ALWAYS);
         self.stimmen = (0..STIMMEN).map(|_| self.spieler("Effekte")).collect();
         self.umgebung = (0..2).map(|_| self.spieler("Umgebung")).collect();
+        self.spannung = Some(self.spieler("Umgebung"));
     }
 }
 
@@ -107,6 +111,24 @@ impl KlangKnoten {
         self.blende(self.umgebung_aktiv, lautstaerke_db, dauer, false);
     }
 
+    fn spannung(&mut self, wert: f32) {
+        let ton = if wert > 0.01 { self.hole("spannung_schleife") } else { None };
+        let Some(s) = &mut self.spannung else {
+            return;
+        };
+        match ton {
+            Some(ton) => {
+                if !s.is_playing() {
+                    s.set_stream(&ton);
+                    s.play();
+                }
+                s.set_volume_db(linear_to_db(wert.min(1.0) as f64) as f32 * 0.8);
+            }
+            None if s.is_playing() => s.stop(),
+            None => {}
+        }
+    }
+
     fn blende(&mut self, nummer: usize, ziel_db: f32, dauer: f32, danach_aus: bool) {
         if let Some(mut alt) = self.blenden[nummer].take() {
             alt.kill();
@@ -136,7 +158,7 @@ impl KlangKnoten {
                 t.kill();
             }
         }
-        for s in self.stimmen.iter_mut().chain(self.umgebung.iter_mut()) {
+        for s in self.stimmen.iter_mut().chain(self.umgebung.iter_mut()).chain(self.spannung.iter_mut()) {
             s.stop();
             s.set_stream(Gd::null_arg());
         }
@@ -202,6 +224,11 @@ pub fn spiele_bei(ort: &Gd<Node2D>, name: &str, lautstaerke_db: f32, reichweite:
 
 pub fn umgebung(name: &str, dauer: f32, lautstaerke_db: f32) {
     klang().bind_mut().umgebung(name, dauer, lautstaerke_db);
+}
+
+/// Wie bedrohlich es gerade ist, 0 bis 1. Bei 0 ist nichts zu hören.
+pub fn spannung(wert: f32) {
+    klang().bind_mut().spannung(wert);
 }
 
 pub fn hole(name: &str) -> Option<Gd<AudioStream>> {
