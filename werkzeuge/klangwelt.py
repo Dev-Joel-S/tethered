@@ -831,16 +831,6 @@ def zischen(z):
     return norm(band(z.rausch(s), 1800, 8500, .6)) * np.minimum(1, t / .015) * np.exp(-t * 2.6) + koerner(z, s, 60, 1500, 7000, lambda u: np.exp(-u * 4)) * .5
 
 
-def loser_greift(z):
-    s = 2.0
-    t = zeit(s)
-    f = 92 + 200 * (1 - np.exp(-t * 3.0))
-    x = sum(np.sin(2 * np.pi * np.cumsum(f * k * (1 + .0022 * k)) / R) / k ** 1.25 for k in range(1, 10)) * np.minimum(1, t / .015) * np.exp(-t * 1.5)
-    n = int(R * .05)
-    x[:n] += norm(band(z.z.standard_normal(n), 600, 5200) * huelle(n, .0005, .006)) * .6
-    return norm(x) + holz(z, s, 340, 30) * np.exp(-t * 2) * .15
-
-
 def stadt_glocke(z):
     """Dieselbe Glocke überall. Hier steht man fast darunter."""
     x = bach_glocke(z, 174.6, 6.5)
@@ -879,7 +869,7 @@ KURZ = {
     "knurren": (knurren, 3, .5), "winseln": (winseln, 3, .22), "stimme_tief": (stimme(104), 6, .3), "stimme_mittel": (stimme(150), 6, .3), "stimme_hoch": (stimme(205), 6, .3),
     "stimme_kind": (stimme(290), 6, .3), "verrueckter_schrei": (verrueckter_schrei, 3, .5), "verrueckter_atem": (verrueckter_atem, 3, .5), "verrueckter_lachen": (verrueckter_lachen, 3, .5),
     "jaeger_klick": (jaeger_klick, 4, .5), "jaeger_atem": (jaeger_atem, 3, .5), "jaeger_faucht": (jaeger_faucht, 2, .5), "jaeger_wittert": (jaeger_wittert, 3, .45),
-    "zischen": (zischen, 2, .45), "loser_greift": (loser_greift, 1, .5), "stadt_glocke": (stadt_glocke, 1, .4), "glocke_fern": (glocke_fern, 1, .45), "auswahl": (auswahl, 1, .28), "gewaehlt": (gewaehlt, 1, .28),
+    "zischen": (zischen, 2, .45), "stadt_glocke": (stadt_glocke, 1, .4), "glocke_fern": (glocke_fern, 1, .45), "auswahl": (auswahl, 1, .28), "gewaehlt": (gewaehlt, 1, .28),
 }
 
 

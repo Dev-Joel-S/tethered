@@ -35,7 +35,6 @@ var _weg := "dach"
 var _neugierig := true
 var _lag := false
 var _schlief := false
-var _glocke := false
 var _er_da := false
 var _auftritte := 0
 var _auftritte_neubau := 0
@@ -191,9 +190,8 @@ func _process(delta: float) -> void:
 		if _lag:
 			print("[%6.1f s] Hauptperson umgestoßen bei x=%.0f" % [_zeit, hauptperson.global_position.x])
 	var lauf := _haupt.aktuell.get_node_or_null("Tageslauf") as Tageslauf if _haupt.aktuell != null else null
-	if lauf != null and lauf.get_node("../Welt/Losen").unterwegs() != _glocke:
-		_glocke = not _glocke
-		print("[%6.1f s] %s, x=%.0f" % [_zeit, "Die Glocke schlägt" if _glocke else "Die Losen sind weg", hauptperson.global_position.x])
+	if lauf != null and not lauf.geschlagen.is_connected(_glocke):
+		lauf.geschlagen.connect(_glocke)
 	if lauf != null and lauf.schlaeft != _schlief:
 		_schlief = lauf.schlaeft
 		print("[%6.1f s] %s, Tag %d, x=%.0f" % [_zeit, "Es wird schwarz" if _schlief else "Er ist wieder wach", Spielstand.tag, hauptperson.global_position.x])
@@ -273,3 +271,7 @@ func _ende(wert: int) -> void:
 		_haupt.free()
 	await Klang.still()
 	get_tree().quit(wert)
+
+
+func _glocke() -> void:
+	print("[%6.1f s] Die Glocke schlägt" % _zeit)

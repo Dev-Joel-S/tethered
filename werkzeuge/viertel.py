@@ -177,37 +177,6 @@ def graben(name):
     speichern(bl.im, ZIEL / f"{name}_deckel.png")
 
 
-def mantel():
-    """Hängt, richtet sich auf, geht. Bild 0 hängt, 1 und 2 richten sich auf, 3 bis 6 gehen."""
-    f, hell, tief = "#5d6656", "#76806c", "#454c41"
-    b, h = 30, 46
-    im = Image.new("RGBA", (b * 7, h), (0, 0, 0, 0))
-    for n in range(7):
-        bl = Blatt(b, h)
-        m = 15
-        if n == 0:
-            schulter, saum, hang = 7, 8, 1.0
-        else:
-            schulter, saum, hang = (8, 9, .4) if n == 1 else (9, 10, 0)
-        t = (n - 3) / 4 * 2 * math.pi if n >= 3 else 0
-        weht = 2.6 * math.sin(t) if n >= 3 else 0
-        oben = 5 if n else 7
-        bl.flaeche([(m - schulter, oben + 3), (m - 3, oben), (m + 3, oben), (m + schulter, oben + 3), (m + saum + weht, h - 4 - hang * 2),
-                    (m + weht * .4, h - 3 + hang), (m - saum + weht * .8, h - 5)], c(f))
-        bl.linie([(m, oben + 2), (m + weht * .3, h - 5)], c(tief))
-        bl.flaeche([(m - 3, oben), (m + 3, oben), (m, oben + 8)], c(tief))
-        for y in (18, 25, 32):
-            bl.kasten(m + 2, y, 1, 1, c(hell))
-        weit = (1 - hang) * 3
-        for s in (-1, 1):                               # die leeren Ärmel
-            schwung = (3 * math.sin(t + (0 if s > 0 else math.pi))) if n >= 3 else 0
-            a = (m + s * (schulter - 1), oben + 4)
-            e = (m + s * (schulter + 1 + weit * .5) + schwung, oben + 21 - weit)
-            bl.linie([a, e], c(tief if s < 0 else hell), 3)
-        im.alpha_composite(bl.im, (n * b, 0))
-    speichern(im, ZIEL / "mantel.png")
-
-
 def kleinkram():
     bl = Blatt(11, 7)                                   # ein Stück Fleisch am Knochen, trocken
     bl.oval(4, 3, 4, 3, c("#8c6f4c"))
@@ -270,6 +239,5 @@ if __name__ == "__main__":
         steg(n)
     for n in GRAEBEN:
         graben(n)
-    mantel()
     kleinkram()
     kalt()

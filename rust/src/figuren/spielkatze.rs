@@ -10,7 +10,6 @@ use godot::prelude::*;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::koerper::Koerper;
 use crate::gebiete::gebiet::Gebiet;
-use crate::gebiete::losen::Losen;
 use crate::gebiete::treppe::{self, Treppe};
 use crate::gebiete::wurfding::{Wurfding, laerm};
 use crate::hilfe::{self, hin_zu, sanft, vorzeichen, zufallszahl};
@@ -384,10 +383,6 @@ impl Spielkatze {
 
     fn machen(&mut self) {
         let ort = self.base().get_global_position();
-        if self.beissen(ort) {
-            self.einmal("stupsen", 0.36);
-            return;
-        }
         if self.base().is_on_floor() && self.stupsen(ort) {
             return;
         }
@@ -400,12 +395,6 @@ impl Spielkatze {
             self.einmal("miauen", 0.62);
         }
         self.rufen();
-    }
-
-    /// Hat ihn gerade ein Loser und sie ist nah genug, beißt sie ihn durch.
-    fn beissen(&self, ort: Vector2) -> bool {
-        let losen = self.base().get_tree().get_first_node_in_group("losen");
-        losen.and_then(|l| l.try_cast::<Losen>().ok()).is_some_and(|mut l| l.bind_mut().beissen(ort))
     }
 
     fn rufen(&mut self) {
@@ -498,7 +487,7 @@ impl Spielkatze {
         drop(ich);
         self.zeige("getragen", 1.0);
         let input = Input::singleton();
-        if input.is_action_just_pressed("katze_machen") && !self.beissen(ort) {
+        if input.is_action_just_pressed("katze_machen") {
             self.rufen();
         }
         let springt = input.is_action_just_pressed("katze_springen");

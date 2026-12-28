@@ -72,18 +72,13 @@ versunkene Stadt weit hinter dem See. Nach ihrem Plan wurden alle anderen gebaut
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
 | Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |
 
-## Die Losen
+## Die Glocke draußen
 
 | Frage | Antwort |
 |---|---|
-| Was sind die Losen? | Herrenlose Fäden. Sie haben noch nie jemandem gehört, mehr legen wir nicht fest. |
-| Wann kommen sie? | Jeden Abend, wenn in der Stadt die Glocke schlägt und der Tag dort von vorn beginnt. Draußen hört man sie von Weitem. Ein Tag draußen dauert etwa zwölf Minuten. |
-| Suchen sie ihn? | Nein, sie suchen niemanden. Sie sind wie Wetter. Dass er frei ist, merkt weiterhin nichts und niemand. |
-| Wonach greifen sie? | Nur nach Menschen, nie nach Tieren. Trotzdem fürchten die Hunde sie. Kurz vorher verstummen sie und verkriechen sich. |
-| Wo ist man sicher? | Unter jedem Dach. Über der Stadt und der Terrasse kommen keine herunter. |
-| Was passiert, wenn ihn einer erwischt? | Er läuft ohne eigenen Willen Richtung Stadt. Irgendwann lässt der Lose ihn los, und er geht allein zurück zum letzten Schlafplatz. Er weiß davon nichts mehr. Das Spiel zeigt nur, dass er dort aufwacht. |
-| Kann er sich wehren? | Nein. Nur die Katze kann einen Losen durchbeißen, und auch nur, wenn sie jemand spielt. |
-| Wo hört man die Glocke noch? | Im offenen Land an einer festen Stelle, abends, wenn er vom Höhenrücken herunterkommt. Im Neubauviertel nicht. |
+| Wo hört man sie? | Im Verfallsviertel und bei den Häusern jeden Abend von Weitem, im offenen Land an einer festen Stelle, abends, wenn er vom Höhenrücken herunterkommt. Im Neubauviertel nicht. |
+| Was passiert dabei? | Draußen nichts. In der Stadt beginnt der Tag von vorn, hier wird es nur Nacht. |
+| Wie lang ist ein Tag draußen? | Etwa eine Viertelstunde. |
 
 ## Die Welt draußen
 

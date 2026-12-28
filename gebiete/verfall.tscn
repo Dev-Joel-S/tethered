@@ -32,7 +32,6 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche.png" id="30"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/waesche_lose.png" id="31"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/korb.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/grafik/verfall/mantel.png" id="33"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/reihe2.png" id="34"]
 [ext_resource type="Texture2D" path="res://assets/grafik/haeuser/sprosse.png" id="35"]
 [ext_resource type="Texture2D" path="res://assets/grafik/verfall/steg_a.png" id="36"]
@@ -416,14 +415,6 @@ position = Vector2(1616, 200)
 deckung = 1
 breite = 86
 
-[node name="Mantel1" type="Mantel" parent="Welt"]
-position = Vector2(1704, 193)
-z_index = -1
-texture = ExtResource("33")
-centered = false
-offset = Vector2(-15, -46)
-hframes = 7
-
 [node name="Reihe2" type="Sprite2D" parent="Welt"]
 position = Vector2(1810, 202)
 z_index = -4
@@ -674,14 +665,6 @@ breite = 60
 position = Vector2(2726, 200)
 deckung = 1
 breite = 36
-
-[node name="Mantel2" type="Mantel" parent="Welt"]
-position = Vector2(2688, 194)
-z_index = -1
-texture = ExtResource("33")
-centered = false
-offset = Vector2(-15, -46)
-hframes = 7
 
 [node name="Schrott2" type="Sprite2D" parent="Welt"]
 position = Vector2(2745, 202)
@@ -1120,16 +1103,10 @@ position = Vector2(4742, 199)
 scheu = 92
 spiegeln = true
 
-[node name="Losen" type="Losen" parent="Welt"]
-z_index = 20
-bereich = Vector2(660, 4750)
-
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(16, 200)
 
 [node name="Tageslauf" type="Tageslauf" parent="."]
-erste_glocke = Vector2(1400, 4600)
-zu_spaet = 3560
 erster_platz = NodePath("../Welt/Bett1")
 szenenname = "verfall"
 

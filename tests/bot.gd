@@ -242,22 +242,12 @@ func _im_forst(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 	return true
 
 
-## Drei Wege durchs Verfallsviertel. Vor den Losen stellt er sich unter.
+## Drei Wege durchs Verfallsviertel.
 func _im_viertel(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 	var ort := hauptperson.global_position
-	var losen: Losen = gebiet.get_node("Welt/Losen")
 	var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
-	var frei := hauptperson.zustand == Hauptperson.FREI
-	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft or losen.haelt_ihn():
+	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft:
 		_drueck(0)
-		return true
-	if losen.unterwegs() and ort.x < 3600.0:
-		if hauptperson.zustand == Hauptperson.HAENGT or hauptperson.zustand == Hauptperson.KLETTERT:
-			_drueck(0, false, true)
-			return true
-		if not frei:
-			return false
-		_unterstellen(hauptperson)
 		return true
 	if ort.x > 3560.0 or (weg != "dach" and ort.x > 3300.0):
 		return false
@@ -293,9 +283,8 @@ func _in_haeusern(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 	var ort := hauptperson.global_position
 	if ort.x < 2080.0 or ort.x > 3790.0:
 		return false
-	var losen: Losen = gebiet.get_node("Welt/Losen")
 	var jaeger: Jaeger = gebiet.get_node("Figuren/Jaeger")
-	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft or losen.haelt_ihn():
+	if (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft:
 		_drueck(0)
 		return true
 	if Spielstand.tag != _haeusertag:
@@ -315,15 +304,6 @@ func _in_haeusern(gebiet: Gebiet, hauptperson: Hauptperson) -> bool:
 	_lauert = 0
 	if hauptperson.zustand != Hauptperson.FREI:
 		_drueck(1, false, false, hauptperson.zustand == Hauptperson.HAENGT)
-		return true
-	if losen.unterwegs():
-		if _dach_ueber(hauptperson, ort.x, ort.y):
-			_drueck(0)
-			return true
-		if ort.y < 185.0:
-			_drueck(1)
-			return true
-		_unterstellen(hauptperson)
 		return true
 	if weit < 150.0 and ort.x > 2660.0:
 		for n in get_tree().get_nodes_in_group("versteck"):
@@ -375,34 +355,6 @@ func _naechster(rudel: Rudel, x: float) -> float:
 		if h.tun != 11 and not h.satt():
 			weit = minf(weit, absf(h.global_position.x - x))
 	return weit
-
-
-func _dach_ueber(hauptperson: Hauptperson, x: float, y: float) -> bool:
-	for d: float in [-16.0, 0.0, 16.0]:
-		var frage := PhysicsRayQueryParameters2D.create(Vector2(x + d, y - 22.0), Vector2(x + d, y - 170.0), 1, [hauptperson.get_rid()])
-		if hauptperson.get_world_2d().direct_space_state.intersect_ray(frage).is_empty():
-			return false
-	return true
-
-
-func _unterstellen(hauptperson: Hauptperson) -> void:
-	var ort := hauptperson.global_position
-	if _dach_ueber(hauptperson, ort.x, ort.y):
-		_drueck(0)
-		return
-	if ort.y < 185.0:
-		# Er steht oben und muss erst an einer Lücke hinunter.
-		var luecke := 0.0
-		for x: float in [785.0, 1380.0, 1600.0, 2275.0, 2600.0, 3088.0, 3374.0]:
-			if absf(x - ort.x) < absf(luecke - ort.x):
-				luecke = x
-		_drueck(int(signf(luecke - ort.x)))
-		return
-	for d in range(0, 500, 8):
-		for s: int in [-1, 1]:
-			if _dach_ueber(hauptperson, ort.x + d * s, 198.0):
-				_drueck(s, s > 0 and _belegt(hauptperson, -8.0, 15.0) and _takt % 40 < 26)
-				return
 
 
 ## Läuft, springt über Lücken und auf alles hinauf.

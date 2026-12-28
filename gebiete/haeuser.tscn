@@ -1752,10 +1752,6 @@ boeden = PackedVector3Array(2684, 3506, 200, 3630, 3726, 200, 2684, 2904, 138, 2
 spruenge = PackedVector4Array(2932, 200, 2970, 138, 2928, 200, 2902, 138, 2902, 138, 2968, 138, 2782, 138, 2820, 76, 2752, 76, 2818, 76, 3642, 138, 3672, 200, 3452, 76, 3518, 76, 3486, 138, 3520, 76, 3644, 138, 3708, 138)
 lager = Vector2(2995, 76)
 
-[node name="Losen" type="Losen" parent="Welt"]
-z_index = 20
-bereich = Vector2(2070, 3800)
-
 [node name="Tageslauf" type="Tageslauf" parent="."]
 erster_platz = NodePath("../Welt/Bett3")
 szenenname = "haeuser"

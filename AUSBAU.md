@@ -1,6 +1,6 @@
 # Ausbau
 
-Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Losen, Schlafplatz und Speichern.
+Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Jäger, Schlafplatz und Speichern.
 Alles Weitere wartet, bis du es gespielt hast.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
@@ -25,7 +25,6 @@ an, und ein Fehler kostet Minuten und nie eine Stunde.
 - Klettern können sie nicht. Dächer, Stege und Leitern sind sicher, und unter die Bretter im Graben passen sie nicht.
 - Ihr Revier beginnt an den Kisten hinter dem Kabel und endet vor der Mauer. Dahinter kehren sie um.
 - Haben sie gefressen, ist er ihnen egal.
-- **Kurz bevor die Losen kommen, verstummen sie und verkriechen sich.**
 
 Drei Wege führen hindurch: über die Dächer und Stege, geduckt durch zwei Gräben unter Brettern, oder unten zwischen
 den Hütten mit Steinen und Futter. Man kann jederzeit wechseln. Am Anfang und oben hinter der Mauer steht je eine
@@ -45,10 +44,6 @@ geht lautlos durch die leeren Stockwerke, und man sieht es zuerst nur hinter den
 Drei Häuser stehen offen. Im ersten kann man schlafen, dort liegt auch ein Stock neben der Glut. Durch die beiden
 großen führen drei Wege: oben über Balkon und Bretter, durch den mittleren Stock, oder unten zwischen Scherben und
 Wasser. Wer still ist, wird nicht gehört. Bevor das Tier springt, klickt es und duckt sich.
-
-### Offenes Land
-
-Bleibt, wie es ist. **Dort gibt es keine Losen.**
 
 ## Nach dem See
 
@@ -80,31 +75,6 @@ Weg weiter nach oben steht die ganze Zeit offen. Farbe: alles, was es vorher gab
 **Über den Wolken.** Alle Fäden kommen von unten durch die Wolkendecke und liegen hier wie Wasser. Die straffen gehören
 zu jemandem, die schlaffen treiben. Was dort am Ende passiert, ist noch deine Entscheidung und steht deshalb nicht
 hier.
-
-## Die Losen
-
-**Bei jeder Glocke senken sich herrenlose Fäden herab. Sie suchen niemanden gezielt, sie sind wie Wetter. Unter einem
-Dach ist man sicher. Wer erwischt wird, läuft ohne Steuerung Richtung Stadt und wacht am letzten Schlafplatz auf.**
-
-So läuft es ab:
-
-1. Von weit her schlägt einmal die Glocke. Der Wind hört auf, die Krähen sind still.
-2. Etwa dreißig Sekunden bleiben, um ein Dach zu finden.
-3. Die Losen kommen aus den Wolken. Rot, gerade und dünn wie bei den Leuten in der Stadt, nur dass unten ein loses Ende
-   pendelt. Sie sinken langsam, treiben ein Stück und schleifen kurz über den Boden.
-4. Nach knapp einer Minute heben sie sich wieder.
-
-- Sie folgen ihm nie. Man kann zwischen ihnen hindurch, wenn man sich traut.
-- Als Dach zählt alles Feste über dem Kopf: Hütte, Wellblech, Busdach von innen, Fels, Baumstamm.
-- Berührt ihn einer am Kopf, wird der Faden straff und er richtet sich auf. Er geht los, in gleichmäßigem Schritt und
-  ohne Humpeln. Nach ein paar Sekunden wird das Bild dunkel.
-- **Sie greifen nur nach Menschen, nie nach Tieren.**
-- **Zu zweit kann die Katze einen durchbeißen, der ihn gepackt hat.** Allein geht das nicht.
-- Treffen und abwehren kann man sie nicht. Steine fliegen hindurch, Feuer stört sie nicht.
-- **Ein Dach schützt vor den Losen und nicht vor den Hunden.** Manchmal liegt unter dem nächsten Dach das Rudel.
-
-Beim ersten Mal sitzt er sicher unter einem Dach und sieht zu, wie sich einer in einem Mantel an der Wäscheleine
-verfängt. Der Mantel richtet sich auf und wandert davon. Mehr Erklärung gibt es nicht.
 
 ## Kampf
 
@@ -142,7 +112,7 @@ Pausemenü.
 - Zwischen zwei Schlafplätzen liegen höchstens fünf Minuten Weg.
 - Beim Aufwachen fehlt nur, was er in der Hand hatte. Geöffnete Wege bleiben offen.
 
-Zu zweit gilt dasselbe. Der Katze kann weiterhin nichts passieren, auch die Losen lassen sie in Ruhe. Hunde laufen ihr
+Zu zweit gilt dasselbe. Der Katze kann weiterhin nichts passieren. Hunde laufen ihr
 nach, und damit kann sie das Rudel von ihm weglocken.
 
 ## Reihenfolge
@@ -154,7 +124,7 @@ nach, und damit kann sie das Rudel von ihm weglocken.
 | 1 | Tiere mit Hunger, Angst und Revier, dazu das Rudel. Gebaut |
 | 2 | Steine, Futter, Verstecke. Gebaut |
 | 3 | Schlafplatz, Speichern, Aufwachen. Gebaut |
-| 4 | Glocke und Lose. Gebaut |
+| 4 | Tag und Nacht, von Weitem die Glocke. Gebaut |
 | 5 | Das Viertel umbauen und alles zusammensetzen. Gebaut |
 | 6 | Stöcke und Fackel, zusammen mit dem Jäger. Gebaut |
 

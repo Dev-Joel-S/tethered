@@ -1,45 +1,30 @@
-//! Der Tag draußen: Es wird Abend, die Glocke schlägt, die Losen kommen, es wird Nacht und wieder Morgen. Hier steht
-//! auch, was beim Schlafen passiert, und wie es weitergeht, wenn ihn die Hunde oder ein Loser hatten. Die Welt bleibt
-//! dabei, wie sie ist, nur ein Tag ist vergangen.
+//! Der Tag draußen: Es wird Abend, weit weg schlägt die Glocke, es wird Nacht und wieder Morgen. Hier steht auch, was
+//! beim Schlafen passiert, und wie es weitergeht, wenn ihn die Hunde oder der Jäger hatten. Die Welt bleibt dabei, wie
+//! sie ist, nur ein Tag ist vergangen.
 
 use godot::classes::{CanvasLayer, ColorRect, INode, Node};
 use godot::prelude::*;
 
-use crate::figuren::hauptperson::Zustand;
 use crate::figuren::jaeger::Jaeger;
 use crate::figuren::rudel::Rudel;
 use crate::gebiete::gebiet::Gebiet;
-use crate::gebiete::losen::Losen;
-use crate::gebiete::mantel::Mantel;
 use crate::gebiete::schlafplatz::Schlafplatz;
 use crate::gebiete::tageszeit::{Stimmung, stimmung_um};
-use crate::hilfe::{self, Weg, blende, lerp, sanft, warte};
+use crate::hilfe::{Weg, blende, lerp, sanft, warte};
 use crate::spiel::{klang, spielstand};
 
 /// So viele Sekunden dauert ein Tag.
 const TAG: f32 = 900.0;
-/// So lange vor der Glocke werden die Hunde still und verkriechen sich.
-const VORHER: f32 = 7.0;
-/// Erst danach trauen sie sich wieder heraus.
-const NACHHER: f32 = 4.0;
-/// Beim allerersten Mal wartet die Glocke höchstens so lange auf einen guten Moment.
-const GEDULD: f32 = 150.0;
 
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Tageslauf {
-    /// Beim ersten Mal schlägt die Glocke erst zwischen diesen Stellen (x), wenn ein Dach in der Nähe ist.
-    #[export]
-    pub erste_glocke: Vector2,
-    /// Ab hier (x) wartet die Glocke nicht mehr auf den Mantel.
-    #[export]
-    pub zu_spaet: f32,
     /// Hier wacht er auf, wenn er noch nirgends geschlafen hat.
     #[export]
     pub erster_platz: NodePath,
     #[export]
     pub szenenname: GString,
-    /// Nur zwischen diesen Stellen (x) vergeht die Zeit, und nur hier kommen die Losen. Null heißt überall.
+    /// Nur zwischen diesen Stellen (x) vergeht die Zeit. Null heißt überall.
     #[export]
     pub wo: Vector2,
 
@@ -50,13 +35,9 @@ pub struct Tageslauf {
     #[var]
     pub steht: bool,
     takt: i32,
-    gewartet: f32,
-    danach: f32,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
-    #[init(node = "../Welt/Losen")]
-    losen: OnReady<Gd<Losen>>,
     #[init(node = "../Figuren/Rudel")]
     rudel: OnReady<Gd<Rudel>>,
     jaeger: Option<Gd<Jaeger>>,
@@ -87,8 +68,6 @@ impl INode for Tageslauf {
         if let Some(j) = &self.jaeger {
             j.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
         }
-        self.losen.signals().mitgenommen().connect_other(&*self, |ich: &mut Self| ich.ausgehen(1.6));
-        self.losen.signals().vorbei().connect_other(&*self, |ich: &mut Self| ich.danach = NACHHER);
         // Beginnt das Spiel mit einem gespeicherten Stand, liegt er schon da.
         if std::mem::take(&mut spielstand::spielstand().bind_mut().wacht_auf) {
             self.gebiet.bind_mut().hereinlaufen = false;
@@ -115,7 +94,7 @@ impl INode for Tageslauf {
         let delta = delta as f32;
         self.takt += 1;
         let hier = self.hier();
-        if !self.schlaeft && !self.steht && (hier || self.losen.bind().unterwegs()) {
+        if !self.schlaeft && !self.steht && hier {
             self.vergehen(delta);
         }
         if self.takt % 6 == 1 {
@@ -124,15 +103,7 @@ impl INode for Tageslauf {
         let zeit = uhr();
         self.rudel.bind_mut().dunkel = nacht(zeit);
         let hinter_ihm = self.rudel.bind().hinter_ihm_her();
-        let gespannt: f32 = if self.schlaeft {
-            0.0
-        } else if hinter_ihm {
-            0.6
-        } else if self.losen.bind().unterwegs() {
-            0.22
-        } else {
-            0.0
-        };
+        let gespannt: f32 = if hinter_ihm { 0.6 } else { 0.0 };
         let jaeger = self.jaeger.as_ref().map_or(0.0, |j| j.bind().gefahr());
         if hier {
             self.gebiet.bind_mut().spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger) };
@@ -155,6 +126,9 @@ impl Tageslauf {
     /// Eine Nacht ist vergangen.
     #[signal]
     pub fn neuer_tag();
+    /// Die Glocke hat geschlagen.
+    #[signal]
+    pub fn geschlagen();
 
     /// Ist er dort, wo die Zeit vergeht?
     #[func]
@@ -166,76 +140,20 @@ impl Tageslauf {
     // ------------------------------------------------------------ Die Zeit
 
     fn vergehen(&mut self, delta: f32) {
-        let kurz_davor = 1.0 - VORHER / TAG;
-        let schon_einmal = self.erste_glocke == Vector2::ZERO || spielstand::gemerkt(&self.to_gd().upcast()).is_some();
-        let x = self.gebiet.bind().hauptperson.get_global_position().x;
-        // Am ersten Tag wird es schneller Abend, sobald er zwischen den Hütten ist. Sonst wäre er oft vorher durch.
-        let eilig = !schon_einmal && x > self.erste_glocke.x && uhr() > 0.5 && uhr() < kurz_davor;
-        let mut zeit = uhr() + delta / TAG * if eilig { 4.0 } else { 1.0 };
-        if eilig {
-            zeit = zeit.min(kurz_davor);
-        }
-        if zeit >= kurz_davor && !schon_einmal && !self.rudel.bind().verkriechen {
-            self.gewartet += delta;
-            if self.takt % 12 != 0 || !self.guter_moment() {
-                zeit = kurz_davor;
-            }
-        }
-        if zeit > kurz_davor && !self.losen.bind().unterwegs() {
-            self.rudel.bind_mut().verkriechen = true;
-        }
+        let mut zeit = uhr() + delta / TAG;
         if zeit >= 1.0 {
             zeit -= 1.0;
             self.glocke();
         }
         spielstand::spielstand().bind_mut().uhr = zeit;
-        if self.danach > 0.0 {
-            self.danach -= delta;
-            if self.danach <= 0.0 {
-                self.rudel.bind_mut().verkriechen = false;
-                self.wind(true);
-            }
-        }
     }
 
-    /// Ein Dach gleich nebenan, kein Hund im Nacken, und im Bild hängt der Mantel. Wartet er lange, reicht das Dach.
-    fn guter_moment(&self) -> bool {
-        let gebiet = self.gebiet.bind();
-        let er = gebiet.hauptperson.get_global_position();
-        let hier = er.x > self.erste_glocke.x && er.x < self.erste_glocke.y;
-        if !hier || gebiet.hauptperson.bind().zustand == Zustand::Gestossen || self.rudel.bind().hinter_ihm_her() {
-            return false;
-        }
-        let welt = self.rudel.get_world_2d();
-        let dach = (-5..=5).any(|i| {
-            let p = Vector2::new(er.x + i as f32 * 15.0, er.y - 20.0);
-            hilfe::strahl(welt.clone(), p, p - Vector2::new(0.0, 160.0), 1, None).is_some()
-        });
-        let mantel = self.base().get_tree().get_nodes_in_group("mantel").iter_shared().any(|m| {
-            m.try_cast::<Mantel>().is_ok_and(|m| {
-                let weit = (m.get_global_position().x - er.x).abs();
-                m.bind().haengt() && weit > 30.0 && weit < 215.0
-            })
-        });
-        dach && (mantel || self.gewartet > GEDULD || er.x > self.zu_spaet)
-    }
-
-    /// Schlägt jetzt, egal wie spät es ist.
+    /// In der Stadt fängt der Tag von vorn an. Hier draußen hört man das nur.
     #[func]
     pub fn glocke(&mut self) {
-        spielstand::merke(&self.to_gd().upcast(), true);
         klang::spiele("glocke_fern", -3.0, 1.0, 0.0);
-        klang::musik_schweigt(90.0);
-        self.rudel.bind_mut().verkriechen = true;
-        self.losen.bind_mut().kommen();
-        self.wind(false);
-    }
-
-    /// Solange sie da sind, ist es windstill.
-    fn wind(&mut self, an: bool) {
-        let gebiet = self.gebiet.bind();
-        let laut = gebiet.umgebung_db - if an { 0.0 } else { 26.0 };
-        klang::umgebung(&gebiet.umgebungston.to_string(), if an { 6.0 } else { 4.0 }, laut);
+        klang::musik_schweigt(14.0);
+        self.signals().geschlagen().emit();
     }
 
     fn himmel(&mut self) {
@@ -267,7 +185,7 @@ impl Tageslauf {
     }
 
     fn hinlegen(&mut self, platz: Gd<Schlafplatz>) {
-        if self.schlaeft || self.losen.bind().haelt_ihn() {
+        if self.schlaeft {
             return;
         }
         self.schlaeft = true;
@@ -358,10 +276,7 @@ impl Tageslauf {
     async fn nacht_vorbei(mut ich: Gd<Self>) -> Result<(), Weg> {
         let platz = ich.bind().platz().ok_or(Weg)?;
         ich.bind_mut().vergessen_wo(&platz);
-        let (mut losen, mut rudel) = (ich.bind().losen.clone(), ich.bind().rudel.clone());
-        if losen.bind().unterwegs() {
-            losen.bind_mut().schluss();
-        }
+        let mut rudel = ich.bind().rudel.clone();
         rudel.bind_mut().pause = true;
         if let Some(mut j) = ich.bind().jaeger.clone() {
             j.bind_mut().pause = true;
@@ -376,8 +291,6 @@ impl Tageslauf {
         }
         rudel.bind_mut().neuer_tag();
         ich.bind_mut().erkalten();
-        ich.bind_mut().danach = 0.0;
-        ich.bind_mut().wind(true);
         let mut baum = ich.get_tree();
         baum.call_group("merkt", "merken", &[]);
         for gruppe in ["vogel", "jaeger", "stock"] {

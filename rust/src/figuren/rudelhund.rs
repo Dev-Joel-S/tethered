@@ -44,8 +44,6 @@ pub enum Tun {
     /// Er kommt nicht hin und bellt.
     Verbellt,
     Flieht,
-    /// Etwas kommt vom Himmel. Er macht sich klein.
-    Kauert,
     JagtKatze,
 }
 
@@ -78,11 +76,9 @@ pub struct Lage {
     pub futter: Vec<Vector2>,
     /// Hier liegt immer etwas zu fressen.
     pub fressplatz: f32,
-    /// Hier schlafen sie, und hierher verkriechen sie sich.
+    /// Hier schlafen sie, und hierher ziehen sie sich zurück.
     pub lager: Vec<f32>,
     pub kraehen: Vec<Vector2>,
-    /// Gleich kommen die Losen, oder sie sind schon da.
-    pub verkriechen: bool,
     pub katze: Option<Sie>,
     pub katze_ruft: bool,
 }
@@ -303,7 +299,7 @@ impl Rudelhund {
         if ganz_nah {
             self.erschrecken(if self.art == Art::Jung { 0.7 } else { 0.12 }, x);
         }
-        if matches!(self.tun, Tun::Jagt | Tun::Flieht | Tun::Kauert | Tun::Streitet | Tun::JagtKatze) {
+        if matches!(self.tun, Tun::Jagt | Tun::Flieht | Tun::Streitet | Tun::JagtKatze) {
             return;
         }
         if self.tun == Tun::Frisst && self.hunger > 0.4 {
@@ -318,7 +314,7 @@ impl Rudelhund {
 
     /// Ein anderer schlägt an.
     pub fn alarm(&mut self, x: f32) {
-        if matches!(self.tun, Tun::Flieht | Tun::Kauert | Tun::Jagt | Tun::Droht | Tun::JagtKatze) || self.satt() {
+        if matches!(self.tun, Tun::Flieht | Tun::Jagt | Tun::Droht | Tun::JagtKatze) || self.satt() {
             return;
         }
         if matches!(self.tun, Tun::Sucht) && (self.ziel - x).abs() < 60.0 {
@@ -372,7 +368,7 @@ impl Rudelhund {
         self.seit += delta;
         self.hunger = (self.hunger + delta / HUNGER_NACH).min(1.0);
         self.angst = (self.angst - delta * 0.05).max(0.0);
-        let ruht = matches!(self.tun, Tun::Liegt | Tun::Kauert);
+        let ruht = self.tun == Tun::Liegt;
         self.muede = (self.muede + delta / if ruht { -45.0 } else { MUEDE_NACH }).clamp(0.0, 1.0);
         for t in [
             &mut self.streit_pause,
@@ -387,7 +383,7 @@ impl Rudelhund {
         let hier = self.ort();
         let brennt = l.feuer.iter().find(|(o, weit)| (o.x - hier.x).abs() < *weit && (o.y - hier.y).abs() < 60.0);
         if let Some((o, _)) = brennt
-            && !matches!(self.tun, Tun::Flieht | Tun::Kauert)
+            && self.tun != Tun::Flieht
         {
             self.erschrecken(0.75, o.x);
         }
@@ -455,18 +451,6 @@ impl Rudelhund {
 
     /// Was ist gerade am wichtigsten?
     fn entscheiden(&mut self, l: &Lage) {
-        if l.verkriechen {
-            if self.tun != Tun::Kauert {
-                self.ziel = self.naechstes(&l.lager);
-                self.tue(Tun::Kauert);
-                self.gewahr = 0.0;
-            }
-            return;
-        }
-        if self.tun == Tun::Kauert {
-            self.tue(Tun::Steht);
-            self.bis = zufall(1.5, 4.0);
-        }
         if self.tun == Tun::Flieht {
             if self.angst < 0.3 && self.seit > 2.5 {
                 self.tue(Tun::Steht);
@@ -773,18 +757,6 @@ impl Rudelhund {
                     self.lauf(weit, tempo, delta, l);
                     if self.angst <= 0.45 {
                         self.zeige("kriechen", 1.0);
-                    }
-                }
-            }
-            Tun::Kauert => {
-                let platz = self.ziel + (self.nummer as f32 - 2.0) * 9.0;
-                if self.seit < zufall(0.4, 0.8) {
-                    self.stehen(delta);
-                    self.zeige("wittern", 1.0);
-                } else if self.lauf(platz, 88.0, delta, l) || self.seit > 14.0 {
-                    self.zeige("ducken", 1.0);
-                    if wurf() < delta * 0.05 {
-                        self.ton("winseln", -24.0, 260.0);
                     }
                 }
             }

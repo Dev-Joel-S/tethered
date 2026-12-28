@@ -20,7 +20,7 @@ func _ready() -> void:
 		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze, "glocke": _glocke, "zweiter_abend": _zweiter_abend, "spuren": _spuren,
 		"hinueber": _hinueber, "wiese": _wiese, "pferde": _pferde, "sturm": _sturm, "see": _see,
 		"aufbruch": _aufbruch, "jagd": _jagd, "forst": _forst, "zu_zweit": _zu_zweit, "schulter": _schulter, "weich": _weich,
-		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "losen": _losen,
+		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "nacht_draussen": _nacht_draussen,
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
 		"klang": _klang,
@@ -2135,70 +2135,28 @@ func _schlafen() -> void:
 	await _zu(gebiet)
 
 
-## Erst werden die Hunde still, dann schlägt die Glocke, dann kommen die Losen. Unterm Dach fasst ihn keiner an,
-## Tiere nie, und die Katze beißt ihn frei.
-func _losen() -> void:
-	for fall: String in ["dach", "offen", "katze"]:
+## Am Abend schlägt weit weg die Glocke, dann wird es dunkel. Mehr passiert nicht: Vom Himmel kommt nichts, die Hunde
+## machen weiter, und wer draußen steht, steht am nächsten Morgen noch da.
+func _nacht_draussen() -> void:
+	for szene: String in ["verfall", "haeuser"]:
 		seed(_grundsaat + 5)
-		var gebiet := await _oeffne("verfall", 0.6)
+		var gebiet := await _oeffne(szene, 0.6)
 		var hauptperson := gebiet.hauptperson
 		var lauf: Tageslauf = gebiet.get_node("Tageslauf")
-		var losen: Losen = gebiet.get_node("Welt/Losen")
-		var rudel: Rudel = gebiet.get_node("Figuren/Rudel")
-		var mantel: Mantel = gebiet.get_node("Welt/Mantel2")
-		if fall == "katze":
-			Eingabe.katze_an_tastatur()
-			await _bilder(30)
-		await _stelle(hauptperson, 2500.0 if fall == "dach" else 1200.0, 200.0)
-		if fall == "dach":
-			Spielstand.uhr = 0.989
-			var still_seit := -1
-			var glocke := -1
-			for i in 60 * 40:
-				await get_tree().physics_frame
-				if still_seit < 0 and rudel.verkriechen:
-					still_seit = i
-				if losen.unterwegs():
-					glocke = i
-					break
-			pruefe(still_seit >= 0 and glocke > still_seit + 200, "die Hunde verkriechen sich nicht vorher: %d, Glocke %d" % [still_seit, glocke])
-		else:
-			lauf.glocke()
-		var gehalten := false
-		var frei_gebissen := false
-		for i in 60 * 110:
-			await get_tree().physics_frame
-			if fall != "dach" and losen.da() and not gehalten:
-				for e: Vector2 in losen.enden():
-					if e.y > 178.0 and absf(e.x - 1200.0) < 400.0 and i % 30 == 0:
-						hauptperson.global_position = Vector2(e.x, hauptperson.global_position.y)
-						break
-			if losen.haelt_ihn() and not gehalten:
-				gehalten = true
-				var vorher := hauptperson.global_position.x
-				await _bilder(150)
-				pruefe(hauptperson.global_position.x > vorher + 40.0, "er läuft nicht Richtung Stadt")
-				if fall == "katze":
-					var katze := (gebiet.get_node("Begleitung") as Begleitung).katze()
-					katze.global_position = hauptperson.global_position + Vector2(-14, 0)
-					await _bilder(2)
-					Input.action_press("katze_machen")
-					await _bilder(3)
-					Input.action_release("katze_machen")
-					await _bilder(120)
-					frei_gebissen = not losen.haelt_ihn() and hauptperson.zustand == Hauptperson.FREI and not lauf.schlaeft
-					break
-			if not losen.unterwegs():
-				break
-		if fall == "dach":
-			pruefe(not gehalten and Spielstand.tag == 1, "unter dem Dach hat ihn einer")
-			pruefe(not is_instance_valid(mantel) or not mantel.haengt(), "der Mantel hängt noch da")
-		elif fall == "offen":
-			await _bilder(60 * 9)
-			pruefe(gehalten and Spielstand.tag == 2 and absf(hauptperson.global_position.x - 552.0) < 6.0, "er wacht danach nicht im Bett auf: Tag %d, %s" % [Spielstand.tag, hauptperson.global_position])
-		else:
-			pruefe(frei_gebissen, "die Katze beißt ihn nicht los")
-			Eingabe.allein()
+		(gebiet.get_node("Figuren/Rudel") as Rudel).pause = true
+		var jaeger := gebiet.get_node_or_null("Figuren/Jaeger") as Jaeger
+		if jaeger != null:
+			jaeger.pause = true
+		var x := 1200.0 if szene == "verfall" else 2560.0
+		await _stelle(hauptperson, x, 200.0)
+		var glocken := [0]
+		lauf.geschlagen.connect(func() -> void: glocken[0] += 1)
+		Spielstand.uhr = 0.999
+		await _bilder(60 * 90)
+		pruefe(glocken[0] == 1, "%s: Die Glocke schlägt %d Mal" % [szene, glocken[0]])
+		pruefe(Spielstand.uhr > 0.09 and Spielstand.uhr < 0.12, "%s: Die Zeit läuft falsch: %.3f" % [szene, Spielstand.uhr])
+		pruefe(Spielstand.tag == 1 and hauptperson.zustand == Hauptperson.FREI and absf(hauptperson.global_position.x - x) < 2.0, "%s: Der Abend macht etwas mit ihm: %s" % [szene, hauptperson.global_position])
+		pruefe(gebiet.find_children("*", "Faden", true, false).filter(func(f: Node) -> bool: return not hauptperson.is_ancestor_of(f)).is_empty(), "%s: Draußen hängen fremde Fäden" % szene)
 		await _zu(gebiet)
 
 
@@ -2228,7 +2186,7 @@ func _weglocken() -> void:
 	var hinter_ihr := 0
 	for i in 200:
 		await get_tree().physics_frame
-		hinter_ihr += 1 if hund.tun == 13 else 0
+		hinter_ihr += 1 if hund.tun == 12 else 0
 	pruefe(hinter_ihr > 100 and hund.global_position.x > 1760.0, "er läuft der Katze nicht nach: %d Bilder, x %d" % [hinter_ihr, hund.global_position.x])
 	pruefe(not (gebiet.get_node("Tageslauf") as Tageslauf).schlaeft, "er hat ihn trotzdem")
 	Eingabe.allein()

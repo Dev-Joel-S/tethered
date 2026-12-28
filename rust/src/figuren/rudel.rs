@@ -29,9 +29,6 @@ pub struct Rudel {
     #[export]
     pub lager: PackedFloat32Array,
 
-    /// Gleich kommen die Losen.
-    #[var]
-    pub verkriechen: bool,
     /// 0 ist Tag, 1 ist Nacht.
     #[var]
     pub dunkel: f32,
@@ -145,7 +142,6 @@ impl Rudel {
             fressplatz: self.fressplatz,
             lager: self.lager.to_vec(),
             kraehen,
-            verkriechen: self.verkriechen,
             katze: sie(),
             katze_ruft: self.ruf > 0.0,
         }
@@ -172,7 +168,7 @@ impl Rudel {
     /// Etwas hat Lärm gemacht.
     #[func]
     fn hoeren(&mut self, x: f32, weite: f32) {
-        if self.verkriechen || self.pause {
+        if self.pause {
             return;
         }
         // Die Katze miaut. Das ist etwas anderes als eine Dose.
@@ -339,7 +335,6 @@ impl Rudel {
     /// Eine Nacht ist vergangen. Je öfter sie ihn schon hatten, desto eher sind sie morgens satt.
     #[func]
     pub fn neuer_tag(&mut self) {
-        self.verkriechen = false;
         let satter = 0.18 * self.erwischt_zahl as f32;
         let plaetze: Vec<f32> = self.lager.to_vec();
         for (i, h) in self.hunde.iter_mut().enumerate() {

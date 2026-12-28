@@ -37,8 +37,6 @@ pub mod kleinigkeit;
 pub mod klippe;
 pub mod leiter;
 pub mod licht;
-pub mod losen;
-pub mod mantel;
 pub mod nebel;
 pub mod panorama;
 pub mod pendel;

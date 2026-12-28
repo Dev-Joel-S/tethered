@@ -612,7 +612,7 @@ def lager():
 
 
 def rudel():
-    """Bellen in drei Größen, Knurren, Winseln, Raufen, Fressen. Dazu die Glocke von weit her und ein Loser."""
+    """Bellen in drei Größen, Knurren, Winseln, Raufen, Fressen. Dazu die Glocke von weit her."""
     def laut(s, tief, hoch, rau, form, atem=.12):
         t = zeit(s)
         u = t / s
@@ -656,12 +656,6 @@ def rudel():
         n = int(R * (.02 + .19 * k + .03 * Z.random()))
         fern[n:] += band(x, 90, 900 - 70 * k, .5)[:len(x) - n] * .72 ** k
     schreiben("glocke_fern", fern * np.linspace(1, 0, len(fern)) ** .4, .4)
-    s = 1.6                                                         # ein Loser wird straff
-    t = zeit(s)
-    f = 96 + 210 * (1 - np.exp(-t * 3.2))
-    ph = 2 * np.pi * np.cumsum(f) / R
-    x = sum(np.sin(ph * k * (1 + .002 * k)) / k ** 1.3 for k in range(1, 8)) * np.minimum(1, t / .02) * np.exp(-t * 1.5)
-    schreiben("loser_greift", x, .5)
 
 
 if __name__ == "__main__":

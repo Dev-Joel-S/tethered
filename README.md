@@ -71,7 +71,8 @@ Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und beim nächsten Start geht
-es dort weiter. „Von vorn“ steht in der Pause. Bisher gibt es Schlafplätze nur im Verfallsviertel.
+es dort weiter. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
+verlassenen Häusern.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 
