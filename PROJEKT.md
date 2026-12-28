@@ -381,7 +381,7 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.
 
-Was noch zu entscheiden ist, kommt nach [OFFEN.md](OFFEN.md). Zurzeit ist dort nichts.
+Was noch zu entscheiden ist, kommt nach [OFFEN.md](OFFEN.md). Zurzeit geht es dort um den [Ausbau](AUSBAU.md).
 
 ## So testest du
 

@@ -1,7 +1,10 @@
 # Hintergrund
 
 Was hinter der Geschichte steckt. Nur für uns: Im Spiel spricht das nie jemand aus, auch nicht in Andeutungen.
-Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md). Zurzeit ist dort nichts.
+Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md).
+
+Der [Ausbau](AUSBAU.md) ändert einiges davon. Was schon feststeht, steht unten in einem eigenen Abschnitt. Zeilen mit
+**(Ausbau)** gelten erst, wenn die Punkte in OFFEN.md entschieden sind.
 
 ## Grundlogik
 
@@ -17,7 +20,7 @@ Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md). Zurzei
 
 | Frage | Antwort |
 |---|---|
-| Taucht er auf? | Nein. Die Fäden enden oben im Nichts. |
+| Taucht er auf? | Nein. Die Fäden enden oben im Nichts. **(Ausbau)** Über den Wolken liegt das Fadenmeer. Auch dort taucht er nicht auf. |
 | Merkt er, dass die Hauptperson frei ist? | Nein. Nichts reagiert auf den Riss. |
 | Was ist er? | Bleibt für immer offen, auch hier. |
 
@@ -44,7 +47,7 @@ Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md). Zurzei
 
 | Frage | Antwort |
 |---|---|
-| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, ein einziges Mal. |
+| Warum geht mit der Glocke ein Zug durch alle Fäden? | Mit ihr beginnt der Tag von vorn. Der Zug richtet alle neu aus. Sie schlägt nur dann, ein einziges Mal. **(Ausbau)** Man hört sie auch draußen, und bei jeder Glocke senken sich die Losen herab. |
 | Warum ist es wieder derselbe Abend? | Der Tag wiederholt sich. Nur die Hauptperson merkt es. |
 | Warum wird es im Neubauviertel trotzdem Morgen? | Der Tag wiederholt sich nur dort, wo Menschen an Fäden leben. Hinter der Grenze läuft die Zeit normal weiter. In der Stadt ist danach wieder derselbe Abend. |
 | Was sind die drei Störungen? | Dieselben Fäden ziehen an mehreren Menschen gleichzeitig. |
@@ -62,6 +65,19 @@ Verfallsviertel, jetzt in der Stadt, und das Viertel hinter der Terrasse wartet 
 | Warum gibt es das Schaukelpferd kaputt und heil? | Es sind zwei. Das kaputte blieb im Verfallsviertel zurück. In der Stadt bekamen die Leute alles genauso noch einmal, nur heil. Das heile ist später hinter die Grenze geraten. |
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
 | Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |
+
+## Die Losen und die Welt draußen (Ausbau)
+
+| Frage | Antwort |
+|---|---|
+| Was sind die Losen? | Herrenlose Fäden. Sie senken sich bei jeder Glocke herab. |
+| Suchen sie die Hauptperson? | Nein, sie suchen niemanden. Sie sind wie Wetter. Dass er frei ist, merkt weiterhin nichts und niemand. |
+| Wo ist man sicher? | Unter jedem Dach. |
+| Was passiert, wenn ihn einer erwischt? | Er läuft ohne eigenen Willen Richtung Stadt und wacht am letzten Schlafplatz auf. |
+| Kann er sich wehren? | Gegen die Losen nicht. Gegen Tiere ein wenig, mit Steinen, Stöcken und Feuer. Er ist schwach und bleibt es. |
+| Was wollen die Tiere? | Fressen, ihre Ruhe und ihr Revier. Sie jagen auch einander. Keins ist böse, und keins ist seinetwegen da. |
+| Was ist Eden? | Ein Ort, an dem man bleiben kann. Bleibt er, ist das ein Ende. Der Name fällt im Spiel nie. |
+| Was ist das Fadenmeer? | Der Ort über den Wolken, zu dem alle Fäden hinaufführen. |
 
 ## Entfernt und verworfen
 
