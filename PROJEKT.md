@@ -315,3 +315,18 @@ In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. 
 ersten Mal bietet Godot dort die Exportvorlagen zum Herunterladen an. Die Programme landen in
 `builds/`, das nicht ins Repo kommt. Neben dem Programm liegt jeweils die Bibliothek aus `bin/`,
 die beiden gehören zusammen.
+
+### AppImage
+
+`werkzeuge/appimage.sh` packt das Spiel in eine einzige Datei, `builds/Tethered-x86_64.AppImage`. Das
+Skript läuft auf Ubuntu oder Debian und braucht zusätzlich:
+
+```bash
+sudo apt install patchelf squashfs-tools libegl1
+rustup target add x86_64-unknown-linux-musl
+```
+
+Vorn in der Datei steckt ein kleines statisches Programm (`werkzeuge/appimage/starter`), das kein FUSE
+braucht. Es packt das Spiel beim ersten Start nach `~/.cache/tethered-appimage` aus und löscht dort die
+vorige Fassung. `werkzeuge/appimage/AppRun` sucht danach den Lader des Systems und auf NixOS auch den
+Grafiktreiber. Deshalb startet die Datei dort direkt, `appimage-run` geht aber genauso.

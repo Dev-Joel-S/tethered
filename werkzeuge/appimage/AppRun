@@ -1,0 +1,23 @@
+#!/bin/sh
+# Startet das Spiel. Das Programm sucht seinen Lader unter "ld.so" im aktuellen Ordner, deshalb legen wir dort
+# den passenden hin. Auf NixOS liegt er nicht am üblichen Platz, aber diese Shell benutzt ihn selbst gerade.
+hier=$(dirname "$(readlink -f "$0")")
+lader=/lib64/ld-linux-x86-64.so.2
+while read -r _ _ _ _ _ pfad; do
+    case $pfad in
+        /nix/store/*/ld-linux-x86-64.so.2) lader=$pfad; break ;;
+    esac
+done < "/proc/$$/maps"
+
+start=${XDG_CACHE_HOME:-$HOME/.cache}/tethered-appimage/start
+mkdir -p "$start" && ln -sfn "$lader" "$start/ld.so" && cd "$start" || exit 1
+if [ -d /run/opengl-driver/share/glvnd/egl_vendor.d ]; then
+    export __EGL_VENDOR_LIBRARY_DIRS="${__EGL_VENDOR_LIBRARY_DIRS:-/run/opengl-driver/share/glvnd/egl_vendor.d}"
+fi
+# libwayland muss zum Grafiktreiber passen. Wo sie auf NixOS liegt, steht im Treiber selbst.
+treiber=/run/opengl-driver/lib/libEGL_mesa.so.0
+if [ -e "$treiber" ]; then
+    wayland=$(grep -ao '/nix/store/[a-z0-9]*-wayland-[0-9.]*/lib' "$treiber" | head -n 1)
+    export LD_LIBRARY_PATH="$wayland${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+exec "$hier/usr/bin/tethered" "$@"

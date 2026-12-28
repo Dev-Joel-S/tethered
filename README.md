@@ -15,6 +15,19 @@ Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austaus
 
 ## Spielen
 
+### Als AppImage
+
+Eine Datei, nichts zu installieren. Sie läuft auch auf NixOS, dort ohne `appimage-run`:
+
+```bash
+chmod +x Tethered-x86_64.AppImage
+./Tethered-x86_64.AppImage
+```
+
+`werkzeuge/appimage.sh` baut sie, mehr dazu steht in [PROJEKT.md](PROJEKT.md#appimage).
+
+### Aus Godot
+
 Du brauchst [Godot 4.7](https://godotengine.org/download) in der Standard-Version, ohne .NET.
 
 ```bash

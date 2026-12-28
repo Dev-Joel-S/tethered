@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tethered
+Exec=tethered
+Icon=tethered
+Categories=Game;
+Terminal=false
