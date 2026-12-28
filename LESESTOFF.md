@@ -119,8 +119,8 @@ Ding in den ersten anderthalb Sekunden oder gar nicht. Etwa die Hälfte sah es n
 kaum. Die Aufgaben am Bildschirm waren allerdings sehr einfach, auf ein Spiel lässt sich das nur mit Vorsicht
 übertragen.
 *Im Spiel:* die Störungen in der Stadt. Der Stillstand dauert genau 1,5 Sekunden.
-*Gebaut:* Wenn der Verrückte aufhorcht, steht auf der anderen Seite 1,5 Sekunden lang jemand an einem hellen
-Fenster. Die meisten werden es wohl nicht sehen.
+*Gebaut:* Kurz bevor der Verrückte auf der Straße lauert, steht er 1,5 Sekunden lang an einem hellen Fenster,
+während daneben die Schaukel quietscht. Danach läuft er hinter den Häusern nach vorn.
 
 ## Wie viel ich gelesen habe
 

@@ -5,7 +5,6 @@ Hintergrund widerspricht. Bis du entscheidest, ändere ich daran nichts.
 
 | Stelle | Im Spiel | Im Hintergrund |
 |---|---|---|
-| Fenster | Die Gestalt steht im hellen Fenster, während der Verrückte unten auf der Straße steht und horcht. | Beide sind er. Doppelgänger gibt es nicht. |
 | Glocke | Sie schlägt alle 24 Sekunden, jedes Mal geht ein Zug durch die Fäden. | Mit ihr beginnt der Tag von vorn. |
 | Morgen im Neubauviertel | Es wird Nacht und danach wirklich Morgen. | Der Tag wiederholt sich. |
 | Zweiter Abend | Die drei Störungen kommen nicht noch einmal. | Es ist derselbe Tag. |

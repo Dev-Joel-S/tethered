@@ -981,4 +981,3 @@ scale = Vector2(0.5, 0.55)
 farbe = Color(0.86, 0.9, 0.78, 0.5)
 
 [node name="Ablauf" type="Haeuser" parent="."]
-fenster = PackedVector2Array(1358, 71, 1302, 118, 1531, 94, 1479, 94, 1836, 75, 1745, 75, 1967, 69)

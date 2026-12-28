@@ -1317,30 +1317,51 @@ func _bewirken() -> void:
 	await _zu(gebiet)
 
 
-## Während er auf den Verrückten achtet, ist ein Fenster genau anderthalb Sekunden hell.
+## Wo der Verrückte gerade überall ist: am Fenster, hinter den Häusern oder vorn auf der Straße.
+func _verrueckte(gebiet: Gebiet) -> Array[String]:
+	var wo: Array[String] = []
+	for n in gebiet.get_node("Welt").get_children():
+		if n.is_queued_for_deletion():
+			continue
+		if n is ColorRect and n.z_index == -5:
+			wo.append("fenster")
+		elif n is Koerper and n.blattname == "verrueckter":
+			wo.append("hinten")
+	for n in get_tree().get_nodes_in_group("verrueckter"):
+		if not n.is_queued_for_deletion():
+			wo.append("vorn")
+	return wo
+
+
+## Erst steht er anderthalb Sekunden am Fenster, dann läuft er hinter den Häusern, dann lauert er. Nie zwei auf einmal.
 func _fenster() -> void:
-	for saat in 3:
-		seed(40 + saat)
-		var gebiet := await _oeffne("haeuser", 0.2)
+	for verletzung: float in [0.0, 0.4, 1.0]:
+		var gebiet := await _oeffne("haeuser", verletzung)
 		var hauptperson := gebiet.hauptperson
-		await _stelle(hauptperson, 1100.0, 202.0)
-		await _bilder(5)
-		var er := get_tree().get_first_node_in_group("verrueckter") as Verrueckter
-		er.global_position.x = 1450.0
-		er.revier = Vector2(1440.0, 1460.0)
-		await _stelle(hauptperson, 1358.0, 202.0)
+		await _stelle(hauptperson, 560.0, 202.0)
+		var folge: Array[String] = []
 		var hell := 0
-		for i in 1500:
+		Input.action_press("rechts")
+		for i in 2400:
 			await get_tree().physics_frame
-			for n in gebiet.get_node("Welt").get_children():
-				if n is ColorRect and n.z_index == -5 and not n.is_queued_for_deletion():
-					hell += 1
-					pruefe(absf(n.global_position.x - hauptperson.global_position.x) < 240.0, "das Fenster ist nicht im Bild")
-			if hell > 0 and i > 1400:
-				break
+			var wo := _verrueckte(gebiet)
+			pruefe(wo.size() <= 1, "es gibt ihn doppelt: %s bei x=%.0f" % [wo, hauptperson.global_position.x])
+			if wo.is_empty():
+				continue
+			var mitte := gebiet.kamera.global_position.x
+			if folge.is_empty() or folge[-1] != wo[0]:
+				folge.append(wo[0])
+				if wo[0] == "vorn":
+					var er := get_tree().get_first_node_in_group("verrueckter") as Verrueckter
+					pruefe(er.global_position.x > mitte + 245.0, "er taucht mitten im Bild auf")
+					break
+			if wo[0] == "fenster":
+				hell += 1
+				pruefe(absf(931.0 - mitte) < 234.0, "das Fenster ist nicht im Bild")
+		Input.action_release("rechts")
+		pruefe(folge == (["fenster", "hinten", "vorn"] as Array[String]), "die Reihenfolge stimmt nicht: %s" % [folge])
 		pruefe(hell >= 88 and hell <= 92, "das Fenster ist %d Bilder lang hell" % hell)
 		await _zu(gebiet)
-	seed(1)
 
 
 ## In der Stadt kommt die Katze einmal von hinten und geht zu ihm, egal ob er steht oder geht. Danach nie wieder.

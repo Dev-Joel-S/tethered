@@ -29,12 +29,12 @@ pub struct Haeuser {
     #[export]
     #[init(val = 430.0)]
     pub ferne: f32,
-    /// Hier (x) läuft er zwischen den Häusern hindurch.
+    /// Hier (x) läuft er zwischen den Häusern hindurch, vom Haus mit dem Fenster zum nächsten.
     #[export]
     #[init(val = 935.0)]
     pub schatten_bei: f32,
     #[export]
-    #[init(val = Vector2::new(1280.0, 1062.0))]
+    #[init(val = Vector2::new(1062.0, 1280.0))]
     pub schatten_weg: Vector2,
     /// Zwischen diesen Stellen (x) lauert er.
     #[export]
@@ -63,9 +63,13 @@ pub struct Haeuser {
     #[export]
     #[init(val = Vector2::new(3300.0, 5052.0))]
     pub strasse: Vector2,
-    /// Dunkle Fenster. In einem davon geht kurz Licht an, während die Hauptperson auf jemand anderen achten muss.
+    /// Ein dunkles Fenster (Mitte), in dem er kurz steht, wenn die Hauptperson hier (x) vorbeikommt.
     #[export]
-    pub fenster: PackedVector2Array,
+    #[init(val = Vector2::new(931.0, 86.0))]
+    pub fenster: Vector2,
+    #[export]
+    #[init(val = 715.0)]
+    pub fenster_bei: f32,
 
     war_zu_hoeren: bool,
     er: Option<Gd<Verrueckter>>,
@@ -77,6 +81,10 @@ pub struct Haeuser {
     /// Das Fenster, und wie lange es noch hell ist.
     hell: Option<(Gd<ColorRect>, f32)>,
     war_hell: bool,
+    /// Sekunden, seit es dort wieder dunkel ist.
+    seit_fenster: f32,
+    /// Und seit er hinter dem nächsten Haus verschwunden ist.
+    seit_schatten: f32,
     leise: bool,
 
     #[init(node = "..")]
@@ -119,11 +127,11 @@ impl INode for Haeuser {
             self.war_zu_hoeren = true;
             klang::spiele("verrueckter_schrei", -25.0, 0.72, 0.0);
         }
+        self.am_fenster(hauptperson, delta);
         self.hindurch(hauptperson, delta);
         self.lauern(hauptperson);
         self.ueber_ihm(hauptperson, delta);
         self.am_steg(hauptperson, delta);
-        self.am_fenster(hauptperson, delta);
         let nah = lebt(&self.er).map_or(0.0, |er| er.bind().gefahr());
         let oben = self.oben.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.5 });
         let hinten = self.hinten.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.7 });
@@ -145,7 +153,8 @@ impl Haeuser {
 
     /// Eine Gestalt läuft hinter den Häusern vorbei.
     fn hindurch(&mut self, hauptperson: Vector2, delta: f32) {
-        if !self.kam[0] && hauptperson.x > self.schatten_bei {
+        // Vom Fenster bis hinter das Haus braucht er einen Moment.
+        if !self.kam[0] && self.seit_fenster > 0.8 && hauptperson.x > self.schatten_bei {
             self.kam[0] = true;
             let mut s = self.statist(Vector2::new(self.schatten_weg.x, 201.0), -7);
             s.koerper.set_modulate(Color::from_rgb(0.2, 0.24, 0.25));
@@ -154,20 +163,28 @@ impl Haeuser {
         }
         let ziel = self.schatten_weg.y;
         if let Some(s) = &mut self.schatten
-            && s.rennt(ziel, 150.0 * delta)
+            && s.rennt(ziel, 170.0 * delta)
         {
             s.koerper.queue_free();
             self.schatten = None;
         }
+        if self.kam[0] && self.schatten.is_none() {
+            self.seit_schatten += delta;
+        }
     }
 
     fn lauern(&mut self, hauptperson: Vector2) {
-        if !self.war_da && hauptperson.x > self.revier.x - 420.0 {
+        // Erst wenn er am Fenster und hinter den Häusern weg ist, kann er vorn auf der Straße sein.
+        let unterwegs = self.war_hell && self.seit_schatten < 0.6;
+        if !self.war_da && !unterwegs && hauptperson.x > self.revier.x - 420.0 {
             self.war_da = true;
+            // Er wartet dort schon und taucht nicht vor den Augen auf.
+            let rand = self.gebiet.bind().kamera.get_global_position().x + 262.0;
+            let ab = (self.revier.x + 40.0).max(rand).min(self.revier.y);
             let mut er = lade_szene("res://figuren/verrueckter.tscn").cast::<Verrueckter>();
             er.bind_mut().lauert = true;
             er.bind_mut().revier = self.revier;
-            er.set_position(Vector2::new(zufall(self.revier.x + 40.0, self.revier.y), 202.0));
+            er.set_position(Vector2::new(zufall(ab, self.revier.y), 202.0));
             self.gebiet.get_node_as::<Node>("Figuren").add_child(&er);
             self.er = Some(er);
         }
@@ -258,7 +275,8 @@ impl Haeuser {
 }
 
 impl Haeuser {
-    /// Achtet man auf den Verrückten, übersieht man das leicht. Es dauert genau anderthalb Sekunden.
+    /// Oben im Haus steht er kurz am Fenster, während daneben die Schaukel quietscht. Es dauert genau anderthalb
+    /// Sekunden. Danach läuft er nach hinten hinaus und auf die Straße, er ist also nie an zwei Stellen zugleich.
     fn am_fenster(&mut self, hauptperson: Vector2, delta: f32) {
         if let Some((bild, zeit)) = &mut self.hell {
             *zeit -= delta;
@@ -268,28 +286,17 @@ impl Haeuser {
             }
             return;
         }
-        let Some(er) = lebt(&self.er) else {
+        if self.war_hell {
+            self.seit_fenster += delta;
             return;
-        };
-        if self.war_hell || !er.bind().hat_ihn_bemerkt() {
+        }
+        if !(self.fenster_bei..self.schatten_bei).contains(&hauptperson.x) {
             return;
         }
         self.war_hell = true;
-        // Auf der anderen Seite, dort, wo gerade niemand hinschaut.
-        let seite = if er.get_global_position().x > hauptperson.x { -1.0 } else { 1.0 };
-        let wunsch = hauptperson.x + seite * 90.0;
-        let Some(ort) = self
-            .fenster
-            .as_slice()
-            .iter()
-            .copied()
-            .filter(|f| (f.x - hauptperson.x).abs() < 215.0)
-            .min_by(|a, b| (a.x - wunsch).abs().total_cmp(&(b.x - wunsch).abs()))
-        else {
-            return;
-        };
+        let ort = self.fenster;
         let mut teile =
-            [(-6.0, -10.0, 12.0, 20.0), (-2.0, -4.0, 5.0, 5.0), (-4.0, 1.0, 9.0, 9.0)].map(|(x, y, b, h)| {
+            [(-6.0, -10.0, 12.0, 17.0), (-2.0, -4.0, 5.0, 5.0), (-4.0, 1.0, 9.0, 8.0)].map(|(x, y, b, h)| {
                 let mut r = ColorRect::new_alloc();
                 r.set_position(Vector2::new(x, y));
                 r.set_size(Vector2::new(b, h));
@@ -300,7 +307,7 @@ impl Haeuser {
         glas.set_color(Color::from_rgb(0.86, 0.8, 0.52));
         glas.set_position(ort + Vector2::new(-6.0, -10.0));
         glas.set_z_index(-5);
-        for (teil, stelle) in [(kopf, Vector2::new(4.0, 6.0)), (schultern, Vector2::new(2.0, 11.0))] {
+        for (teil, stelle) in [(kopf, Vector2::new(4.0, 4.0)), (schultern, Vector2::new(2.0, 9.0))] {
             teil.set_position(stelle);
             glas.add_child(&*teil);
         }

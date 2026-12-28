@@ -36,7 +36,7 @@ Wo etwas im Spiel dem hier noch widerspricht, steht es in [OFFEN.md](OFFEN.md).
 |---|---|
 | Warum hat er keinen Faden? | Er ist auch gerissen, aber woanders. Wie, bleibt offen. |
 | Wer kennt ihn? | Niemand in der Stadt. Er zieht nur durch. |
-| Wer stand am Fenster? | Er. |
+| Wer steht am Fenster? | Er, bevor er auf die Straße hinausläuft. |
 | Wer hat die Bank auf die Terrasse gestellt? | Er. Gesessen hat er dort nie, er kommt nicht zur Ruhe. |
 | Von wem sind die Fußspuren im Neubauviertel? | Von ihm. Sie hören auf, weil er in den eigenen Spuren zurückgegangen ist. |
 

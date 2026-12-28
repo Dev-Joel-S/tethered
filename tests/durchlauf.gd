@@ -86,6 +86,20 @@ func _ready() -> void:
 	add_child(_bot)
 
 
+## Wie oft es den Verrückten gerade gibt, egal ob vorn, am Fenster oder nur als Gestalt.
+func _verrueckte() -> int:
+	var n := 0
+	for er in get_tree().get_nodes_in_group("verrueckter"):
+		n += 0 if er.is_queued_for_deletion() else 1
+	var gebiet := _haupt.find_child("Welt", true, false)
+	if _haupt.aktueller_name != "haeuser" or gebiet == null:
+		return n
+	for k in gebiet.get_children():
+		if (k is ColorRect and k.z_index == -5) or (k is Koerper and k.blattname == "verrueckter"):
+			n += 0 if k.is_queued_for_deletion() else 1
+	return n
+
+
 func _process(delta: float) -> void:
 	_zeit += delta
 	if _haupt.aktueller_name != _letzte_szene:
@@ -121,6 +135,11 @@ func _process(delta: float) -> void:
 		if _letzte_szene == _bis:
 			_ende(0)
 			return
+	var verrueckte := _verrueckte()
+	if verrueckte > 1:
+		print("FEHLER: Den Verrückten gibt es %d-mal zugleich" % verrueckte)
+		_ende(1)
+		return
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
 	if hauptperson != null and (hauptperson.zustand == Hauptperson.GESTOSSEN) != _lag:
 		_lag = not _lag
