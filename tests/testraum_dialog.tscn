@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://tests/testraum_dialog.gd" id="1"]
 [ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://figuren/held.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://figuren/hauptperson.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="5"]
 
 [node name="TestraumDialog" type="Node2D"]
@@ -32,7 +32,7 @@ spiegeln = true
 bewegungen = Array[StringName]([&"waesche"])
 gespraech = "nachbarin"
 
-[node name="Held" parent="." instance=ExtResource("4")]
+[node name="Hauptperson" parent="." instance=ExtResource("4")]
 position = Vector2(60, 200)
 
 [node name="Kamera" parent="." instance=ExtResource("5")]

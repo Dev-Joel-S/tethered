@@ -225,7 +225,7 @@ def haeuser():
 
 
 def strasse():
-    """Die Straße, in der er dreimal ankommt: Torhaus, Spiegel, Käfig mit Vogel, Zettel und die Tür am Ende."""
+    """Die Straße, in der er dreimal ankommt: Torhaus, Spiegel, Käfig mit Vogel und die Tür am Ende."""
     z = random.Random(131)
     b, h, frei = 110, 226, 62                               # Torhaus, unten offen
     bl = Blatt(b, h)
@@ -322,25 +322,6 @@ def strasse():
             bl.flaeche([(4, 4), (3, 0), (6, 4)] if k == 3 else [(4, 6), (3, 9), (6, 6)], D)
         aus.paste(bl.im, (11 * k, 0))
     speichern(aus, GRAFIK / "haeuser/vogel.png")
-
-    aus = Image.new("RGBA", (14 * 3, 18), (0, 0, 0, 0))     # Zettel: ausgeblichenes Bild, leer, nur noch der helle Fleck
-    for k in range(3):
-        bl = Blatt(14, 18)
-        if k < 2:
-            bl.kasten(1, 1, 12, 16, c("#cfcdb9" if k == 0 else "#dad9cc"))
-            bl.kasten(1, 16, 12, 1, c("#a5a492"))
-            bl.im.putpixel((7, 1), c("#4c5452"))
-        if k == 0:
-            bl.kasten(4, 3, 6, 7, c("#aeb1a4"))
-            bl.kasten(6, 4, 3, 3, c("#979c91"))
-            bl.kasten(5, 8, 5, 2, c("#979c91"))
-            for y, l in ((11, 8), (13, 6), (15, 7)):
-                bl.kasten(3, y, l, 1, c("#b2b1a0"))
-        if k == 2:
-            bl.kasten(1, 1, 12, 16, (232, 226, 190, 62))
-            bl.im.putpixel((7, 1), c("#4c5452"))
-        aus.paste(bl.im, (14 * k, 0))
-    speichern(aus, GRAFIK / "haeuser/zettel.png")
 
     # Tür im letzten Torhaus. Sie geht zu ihm hin auf, nach links. Der Rahmen steht am rechten Rand.
     b, h = 40, 60

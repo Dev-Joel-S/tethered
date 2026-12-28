@@ -1,13 +1,13 @@
 //! Die Treppe am Ende der Straße und die Terrasse darüber.
 //!
 //! Unten führt die Straße an ihr vorbei. Hinauf kommt, wer am Fuß nach oben drückt oder auf die Stufen
-//! springt. Bis dahin liegt sie auf einer eigenen Kollisionsebene, die der Held nicht berührt.
+//! springt. Bis dahin liegt sie auf einer eigenen Kollisionsebene, die die Hauptperson nicht berührt.
 //! Der Ursprung ist die vordere Kante der ersten Stufe.
 
 use godot::classes::{CollisionPolygon2D, IStaticBody2D, Input, Sprite2D, StaticBody2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::spiel::klang;
 
 /// Kollisionsebene 4, siehe Projekteinstellungen.
@@ -37,14 +37,14 @@ pub struct Treppe {
     #[export]
     pub offen: bool,
 
-    /// Der Held ist gerade auf der Treppe oder oben auf der Terrasse.
+    /// Die Hauptperson ist gerade auf der Treppe oder oben auf der Terrasse.
     #[var]
     pub drauf: bool,
 
     #[init(node = "Tor")]
     tor: OnReady<Gd<Sprite2D>>,
-    #[init(node = "../../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<StaticBody2D>,
 }
@@ -86,7 +86,7 @@ impl IStaticBody2D for Treppe {
         self.drauf = self.offen && self.traegt();
         if self.drauf != vorher {
             let drauf = self.drauf;
-            self.held.set_collision_mask_value(EBENE, drauf);
+            self.hauptperson.set_collision_mask_value(EBENE, drauf);
         }
     }
 }
@@ -120,11 +120,11 @@ impl Treppe {
         self.base().get_global_position().x + (nummer as f32 - 0.5) * self.tritt
     }
 
-    /// Steht der Held unten so, dass „hoch“ ihn auf die Treppe bringt?
+    /// Steht die Hauptperson unten so, dass „hoch“ sie auf die Treppe bringt?
     #[func]
     pub fn am_fuss(&self) -> bool {
         let hier = self.base().get_global_position();
-        let ort = self.held.get_global_position();
+        let ort = self.hauptperson.get_global_position();
         self.offen && !self.drauf && (ort.x - hier.x).abs() < GRIFF && ort.y > hier.y - 14.0
     }
 
@@ -138,7 +138,7 @@ impl Treppe {
 
     fn traegt(&mut self) -> bool {
         let hier = self.base().get_global_position();
-        let ort = self.held.get_global_position();
+        let ort = self.hauptperson.get_global_position();
         let Some(boden) = self.stand(ort.x) else {
             return false;
         };
@@ -149,16 +149,16 @@ impl Treppe {
         if ort.y <= boden + 0.5 && boden < hier.y - 3.0 {
             return true;
         }
-        let will = self.held.bind().steuerbar
-            && self.held.bind().zustand == Zustand::Frei
-            && !self.held.bind().auswahl_offen
+        let will = self.hauptperson.bind().steuerbar
+            && self.hauptperson.bind().zustand == Zustand::Frei
+            && !self.hauptperson.bind().auswahl_offen
             && Input::singleton().is_action_pressed("hochziehen");
         if !will || !self.am_fuss() {
             return false;
         }
         // Er steht schon ein Stück unter der Schräge: sanft anheben statt springen.
         let y = (ort.y - 1.5).max(boden);
-        self.held.set_global_position(Vector2::new(ort.x, y));
+        self.hauptperson.set_global_position(Vector2::new(ort.x, y));
         y <= boden + 0.01
     }
 }

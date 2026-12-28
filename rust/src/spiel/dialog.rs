@@ -1,8 +1,8 @@
-//! Führt Gespräche aus daten/dialoge/*.json. Der Held kann dabei weiterlaufen.
+//! Führt Gespräche aus daten/dialoge/*.json. Die Hauptperson kann dabei weiterlaufen.
 //!
 //! Aufbau einer Datei:
 //!   person, haltung, stimme, stimmhoehe, start
-//!   rueckkehr: Sätze, wenn der Held weggelaufen war und wiederkommt
+//!   rueckkehr: Sätze, wenn die Hauptperson weggelaufen war und wiederkommt
 //!   knoten: { name: {
 //!       saetze:     mehrere Fassungen desselben Satzes, eine wird gewählt
 //!       fest:       wahr, wenn es mit Absicht nur eine Fassung gibt
@@ -20,7 +20,7 @@ use godot::classes::{CanvasLayer, FileAccess, ICanvasLayer, Input, Json};
 use godot::prelude::*;
 use godot::tools::{get_autoload_by_name, try_get_autoload_by_name};
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe::{self, lebt, zahl, zufallszahl};
 use crate::spiel::{klang, spielstand};
 use crate::ui::antworten::Antworten;
@@ -35,8 +35,8 @@ enum Phase {
     Spricht,
     Nachklang,
     Wahl,
-    HeldSpricht,
-    HeldNachklang,
+    HauptpersonSpricht,
+    HauptpersonNachklang,
 }
 
 const ORDNER: &str = "res://daten/dialoge/";
@@ -136,7 +136,7 @@ pub struct DialogKnoten {
     phase: Phase,
     daten: Gespraech,
     person: Option<Gd<Node2D>>,
-    held: Option<Gd<Held>>,
+    hauptperson: Option<Gd<Hauptperson>>,
     zeit: f32,
     dauer: f32,
     naechster: String,
@@ -146,7 +146,7 @@ pub struct DialogKnoten {
     #[init(val = OnReady::from_base_fn(|_| Sprechblase::new_alloc()))]
     blase_person: OnReady<Gd<Sprechblase>>,
     #[init(val = OnReady::from_base_fn(|_| Sprechblase::new_alloc()))]
-    blase_held: OnReady<Gd<Sprechblase>>,
+    blase_hauptperson: OnReady<Gd<Sprechblase>>,
     #[init(val = OnReady::from_base_fn(|_| Antworten::new_alloc()))]
     antworten: OnReady<Gd<Antworten>>,
 
@@ -157,12 +157,15 @@ pub struct DialogKnoten {
 impl ICanvasLayer for DialogKnoten {
     fn ready(&mut self) {
         {
-            let mut blase = self.blase_held.bind_mut();
+            let mut blase = self.blase_hauptperson.bind_mut();
             blase.grund = Color::from_rgba(0.1, 0.135, 0.17, 0.94);
             blase.kante = Color::from_rgba(0.47, 0.55, 0.62, 0.9);
         }
-        let teile: [Gd<Node>; 3] =
-            [self.blase_person.clone().upcast(), self.blase_held.clone().upcast(), self.antworten.clone().upcast()];
+        let teile: [Gd<Node>; 3] = [
+            self.blase_person.clone().upcast(),
+            self.blase_hauptperson.clone().upcast(),
+            self.antworten.clone().upcast(),
+        ];
         let mut ich = self.base_mut();
         ich.set_layer(60);
         ich.set_physics_process_priority(120);
@@ -221,17 +224,17 @@ impl ICanvasLayer for DialogKnoten {
                 }
             }
             Phase::Wahl => self.wahl(druck),
-            Phase::HeldSpricht => {
+            Phase::HauptpersonSpricht => {
                 if ueberspringen && self.zeit > 0.15 {
-                    self.blase_held.bind_mut().sofort();
+                    self.blase_hauptperson.bind_mut().sofort();
                 }
-                if !self.blase_held.bind().schreibt() {
-                    self.neue_phase(Phase::HeldNachklang, self.dauer);
+                if !self.blase_hauptperson.bind().schreibt() {
+                    self.neue_phase(Phase::HauptpersonNachklang, self.dauer);
                 }
             }
-            Phase::HeldNachklang => {
+            Phase::HauptpersonNachklang => {
                 if vorbei {
-                    self.blase_held.bind_mut().verschwinde();
+                    self.blase_hauptperson.bind_mut().verschwinde();
                     self.blase_person.bind_mut().verschwinde();
                     self.luft(self.naechster.clone(), 0.35);
                 }
@@ -246,7 +249,7 @@ impl DialogKnoten {
     pub fn begonnen(gespraech: GString);
     #[signal]
     pub fn beendet(gespraech: GString);
-    /// Vorzeitig zu Ende, zum Beispiel weil jemand anderes den Helden anspricht.
+    /// Vorzeitig zu Ende, zum Beispiel weil jemand anderes die Hauptperson anspricht.
     #[signal]
     pub fn abgebrochen(gespraech: GString);
 
@@ -269,11 +272,11 @@ impl DialogKnoten {
             if !self.pausiert || lebt(&self.person).is_some_and(|p| p == person) {
                 return false;
             }
-            // Von dort ist der Held weggelaufen, jetzt spricht jemand anderes.
+            // Von dort ist die Hauptperson weggelaufen, jetzt spricht jemand anderes.
             self.abbrechen();
         }
-        let held = hilfe::finde_held(&self.to_gd().upcast());
-        let (Some(daten), Some(held)) = (Gespraech::aus(&Self::lies(name.clone())), held) else {
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast());
+        let (Some(daten), Some(hauptperson)) = (Gespraech::aus(&Self::lies(name.clone())), hauptperson) else {
             godot_error!("Gespräch fehlt oder ist kaputt: {name}");
             return false;
         };
@@ -284,15 +287,15 @@ impl DialogKnoten {
             blase.stimmhoehe = daten.stimmhoehe;
         }
         {
-            let mut blase = self.blase_held.bind_mut();
-            blase.figur = Some(held.clone().upcast());
+            let mut blase = self.blase_hauptperson.bind_mut();
+            blase.figur = Some(hauptperson.clone().upcast());
             blase.stimme = "stimme_mittel".to_string();
             blase.stimmhoehe = 0.88;
         }
-        self.antworten.bind_mut().figur = Some(held.clone().upcast());
+        self.antworten.bind_mut().figur = Some(hauptperson.clone().upcast());
         let start = daten.start.clone();
         self.daten = daten;
-        self.held = Some(held);
+        self.hauptperson = Some(hauptperson);
         self.person = Some(person);
         self.pausiert = false;
         self.gespraech = name.clone();
@@ -326,7 +329,7 @@ impl DialogKnoten {
     }
 
     fn beide_da(&self) -> bool {
-        lebt(&self.held).is_some() && lebt(&self.person).is_some()
+        lebt(&self.hauptperson).is_some() && lebt(&self.person).is_some()
     }
 
     fn an_person(&mut self, was: &str, wert: Variant) {
@@ -380,8 +383,8 @@ impl DialogKnoten {
     /// Solange Antworten offen sind, gehören hoch, runter und Leertaste der Auswahl.
     fn springen_sperren(&mut self) {
         let gesperrt = (self.phase == Phase::Wahl && !self.pausiert) || self.sperre;
-        if let Some(mut held) = lebt(&self.held) {
-            held.bind_mut().auswahl_offen = gesperrt;
+        if let Some(mut hauptperson) = lebt(&self.hauptperson) {
+            hauptperson.bind_mut().auswahl_offen = gesperrt;
         }
     }
 
@@ -389,13 +392,13 @@ impl DialogKnoten {
     fn seiten(&mut self) {
         let rechts = if self.abstand() >= 0.0 { 1.0 } else { -1.0 };
         self.blase_person.bind_mut().seite = rechts;
-        self.blase_held.bind_mut().seite = -rechts;
+        self.blase_hauptperson.bind_mut().seite = -rechts;
     }
 
-    /// Wie weit die Person rechts vom Helden steht.
+    /// Wie weit die Person rechts von der Hauptperson steht.
     fn abstand(&self) -> f32 {
-        match (lebt(&self.held), lebt(&self.person)) {
-            (Some(held), Some(person)) => person.get_global_position().x - held.get_global_position().x,
+        match (lebt(&self.hauptperson), lebt(&self.person)) {
+            (Some(hauptperson), Some(person)) => person.get_global_position().x - hauptperson.get_global_position().x,
             _ => 0.0,
         }
     }
@@ -441,20 +444,20 @@ impl DialogKnoten {
             match k.antworten.get(nummer).map(|a| (a.text.clone(), a.weiter.clone())) {
                 Some((text, weiter)) => {
                     self.naechster = weiter;
-                    self.neue_phase(Phase::HeldSpricht, 0.5 + text.chars().count() as f32 * 0.028);
-                    self.blase_held.bind_mut().sprich(&text);
+                    self.neue_phase(Phase::HauptpersonSpricht, 0.5 + text.chars().count() as f32 * 0.028);
+                    self.blase_hauptperson.bind_mut().sprich(&text);
                 }
                 None => {
                     self.naechster = k.schweigen.clone();
                     self.blase_person.bind_mut().verschwinde();
-                    self.blase_held.bind_mut().zoegere();
-                    self.neue_phase(Phase::HeldNachklang, 1.3);
+                    self.blase_hauptperson.bind_mut().zoegere();
+                    self.neue_phase(Phase::HauptpersonNachklang, 1.3);
                 }
             }
         }
     }
 
-    /// Läuft der Held weg, wartet das Gespräch. Kommt er zurück, geht es an derselben Stelle weiter.
+    /// Läuft die Hauptperson weg, wartet das Gespräch. Kommt sie zurück, geht es an derselben Stelle weiter.
     fn abstand_pruefen(&mut self) -> bool {
         let weit = self.abstand().abs();
         if !self.pausiert && weit > WEG {
@@ -465,7 +468,7 @@ impl DialogKnoten {
             self.springen_sperren();
         } else if self.pausiert && weit < WIEDER_DA {
             self.pausiert = false;
-            if matches!(self.phase, Phase::HeldSpricht | Phase::HeldNachklang) {
+            if matches!(self.phase, Phase::HauptpersonSpricht | Phase::HauptpersonNachklang) {
                 self.luft(self.naechster.clone(), 0.3);
             } else if self.phase != Phase::Luft {
                 let knoten = self.knoten.to_string();
@@ -485,7 +488,7 @@ impl DialogKnoten {
 
     fn blasen_weg(&mut self) {
         self.blase_person.bind_mut().verschwinde();
-        self.blase_held.bind_mut().verschwinde();
+        self.blase_hauptperson.bind_mut().verschwinde();
         self.antworten.bind_mut().verschwinde();
     }
 
@@ -496,8 +499,8 @@ impl DialogKnoten {
         self.blasen_weg();
         self.an_person("rede", false.to_variant());
         self.an_person("anspannen", 0.0.to_variant());
-        if let Some(mut held) = lebt(&self.held) {
-            held.bind_mut().auswahl_offen = false;
+        if let Some(mut hauptperson) = lebt(&self.hauptperson) {
+            hauptperson.bind_mut().auswahl_offen = false;
         }
         self.person = None;
         if vollstaendig {

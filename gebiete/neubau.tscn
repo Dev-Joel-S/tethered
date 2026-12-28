@@ -537,7 +537,7 @@ tempo = 8.0
 bleibt = true
 fern = 99999.0
 
-[node name="Held" parent="Figuren" index="0"]
+[node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(30, 200)
 
 [node name="Kamera" parent="." index="5"]

@@ -39,7 +39,7 @@ const SZENEN: [Eintrag; 14] = [
     eintrag("terrasse", "res://gebiete/stadt.tscn", "terrasse"),
 ];
 
-/// Ab hier ist der Held frei und verletzt.
+/// Ab hier ist die Hauptperson frei und verletzt.
 const NACH_DEM_STURZ: usize = 3;
 
 #[derive(GodotClass)]

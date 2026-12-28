@@ -56,7 +56,7 @@ impl INode for Verfall {
         if self.kraehe.is_instance_valid() && !self.kraehe.bind().fliegt {
             let gebiet = self.gebiet.bind();
             let ort = self.kraehe.get_global_position();
-            let weg = ort.x - gebiet.held.get_global_position().x;
+            let weg = ort.x - gebiet.hauptperson.get_global_position().x;
             if weg < 260.0 && weg > 0.0 {
                 let mut kamera = gebiet.kamera.clone();
                 kamera.bind_mut().schaue_auf(ort + Vector2::new(0.0, -34.0), 0.4, 1.8);
@@ -69,22 +69,22 @@ impl INode for Verfall {
 #[godot_api]
 impl Verfall {
     fn aussicht(&mut self) {
-        let (held, mut kamera) = {
+        let (hauptperson, mut kamera) = {
             let gebiet = self.gebiet.bind();
-            (gebiet.held.get_global_position(), gebiet.kamera.clone())
+            (gebiet.hauptperson.get_global_position(), gebiet.kamera.clone())
         };
         let (auf, zu) = (self.aussicht_auf, self.aussicht_zu);
-        let a = sanft(auf.x, auf.y, held.x) * (1.0 - sanft(zu.x, zu.y, held.x));
+        let a = sanft(auf.x, auf.y, hauptperson.x) * (1.0 - sanft(zu.x, zu.y, hauptperson.x));
         deckung(&mut self.lichter, a);
         deckung(&mut self.fern, 1.0 - 0.55 * a);
         deckung(&mut self.mitte, 1.0 - 0.9 * a);
         self.nebel_fern.bind_mut().dichte = self.dichte.x * (1.0 - 0.6 * a);
         self.nebel_mitte.bind_mut().dichte = self.dichte.y * (1.0 - 0.7 * a);
         // Einmal geht der Blick mit hinaus.
-        if !self.geschaut && held.x > auf.y - 30.0 {
+        if !self.geschaut && hauptperson.x > auf.y - 30.0 {
             self.geschaut = true;
-            kamera.bind_mut().schaue_auf(held + Vector2::new(190.0, -78.0), 0.55, 2.6);
-        } else if self.geschaut && held.x > zu.x - 60.0 {
+            kamera.bind_mut().schaue_auf(hauptperson + Vector2::new(190.0, -78.0), 0.55, 2.6);
+        } else if self.geschaut && hauptperson.x > zu.x - 60.0 {
             kamera.bind_mut().schaue_zurueck(2.2);
         }
     }

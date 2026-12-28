@@ -1,8 +1,8 @@
-//! Eine dünne, unberührte Schicht Staub. Wo der Held auftritt, bleibt ein Abdruck, und der bleibt für immer.
+//! Eine dünne, unberührte Schicht Staub. Wo die Hauptperson auftritt, bleibt ein Abdruck, und der bleibt für immer.
 
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe;
 
 /// Abstand zwischen zwei Abdrücken und wie breit einer ist.
@@ -27,7 +27,7 @@ pub struct Spuren {
 
     eigene: Vec<Vector2>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -35,15 +35,15 @@ pub struct Spuren {
 #[godot_api]
 impl INode2D for Spuren {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
     }
 
     fn physics_process(&mut self, _delta: f64) {
-        if !self.held.is_on_floor() || self.held.bind().zustand != Zustand::Frei {
+        if !self.hauptperson.is_on_floor() || self.hauptperson.bind().zustand != Zustand::Frei {
             return;
         }
-        let ort = self.held.get_global_position().round();
+        let ort = self.hauptperson.get_global_position().round();
         let Some(y) = self.staub_bei(ort) else {
             return;
         };

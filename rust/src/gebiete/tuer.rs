@@ -5,7 +5,7 @@ use godot::classes::{
 };
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::gebiete::licht::Licht;
 use crate::hilfe::{self, hin_zu, mit_alpha};
 use crate::spiel::{klang, spielstand};
@@ -38,7 +38,7 @@ pub struct Tuer {
     form: Option<Gd<CollisionShape2D>>,
     licht: Option<(Gd<Licht>, f32)>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<AnimatableBody2D>,
 }
@@ -46,8 +46,8 @@ pub struct Tuer {
 #[godot_api]
 impl IAnimatableBody2D for Tuer {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let textur = self.textur.clone().expect("Die Tür braucht eine Textur.");
         let mut bild = Sprite2D::new_alloc();
         bild.set_texture(&textur);
@@ -78,7 +78,7 @@ impl IAnimatableBody2D for Tuer {
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         self.zeit += delta;
-        let weg = self.base().get_global_position() - self.held.get_global_position();
+        let weg = self.base().get_global_position() - self.hauptperson.get_global_position();
         if !self.auf {
             self.bewegen(weg, delta);
         } else if self.weit < 1.0 {
@@ -102,7 +102,7 @@ impl Tuer {
     fn aufgegangen();
 
     fn bewegen(&mut self, weg: Vector2, delta: f32) {
-        let will = self.held.bind().steuerbar && Input::singleton().get_axis("links", "rechts") > 0.2;
+        let will = self.hauptperson.bind().steuerbar && Input::singleton().get_axis("links", "rechts") > 0.2;
         let drueckt = will && weg.x > 0.0 && weg.x < 13.0 && weg.y.abs() < 40.0;
         if drueckt {
             self.ruhe = 0.0;

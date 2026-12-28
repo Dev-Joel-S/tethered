@@ -1,10 +1,10 @@
-//! Ein schweres Ding, dessen Bremse nachgibt, sobald der Held darauf weit genug gegangen ist. Es rollt mit ihm los und
+//! Ein schweres Ding, dessen Bremse nachgibt, sobald die Hauptperson darauf weit genug gegangen ist. Es rollt mit ihr los und
 //! bleibt an einem Hindernis stehen. Der Ursprung liegt unten in der Mitte.
 
 use godot::classes::{AnimatableBody2D, CollisionShape2D, IAnimatableBody2D, RectangleShape2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe;
 use crate::kamera::Kamera;
 use crate::spiel::{klang, spielstand};
@@ -16,7 +16,7 @@ pub struct Rollt {
     pub textur: Option<Gd<Texture2D>>,
     #[export]
     pub formen: Array<Rect2>,
-    /// Steht der Held oben und ist über dieser Stelle (x vom Ursprung aus), geht es los.
+    /// Steht die Hauptperson oben und ist über dieser Stelle (x vom Ursprung aus), geht es los.
     #[export]
     pub ausloeser: f32,
     /// So weit rollt es.
@@ -36,7 +36,7 @@ pub struct Rollt {
     seit_ton: f32,
     warten: f32,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<AnimatableBody2D>,
 }
@@ -44,8 +44,8 @@ pub struct Rollt {
 #[godot_api]
 impl IAnimatableBody2D for Rollt {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let formen = self.formen.clone();
         let mut ich = self.base_mut();
         ich.add_to_group("rollt");
@@ -74,8 +74,8 @@ impl IAnimatableBody2D for Rollt {
             return;
         }
         if !self.unterwegs {
-            let weg = self.base().to_local(self.held.get_global_position());
-            let drauf = weg.y < -30.0 && weg.x > self.ausloeser && self.held.is_on_floor();
+            let weg = self.base().to_local(self.hauptperson.get_global_position());
+            let drauf = weg.y < -30.0 && weg.x > self.ausloeser && self.hauptperson.is_on_floor();
             if drauf || self.warten > 0.0 {
                 if self.warten == 0.0 {
                     klang::spiele("bremse", -6.0, 1.0, 0.0);
@@ -91,7 +91,7 @@ impl IAnimatableBody2D for Rollt {
             return;
         }
         // Steht er davor, bleibt es stehen, bis er aus dem Weg ist.
-        let davor = self.base().to_local(self.held.get_global_position());
+        let davor = self.base().to_local(self.hauptperson.get_global_position());
         let vorn = self.formen.iter_shared().map(|r| r.end().x).fold(0.0, f32::max);
         if davor.y > -52.0 && davor.x > 0.0 && davor.x < vorn + 13.0 {
             self.v = 0.0;

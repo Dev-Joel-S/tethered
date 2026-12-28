@@ -1,4 +1,4 @@
-//! Schwerer Gegenstand auf Rädern. Geht der Held dagegen, schiebt er ihn vor sich her.
+//! Schwerer Gegenstand auf Rädern. Geht die Hauptperson dagegen, schiebt sie ihn vor sich her.
 //! Der Ursprung liegt unten in der Mitte.
 
 use godot::classes::{CollisionShape2D, IStaticBody2D, RectangleShape2D, Sprite2D, StaticBody2D, Texture2D};

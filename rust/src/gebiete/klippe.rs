@@ -1,12 +1,12 @@
 //! Die Klippe. Der Ursprung liegt genau auf der Kante.
-//! Der Held rutscht ab, hängt an der Kante, greift nach dem Ast, und der Ast bricht.
+//! Die Hauptperson rutscht ab, hängt an der Kante, greift nach dem Ast, und der Ast bricht.
 
 use godot::classes::tween::{EaseType, TransitionType};
 use godot::classes::{Area2D, CpuParticles2D, Input, Polygon2D, Sprite2D, Texture2D, Time};
 use godot::prelude::*;
 
 use crate::daten::Palette;
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe::{self, Weg, mit_alpha, noch_da, sanft};
 use crate::kamera::Kamera;
 use crate::spiel::klang;
@@ -35,7 +35,7 @@ pub struct Klippe {
 
     #[var]
     pub lage: Lage,
-    held: Option<Gd<Held>>,
+    hauptperson: Option<Gd<Hauptperson>>,
     kamera: Option<Gd<Kamera>>,
     zug: f32,
     knarr: usize,
@@ -72,13 +72,13 @@ impl INode2D for Klippe {
 
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
-        let Some(held) = self.held.clone() else {
+        let Some(hauptperson) = self.hauptperson.clone() else {
             return;
         };
         match self.lage {
             Lage::Haengt => {
                 self.haengezeit += delta;
-                zeige(&held, "haengen", 1.0);
+                zeige(&hauptperson, "haengen", 1.0);
                 // Der Ast wippt über ihm, mehr Hinweis gibt es nicht.
                 let wippen = (self.haengezeit * 2.4).sin() * 0.03;
                 self.ast.set_rotation(wippen);
@@ -90,7 +90,7 @@ impl INode2D for Klippe {
                     klang::spiele("greifen", -5.0, 1.0, 0.0);
                 }
             }
-            Lage::AmAst => self.am_ast(held, delta),
+            Lage::AmAst => self.am_ast(hauptperson, delta),
             _ => {}
         }
     }
@@ -119,11 +119,11 @@ impl Klippe {
         if self.lage != Lage::Ruhe {
             return;
         }
-        let Ok(held) = koerper.try_cast::<Held>() else {
+        let Ok(hauptperson) = koerper.try_cast::<Hauptperson>() else {
             return;
         };
         self.lage = Lage::Rutscht;
-        self.held = Some(held);
+        self.hauptperson = Some(hauptperson);
         let kamera = self.base().get_viewport().and_then(|v| v.get_camera_2d());
         self.kamera = kamera.and_then(|k| k.try_cast().ok());
         let ich = self.to_gd();
@@ -141,13 +141,13 @@ impl Klippe {
 
     async fn abrutschen(mut ich: Gd<Self>) -> Result<(), Weg> {
         let kante = ich.get_global_position();
-        let mut held = ich.bind().held.clone().ok_or(Weg)?;
+        let mut hauptperson = ich.bind().hauptperson.clone().ok_or(Weg)?;
         {
-            let mut held = held.bind_mut();
-            held.fuehren();
-            held.blick = 1.0;
+            let mut hauptperson = hauptperson.bind_mut();
+            hauptperson.fuehren();
+            hauptperson.blick = 1.0;
         }
-        zeige(&held, "rutschen", 1.0);
+        zeige(&hauptperson, "rutschen", 1.0);
         klang::spiele("schritt_kies", -2.0, 0.8, 0.0);
         klang::spiele("holz_splittern", -18.0, 0.6, 0.0);
         ich.bind_mut().wackeln(2.0, 0.5);
@@ -160,44 +160,44 @@ impl Klippe {
         let gerutscht = {
             let mut t = ich.create_tween();
             let wohin = (kante + Vector2::new(-4.0, 1.0)).to_variant();
-            let mut weg = t.tween_property(&held, "global_position", &wohin, 0.55);
+            let mut weg = t.tween_property(&hauptperson, "global_position", &wohin, 0.55);
             weg.set_ease(EaseType::IN);
             weg.set_trans(TransitionType::QUAD);
             let wohin = (kante + Vector2::new(9.0, 24.0)).to_variant();
-            t.tween_property(&held, "global_position", &wohin, 0.2).set_ease(EaseType::IN);
+            t.tween_property(&hauptperson, "global_position", &wohin, 0.2).set_ease(EaseType::IN);
             t.signals().finished().to_fallible_future()
         };
         gerutscht.await.map_err(|_| Weg)?;
         noch_da(&ich)?;
         {
-            let mut held = held.bind_mut();
-            held.haengen_an(kante, -1.0);
-            held.zustand = Zustand::Gefuehrt;
+            let mut hauptperson = hauptperson.bind_mut();
+            hauptperson.haengen_an(kante, -1.0);
+            hauptperson.zustand = Zustand::Gefuehrt;
         }
         klang::spiele("landung", -4.0, 0.8, 0.0);
         klang::umgebung("klippe_schleife", 1.5, 0.0);
         let mut klippe = ich.bind_mut();
-        klippe.haengeplatz = held.get_global_position();
+        klippe.haengeplatz = hauptperson.get_global_position();
         klippe.wackeln(3.0, 0.35);
         klippe.lage = Lage::Haengt;
         Ok(())
     }
 
-    fn am_ast(&mut self, mut held: Gd<Held>, delta: f32) {
+    fn am_ast(&mut self, mut hauptperson: Gd<Hauptperson>, delta: f32) {
         self.zug = if zieht() { self.zug + delta / self.ziehdauer } else { (self.zug - delta * 0.35).max(0.08) };
         let t = self.zug.clamp(0.0, 1.0);
         if t < 0.22 {
-            zeige(&held, "ast", 1.0);
+            zeige(&hauptperson, "ast", 1.0);
         } else {
-            zeige(&held, "zug", 0.0);
+            zeige(&hauptperson, "zug", 0.0);
             let bild = (((t - 0.22) / 0.78 * 6.0) as i32).clamp(0, 5);
-            let mut koerper = held.bind().koerper.clone();
+            let mut koerper = hauptperson.bind().koerper.clone();
             koerper.set_frame(bild);
         }
         let uhr = Time::singleton().get_ticks_msec() as f64 * 0.05;
         let zittern = uhr.sin() as f32 * t * 0.6;
         let weg = Vector2::new(3.0 * sanft(0.0, 0.25, t) + zittern, -13.0 * sanft(0.05, 1.0, t));
-        held.set_global_position(self.haengeplatz + weg);
+        hauptperson.set_global_position(self.haengeplatz + weg);
         self.ast.set_rotation(0.02 + 0.2 * t + zittern * 0.01);
         if KNARREN.get(self.knarr).is_some_and(|ab| self.zug > *ab) {
             self.knarr += 1;
@@ -207,20 +207,20 @@ impl Klippe {
             self.laub.restart();
         }
         if self.zug >= 1.0 {
-            self.brechen(held);
+            self.brechen(hauptperson);
         }
     }
 
-    fn brechen(&mut self, held: Gd<Held>) {
+    fn brechen(&mut self, hauptperson: Gd<Hauptperson>) {
         self.lage = Lage::Vorbei;
         klang::spiele("ast_bruch", 0.0, 1.0, 0.0);
         self.wackeln(5.0, 0.4);
         self.ast_bild.set_texture(&load::<Texture2D>("res://assets/grafik/wald/ast_bruch.png"));
         self.ast.set_rotation(0.0);
         self.ast_stueck.show();
-        zeige(&held, "fall", 1.0);
+        zeige(&hauptperson, "fall", 1.0);
         let stueck = self.ast_stueck.clone();
-        let tief = (held.get_global_position().y + 170.0).to_variant();
+        let tief = (hauptperson.get_global_position().y + 170.0).to_variant();
         let tiefer = (stueck.get_position().y + 190.0).to_variant();
         let ich = self.to_gd();
         let mut knoten = self.base_mut();
@@ -228,7 +228,7 @@ impl Klippe {
         t.set_parallel();
         t.set_ease(EaseType::IN);
         t.set_trans(TransitionType::QUAD);
-        t.tween_property(&held, "global_position:y", &tief, 0.62);
+        t.tween_property(&hauptperson, "global_position:y", &tief, 0.62);
         t.tween_property(&stueck, "position:y", &tiefer, 0.62);
         t.tween_property(&stueck, "rotation", &1.1.to_variant(), 0.62);
         godot::task::spawn(async move {
@@ -239,8 +239,8 @@ impl Klippe {
     }
 }
 
-fn zeige(held: &Gd<Held>, bewegung: &str, tempo: f32) {
-    let mut koerper = held.bind().koerper.clone();
+fn zeige(hauptperson: &Gd<Hauptperson>, bewegung: &str, tempo: f32) {
+    let mut koerper = hauptperson.bind().koerper.clone();
     koerper.bind_mut().zeige(bewegung, tempo);
 }
 

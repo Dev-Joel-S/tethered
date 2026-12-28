@@ -14,7 +14,7 @@ use crate::gebiete::tuer::Tuer;
 use crate::hilfe::{hin_zu, lade_szene, lebt, mit_alpha, sanft, vorzeichen, zufall};
 use crate::spiel::klang;
 
-/// Ihn sieht man nur, er kann dem Helden dort nichts tun.
+/// Ihn sieht man nur, er kann der Hauptperson dort nichts tun.
 struct Statist {
     koerper: Gd<Koerper>,
     zeit: f32,
@@ -48,7 +48,7 @@ pub struct Haeuser {
     #[export]
     #[init(val = Rect2::from_components(2120.0, 230.0, 780.0, 80.0))]
     pub keller: Rect2,
-    /// Ab hier (x) taucht er noch einmal hinter dem Helden auf, und dort bleibt er stehen.
+    /// Ab hier (x) taucht er noch einmal hinter der Hauptperson auf, und dort bleibt er stehen.
     #[export]
     #[init(val = 3120.0)]
     pub steg_bei: f32,
@@ -63,7 +63,7 @@ pub struct Haeuser {
     #[export]
     #[init(val = Vector2::new(3300.0, 5052.0))]
     pub strasse: Vector2,
-    /// Dunkle Fenster. In einem davon geht kurz Licht an, während der Held auf jemand anderen achten muss.
+    /// Dunkle Fenster. In einem davon geht kurz Licht an, während die Hauptperson auf jemand anderen achten muss.
     #[export]
     pub fenster: PackedVector2Array,
 
@@ -103,31 +103,31 @@ pub struct Haeuser {
 impl INode for Haeuser {
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
-        let (held, verlassen) = {
+        let (hauptperson, verlassen) = {
             let gebiet = self.gebiet.bind();
-            (gebiet.held.get_global_position(), gebiet.verlassen)
+            (gebiet.hauptperson.get_global_position(), gebiet.verlassen)
         };
         let mut ton = self.vorn.get_modulate();
         ton.a = 1.0
-            - sanft(self.offen.x - 260.0, self.offen.x, held.x)
-                * (1.0 - sanft(self.offen.y, self.offen.y + 200.0, held.x));
+            - sanft(self.offen.x - 260.0, self.offen.x, hauptperson.x)
+                * (1.0 - sanft(self.offen.y, self.offen.y + 200.0, hauptperson.x));
         self.vorn.set_modulate(ton);
         if verlassen {
             return;
         }
-        if !self.war_zu_hoeren && held.x > self.ferne {
+        if !self.war_zu_hoeren && hauptperson.x > self.ferne {
             self.war_zu_hoeren = true;
             klang::spiele("verrueckter_schrei", -25.0, 0.72, 0.0);
         }
-        self.hindurch(held, delta);
-        self.lauern(held);
-        self.ueber_ihm(held, delta);
-        self.am_steg(held, delta);
-        self.am_fenster(held, delta);
+        self.hindurch(hauptperson, delta);
+        self.lauern(hauptperson);
+        self.ueber_ihm(hauptperson, delta);
+        self.am_steg(hauptperson, delta);
+        self.am_fenster(hauptperson, delta);
         let nah = lebt(&self.er).map_or(0.0, |er| er.bind().gefahr());
         let oben = self.oben.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.5 });
         let hinten = self.hinten.as_ref().map_or(0.0, |s| if s.weg { 0.2 } else { 0.7 });
-        let immer = self.immer_dieselbe(held);
+        let immer = self.immer_dieselbe(hauptperson);
         self.gebiet.bind_mut().spannung = nah.max(oben).max(hinten).max(immer);
     }
 }
@@ -144,8 +144,8 @@ impl Haeuser {
     }
 
     /// Eine Gestalt läuft hinter den Häusern vorbei.
-    fn hindurch(&mut self, held: Vector2, delta: f32) {
-        if !self.kam[0] && held.x > self.schatten_bei {
+    fn hindurch(&mut self, hauptperson: Vector2, delta: f32) {
+        if !self.kam[0] && hauptperson.x > self.schatten_bei {
             self.kam[0] = true;
             let mut s = self.statist(Vector2::new(self.schatten_weg.x, 201.0), -7);
             s.koerper.set_modulate(Color::from_rgb(0.2, 0.24, 0.25));
@@ -161,8 +161,8 @@ impl Haeuser {
         }
     }
 
-    fn lauern(&mut self, held: Vector2) {
-        if !self.war_da && held.x > self.revier.x - 420.0 {
+    fn lauern(&mut self, hauptperson: Vector2) {
+        if !self.war_da && hauptperson.x > self.revier.x - 420.0 {
             self.war_da = true;
             let mut er = lade_szene("res://figuren/verrueckter.tscn").cast::<Verrueckter>();
             er.bind_mut().lauert = true;
@@ -172,20 +172,20 @@ impl Haeuser {
             self.er = Some(er);
         }
         if let Some(mut er) = lebt(&self.er) {
-            // Ist der Held an ihm vorbei, verliert er die Lust.
-            let vorbei = held.x > er.get_global_position().x + 250.0 && held.x > self.revier.y;
-            if vorbei || held.x > self.schluss {
+            // Ist die Hauptperson an ihm vorbei, verliert er die Lust.
+            let vorbei = hauptperson.x > er.get_global_position().x + 250.0 && hauptperson.x > self.revier.y;
+            if vorbei || hauptperson.x > self.schluss {
                 er.bind_mut().fliehen(true);
             }
         }
     }
 
-    /// Während der Held unten durch den Keller geht, schlurft er oben über die Straße.
-    fn ueber_ihm(&mut self, held: Vector2, delta: f32) {
-        let unten = self.keller.contains_point(held);
-        if !self.kam[1] && unten && held.x > self.keller.position.x + 370.0 {
+    /// Während die Hauptperson unten durch den Keller geht, schlurft er oben über die Straße.
+    fn ueber_ihm(&mut self, hauptperson: Vector2, delta: f32) {
+        let unten = self.keller.contains_point(hauptperson);
+        if !self.kam[1] && unten && hauptperson.x > self.keller.position.x + 370.0 {
             self.kam[1] = true;
-            let s = self.statist(Vector2::new(held.x - 215.0, 200.0), -1);
+            let s = self.statist(Vector2::new(hauptperson.x - 215.0, 200.0), -1);
             self.oben = Some(s);
             klang::spiele("verrueckter_atem", -12.0, 0.8, 0.0);
         }
@@ -202,7 +202,7 @@ impl Haeuser {
             return;
         }
         // Er weiß, dass da unten jemand ist, aber nicht genau, wo.
-        let ziel = held.x + 46.0 * (s.zeit * 0.55).sin();
+        let ziel = hauptperson.x + 46.0 * (s.zeit * 0.55).sin();
         let mut ort = s.koerper.get_position();
         let weg = ziel - ort.x;
         if weg.abs() > 5.0 && s.zeit % 5.5 < 3.9 {
@@ -219,15 +219,15 @@ impl Haeuser {
             self.rieseln.restart();
         }
         // Unter der Leiter hält er es nicht mehr aus.
-        if held.x > rechts - 105.0 || held.y < self.keller.position.y - 20.0 {
+        if hauptperson.x > rechts - 105.0 || hauptperson.y < self.keller.position.y - 20.0 {
             s.weg = true;
             klang::spiele("verrueckter_schrei", -7.0, 0.95, 0.0);
         }
     }
 
-    /// Am Steg steht er noch einmal hinter dem Helden, aber hinüber kommt er nicht.
-    fn am_steg(&mut self, held: Vector2, delta: f32) {
-        if !self.kam[2] && held.x > self.steg_bei {
+    /// Am Steg steht er noch einmal hinter der Hauptperson, aber hinüber kommt er nicht.
+    fn am_steg(&mut self, hauptperson: Vector2, delta: f32) {
+        if !self.kam[2] && hauptperson.x > self.steg_bei {
             self.kam[2] = true;
             let links = self.gebiet.bind().kamera.get_global_position().x - 275.0;
             let s = self.statist(Vector2::new(links.min(self.steg_kante - 90.0), 200.0), 4);
@@ -259,7 +259,7 @@ impl Haeuser {
 
 impl Haeuser {
     /// Achtet man auf den Verrückten, übersieht man das leicht. Es dauert genau anderthalb Sekunden.
-    fn am_fenster(&mut self, held: Vector2, delta: f32) {
+    fn am_fenster(&mut self, hauptperson: Vector2, delta: f32) {
         if let Some((bild, zeit)) = &mut self.hell {
             *zeit -= delta;
             if *zeit <= 0.0 {
@@ -276,14 +276,14 @@ impl Haeuser {
         }
         self.war_hell = true;
         // Auf der anderen Seite, dort, wo gerade niemand hinschaut.
-        let seite = if er.get_global_position().x > held.x { -1.0 } else { 1.0 };
-        let wunsch = held.x + seite * 90.0;
+        let seite = if er.get_global_position().x > hauptperson.x { -1.0 } else { 1.0 };
+        let wunsch = hauptperson.x + seite * 90.0;
         let Some(ort) = self
             .fenster
             .as_slice()
             .iter()
             .copied()
-            .filter(|f| (f.x - held.x).abs() < 215.0)
+            .filter(|f| (f.x - hauptperson.x).abs() < 215.0)
             .min_by(|a, b| (a.x - wunsch).abs().total_cmp(&(b.x - wunsch).abs()))
         else {
             return;
@@ -309,9 +309,10 @@ impl Haeuser {
     }
 
     /// Dreimal dieselbe Straße. Es wird stiller, und hinter dem Nebel ist nichts mehr zu sehen.
-    fn immer_dieselbe(&mut self, held: Vector2) -> f32 {
+    fn immer_dieselbe(&mut self, hauptperson: Vector2) -> f32 {
         let (von, bis) = (self.strasse.x, self.strasse.y);
-        let dicht = sanft(von - 230.0, von + 70.0, held.x) * (1.0 - sanft(bis + 20.0, bis + 330.0, held.x));
+        let dicht =
+            sanft(von - 230.0, von + 70.0, hauptperson.x) * (1.0 - sanft(bis + 20.0, bis + 330.0, hauptperson.x));
         self.nebel.bind_mut().dichte = 0.97 * dicht;
         self.nebel.set_visible(dicht > 0.0);
         // Die Häuser dahinter stehen jedes Mal woanders, das würde ihn verraten.
@@ -319,7 +320,7 @@ impl Haeuser {
             let ton = mit_alpha(schicht.get_modulate(), 1.0 - dicht);
             schicht.set_modulate(ton);
         }
-        let raum = self.schleife.bind().raum(held.x - self.schleife.get_global_position().x);
+        let raum = self.schleife.bind().raum(hauptperson.x - self.schleife.get_global_position().x);
         let auf = self.tuer.bind().auf;
         let leise = raum >= 2 && !auf;
         if leise != self.leise {

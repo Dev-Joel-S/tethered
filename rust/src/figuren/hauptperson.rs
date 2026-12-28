@@ -1,4 +1,4 @@
-//! Der Held. Läuft, springt, duckt sich, hängt an Kanten und zieht sich hoch, klettert Leitern und versteckt sich.
+//! Die Hauptperson. Läuft, springt, duckt sich, hängt an Kanten und zieht sich hoch, klettert Leitern und versteckt sich.
 //! Ohne Faden und mit heilem Bein rennt er von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 use std::collections::VecDeque;
@@ -74,8 +74,8 @@ struct Wunsch {
 
 #[derive(GodotClass)]
 #[class(init, base = CharacterBody2D)]
-pub struct Held {
-    /// Nimmt der Held Eingaben an?
+pub struct Hauptperson {
+    /// Nimmt die Hauptperson Eingaben an?
     #[export]
     #[init(val = true)]
     pub steuerbar: bool,
@@ -123,7 +123,7 @@ pub struct Held {
     form: OnReady<Gd<CollisionShape2D>>,
     #[init(node = "Kopf")]
     kopfpunkt: OnReady<Gd<Marker2D>>,
-    /// Fehlt, sobald der Held frei ist.
+    /// Fehlt, sobald die Hauptperson frei ist.
     #[var]
     pub faden: Option<Gd<Faden>>,
 
@@ -165,7 +165,7 @@ pub struct Held {
 }
 
 #[godot_api]
-impl ICharacterBody2D for Held {
+impl ICharacterBody2D for Hauptperson {
     fn ready(&mut self) {
         // Eigene Form, damit das Ducken keine anderen Figuren verändert.
         let mut kasten = RectangleShape2D::new_gd();
@@ -212,7 +212,7 @@ impl ICharacterBody2D for Held {
 }
 
 #[godot_api]
-impl Held {
+impl Hauptperson {
     #[constant]
     const FREI: i32 = Zustand::Frei as i32;
     #[constant]
@@ -575,7 +575,7 @@ impl Held {
         }
     }
 
-    /// Hängt den Helden an eine Kante (Weltkoordinaten der Ecke).
+    /// Hängt die Hauptperson an eine Kante (Weltkoordinaten der Ecke).
     #[func]
     pub fn haengen_an(&mut self, kante: Vector2, richtung: f32) {
         self.kante = kante;
@@ -800,7 +800,7 @@ impl Held {
         self.base().get_global_position() + Vector2::new(0.0, -34.0)
     }
 
-    /// Übergibt den Helden an eine Szene. Position und Bild bestimmt dann die Szene.
+    /// Übergibt die Hauptperson an eine Szene. Position und Bild bestimmt dann die Szene.
     #[func]
     pub fn fuehren(&mut self) {
         self.zustand = Zustand::Gefuehrt;
@@ -820,7 +820,7 @@ impl Held {
         self.hoechster = self.base().get_global_position().y;
     }
 
-    /// Der Held wird umgestoßen, bleibt kurz liegen und rappelt sich auf.
+    /// Die Hauptperson wird umgestoßen, bleibt kurz liegen und rappelt sich auf.
     #[func]
     pub fn stossen(&mut self, richtung: f32, #[opt(default = 130.0)] wucht: f32) {
         if matches!(self.zustand, Zustand::Gestossen | Zustand::Gefuehrt | Zustand::Versteckt) {

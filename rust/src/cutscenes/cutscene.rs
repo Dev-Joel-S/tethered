@@ -28,7 +28,7 @@ pub struct Cutscene {
     #[export(range = (0.0, 1.2))]
     #[init(val = 0.24)]
     pub farbkraft: f32,
-    /// Danach ist der Held frei und verletzt.
+    /// Danach ist die Hauptperson frei und verletzt.
     #[export]
     pub befreit: bool,
 

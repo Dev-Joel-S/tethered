@@ -5,11 +5,12 @@ use godot::classes::canvas_item::TextureFilter;
 use godot::classes::{AnimatedSprite2D, CanvasItem, Engine, INode, Input, Node, Shader, ShaderMaterial, Sprite2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::npc::Npc;
 use crate::gebiete::abendgang::Abendgang;
 use crate::gebiete::ball::Ball;
 use crate::gebiete::gebiet::Gebiet;
+use crate::gebiete::katzenbesuch::Katzenbesuch;
 use crate::gebiete::stoerungen::Stoerungen;
 use crate::gebiete::tageszeit::sonne_um;
 use crate::gebiete::treppe::Treppe;
@@ -55,7 +56,7 @@ pub struct Stadt {
     #[export]
     #[init(val = 5.0)]
     pub raffer_tempo: f32,
-    /// Sekunden, bis die Kamera danach wieder beim Helden ist.
+    /// Sekunden, bis die Kamera danach wieder bei der Hauptperson ist.
     #[export]
     #[init(val = 9.0)]
     pub raffer_rueckweg: f32,
@@ -75,14 +76,16 @@ pub struct Stadt {
     treppe: OnReady<Gd<Treppe>>,
     #[init(node = "../Welt/BankOben")]
     bank: OnReady<Gd<Sprite2D>>,
-    #[init(node = "../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
     #[init(node = "../Figuren/Ball")]
     ball: OnReady<Gd<Ball>>,
     #[init(node = "../Stoerungen")]
     stoerungen: OnReady<Gd<Stoerungen>>,
     #[init(node = "../Abendgang")]
     abendgang: OnReady<Gd<Abendgang>>,
+    #[init(node = "../Katzenbesuch")]
+    katzenbesuch: OnReady<Gd<Katzenbesuch>>,
 
     base: Base<Node>,
 }
@@ -136,8 +139,8 @@ impl Stadt {
             "terrasse" => {
                 self.stoerungen.bind_mut().ueberspringen();
                 self.treppe.bind_mut().offen = true;
-                self.held.set_global_position(Vector2::new(3104.0, 72.0));
-                self.held.bind_mut().blick = -1.0;
+                self.hauptperson.set_global_position(Vector2::new(3104.0, 72.0));
+                self.hauptperson.bind_mut().blick = -1.0;
                 self.gebiet.bind().kamera.clone().bind_mut().springen();
             }
             _ => {}
@@ -153,7 +156,7 @@ impl Stadt {
 
     /// Mitten hinein, nur für Testsprünge: Das Gespräch ist schon vorbei.
     fn an_der_treppe(&mut self) {
-        self.held.set_global_position(Vector2::new(2040.0, 200.0));
+        self.hauptperson.set_global_position(Vector2::new(2040.0, 200.0));
         self.gebiet.bind().kamera.clone().bind_mut().springen();
         self.stoerungen.bind_mut().ueberspringen();
         let name = self.letztes_gespraech.clone();
@@ -167,6 +170,7 @@ impl Stadt {
     fn nach_gespraech(&mut self, welches: GString) {
         if welches == self.letztes_gespraech {
             self.abendgang.bind_mut().beginnen();
+            self.katzenbesuch.bind_mut().beginnen();
         }
     }
 
@@ -178,7 +182,7 @@ impl Stadt {
     /// Über den Dächern hört man nur noch den Wind.
     fn wind_oben(&mut self) {
         let grenze = if self.oben { 130.0 } else { 100.0 };
-        let oben = self.treppe.bind().drauf && self.held.get_global_position().y < grenze;
+        let oben = self.treppe.bind().drauf && self.hauptperson.get_global_position().y < grenze;
         if oben != self.oben {
             self.oben = oben;
             if oben {
@@ -192,9 +196,9 @@ impl Stadt {
 
     /// Er setzt sich nur, wenn er will.
     fn bank_pruefen(&mut self) {
-        let weg = self.held.get_global_position() - self.bank.get_global_position();
-        let held = self.held.bind();
-        let bereit = held.steuerbar && held.zustand == Zustand::Frei && self.held.is_on_floor();
+        let weg = self.hauptperson.get_global_position() - self.bank.get_global_position();
+        let hauptperson = self.hauptperson.bind();
+        let bereit = hauptperson.steuerbar && hauptperson.zustand == Zustand::Frei && self.hauptperson.is_on_floor();
         if !bereit || weg.x.abs() > SITZWEITE || weg.y.abs() > 12.0 {
             return;
         }
@@ -203,7 +207,7 @@ impl Stadt {
         if !will {
             return;
         }
-        drop(held);
+        drop(hauptperson);
         self.sitzt = true;
         self.gebiet.bind_mut().verlassen = true;
         self.starte(Self::schluss(self.to_gd()));
@@ -214,13 +218,13 @@ impl Stadt {
         self.sitzt = true;
         self.treppe.bind_mut().offen = true;
         let bank = self.bank.get_global_position();
-        self.held.set_global_position(Vector2::new(bank.x, bank.y - 1.0));
-        self.held.set_z_index(-2);
-        let mut held = self.held.bind_mut();
-        held.steuerbar = false;
-        held.fuehren();
-        held.koerper.bind_mut().zeige("sitzen", 1.0);
-        drop(held);
+        self.hauptperson.set_global_position(Vector2::new(bank.x, bank.y - 1.0));
+        self.hauptperson.set_z_index(-2);
+        let mut hauptperson = self.hauptperson.bind_mut();
+        hauptperson.steuerbar = false;
+        hauptperson.fuehren();
+        hauptperson.koerper.bind_mut().zeige("sitzen", 1.0);
+        drop(hauptperson);
         self.gebiet.bind_mut().verlassen = true;
         self.gebiet.bind().kamera.clone().bind_mut().springen();
     }
@@ -277,14 +281,14 @@ impl Stadt {
     }
 
     async fn aufstehen(mut ich: Gd<Self>) -> Result<(), Weg> {
-        let mut held = ich.bind().held.clone();
-        let mut koerper = held.bind().koerper.clone();
+        let mut hauptperson = ich.bind().hauptperson.clone();
+        let mut koerper = hauptperson.bind().koerper.clone();
         koerper.bind_mut().rueckwaerts("hinsetzen");
         koerper.signals().animation_finished().to_fallible_future().await.map_err(|_| Weg)?;
         hilfe::noch_da(&ich)?;
-        held.set_z_index(0);
-        held.bind_mut().steuerbar = true;
-        held.bind_mut().freigeben();
+        hauptperson.set_z_index(0);
+        hauptperson.bind_mut().steuerbar = true;
+        hauptperson.bind_mut().freigeben();
         let mut stadt = ich.bind_mut();
         stadt.sitzt = false;
         stadt.gebiet.bind_mut().verlassen = false;
@@ -303,11 +307,11 @@ impl Stadt {
     }
 
     async fn schluss(ich: Gd<Self>) -> Result<(), Weg> {
-        let (gebiet, mut held) = (ich.bind().gebiet.clone(), ich.bind().held.clone());
+        let (gebiet, mut hauptperson) = (ich.bind().gebiet.clone(), ich.bind().hauptperson.clone());
         ich.bind().ball.clone().bind_mut().ablegen();
-        held.bind_mut().steuerbar = false;
-        held.bind_mut().fuehren();
-        Self::hinsetzen(&ich, held).await?;
+        hauptperson.bind_mut().steuerbar = false;
+        hauptperson.bind_mut().fuehren();
+        Self::hinsetzen(&ich, hauptperson).await?;
 
         warte(&ich, 2.6).await?;
         ich.bind().abendgang.clone().bind_mut().leise = true;
@@ -324,20 +328,20 @@ impl Stadt {
     }
 
     /// Geht bis vor die Bank und setzt sich, mit dem Rücken zu uns.
-    async fn hinsetzen(ich: &Gd<Self>, mut held: Gd<Held>) -> Result<(), Weg> {
+    async fn hinsetzen(ich: &Gd<Self>, mut hauptperson: Gd<Hauptperson>) -> Result<(), Weg> {
         let bank = ich.bind().bank.get_global_position().x;
-        let weg = bank - held.get_global_position().x;
-        let mut koerper = held.bind().koerper.clone();
+        let weg = bank - hauptperson.get_global_position().x;
+        let mut koerper = hauptperson.bind().koerper.clone();
         if weg.abs() > 1.0 {
-            held.bind_mut().blick = vorzeichen(weg);
+            hauptperson.bind_mut().blick = vorzeichen(weg);
             koerper.bind_mut().zeige("laufen", 0.7);
-            blende(ich, &held, "position:x", bank.to_variant(), (weg.abs() / 42.0) as f64).await?;
+            blende(ich, &hauptperson, "position:x", bank.to_variant(), (weg.abs() / 42.0) as f64).await?;
         }
-        held.bind_mut().blick = 1.0;
+        hauptperson.bind_mut().blick = 1.0;
         koerper.bind_mut().zeige("stehen", 1.0);
         warte(ich, 0.5).await?;
         // Er sitzt hinter der Lehne, also zwischen Geländer und Bank.
-        held.set_z_index(-2);
+        hauptperson.set_z_index(-2);
         koerper.bind_mut().spiele_neu("hinsetzen", 1.0);
         koerper.signals().animation_finished().to_fallible_future().await.map_err(|_| Weg)?;
         hilfe::noch_da(ich)?;

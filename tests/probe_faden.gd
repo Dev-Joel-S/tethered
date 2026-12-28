@@ -10,8 +10,8 @@ func _ready() -> void:
 			_bilder = a.trim_prefix("--bilder=")
 	var raum: Node2D = (load("res://tests/testraum_faden.tscn") as PackedScene).instantiate()
 	add_child(raum)
-	var held: Held = raum.get_node("Held")
-	var f := held.faden
+	var hauptperson: Hauptperson = raum.get_node("Hauptperson")
+	var f := hauptperson.faden
 	await _warte(1.0)
 	await _foto("1_locker")
 	Input.action_press("rechts")

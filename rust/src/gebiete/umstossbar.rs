@@ -1,5 +1,5 @@
 //! Loser Gegenstand, der umfallen und wegfliegen kann. Der Ursprung liegt unten in der Mitte.
-//! Der Held läuft daran vorbei, nur Stöße von außen bewegen ihn.
+//! Die Hauptperson läuft daran vorbei, nur Stöße von außen bewegen ihn.
 
 use godot::classes::rigid_body_2d::CenterOfMassMode;
 use godot::classes::{CollisionShape2D, IRigidBody2D, RectangleShape2D, RigidBody2D, Sprite2D, Texture2D};

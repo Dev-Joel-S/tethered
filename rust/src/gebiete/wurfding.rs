@@ -1,10 +1,10 @@
-//! Eine Dose oder ein Stein. Der Held hebt sie mit Hochziehen auf und wirft sie damit auch wieder, geduckt legt er
-//! sie nur hin. Wo sie aufschlägt, macht sie Lärm, und wer lauert, geht dorthin.
+//! Eine Dose oder ein Stein. Die Hauptperson hebt sie mit Hochziehen auf und wirft sie damit auch wieder, geduckt legt
+//! sie sie nur hin. Wo sie aufschlägt, macht sie Lärm, und wer lauert, geht dorthin.
 
 use godot::classes::{Input, Sprite2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe;
 use crate::spiel::klang;
 
@@ -39,7 +39,7 @@ pub struct Wurfding {
     halb: f32,
     bild: Option<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -54,8 +54,8 @@ pub fn laerm(knoten: &Gd<Node>, x: f32, weite: f32) {
 #[godot_api]
 impl INode2D for Wurfding {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let textur = self.textur.clone().expect("Wurfding braucht eine Textur.");
         self.halb = textur.get_height() as f32 / 2.0;
         let mut bild = Sprite2D::new_alloc();
@@ -93,34 +93,34 @@ impl Wurfding {
     }
 
     fn griff(&self) -> bool {
-        let held = self.held.bind();
-        held.steuerbar
-            && held.zustand == Zustand::Frei
-            && self.held.is_on_floor()
+        let hauptperson = self.hauptperson.bind();
+        hauptperson.steuerbar
+            && hauptperson.zustand == Zustand::Frei
+            && self.hauptperson.is_on_floor()
             && Input::singleton().is_action_just_pressed("hochziehen")
     }
 
     fn liegen(&mut self) {
-        if !self.griff() || self.held.bind().haende_voll {
+        if !self.griff() || self.hauptperson.bind().haende_voll {
             return;
         }
-        let weg = self.base().get_global_position() - self.held.get_global_position();
+        let weg = self.base().get_global_position() - self.hauptperson.get_global_position();
         if weg.x.abs() < GREIFWEITE && weg.y.abs() < 14.0 {
             self.wo = Wo::Getragen;
-            self.held.bind_mut().haende_voll = true;
+            self.hauptperson.bind_mut().haende_voll = true;
             klang::spiele(&self.ton.to_string(), -22.0, 1.3, 0.1);
         }
     }
 
     fn tragen(&mut self) {
         let (hand, blick, geduckt, haelt) = {
-            let held = self.held.bind();
-            let koerper = &held.koerper;
+            let hauptperson = self.hauptperson.bind();
+            let koerper = &hauptperson.koerper;
             let hand = koerper.get_position() + koerper.bind().hand();
-            let haelt = !matches!(held.zustand, Zustand::Gestossen | Zustand::Gefuehrt);
-            (hand, held.blick, held.geduckt, haelt)
+            let haelt = !matches!(hauptperson.zustand, Zustand::Gestossen | Zustand::Gefuehrt);
+            (hand, hauptperson.blick, hauptperson.geduckt, haelt)
         };
-        let ort = self.held.get_global_position() + hand + Vector2::new(blick * 2.0, 0.0);
+        let ort = self.hauptperson.get_global_position() + hand + Vector2::new(blick * 2.0, 0.0);
         self.base_mut().set_global_position(ort);
         if !haelt {
             self.loslassen(Vector2::new(-blick * 40.0, -60.0));
@@ -128,7 +128,7 @@ impl Wurfding {
             if geduckt {
                 self.loslassen(Vector2::new(blick * 14.0, 0.0));
             } else {
-                let schwung = self.held.get_velocity().x * 0.4;
+                let schwung = self.hauptperson.get_velocity().x * 0.4;
                 self.loslassen(Vector2::new(blick * 215.0 + schwung, -185.0));
                 klang::spiele("schwung", -13.0, 1.2, 0.08);
             }
@@ -139,7 +139,7 @@ impl Wurfding {
         self.wo = Wo::Fliegt;
         self.v = v;
         // Erst nach diesem Bild, sonst hebt derselbe Druck gleich das nächste Ding auf.
-        self.held.set_deferred("haende_voll", &false.to_variant());
+        self.hauptperson.set_deferred("haende_voll", &false.to_variant());
     }
 
     fn fliegen(&mut self, delta: f32) {

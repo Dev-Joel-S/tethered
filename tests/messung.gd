@@ -1,5 +1,5 @@
 extends Node
-## Misst, was ein Bild kostet: Rechenschritt, Zeichnen, Zeichenaufrufe. Der Held läuft dabei von selbst nach rechts.
+## Misst, was ein Bild kostet: Rechenschritt, Zeichnen, Zeichenaufrufe. Die Hauptperson läuft dabei von selbst nach rechts.
 ##
 ## godot --path . --fixed-fps 60 --audio-driver Dummy res://tests/messung.tscn -- --szene=stadt --bei=1400 --bilder=600
 ## Mit --aus=Nebel,Nachbearbeitung bleiben Teile weg. So sieht man, was sie kosten.
@@ -8,7 +8,7 @@ var _szene := "stadt"
 var _bei := -1.0
 var _anzahl := 600
 var _aus: PackedStringArray = []
-var _held: Held
+var _hauptperson: Hauptperson
 
 var _rechnen: PackedFloat64Array = []
 var _zeichnen: PackedFloat64Array = []
@@ -40,9 +40,9 @@ func _ready() -> void:
 	haupt.start = _szene
 	add_child(haupt)
 	await get_tree().create_timer(4.0).timeout
-	_held = get_tree().get_first_node_in_group("held")
+	_hauptperson = get_tree().get_first_node_in_group("hauptperson")
 	if _bei >= 0.0:
-		_held.global_position = Vector2(_bei, _held.global_position.y - 4.0)
+		_hauptperson.global_position = Vector2(_bei, _hauptperson.global_position.y - 4.0)
 		(get_viewport().get_camera_2d() as Kamera).springen()
 	for n in _aus:
 		for k in haupt.find_children(n, "", true, false):
@@ -83,7 +83,7 @@ func _mittel(w: PackedFloat64Array) -> String:
 
 func _ausgeben() -> void:
 	Input.action_release("rechts")
-	print("%-8s x=%4d  Rechnen %s  Zeichnen %s  Aufrufe %d  Dinge %d  Knoten %d" % [_szene, _held.global_position.x, _mittel(_rechnen),
+	print("%-8s x=%4d  Rechnen %s  Zeichnen %s  Aufrufe %d  Dinge %d  Knoten %d" % [_szene, _hauptperson.global_position.x, _mittel(_rechnen),
 			_mittel(_zeichnen), roundi(float(_aufrufe) / _gemessen), roundi(float(_dinge) / _gemessen), get_tree().get_node_count()])
 	await Klang.still()
 	get_tree().quit()

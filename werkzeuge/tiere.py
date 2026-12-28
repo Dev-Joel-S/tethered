@@ -140,11 +140,63 @@ def katze():
         katzenkopf(l, *q(8.6, 2.6))
         return l, q(8.6, 6)
 
+    def blinzeln(i, n):
+        """Sitzt und macht die Augen langsam zu und wieder auf."""
+        l, k = sitzen(0, 6)
+        if 1 <= i <= 3:
+            l.punkte = [q for q in l.punkte if q[2] != AUGE]
+        return l, k
+
+    def putzen(i, n):
+        """Leckt die Pfote und fährt sich damit über das Ohr."""
+        l = Leinwand(w, 28)
+        a = math.sin(2 * math.pi * i / n)
+        l.linie([(-3.5, 1), (-7, 1.2), (-9, 3), (-8.5, 6)], .9, F)
+        l.pixel(-8.5, 6.5, HELL)
+        l.oval(-1.5, 3.6, 3.8, 3.7, F)
+        l.oval(.6, 6.3, 2.5, 3.9, F)
+        l.linie([(.6, 5), (.8, .8)], .95, D)
+        l.linie([(2, 6), (5.2, 7.4), (4.4, 10 + 1.4 * a)], .85, F)
+        l.pixel(4.4, 10.6 + 1.4 * a, HELL)
+        katzenkopf(l, 2, 11 - .5 * a)
+        l.punkte = [q for q in l.punkte if q[2] != AUGE]
+        return l, (2, 14.2)
+
+    def freudig(hoehe, weite, kopfhoch, kopfvor):
+        """Der Schwanz steht steil nach oben. So laufen Katzen auf jemanden zu, den sie kennen."""
+        def z(i, n):
+            l = Leinwand(w, 28)
+            f = 2 * math.pi * i / n
+            hub = .4 * math.sin(2 * f)
+            y = hoehe + hub
+            for x, ph, farbe in ((-4.5, math.pi, D), (4, 0, D), (-5.5, 0, F), (5, math.pi, F)):
+                s = math.sin(f + ph)
+                heb = max(0, math.cos(f + ph)) * 1.4
+                l.linie([(x, y), (x + s * weite * .4, y * .5 + heb * .5), (x + s * weite, .8 + heb)], .85, farbe)
+                if x == 5:
+                    l.pixel(x + s * weite, .6 + heb, HELL)
+            l.oval(0, y + .9, 7, 2.6, F)
+            l.oval(4, y + 1.2, 3, 2.6, F)
+            sx = .7 * math.sin(f)
+            l.linie([(-6, y + 1.5), (-7.6, y + 4.5), (-7.4, y + 8.5), (-6.2 + sx, y + 10.6)], .8, F)
+            l.pixel(-6 + sx, y + 11, HELL)
+            katzenkopf(l, 8.2 + kopfvor, y + kopfhoch + hub * .5)
+            return l, (8.2, y + kopfhoch + 3.4)
+        return z
+
+    def schmiegen(i, n):
+        l, k = freudig(5.6, 1.9, 1.7, .4)(i, n)
+        l.oval(-.5, 7.3, 4.6, 2.3, F)                      # der Rücken wölbt sich gegen das Bein
+        l.punkte = [q for q in l.punkte if q[2] != AUGE]
+        return l, k
+
     blatt("katze", w, 28, {
         "sitzen": (sitzen, 6, 4, True), "zurueckblicken": (zurueck, 6, 4, True),
         "stehen": (gang(5.4, 0, 3.6, 3), 2, 2, True),
         "laufen": (gang(5.4, 4.2, 3.4, 3), 8, 13, True), "schleichen": (gang(3.6, 3.4, 1.6, -.5), 6, 9, True),
-        "springen": (sprung, 2, 3, False)})
+        "springen": (sprung, 2, 3, False),
+        "kommen": (freudig(5.4, 3.6, 3.6, 0), 8, 13, True), "schmiegen": (schmiegen, 8, 8, True),
+        "blinzeln": (blinzeln, 6, 4, False), "putzen": (putzen, 6, 6, True)})
 
 
 # ------------------------------------------------------------------ Krähe, Taube

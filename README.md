@@ -11,7 +11,7 @@ der Heimweg wird länger als gedacht.
 | | |
 |---|---|
 | ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
-| ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, der Held steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
+| ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 
 Das hier ist der spielbare Anfang, gut zehn Minuten am Stück und länger, wenn man sich Zeit
@@ -85,5 +85,5 @@ godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=w
 ```
 
 Mehr steht in [PROJEKT.md](PROJEKT.md) (Konzept, Aufbau, Austauschen, **verrät die ganze
-Geschichte**), in [OFFEN.md](OFFEN.md) (was noch nicht entschieden ist, verrät auch einiges) und in
+Geschichte**), in [OFFEN.md](OFFEN.md) (was noch zu entscheiden ist, verrät auch einiges) und in
 [LESESTOFF.md](LESESTOFF.md) (Texte, die zum Spiel passen, verrät ebenfalls alles).

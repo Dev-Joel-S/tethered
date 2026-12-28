@@ -1,12 +1,13 @@
 //! Das Kind mit dem Ball. Einmal rollt er ihm weg, und es kommt nur bis zu einer bestimmten Stelle hinterher.
-//! Danach spielt es weiter wie vorher, nur ohne Ball. Bringt der Held ihn zurück, schaut es kurz hin.
+//! Danach spielt es weiter wie vorher, nur ohne Ball. Bringt die Hauptperson ihn zurück, schaut es kurz hin.
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::npc::Npc;
 use crate::gebiete::ball::Ball;
+use crate::gebiete::katzenbesuch::Katzenbesuch;
 use crate::hilfe::{sanft, vorzeichen};
 use crate::spiel::{dialog, klang};
 
@@ -33,7 +34,7 @@ enum Phase {
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Ballspiel {
-    /// Kommt der Held so weit, fliegt der Ball beim nächsten Wurf daneben (x).
+    /// Kommt die Hauptperson so weit, fliegt der Ball beim nächsten Wurf daneben (x).
     #[export]
     #[init(val = 2100.0)]
     pub ab: f32,
@@ -63,8 +64,10 @@ pub struct Ballspiel {
     kind: OnReady<Gd<Npc>>,
     #[init(node = "../Figuren/Ball")]
     ball: OnReady<Gd<Ball>>,
-    #[init(node = "../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
+    #[init(node = "../Katzenbesuch")]
+    katzenbesuch: OnReady<Gd<Katzenbesuch>>,
 
     base: Base<Node>,
 }
@@ -184,8 +187,8 @@ impl Ballspiel {
             hand
         };
         self.ball.set_global_position(fuss + ort + Vector2::new(1.0, -3.0));
-        let hat_zeit = !dialog::im_gespraech() || dialog::pausiert();
-        if fliegt && t < WURF + 0.6 && hat_zeit && self.held.get_global_position().x > self.ab {
+        let hat_zeit = (!dialog::im_gespraech() || dialog::pausiert()) && !self.katzenbesuch.bind().bei_ihm();
+        if fliegt && t < WURF + 0.6 && hat_zeit && self.hauptperson.get_global_position().x > self.ab {
             let ziel = self.fundort;
             self.ball.bind_mut().los(Vector2::new(74.0, -190.0), ziel);
             self.phase = Phase::Verfehlt;

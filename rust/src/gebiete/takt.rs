@@ -3,7 +3,7 @@
 
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe::{self, zufall};
 use crate::spiel::klang;
 
@@ -43,7 +43,7 @@ pub struct Takt {
     war_an: bool,
     war_gleich: bool,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -51,8 +51,8 @@ pub struct Takt {
 #[godot_api]
 impl INode2D for Takt {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.zeit = self.versatz;
         self.base_mut().add_to_group("takt");
     }
@@ -73,11 +73,11 @@ impl INode2D for Takt {
             klang::spiele_bei(&ich, self.ton(true), -8.0, 360.0, 0.06);
         }
         (self.war_an, self.war_gleich) = (an, gleich);
-        self.gnade = if self.held.bind().zustand == Zustand::Frei { self.gnade - delta } else { 0.9 };
+        self.gnade = if self.hauptperson.bind().zustand == Zustand::Frei { self.gnade - delta } else { 0.9 };
         if an && self.gnade <= 0.0 && self.trifft() {
             // Es wirft ihn dorthin zurück, wo er hergekommen ist.
-            let blick = self.held.bind().blick;
-            self.held.bind_mut().stossen(-blick, 120.0);
+            let blick = self.hauptperson.bind().blick;
+            self.hauptperson.bind_mut().stossen(-blick, 120.0);
         }
         if an || gleich || self.zeit % 1.0 < 0.1 {
             self.base_mut().queue_redraw();
@@ -142,8 +142,8 @@ impl Takt {
     }
 
     fn trifft(&self) -> bool {
-        let fuesse = self.base().to_local(self.held.get_global_position());
-        let hoch = if self.held.bind().geduckt { 16.0 } else { 28.0 };
+        let fuesse = self.base().to_local(self.hauptperson.get_global_position());
+        let hoch = if self.hauptperson.bind().geduckt { 16.0 } else { 28.0 };
         let koerper = Rect2::new(fuesse - Vector2::new(4.0, hoch), Vector2::new(8.0, hoch));
         self.bereich.intersects(koerper)
     }

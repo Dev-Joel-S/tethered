@@ -499,7 +499,7 @@ position = Vector2(3512, 199)
 scheu = 92
 spiegeln = true
 
-[node name="Held" parent="Figuren" index="0"]
+[node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(16, 200)
 
 [node name="Pfuetze" type="Sprite2D" parent="Welt"]

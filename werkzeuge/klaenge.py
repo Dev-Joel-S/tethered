@@ -385,17 +385,10 @@ def neubau():
     x = norm(b, 1) * np.minimum(1, zeit(s) / .9) * np.minimum(1, (s - zeit(s)) / 1.8)
     schreiben("wasser", x, .45)
 
-    # Der erste Morgen: ein Akkord, der langsam aufgeht, dann ein paar Vögel.
+    # Der erste Morgen: ein wenig Luft, dann nach und nach ein paar Vögel. Bewusst keine Musik.
     s = 19.0
-    t = zeit(s)
-    x = np.zeros(len(t))
-    for f, an in ((110, 0), (164.81, 1.5), (220, 3), (277.18, 5.5), (329.63, 7.5), (440, 9.5), (554.37, 11), (659.26, 12.5)):
-        auf = np.clip((t - an) / 4.5, 0, 1) ** 1.5
-        zittern = 1 + .0022 * np.sin(2 * np.pi * 4.3 * t + an)
-        klang = np.sin(2 * np.pi * f * t * zittern) + .35 * np.sin(4 * np.pi * f * t + .4) + .12 * np.sin(6 * np.pi * f * t)
-        x += klang * auf / (1 + f / 420)
-    x *= np.clip((s - t) / 4.0, 0, 1)
-    x = norm(x, .75)
+    x = norm(band(rausch(s), 180, 900) * (.6 + .4 * boeen(s, ((9, .5), (17, .3)))), .1)
+    x *= np.minimum(1, zeit(s) / 5) * np.clip((s - zeit(s)) / 4.0, 0, 1)
     for _ in range(16):
         an, f, l = Z.uniform(6, 16.5), Z.uniform(2300, 3600), Z.uniform(.06, .16)
         for k in range(Z.integers(2, 5)):

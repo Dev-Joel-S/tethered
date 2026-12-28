@@ -2,7 +2,7 @@ extends Node
 ## Fotografiert eine Szene an bestimmten Stellen, ohne dass jemand hinlaufen muss.
 ##
 ## godot --path . --fixed-fps 60 res://tests/foto.tscn -- --szene=neubau --bei=80,200;600,200 --bilder=/pfad
-## Mit --vogel=ja hat der Held den Käfig aufgemacht.
+## Mit --vogel=ja hat die Hauptperson den Käfig aufgemacht.
 
 var _szene := "stadt"
 var _bei: Array[Vector2] = []
@@ -36,9 +36,9 @@ func _knipsen() -> void:
 	await get_tree().create_timer(4.0).timeout
 	for i in maxi(_bei.size(), 1):
 		if not _bei.is_empty():
-			var held := get_tree().get_first_node_in_group("held") as Held
-			held.global_position = _bei[i]
-			held.velocity = Vector2.ZERO
+			var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+			hauptperson.global_position = _bei[i]
+			hauptperson.velocity = Vector2.ZERO
 			(get_viewport().get_camera_2d() as Kamera).springen()
 		await get_tree().create_timer(_warte).timeout
 		RenderingServer.render_loop_enabled = true

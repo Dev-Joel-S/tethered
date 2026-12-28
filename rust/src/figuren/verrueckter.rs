@@ -1,4 +1,4 @@
-//! Trägt als einziger Mensch außer dem Helden keinen Faden. Taucht auf, schlägt auf alles ein,
+//! Trägt als einziger Mensch außer der Hauptperson keinen Faden. Taucht auf, schlägt auf alles ein,
 //! haut wieder ab. Wen und was er wann trifft, ist jedes Mal anders.
 //!
 //! Manchmal lauert er auch nur. Dann sieht er, wohin er schaut, und hört, wer nicht schleicht. Bevor er losrennt,
@@ -6,7 +6,7 @@
 
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::koerper::Koerper;
 use crate::hilfe::{self, hin_zu, lebt, vorzeichen, wurf, zufall, zufallszahl};
 use crate::kamera::Kamera;
@@ -29,7 +29,7 @@ enum Tun {
 const TEMPO: f32 = 158.0;
 /// Länger bleibt er nie.
 const HOECHSTENS: f32 = 15.0;
-/// So weit sieht er, und so weit, wenn der Held geduckt ist.
+/// So weit sieht er, und so weit, wenn die Hauptperson geduckt ist.
 const SIEHT: f32 = 160.0;
 const SIEHT_GEDUCKT: f32 = 62.0;
 /// So weit hört er Schritte, und so weit, wenn jemand rennt.
@@ -62,13 +62,13 @@ pub struct Verrueckter {
     #[init(val = 0.4)]
     dauer: f32,
     ziel: Option<Gd<Node2D>>,
-    /// Das Ziel ist der Held.
-    ziel_held: bool,
+    /// Das Ziel ist die Hauptperson.
+    ziel_hauptperson: bool,
     #[init(val = 1.0)]
     richtung: f32,
-    vor_held: usize,
-    nach_held: usize,
-    held_dran: bool,
+    vor_hauptperson: usize,
+    nach_hauptperson: usize,
+    hauptperson_dran: bool,
     versuche: u32,
     getroffen: bool,
     geschlagen: Vec<InstanceId>,
@@ -78,7 +78,7 @@ pub struct Verrueckter {
     #[init(node = "Koerper")]
     koerper: OnReady<Gd<Koerper>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -86,12 +86,12 @@ pub struct Verrueckter {
 #[godot_api]
 impl INode2D for Verrueckter {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.base_mut().add_to_group("verrueckter");
-        self.vor_held = 1 + zufallszahl(3);
-        self.nach_held = zufallszahl(3);
-        self.richtung = vorzeichen(self.held.get_global_position().x - self.base().get_global_position().x);
+        self.vor_hauptperson = 1 + zufallszahl(3);
+        self.nach_hauptperson = zufallszahl(3);
+        self.richtung = vorzeichen(self.hauptperson.get_global_position().x - self.base().get_global_position().x);
         if self.aus_tuer {
             let ich = self.to_gd();
             let mut knoten = self.base_mut();
@@ -109,8 +109,8 @@ impl INode2D for Verrueckter {
             self.richtung = 1.0;
             self.geduld = zufall(60.0, 85.0);
             self.pause = zufall(3.0, 5.0);
-            self.vor_held = 0;
-            self.nach_held = 0;
+            self.vor_hauptperson = 0;
+            self.nach_hauptperson = 0;
             return;
         }
         let laut = if self.aus_tuer { "verrueckter_atem" } else { "verrueckter_schrei" };
@@ -155,20 +155,20 @@ impl Verrueckter {
     /// Wie bedrohlich er gerade ist, 0 bis 1.
     #[func]
     pub fn gefahr(&self) -> f32 {
-        let weg = (self.held.get_global_position().x - self.base().get_global_position().x).abs();
+        let weg = (self.hauptperson.get_global_position().x - self.base().get_global_position().x).abs();
         let nah = 1.0 - (weg / 420.0).clamp(0.0, 1.0);
         match self.tun {
             Tun::Horcht => 0.85,
-            Tun::Rennt | Tun::Schlaegt if self.ziel_held => 1.0,
+            Tun::Rennt | Tun::Schlaegt if self.ziel_hauptperson => 1.0,
             Tun::Flieht => 0.3 * nah,
             _ => 0.15 + 0.5 * nah,
         }
     }
 
-    /// Horcht er, oder rennt er schon auf den Helden zu?
+    /// Horcht er, oder rennt er schon auf die Hauptperson zu?
     #[func]
     pub fn hat_ihn_bemerkt(&self) -> bool {
-        self.tun == Tun::Horcht || (matches!(self.tun, Tun::Rennt | Tun::Schlaegt) && self.ziel_held)
+        self.tun == Tun::Horcht || (matches!(self.tun, Tun::Rennt | Tun::Schlaegt) && self.ziel_hauptperson)
     }
 
     /// Wohin er schaut, 1 nach rechts und -1 nach links.
@@ -205,25 +205,25 @@ impl Verrueckter {
             0 | 1 => self.geht_nach = Some(zufall(self.revier.x, self.revier.y)),
             // Ab und zu überkommt es ihn, und er schlägt auf irgendetwas ein.
             2 if self.naechstes().is_some() => {
-                self.nach_held = 1;
+                self.nach_hauptperson = 1;
                 self.tun = Tun::Sucht;
             }
             _ => self.richtung = -self.richtung,
         }
-        // Weg vom Helden schaut er länger als zu ihm hin.
-        let zu_ihm = (self.held.get_global_position().x - hier) * self.richtung > 0.0;
+        // Weg von der Hauptperson schaut er länger als zu ihr hin.
+        let zu_ihm = (self.hauptperson.get_global_position().x - hier) * self.richtung > 0.0;
         self.pause = if zu_ihm { zufall(1.6, 2.6) } else { zufall(3.6, 6.0) };
     }
 
     fn merkt_ihn(&self) -> bool {
-        let (hier, held) = (self.base().get_global_position(), self.held.get_global_position());
-        let weg = held - hier;
-        let er = self.held.bind();
+        let (hier, hauptperson) = (self.base().get_global_position(), self.hauptperson.get_global_position());
+        let weg = hauptperson - hier;
+        let er = self.hauptperson.bind();
         let greifbar = matches!(er.zustand, Zustand::Frei | Zustand::Haengt | Zustand::ZiehtHoch);
         if !greifbar || weg.y.abs() > 40.0 || er.verborgen(hier.x) {
             return false;
         }
-        let laeuft = !er.geduckt && self.held.is_on_floor() && self.held.get_velocity().x.abs() > 20.0;
+        let laeuft = !er.geduckt && self.hauptperson.is_on_floor() && self.hauptperson.get_velocity().x.abs() > 20.0;
         if laeuft && weg.x.abs() < if er.rennt() { HOERT_RENNEN } else { HOERT } {
             return true;
         }
@@ -234,9 +234,9 @@ impl Verrueckter {
             && hilfe::strahl(
                 self.base().get_world_2d(),
                 hier + Vector2::new(0.0, -26.0),
-                held + Vector2::new(0.0, hoch),
+                hauptperson + Vector2::new(0.0, hoch),
                 1,
-                Some(self.held.get_rid()),
+                Some(self.hauptperson.get_rid()),
             )
             .is_none()
     }
@@ -244,11 +244,11 @@ impl Verrueckter {
     /// Er hat etwas bemerkt und dreht den Kopf. Noch ist Zeit.
     fn horchen(&mut self) {
         self.koerper.bind_mut().zeige("zucken", 1.0);
-        let (hier, held) = (self.base().get_global_position(), self.held.get_global_position());
-        if self.held.bind().verborgen(hier.x) {
+        let (hier, hauptperson) = (self.base().get_global_position(), self.hauptperson.get_global_position());
+        if self.hauptperson.bind().verborgen(hier.x) {
             // Eben war da noch jemand.
             if self.zeit > HORCHT {
-                let wohin = held.x + if hier.x > held.x { 26.0 } else { -26.0 };
+                let wohin = hauptperson.x + if hier.x > hauptperson.x { 26.0 } else { -26.0 };
                 self.geht_nach = Some(wohin.clamp(self.revier.x - 120.0, self.revier.y));
                 self.pause = zufall(2.0, 3.5);
                 self.tun = Tun::Lauert;
@@ -256,14 +256,14 @@ impl Verrueckter {
             }
             return;
         }
-        self.richtung = vorzeichen(held.x - hier.x);
+        self.richtung = vorzeichen(hauptperson.x - hier.x);
         if self.zeit > HORCHT {
-            if (held.x - hier.x).abs() > 270.0 || (held.y - hier.y).abs() > 60.0 {
+            if (hauptperson.x - hier.x).abs() > 270.0 || (hauptperson.y - hier.y).abs() > 60.0 {
                 self.tun = Tun::Lauert;
             } else {
                 self.tun = Tun::Rennt;
-                self.ziel = Some(self.held.clone().upcast());
-                self.ziel_held = true;
+                self.ziel = Some(self.hauptperson.clone().upcast());
+                self.ziel_hauptperson = true;
                 self.tempo = 112.0;
                 klang::spiele("verrueckter_schrei", -3.0, zufall(0.9, 1.15), 0.0);
             }
@@ -309,15 +309,15 @@ impl Verrueckter {
         }
         // Dort tobt er sich aus und bleibt erst einmal da.
         self.revier = Vector2::new(self.krach - 40.0, self.krach + 40.0);
-        self.nach_held = 1 + zufallszahl(2);
+        self.nach_hauptperson = 1 + zufallszahl(2);
         self.tun = Tun::Zuckt;
         self.zeit = 0.0;
         self.dauer = zufall(1.6, 2.4);
-        self.richtung = vorzeichen(self.base().get_global_position().x - self.held.get_global_position().x);
+        self.richtung = vorzeichen(self.base().get_global_position().x - self.hauptperson.get_global_position().x);
     }
 
     fn suchen(&mut self) {
-        if self.lauert && (self.erwischt || self.nach_held == 0) {
+        if self.lauert && (self.erwischt || self.nach_hauptperson == 0) {
             if self.erwischt {
                 self.fliehen(false);
             } else {
@@ -327,20 +327,20 @@ impl Verrueckter {
             }
             return;
         }
-        self.held_dran |= self.lauert;
-        if self.vor_held > 0 {
-            self.vor_held -= 1;
+        self.hauptperson_dran |= self.lauert;
+        if self.vor_hauptperson > 0 {
+            self.vor_hauptperson -= 1;
             self.ziel = self.naechstes();
-            self.ziel_held = false;
-        } else if !self.held_dran {
-            self.held_dran = true;
-            self.ziel = Some(self.held.clone().upcast());
-            self.ziel_held = true;
+            self.ziel_hauptperson = false;
+        } else if !self.hauptperson_dran {
+            self.hauptperson_dran = true;
+            self.ziel = Some(self.hauptperson.clone().upcast());
+            self.ziel_hauptperson = true;
             klang::spiele("verrueckter_schrei", -3.0, zufall(0.9, 1.15), 0.0);
-        } else if self.nach_held > 0 {
-            self.nach_held -= 1;
+        } else if self.nach_hauptperson > 0 {
+            self.nach_hauptperson -= 1;
             self.ziel = self.naechstes();
-            self.ziel_held = false;
+            self.ziel_hauptperson = false;
         } else {
             self.fliehen(false);
             return;
@@ -356,7 +356,7 @@ impl Verrueckter {
     /// Irgendetwas in der Nähe, das er noch nicht getroffen hat.
     fn naechstes(&self) -> Option<Gd<Node2D>> {
         let hier = self.base().get_global_position().x;
-        let held = self.held.get_global_position().x;
+        let hauptperson = self.hauptperson.get_global_position().x;
         let mut da: Vec<(f32, Gd<Node2D>)> = Vec::new();
         for z in self.base().get_tree().get_nodes_in_group("schlagziel").iter_shared() {
             let Ok(z) = z.try_cast::<Node2D>() else {
@@ -367,7 +367,7 @@ impl Verrueckter {
             if self.lauert && (x < self.revier.x - 120.0 || x > self.revier.y + 120.0) {
                 continue;
             }
-            if (x - held).abs() < 230.0 && !self.geschlagen.contains(&z.instance_id()) {
+            if (x - hauptperson).abs() < 230.0 && !self.geschlagen.contains(&z.instance_id()) {
                 da.push(((x - hier).abs(), z));
             }
         }
@@ -386,9 +386,9 @@ impl Verrueckter {
         };
         let hier = self.base().get_global_position().x;
         let strecke = ziel.get_global_position().x - hier;
-        if self.lauert && self.ziel_held && self.held.bind().verborgen(hier) {
+        if self.lauert && self.ziel_hauptperson && self.hauptperson.bind().verborgen(hier) {
             // Weg ist er. Der Verrückte steht noch eine Weile herum und atmet.
-            self.ziel_held = false;
+            self.ziel_hauptperson = false;
             self.tun = Tun::Zuckt;
             self.zeit = 0.0;
             self.dauer = zufall(1.5, 2.5);
@@ -402,7 +402,7 @@ impl Verrueckter {
             self.tun = Tun::Schlaegt;
             self.zeit = 0.0;
             self.getroffen = false;
-            let tritt = wurf() < 0.45 && !self.ziel_held;
+            let tritt = wurf() < 0.45 && !self.ziel_hauptperson;
             self.koerper.bind_mut().spiele_neu(if tritt { "treten" } else { "schlagen" }, 1.0);
             klang::spiele("schwung", -7.0, 1.0, 0.15);
             return;
@@ -435,10 +435,10 @@ impl Verrueckter {
     }
 
     fn schlagen(&mut self, delta: f32) {
-        // Beim Helden springt er in den Schlag hinein, sonst liefe der einfach davon.
-        if self.ziel_held && !self.getroffen {
+        // Bei der Hauptperson springt er in den Schlag hinein, sonst liefe die einfach davon.
+        if self.ziel_hauptperson && !self.getroffen {
             let mut ort = self.base().get_global_position();
-            let strecke = self.held.get_global_position().x - ort.x;
+            let strecke = self.hauptperson.get_global_position().x - ort.x;
             if strecke.abs() > 12.0 {
                 ort.x += strecke.signum() * (strecke.abs() - 12.0).min(130.0 * delta);
                 self.base_mut().set_global_position(ort);
@@ -452,7 +452,7 @@ impl Verrueckter {
         if !self.koerper.is_playing() {
             self.tun = Tun::Zuckt;
             self.zeit = 0.0;
-            self.dauer = if self.ziel_held { zufall(0.8, 1.5) } else { zufall(0.1, 0.7) };
+            self.dauer = if self.ziel_hauptperson { zufall(0.8, 1.5) } else { zufall(0.1, 0.7) };
             if wurf() < 0.5 {
                 let laut = if wurf() < 0.4 { "verrueckter_lachen" } else { "verrueckter_atem" };
                 klang::spiele(laut, -7.0, zufall(0.9, 1.15), 0.0);
@@ -464,17 +464,17 @@ impl Verrueckter {
         let Some(mut ziel) = lebt(&self.ziel) else {
             return;
         };
-        if self.ziel_held {
-            let weg = self.held.get_global_position() - self.base().get_global_position();
+        if self.ziel_hauptperson {
+            let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
             if weg.x.abs() < 30.0 && weg.y.abs() < 26.0 {
                 let richtung = self.richtung;
-                self.held.bind_mut().stossen(richtung, 130.0);
+                self.hauptperson.bind_mut().stossen(richtung, 130.0);
                 self.erwischt = true;
                 self.wackeln(3.0, 0.35);
             } else if self.versuche < 2 {
                 // Daneben. Er lässt nicht gleich locker.
                 self.versuche += 1;
-                self.held_dran = false;
+                self.hauptperson_dran = false;
             }
         } else {
             self.geschlagen.push(ziel.instance_id());

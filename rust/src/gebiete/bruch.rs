@@ -4,7 +4,7 @@
 use godot::classes::{CollisionShape2D, IStaticBody2D, RectangleShape2D, Sprite2D, StaticBody2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::gebiete::wurfding::laerm;
 use crate::hilfe::{self, zufall};
 use crate::spiel::klang;
@@ -47,7 +47,7 @@ pub struct Bruch {
     haelften: Vec<Gd<Sprite2D>>,
     form: Option<Gd<CollisionShape2D>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<StaticBody2D>,
 }
@@ -55,8 +55,8 @@ pub struct Bruch {
 #[godot_api]
 impl IStaticBody2D for Bruch {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let textur = self.textur.clone().expect("Bruch braucht eine Textur.");
         let (b, h) = (textur.get_width() as f32, textur.get_height() as f32);
         if self.breite == 0.0 {
@@ -93,8 +93,8 @@ impl IStaticBody2D for Bruch {
             self.fallen(delta);
             return;
         }
-        let weg = self.held.get_global_position() - self.base().get_global_position();
-        let drauf = weg.x.abs() < self.breite / 2.0 + 3.0 && weg.y.abs() < 5.0 && self.held.is_on_floor();
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
+        let drauf = weg.x.abs() < self.breite / 2.0 + 3.0 && weg.y.abs() < 5.0 && self.hauptperson.is_on_floor();
         if drauf && self.seit < 0.0 {
             self.seit = 0.0;
             klang::spiele("ast_knarren", -11.0, 1.15, 0.1);

@@ -1,8 +1,8 @@
-//! Alle, die sich bewegen: der Held, die Bewohner, die Tiere und der Verrückte.
+//! Alle, die sich bewegen: die Hauptperson, die Bewohner, die Tiere und der Verrückte.
 
 pub mod abbild;
 pub mod blatt;
-pub mod held;
+pub mod hauptperson;
 pub mod hund;
 pub mod katze;
 pub mod koerper;

@@ -18,7 +18,7 @@ pub struct Wegpunkt {
     /// So kommt die Figur hierher.
     #[export]
     pub art: Art,
-    /// Hier wartet sie, bis der Held nah genug ist.
+    /// Hier wartet sie, bis die Hauptperson nah genug ist.
     #[export]
     pub warten: bool,
     #[export]

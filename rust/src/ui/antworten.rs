@@ -1,4 +1,4 @@
-//! Die Antworten unter dem Helden. Schweigen steht immer als letzter Eintrag da.
+//! Die Antworten unter der Hauptperson. Schweigen steht immer als letzter Eintrag da.
 
 use godot::classes::Font;
 use godot::prelude::*;

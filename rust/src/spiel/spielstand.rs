@@ -15,7 +15,7 @@ const GESCHAFFT: f32 = 0.05;
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct SpielstandKnoten {
-    /// Ist der Faden des Helden gerissen? Erst dann sieht er die Fäden der anderen.
+    /// Ist der Faden der Hauptperson gerissen? Erst dann sieht sie die Fäden der anderen.
     #[var]
     pub frei: bool,
     /// 1 = frisch verletzt, 0 = vollständig geheilt.
@@ -27,6 +27,9 @@ pub struct SpielstandKnoten {
     /// Hat er dem Vogel den Käfig aufgemacht?
     #[var]
     pub vogel_frei: bool,
+    /// War die Katze schon da? Sie kommt nur einmal.
+    #[var]
+    pub katze_war_da: bool,
     /// Was er schon hinbekommen hat. Jedes zählt nur einmal.
     geschafft: HashSet<String>,
     /// Zuletzt gesagte Sätze, damit sich niemand direkt wiederholt.
@@ -46,6 +49,7 @@ impl SpielstandKnoten {
         self.verletzung = 0.0;
         self.abende = 0;
         self.vogel_frei = false;
+        self.katze_war_da = false;
         self.geschafft.clear();
         self.letzte_saetze.clear();
     }

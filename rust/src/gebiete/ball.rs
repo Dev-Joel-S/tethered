@@ -5,14 +5,14 @@ use std::f32::consts::TAU;
 use godot::classes::{ISprite2D, Input, Sprite2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::treppe::Treppe;
 use crate::hilfe::{hin_zu, vorzeichen};
 use crate::spiel::klang;
 
 const RADIUS: f32 = 4.0;
 pub const SCHWERE: f32 = 560.0;
-/// So nah muss der Held sein, um ihn aufzuheben.
+/// So nah muss die Hauptperson sein, um ihn aufzuheben.
 const GREIFWEITE: f32 = 18.0;
 /// So viel vom Schwung bleibt beim Aufspringen, und ab wann er nur noch rollt.
 const PRALL: f32 = 0.56;
@@ -54,11 +54,11 @@ pub struct Ball {
     gehoben: f32,
     /// Liegt oder springt auf der Treppe oder der Terrasse. Auf der Straße rollt er darunter vorbei.
     oben: bool,
-    /// Der Held war seit dem letzten Mal weit genug weg, um ihn wieder anzustoßen.
+    /// Die Hauptperson war seit dem letzten Mal weit genug weg, um ihn wieder anzustoßen.
     stups_bereit: bool,
 
-    #[init(node = "../Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
     #[init(node = "../../Welt/Treppe")]
     treppe: OnReady<Gd<Treppe>>,
 
@@ -72,7 +72,7 @@ impl ISprite2D for Ball {
         match self.lage {
             Lage::Gebunden => {}
             Lage::Getragen => {
-                if self.held.bind().zustand != Zustand::Frei || (greift && !self.treppe.bind().am_fuss()) {
+                if self.hauptperson.bind().zustand != Zustand::Frei || (greift && !self.treppe.bind().am_fuss()) {
                     self.ablegen();
                 } else {
                     self.in_die_hand();
@@ -123,13 +123,13 @@ impl Ball {
         self.bremse = tempo.x * tempo.x / (2.0 * rest);
     }
 
-    /// Der Held legt ihn vor sich hin.
+    /// Die Hauptperson legt ihn vor sich hin.
     #[func]
     pub fn ablegen(&mut self) {
         if self.lage != Lage::Getragen {
             return;
         }
-        let blick = self.held.bind().blick;
+        let blick = self.hauptperson.bind().blick;
         self.lage = Lage::Frei;
         self.am_boden = false;
         self.oben = self.treppe.bind().drauf;
@@ -140,26 +140,27 @@ impl Ball {
     }
 
     fn greift(&self) -> bool {
-        let held = self.held.bind();
-        held.steuerbar
-            && held.zustand == Zustand::Frei
-            && !held.auswahl_offen
-            && self.held.is_on_floor()
+        let hauptperson = self.hauptperson.bind();
+        hauptperson.steuerbar
+            && hauptperson.zustand == Zustand::Frei
+            && !hauptperson.auswahl_offen
+            && self.hauptperson.is_on_floor()
             && Input::singleton().is_action_just_pressed("hochziehen")
     }
 
     fn in_reichweite(&self) -> bool {
-        let weg = self.base().get_global_position() - self.held.get_global_position();
+        let weg = self.base().get_global_position() - self.hauptperson.get_global_position();
         weg.x.abs() < GREIFWEITE && weg.y.abs() < 16.0
     }
 
     fn in_die_hand(&mut self) {
         let hand = {
-            let held = self.held.bind();
-            let koerper = &held.koerper;
+            let hauptperson = self.hauptperson.bind();
+            let koerper = &hauptperson.koerper;
             koerper.get_position() + koerper.bind().hand()
         };
-        let ort = self.held.get_global_position() + hand + Vector2::new(self.held.bind().blick * 1.5, 1.5);
+        let ort =
+            self.hauptperson.get_global_position() + hand + Vector2::new(self.hauptperson.bind().blick * 1.5, 1.5);
         // Beim Aufheben kommt er in ein paar Bildern hoch, danach bleibt er in der Hand.
         self.gehoben = (self.gehoben + 0.12).min(1.0);
         let ort = self.base().get_global_position().lerp(ort, self.gehoben);
@@ -212,13 +213,13 @@ impl Ball {
         ich.set_frame(bild);
     }
 
-    /// Hinter der Ecke stößt der Held im Vorbeigehen leicht dagegen.
+    /// Hinter der Ecke stößt die Hauptperson im Vorbeigehen leicht dagegen.
     fn gestupst(&mut self) {
-        let weg = self.base().get_global_position() - self.held.get_global_position();
+        let weg = self.base().get_global_position() - self.hauptperson.get_global_position();
         if weg.x.abs() > 16.0 {
             self.stups_bereit = true;
         }
-        let v = self.held.get_velocity().x;
+        let v = self.hauptperson.get_velocity().x;
         if self.stups_bereit
             && self.ruht()
             && weg.x.abs() < 6.0

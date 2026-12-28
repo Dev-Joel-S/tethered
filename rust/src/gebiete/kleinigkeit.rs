@@ -1,11 +1,11 @@
-//! Etwas Kleines am Wegrand, das auf den Helden reagiert. Kein Licht und kein Text weist darauf hin.
+//! Etwas Kleines am Wegrand, das auf die Hauptperson reagiert. Kein Licht und kein Text weist darauf hin.
 //!
 //! Bild 0 zeigt es in Ruhe, die übrigen Bilder zeigen, was dann passiert.
 
 use godot::classes::{ISprite2D, Input, Sprite2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe;
 use crate::spiel::klang;
 
@@ -69,7 +69,7 @@ pub struct Kleinigkeit {
     #[init(val = 1.0)]
     pub ton_hoehe: f32,
 
-    /// Ist es dem Helden schon einmal begegnet?
+    /// Ist es der Hauptperson schon einmal begegnet?
     #[var]
     pub entdeckt: bool,
     an: bool,
@@ -81,7 +81,7 @@ pub struct Kleinigkeit {
     bereit: bool,
     heim: Vector2,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Sprite2D>,
 }
@@ -89,8 +89,8 @@ pub struct Kleinigkeit {
 #[godot_api]
 impl ISprite2D for Kleinigkeit {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.heim = self.base().get_position();
         self.base_mut().add_to_group("entdeckung");
     }
@@ -120,30 +120,32 @@ impl Kleinigkeit {
     #[signal]
     pub fn bemerkt();
 
-    /// Vom Helden bis zu der Stelle, an der es passiert.
+    /// Von der Hauptperson bis zu der Stelle, an der es passiert.
     #[func]
     pub fn abstand(&self) -> Vector2 {
         let hier = self.base().get_parent().and_then(|p| p.try_cast::<Node2D>().ok());
         let hier = hier.map_or(self.heim, |p| p.to_global(self.heim));
-        hier + self.stelle - self.held.get_global_position()
+        hier + self.stelle - self.hauptperson.get_global_position()
     }
 
     fn passiert(&mut self, delta: f32, abstand: Vector2) -> bool {
-        let held = self.held.bind();
+        let hauptperson = self.hauptperson.bind();
         let da = abstand.x.abs() < self.weite && abstand.y.abs() < 24.0;
-        if !da || held.zustand != Zustand::Frei || !self.held.is_on_floor() {
+        if !da || hauptperson.zustand != Zustand::Frei || !self.hauptperson.is_on_floor() {
             self.steht = 0.0;
             return false;
         }
         match self.anlass {
             Anlass::Vorbei => self.bereit,
             Anlass::Stehen => {
-                let ruhig = self.held.get_velocity().x.abs() < 2.0;
+                let ruhig = self.hauptperson.get_velocity().x.abs() < 2.0;
                 self.steht = if ruhig { self.steht + delta } else { 0.0 };
                 self.steht > self.geduld
             }
             Anlass::Greifen => {
-                held.steuerbar && !held.auswahl_offen && Input::singleton().is_action_just_pressed("hochziehen")
+                hauptperson.steuerbar
+                    && !hauptperson.auswahl_offen
+                    && Input::singleton().is_action_just_pressed("hochziehen")
             }
         }
     }
@@ -154,7 +156,7 @@ impl Kleinigkeit {
         self.steht = 0.0;
         self.entdeckt = true;
         if self.mit_ihm {
-            self.wenden(self.held.get_velocity().x < 0.0);
+            self.wenden(self.hauptperson.get_velocity().x < 0.0);
         }
         if !self.ton.is_empty() {
             klang::spiele(&self.ton.to_string(), self.ton_db, self.ton_hoehe, 0.02);

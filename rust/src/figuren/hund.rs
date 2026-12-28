@@ -2,7 +2,7 @@
 
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
 use crate::hilfe;
 
@@ -19,7 +19,7 @@ pub struct Hund {
     #[init(node = "Koerper")]
     koerper: OnReady<Gd<Koerper>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -27,15 +27,15 @@ pub struct Hund {
 #[godot_api]
 impl INode2D for Hund {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let spiegeln = self.spiegeln;
         self.koerper.bind_mut().zeige("liegen", 1.0);
         self.koerper.set_flip_h(spiegeln);
     }
 
     fn physics_process(&mut self, _delta: f64) {
-        let weg = (self.held.get_global_position().x - self.base().get_global_position().x).abs();
+        let weg = (self.hauptperson.get_global_position().x - self.base().get_global_position().x).abs();
         if !self.wach && weg < self.naehe {
             self.wach = true;
             self.koerper.bind_mut().spiele_neu("heben", 1.0);

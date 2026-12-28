@@ -13,7 +13,7 @@ pub struct Koerper {
     /// Name des Figurenblatts in assets/grafik/figuren/ ohne Endung.
     #[export]
     #[var(set = set_blattname)]
-    #[init(val = "held".into())]
+    #[init(val = "hauptperson".into())]
     pub blattname: GString,
 
     blatt: Option<Rc<Blatt>>,

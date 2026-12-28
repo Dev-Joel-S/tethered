@@ -4,7 +4,7 @@ use godot::classes::{ColorRect, ShaderMaterial};
 use godot::prelude::*;
 
 use crate::daten::Palette;
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::tageszeit::stimmung_um;
 use crate::hilfe::{Weg, hin_zu, lerp, warte};
 use crate::kamera::Kamera;
@@ -21,10 +21,10 @@ pub struct Gebiet {
     #[export]
     #[init(val = 2000.0)]
     pub breite: f32,
-    /// Weiter links kommt der Held nicht (x).
+    /// Weiter links kommt die Hauptperson nicht (x).
     #[export]
     pub links: f32,
-    /// Der Held darf in beide Richtungen. Die Farben werden dann mit allem kräftiger, was er schon gesehen hat,
+    /// Die Hauptperson darf in beide Richtungen. Die Farben werden dann mit allem kräftiger, was sie schon gesehen hat,
     /// egal auf welcher Seite.
     #[export]
     pub frei: bool,
@@ -41,7 +41,7 @@ pub struct Gebiet {
     /// Und dorthin am linken Rand. Leer heißt, dort ist Schluss.
     #[export]
     pub davor: GString,
-    /// Läuft der Held von links ins Bild?
+    /// Läuft die Hauptperson von links ins Bild?
     #[export]
     pub hereinlaufen: bool,
 
@@ -52,8 +52,8 @@ pub struct Gebiet {
     pub verlassen: bool,
 
     #[var]
-    #[init(node = "Figuren/Held")]
-    pub held: OnReady<Gd<Held>>,
+    #[init(node = "Figuren/Hauptperson")]
+    pub hauptperson: OnReady<Gd<Hauptperson>>,
     #[var]
     #[init(node = "Kamera")]
     pub kamera: OnReady<Gd<Kamera>>,
@@ -72,14 +72,14 @@ pub struct Gebiet {
 #[godot_api]
 impl INode2D for Gebiet {
     fn ready(&mut self) {
-        let (breite, held) = (self.breite, self.held.clone());
+        let (breite, hauptperson) = (self.breite, self.hauptperson.clone());
         {
             let mut kamera = self.kamera.bind_mut();
             kamera.grenze_rechts = breite;
-            kamera.ziel = Some(held.upcast());
+            kamera.ziel = Some(hauptperson.upcast());
         }
         let ton = self.schritt_ton.clone();
-        self.held.bind_mut().schritt_ton = ton;
+        self.hauptperson.bind_mut().schritt_ton = ton;
         self.einfaerben();
         self.farbkraft();
         self.kamera.bind_mut().springen();
@@ -104,19 +104,19 @@ impl INode2D for Gebiet {
 
     fn physics_process(&mut self, delta: f64) {
         self.anspannen(delta as f32);
-        let ort = self.held.get_global_position();
+        let ort = self.hauptperson.get_global_position();
         let (von, bis) = self.gesehen.unwrap_or((ort.x, ort.x));
         self.gesehen = Some((von.min(ort.x), bis.max(ort.x)));
         self.farbkraft();
-        let gefuehrt = self.held.bind().zustand == Zustand::Gefuehrt;
+        let gefuehrt = self.hauptperson.bind().zustand == Zustand::Gefuehrt;
         let rechter_rand = self.breite - 10.0;
         let linker_rand = self.links + 10.0;
         if !self.davor.is_empty() && !self.verlassen && !gefuehrt && ort.x < self.links + 14.0 {
             self.gehen(self.davor.clone(), -1.0);
         } else if ort.x < linker_rand && !gefuehrt && !self.verlassen {
-            self.held.set_global_position(Vector2::new(linker_rand, ort.y));
+            self.hauptperson.set_global_position(Vector2::new(linker_rand, ort.y));
         } else if self.danach.is_empty() && ort.x > rechter_rand {
-            self.held.set_global_position(Vector2::new(rechter_rand, ort.y));
+            self.hauptperson.set_global_position(Vector2::new(rechter_rand, ort.y));
         }
         if !self.danach.is_empty() && !self.verlassen && ort.x > self.breite - 14.0 {
             self.gehen(self.danach.clone(), 1.0);
@@ -138,7 +138,7 @@ impl Gebiet {
     pub fn fortschritt(&self) -> f32 {
         let weite = self.breite - self.links;
         let weit = match self.gesehen {
-            _ if !self.frei => self.held.get_global_position().x - self.links,
+            _ if !self.frei => self.hauptperson.get_global_position().x - self.links,
             Some((von, bis)) => bis - von,
             None => 0.0,
         };
@@ -249,9 +249,9 @@ impl Gebiet {
 
     /// Lässt ihn von allein laufen, bei 0 hat ihn wieder der Spieler.
     fn fuehre(&mut self, richtung: f32) {
-        let mut held = self.held.bind_mut();
-        held.steuerbar = richtung == 0.0;
-        held.automatik = richtung;
+        let mut hauptperson = self.hauptperson.bind_mut();
+        hauptperson.steuerbar = richtung == 0.0;
+        hauptperson.automatik = richtung;
     }
 
     async fn herein(mut ich: Gd<Self>) -> Result<(), Weg> {

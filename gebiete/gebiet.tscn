@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://figuren/held.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://figuren/hauptperson.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="3"]
 [ext_resource type="Shader" path="res://gebiete/shader/himmel.gdshader" id="4"]
 [ext_resource type="Shader" path="res://gebiete/shader/nachbearbeitung.gdshader" id="5"]
@@ -31,7 +31,7 @@ z_index = -50
 
 [node name="Figuren" type="Node2D" parent="."]
 
-[node name="Held" parent="Figuren" instance=ExtResource("2")]
+[node name="Hauptperson" parent="Figuren" instance=ExtResource("2")]
 position = Vector2(80, 200)
 
 [node name="Vordergrund" type="Node2D" parent="."]

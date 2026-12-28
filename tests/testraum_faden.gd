@@ -6,21 +6,21 @@ const HILFE := "U/J Länge   I/K Spannung   O/L Sichtbarkeit   N/M Rissstelle   
 var _fadenszene: PackedScene = preload("res://faden/faden.tscn")
 var _mehr: Array[Faden] = []
 
-@onready var held: Held = $Held
+@onready var hauptperson: Hauptperson = $Hauptperson
 @onready var kamera: Kamera = $Kamera
 @onready var anzeige: Label = $Anzeige/Text
 
 
 func _ready() -> void:
-	kamera.ziel = held
+	kamera.ziel = hauptperson
 	kamera.springen()
-	held.faden.sichtbarkeit = 1.0
-	held.faden.spannung = 0.15
-	held.faden.boden_y = 199.0
+	hauptperson.faden.sichtbarkeit = 1.0
+	hauptperson.faden.spannung = 0.15
+	hauptperson.faden.boden_y = 199.0
 
 
 func _process(_delta: float) -> void:
-	var f := held.faden
+	var f := hauptperson.faden
 	anzeige.text = "%s\nLänge %.0f   Spannung %.2f   Sichtbarkeit %.2f   Riss %.2f   Fäden %d   Bilder/s %d" % [
 		HILFE, f.laenge, f.spannung, f.sichtbarkeit, f.riss, _mehr.size() + 1, Engine.get_frames_per_second()]
 
@@ -28,7 +28,7 @@ func _process(_delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
-	var f := held.faden
+	var f := hauptperson.faden
 	match (event as InputEventKey).physical_keycode:
 		KEY_U: f.laenge += 10.0
 		KEY_J: f.laenge -= 10.0

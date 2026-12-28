@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/testraum_bewegung.gd" id="1"]
-[ext_resource type="PackedScene" path="res://figuren/held.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://figuren/hauptperson.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="5"]
 
 [node name="TestraumBewegung" type="Node2D"]
@@ -33,7 +33,7 @@ formen = Array[Rect2]([Rect2(-10, -400, 14, 400)])
 position = Vector2(2404, 200)
 formen = Array[Rect2]([Rect2(-4, -400, 14, 400)])
 
-[node name="Held" parent="." instance=ExtResource("4")]
+[node name="Hauptperson" parent="." instance=ExtResource("4")]
 position = Vector2(80, 200)
 
 [node name="Kamera" parent="." instance=ExtResource("5")]

@@ -4,7 +4,7 @@
 use godot::classes::Input;
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe::{self, zufall};
 use crate::kamera::Kamera;
 use crate::spiel::klang;
@@ -32,7 +32,7 @@ pub struct Zerren {
     knarrt: f32,
     laub: Vec<Laubblatt>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -40,8 +40,8 @@ pub struct Zerren {
 #[godot_api]
 impl INode2D for Zerren {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -50,10 +50,10 @@ impl INode2D for Zerren {
         if self.vorbei {
             return;
         }
-        let x = self.base().to_local(self.held.get_global_position()).x;
-        let frei = self.held.bind().zustand == Zustand::Frei && self.held.bind().steuerbar;
+        let x = self.base().to_local(self.hauptperson.get_global_position()).x;
+        let frei = self.hauptperson.bind().zustand == Zustand::Frei && self.hauptperson.bind().steuerbar;
         if !self.zieht {
-            if frei && (0.0..30.0).contains(&x) && self.held.is_on_floor() {
+            if frei && (0.0..30.0).contains(&x) && self.hauptperson.is_on_floor() {
                 self.zieht = true;
                 klang::spiele("ast_knarren", -13.0, 0.8, 0.05);
                 self.rauschen(9);
@@ -63,13 +63,13 @@ impl INode2D for Zerren {
         if x < -34.0 {
             // Er ist zurückgegangen, dann lässt es nach. Beim nächsten Mal ist es wieder da.
             self.zieht = false;
-            self.held.bind_mut().gebremst = 1.0;
+            self.hauptperson.bind_mut().gebremst = 1.0;
             return;
         }
         let rechts = Input::singleton().get_axis("links", "rechts") > 0.2;
         // Vorwärts kommt er kaum noch, zurück geht es leicht.
         let weit = (x / 26.0).clamp(0.0, 1.0);
-        self.held.bind_mut().gebremst = if rechts { 0.3 * (1.0 - weit) } else { 1.0 };
+        self.hauptperson.bind_mut().gebremst = if rechts { 0.3 * (1.0 - weit) } else { 1.0 };
         if !rechts || !frei {
             self.druck = (self.druck - delta * 0.5).max(0.0);
             return;
@@ -99,9 +99,9 @@ impl INode2D for Zerren {
 impl Zerren {
     fn losreissen(&mut self) {
         self.vorbei = true;
-        let mut held = self.held.clone();
-        held.bind_mut().gebremst = 1.0;
-        held.set_velocity(Vector2::new(96.0, -40.0));
+        let mut hauptperson = self.hauptperson.clone();
+        hauptperson.bind_mut().gebremst = 1.0;
+        hauptperson.set_velocity(Vector2::new(96.0, -40.0));
         klang::spiele("holz_splittern", -14.0, 1.4, 0.05);
         klang::spiele("fluegel", -20.0, 0.6, 0.0);
         self.rauschen(22);
@@ -113,7 +113,7 @@ impl Zerren {
 
     /// Laub löst sich über ihm, dort oben, wo man nichts mehr sieht.
     fn rauschen(&mut self, wie_viele: usize) {
-        let x = self.base().to_local(self.held.get_global_position()).x;
+        let x = self.base().to_local(self.hauptperson.get_global_position()).x;
         for _ in 0..wie_viele {
             self.laub.push(Laubblatt {
                 ort: Vector2::new(x + zufall(-34.0, 34.0), zufall(-215.0, -165.0)),

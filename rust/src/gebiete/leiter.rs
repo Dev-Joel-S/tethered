@@ -1,4 +1,4 @@
-//! Leiter. Mit Hochziehen klettert der Held hinauf, mit Ducken hinunter. Der Ursprung ist ihr Fuß.
+//! Leiter. Mit Hochziehen klettert die Hauptperson hinauf, mit Ducken hinunter. Der Ursprung ist ihr Fuß.
 
 use godot::classes::{Engine, Texture2D};
 use godot::prelude::*;

@@ -5,7 +5,7 @@ use godot::classes::Engine;
 use godot::prelude::*;
 
 use crate::faden::Faden;
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
 use crate::hilfe::{self, hin_zu, vorzeichen, zufall};
 use crate::spiel::dialog;
@@ -75,7 +75,7 @@ pub struct Npc {
     #[init(node = "Faden")]
     pub faden: OnReady<Gd<Faden>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     /// Namen aus `bewegungen`.
     tun: Vec<String>,
@@ -102,8 +102,8 @@ pub struct Npc {
 #[godot_api]
 impl INode2D for Npc {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.tun = self.bewegungen.iter_shared().map(|b| b.to_string()).collect();
         if self.tun.is_empty() {
             self.tun.push("stehen".to_string());
@@ -193,7 +193,7 @@ impl Npc {
         }
     }
 
-    /// Aufruf aus dem Gespräch: geht ein paar Schritte weg vom Helden und dreht ihm den Rücken zu.
+    /// Aufruf aus dem Gespräch: geht ein paar Schritte weg von der Hauptperson und dreht ihr den Rücken zu.
     #[func]
     pub fn ausweichen(&mut self, #[opt(default = 24.0)] weite: f32) {
         self.weicht = weite;
@@ -248,8 +248,8 @@ impl Npc {
         if self.gespraech.is_empty() || self.gesprochen {
             return false;
         }
-        let weg = self.held.get_global_position().x - self.base().get_global_position().x;
-        weg.abs() < self.ansprechweite && self.held.is_on_floor()
+        let weg = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
+        weg.abs() < self.ansprechweite && self.hauptperson.is_on_floor()
     }
 
     /// Das Gespräch ruft sofort zurück (rede, anspannen), deshalb gibt sich die Figur so lange frei.
@@ -261,7 +261,7 @@ impl Npc {
     }
 
     fn sprechen(&mut self, delta: f32) {
-        let weg = self.held.get_global_position().x - self.base().get_global_position().x;
+        let weg = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
         let pausiert = dialog::pausiert();
         if self.abgewandt && !pausiert {
             if self.weicht > 0.0 {

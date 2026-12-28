@@ -1291,7 +1291,7 @@ blattname = "taube"
 scheu = 46
 spiegeln = false
 
-[node name="Held" parent="Figuren" index="0"]
+[node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(90, 200)
 
 [node name="Kamera" parent="." index="5"]
@@ -1315,6 +1315,8 @@ stellen = "res://assets/grafik/stadt/panorama.json"
 [node name="Stoerungen" type="Stoerungen" parent="."]
 
 [node name="Ballspiel" type="Ballspiel" parent="."]
+
+[node name="Katzenbesuch" type="Katzenbesuch" parent="."]
 
 [node name="Abendgang" type="Abendgang" parent="."]
 

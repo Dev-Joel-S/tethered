@@ -1,7 +1,7 @@
 //! Drei kleine Aussetzer in der Stadt. Jeder kommt einmal, niemand reagiert darauf.
 //!
 //! Fenster:     Alle dunklen Fenster gehen im selben Moment an und bleiben an.
-//! Stillstand:  Alle halten mitten in der Bewegung inne. Tiere, Laub und der Held nicht.
+//! Stillstand:  Alle halten mitten in der Bewegung inne. Tiere, Laub und die Hauptperson nicht.
 //! Takt:        Alle Passanten gehen eine Weile im selben Schritt.
 
 use std::collections::VecDeque;
@@ -9,7 +9,7 @@ use std::collections::VecDeque;
 use godot::classes::{INode, Node, Sprite2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::npc;
 use crate::gebiete::stadt::bewohner;
 use crate::hilfe::{gibt_es, warte, zufall};
@@ -22,7 +22,7 @@ pub struct Stoerungen {
     #[export]
     #[init(val = Vector2::new(340.0, 470.0))]
     pub fenster_ab: Vector2,
-    /// Die beiden anderen brauchen Leute. Zwischen diesen Stellen (x) fängt der Held sie ein.
+    /// Die beiden anderen brauchen Leute. Zwischen diesen Stellen (x) fängt die Hauptperson sie ein.
     #[export]
     #[init(val = Vector2::new(770.0, 940.0))]
     pub stillstand_ab: Vector2,
@@ -51,7 +51,7 @@ pub struct Stoerungen {
     /// Was noch kommt, und ab welcher Stelle.
     offen: VecDeque<(&'static str, f32)>,
     ruhe: f32,
-    /// Wo der Held angefangen hat (x).
+    /// Wo die Hauptperson angefangen hat (x).
     anfang: Option<f32>,
     takt: f32,
     #[init(val = -1)]
@@ -59,8 +59,8 @@ pub struct Stoerungen {
     lichter: Vec<Gd<Sprite2D>>,
     #[init(node = "../Welt")]
     welt: OnReady<Gd<Node2D>>,
-    #[init(node = "../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node>,
 }
@@ -84,15 +84,15 @@ impl INode for Stoerungen {
             self.takt -= delta;
             self.schritte();
         }
-        let held = self.held.get_global_position().x;
-        let anfang = *self.anfang.get_or_insert(held);
+        let hauptperson = self.hauptperson.get_global_position().x;
+        let anfang = *self.anfang.get_or_insert(hauptperson);
         let Some((welche, ab)) = self.offen.front().copied() else {
             return;
         };
         if self.ruhe > 0.0 || dialog::im_gespraech() {
             return;
         }
-        let x = if welche == "fenster" { (held - anfang).abs() } else { held };
+        let x = if welche == "fenster" { (hauptperson - anfang).abs() } else { hauptperson };
         if x < ab || (welche == "takt" && x < self.takt_spaetestens && self.gehende_im_bild() < 2) {
             return;
         }

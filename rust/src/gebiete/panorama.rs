@@ -1,5 +1,5 @@
 //! Die ganze Stadt, von der Terrasse aus gesehen. Ein gemaltes Bild und darüber die Fäden als einfache
-//! Linien ohne Physik. Je höher der Held steigt, desto mehr löst es die Häuserzeilen im Hintergrund ab.
+//! Linien ohne Physik. Je höher die Hauptperson steigt, desto mehr löst es die Häuserzeilen im Hintergrund ab.
 //! Fährt die Kamera zurück, schrumpft es langsamer als alles, was vorn steht.
 
 use std::f32::consts::TAU;
@@ -26,7 +26,7 @@ pub struct Panorama {
     #[export]
     #[init(val = Vector2::new(2880.0, 10.0))]
     pub oben: Vector2,
-    /// Bildpunkt links oben, wenn der Held an der Bank ist (Größe 1).
+    /// Bildpunkt links oben, wenn die Hauptperson an der Bank ist (Größe 1).
     #[export]
     #[init(val = Vector2::new(500.0, 104.0))]
     pub ecke_nah: Vector2,

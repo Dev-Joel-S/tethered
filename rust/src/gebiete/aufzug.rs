@@ -1,5 +1,5 @@
 //! Ein Bauaufzug mit Gegengewicht. Unten hält ihn ein Haken. Im Korb auf der anderen Seite liegt ein Stein,
-//! zu wenig für einen Menschen. Legt der Held weitere dazu und löst dann auf der Bühne den Haken, geht es
+//! zu wenig für einen Menschen. Legt die Hauptperson weitere dazu und löst dann auf der Bühne den Haken, geht es
 //! hoch. Reicht das Gewicht nicht, ruckt sie nur und sinkt zurück.
 //!
 //! Der Ursprung ist die Mitte der Bühne, wenn sie unten steht.
@@ -7,7 +7,7 @@
 use godot::classes::{AnimatableBody2D, CollisionShape2D, Input, RectangleShape2D, Sprite2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::hilfe::{self, hin_zu};
 use crate::spiel::klang;
 
@@ -83,7 +83,7 @@ pub struct Aufzug {
     buehne: Option<Gd<AnimatableBody2D>>,
     korb_bild: Option<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -91,8 +91,8 @@ pub struct Aufzug {
 #[godot_api]
 impl INode2D for Aufzug {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let mut kasten = RectangleShape2D::new_gd();
         kasten.set_size(Vector2::new(self.breite, 6.0));
         let mut form = CollisionShape2D::new_alloc();
@@ -133,7 +133,7 @@ impl INode2D for Aufzug {
         }
         self.steine_setzen(delta);
         let schwer = self.traegt_stein();
-        self.held.bind_mut().traegt_schwer = schwer;
+        self.hauptperson.bind_mut().traegt_schwer = schwer;
         self.base_mut().queue_redraw();
     }
 
@@ -185,14 +185,14 @@ impl Aufzug {
         self.korb + Vector2::new(0.0, self.korb_weg * self.stand / self.hoehe)
     }
 
-    /// Wo der Held gerade steht, von hier aus.
-    fn held_ort(&self) -> Vector2 {
-        self.base().to_local(self.held.get_global_position())
+    /// Wo die Hauptperson gerade steht, von hier aus.
+    fn hauptperson_ort(&self) -> Vector2 {
+        self.base().to_local(self.hauptperson.get_global_position())
     }
 
     #[func]
     pub fn auf_der_buehne(&self) -> bool {
-        let ort = self.held_ort();
+        let ort = self.hauptperson_ort();
         ort.x.abs() < self.breite / 2.0 && (ort.y + self.stand).abs() < 6.0
     }
 
@@ -209,25 +209,25 @@ impl Aufzug {
     /// Der nächste Stein, der noch irgendwo liegt (in der Welt). Ohne einen kommt die eigene Stelle.
     #[func]
     pub fn naechster_stein(&self) -> Vector2 {
-        let held = self.held.get_global_position();
+        let hauptperson = self.hauptperson.get_global_position();
         let orte = self.alle.iter().filter(|s| s.wo == Wo::Liegt).map(|s| s.bild.get_global_position());
-        orte.min_by(|a, b| (a.x - held.x).abs().total_cmp(&(b.x - held.x).abs()))
+        orte.min_by(|a, b| (a.x - hauptperson.x).abs().total_cmp(&(b.x - hauptperson.x).abs()))
             .unwrap_or(self.base().get_global_position())
     }
 
     fn greift(&self) -> bool {
-        let held = self.held.bind();
-        held.steuerbar
-            && held.zustand == Zustand::Frei
-            && self.held.is_on_floor()
+        let hauptperson = self.hauptperson.bind();
+        hauptperson.steuerbar
+            && hauptperson.zustand == Zustand::Frei
+            && self.hauptperson.is_on_floor()
             && Input::singleton().is_action_just_pressed("hochziehen")
     }
 
     fn zugreifen(&mut self) {
-        let held = self.held_ort();
+        let hauptperson = self.hauptperson_ort();
         if let Some(i) = self.alle.iter().position(|s| s.wo == Wo::Getragen) {
             let korb = self.korb_ort();
-            let am_korb = (held.x - korb.x).abs() < KORBWEITE && (held.y - 6.0 - korb.y).abs() < 26.0;
+            let am_korb = (hauptperson.x - korb.x).abs() < KORBWEITE && (hauptperson.y - 6.0 - korb.y).abs() < 26.0;
             self.alle[i].wo = if am_korb { Wo::ImKorb } else { Wo::Liegt };
             self.alle[i].fall = 0.0;
             if am_korb {
@@ -242,13 +242,13 @@ impl Aufzug {
             .alle
             .iter_mut()
             .filter(|s| s.wo == Wo::Liegt)
-            .map(|s| (s.bild.get_position() - held + Vector2::new(0.0, HALBER_STEIN), s))
+            .map(|s| (s.bild.get_position() - hauptperson + Vector2::new(0.0, HALBER_STEIN), s))
             .filter(|(weg, _)| weg.x.abs() < GREIFWEITE && weg.y.abs() < 14.0)
             .min_by(|a, b| a.0.x.abs().total_cmp(&b.0.x.abs()));
         if let Some((_, s)) = naechster {
             s.wo = Wo::Getragen;
             klang::spiele("stein", -15.0, 1.15, 0.05);
-        } else if self.auf_der_buehne() || (self.stand >= self.hoehe && held.x.abs() < 34.0) {
+        } else if self.auf_der_buehne() || (self.stand >= self.hoehe && hauptperson.x.abs() < 34.0) {
             // Ist sie oben, erreicht er das Seil von der Kante aus und auch unten im Schacht.
             self.haken();
         }
@@ -306,14 +306,18 @@ impl Aufzug {
 
     fn steine_setzen(&mut self, delta: f32) {
         let korb = self.korb_bild.as_ref().map_or(self.korb, |k| k.get_position());
-        let (held, blick, frei) = {
-            let held = self.held.bind();
-            let koerper = &held.koerper;
+        let (hauptperson, blick, frei) = {
+            let hauptperson = self.hauptperson.bind();
+            let koerper = &hauptperson.koerper;
             // Auch beim Klettern lässt er den Stein nicht los, sonst käme er aus dem Schacht nie wieder heraus.
             let hand = koerper.get_position() + koerper.bind().hand();
-            (hand, held.blick, matches!(held.zustand, Zustand::Frei | Zustand::Haengt | Zustand::ZiehtHoch))
+            (
+                hand,
+                hauptperson.blick,
+                matches!(hauptperson.zustand, Zustand::Frei | Zustand::Haengt | Zustand::ZiehtHoch),
+            )
         };
-        let hand = self.held_ort() + held + Vector2::new(blick * 2.0, 1.0);
+        let hand = self.hauptperson_ort() + hauptperson + Vector2::new(blick * 2.0, 1.0);
         let welt = self.base().get_world_2d();
         let mut fach = 0;
         for s in &mut self.alle {

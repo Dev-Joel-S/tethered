@@ -4,12 +4,12 @@ extends Node2D
 ## Mit + und - ändert man hier die Zähigkeit.
 const SCHRITT := 0.1
 
-@onready var held: Held = $Held
+@onready var hauptperson: Hauptperson = $Hauptperson
 @onready var kamera: Kamera = $Kamera
 
 
 func _ready() -> void:
-	kamera.ziel = held
+	kamera.ziel = hauptperson
 	kamera.springen()
 
 
@@ -18,6 +18,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match (event as InputEventKey).physical_keycode:
 		KEY_KP_ADD, KEY_BRACKETRIGHT:
-			held.zaehigkeit = minf(1.0, held.zaehigkeit + SCHRITT)
+			hauptperson.zaehigkeit = minf(1.0, hauptperson.zaehigkeit + SCHRITT)
 		KEY_KP_SUBTRACT, KEY_SLASH:
-			held.zaehigkeit = maxf(0.0, held.zaehigkeit - SCHRITT)
+			hauptperson.zaehigkeit = maxf(0.0, hauptperson.zaehigkeit - SCHRITT)

@@ -2,7 +2,7 @@
 
 Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered passen. **Verrät die ganze
 Geschichte.** Manches davon kann man inzwischen spielen, das steht jeweils unter „Gebaut“. Erklärt wird es im
-Spiel nirgends, und die Fragen in [OFFEN.md](OFFEN.md) bleiben offen. Gelesen Ende Dezember 2026.
+Spiel nirgends. Was wirklich dahintersteckt, steht in [HINTERGRUND.md](HINTERGRUND.md). Gelesen Ende Dezember 2026.
 
 ## Philosophie und Literatur
 
@@ -14,14 +14,14 @@ die Schnur allerdings aus Vorteilen, die einer dem nächsten weiterreicht. Als e
 Knechtschaft nennt er die Gewohnheit: Wer so geboren ist, hält es für natürlich.
 Den Tyrannen stoßen muss man bei ihm auch nicht. Es reicht, ihn nicht länger zu stützen, dann fällt er von selbst.
 *Im Spiel:* die Totale, und dass das Kind und der alte Mann ihre Grenze einfach hinnehmen.
-*Gebaut:* die Tür am Ende der Straße, die nur zubleibt, solange der Held dagegen drückt. Und der Vogel, der im
+*Gebaut:* die Tür am Ende der Straße, die nur zubleibt, solange die Hauptperson dagegen drückt. Und der Vogel, der im
 offenen Käfig sitzen bleibt.
 
 **Heinrich von Kleist, „Über das Marionettentheater“ (1810).** Ein Tänzer erklärt, warum Puppen anmutiger
 tanzen als Menschen: Sie zieren sich nicht, weil sie nichts von sich wissen. Ein junger Mann verliert
 seine Anmut in dem Moment, in dem er sich im Spiegel sieht. Am reinsten zeige sich die Grazie dort, wo
 einer „entweder gar keins oder ein unendliches Bewußtsein hat, d. h. in dem Gliedermann oder in dem Gott“.
-*Im Spiel:* Die anderen gehen glatt ihren Weg, und der Held humpelt, sobald er frei ist.
+*Im Spiel:* Die anderen gehen glatt ihren Weg, und die Hauptperson humpelt, sobald sie frei ist.
 *Gebaut:* der Spiegel auf der Straße. Es ist die einzige Stelle, an der er sich selbst sieht.
 
 **Sigmund Freud, „Das Unheimliche“ (1919).** Unheimlich ist für ihn etwas Altvertrautes, das fremd
@@ -31,16 +31,15 @@ Dichter „uns lange Zeit über nicht erraten läßt, welche Voraussetzungen er 
 angenommene Welt gewählt hat“.
 *Im Spiel:* das heile Schaukelpferd, der alte Mann, der immer auf derselben Stufe umdreht, und die Regel,
 dass Faden und Gott nie erklärt werden.
-*Gebaut:* Zwischen den verlassenen Häusern kommt er dreimal in dieselbe Straße. Auch das Spiegelbild, das sich
-selbstständig macht, passt hierher: Freud schreibt über den Doppelgänger und erzählt, wie er im Zug sein eigenes
-Spiegelbild für einen fremden älteren Herrn hielt.
+*Gebaut:* Zwischen den verlassenen Häusern kommt er dreimal in dieselbe Straße. Auch das Spiegelbild, das
+hinterherhängt, passt hierher: Freud erzählt, wie er im Zug sein eigenes Spiegelbild für einen fremden älteren Herrn
+hielt. Es war trotzdem nur er, und so ist es im Spiel auch.
 
 **Platon, Höhlengleichnis (Der Staat, Buch VII).** Menschen sitzen gefesselt in einer Höhle und halten
 Schatten für die Welt. Die Mauer, hinter der die Figuren getragen werden, vergleicht Platon mit der Blende
 von Puppenspielern. Einer wird befreit, und das tut ihm zuerst weh. Als er zurückkommt, sieht er im
 Dunkeln schlecht, und die anderen lachen ihn aus.
 *Im Spiel:* der Aufprall und der Heimweg. In seiner Stadt lacht allerdings niemand, es fällt keinem auf.
-*Gebaut:* die Schatten an der Kellerwand. Sie tragen etwas vorbei, und oben ist niemand, zu dem sie gehören.
 
 **Harry Frankfurt, das Beispiel von Black und Jones (1969).** Black will, dass Jones etwas Bestimmtes tut,
 und greift nur ein, falls Jones sich anders entscheidet. Jones tut es von selbst, also passiert nichts, und
@@ -58,7 +57,7 @@ was er will.
 
 **Alfred Schütz, der Fremde.** Wer in eine Gruppe kommt, hat ihre Selbstverständlichkeiten nicht. Was für die
 anderen Schutz ist, ist für ihn ein Labyrinth.
-*Im Spiel:* Für den Helden ist es sogar seine eigene Stadt.
+*Im Spiel:* Für die Hauptperson ist es sogar die eigene Stadt.
 
 **Alfred Schütz, „The Homecomer“ (1945).** Der Fremde weiß, dass ihn Unbekanntes erwartet. Der Heimkehrer
 glaubt, alles zu kennen, und erschrickt gerade deshalb. Schütz beginnt mit Odysseus, der schlafend an Land
@@ -69,10 +68,12 @@ ist, stecken sie es in Schubladen, die sie schon haben. Er kommt in ein anderes 
 verlassen hat, und er ist nicht mehr derselbe, auch wenn sich dort nichts Wesentliches verändert hat. Das
 wichtigste Beispiel sind Soldaten nach dem Krieg. Im zivilen Leben, schreibt Schütz, müssen sie ihre Ziele
 selbst wählen und können sich nicht mehr auf Befehl und Führung verlassen.
-*Im Spiel:* der Held, der nach dem Sturz aufwacht und in eine Stadt kommt, die seine ist und fremd wirkt. Die
+*Im Spiel:* die Hauptperson, die nach dem Sturz aufwacht und in eine Stadt kommt, die seine ist und fremd wirkt. Die
 Nachbarin macht genau das mit den Schubladen: „Gestürzt? Du stehst doch.“ Einen Unterschied gibt es: Bei
 Schütz wirkt der Heimkehrer auf die anderen genauso fremd wie sie auf ihn. In der Stadt spricht ihn niemand
 darauf an, dass er sich verändert hat.
+*Gebaut:* die Katze, die ihm in der Stadt um die Beine streicht. In der Odyssee erkennt den Heimkehrer zuerst sein
+alter Hund (aus eigenem Wissen, bei Schütz kommt das nicht vor).
 
 **Heidegger, nach Todres und Galvin (2010).** Das Vertraute kann betäuben. Wer es verlässt, ist erst einmal
 nirgends zu Hause, und gerade das bringt ihn in Bewegung.
@@ -92,7 +93,7 @@ Menschen unterschieden sich aber: Wer sich auch unter Befehl als Urheber erlebte
 einem Bereich im Stirnhirn, der mit eigenem Wollen zu tun hat.
 *Im Spiel, zu beiden:* wie es sich anfühlen könnte, am Faden zu gehen.
 *Gebaut:* genau dieser Unterschied. Am Faden folgt der Körper den Tasten 67 Millisekunden später (437 minus 370).
-Nach dem Riss humpelt der Held, aber er gehorcht sofort.
+Nach dem Riss humpelt die Hauptperson, aber der Körper gehorcht sofort.
 
 **Maier und Seligman (2016), 50 Jahre erlernte Hilflosigkeit.** Die beiden drehen ihre berühmte Theorie um.
 Passiv zu werden, wenn etwas Schlimmes lange anhält, wird nicht gelernt, es ist die Grundreaktion. Gelernt
@@ -106,14 +107,12 @@ Stück schneller.
 vertrauten Menschen ganz genau und ist trotzdem sicher, dass es ein anderer ist. Wilkinson schlägt vor:
 Aussehen und Identität laufen getrennt. Wir legen für jeden eine Art Akte an, und manchmal wird die alte
 nicht gefunden, sondern eine neue aufgemacht.
-*Im Spiel:* das Kind, das seinen Ball anschaut. Warum es ihn nicht erkennt, bleibt offen.
+*Im Spiel:* das Kind, das seinen Ball anschaut. Es sieht einen Ball, aber nicht seinen.
 
 **Testoni u. a. (2020), Angehörige von Vermissten.** Acht Gespräche in Italien. Solange niemand weiß, was
 passiert ist, hört das Warten nicht auf. Die Nachbarn helfen in den ersten Wochen, danach ziehen sie sich
 zurück. Eine Frau fragt: „Er ist verschwunden. Aber was heißt verschwunden?“
 *Im Spiel:* das Verfallsviertel, über das in der Stadt niemand spricht.
-*Gebaut:* der Zettel in der immer gleichen Straße. Beim ersten Mal ist das Bild ausgeblichen, dann ist er leer,
-zuletzt bleibt nur ein heller Fleck an der Wand.
 
 **„Now or never“ (Wood und Simons, 2019), Übersehen.** Wer auf etwas anderes achtet, bemerkt ein unerwartetes
 Ding in den ersten anderthalb Sekunden oder gar nicht. Etwa die Hälfte sah es nie, und längeres Zeigen half

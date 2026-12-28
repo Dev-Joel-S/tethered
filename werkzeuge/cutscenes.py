@@ -42,13 +42,13 @@ def wand(d, z, x0, h, f, hell, seite=1):
 
 
 def puppe_gross(p, faktor):
-    held = fig.Puppe(fig.farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
+    hauptperson = fig.Puppe(fig.farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
                                 haut_dunkel="#8d949b", kragen="#8fa0ad"), mantel=6.5, breite=64, hoehe=64)
     alt = fig.S
     echt = fig.verkleinern
     fig.verkleinern = lambda im, s, schwelle=.45: echt(im, alt // faktor, schwelle)
     try:
-        bild, daten = held.bild(p)
+        bild, daten = hauptperson.bild(p)
     finally:
         fig.verkleinern = echt
     k = daten["kopf"]

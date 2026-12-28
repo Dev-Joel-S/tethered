@@ -1,10 +1,10 @@
-//! Aufprall und Leere. Der Held liegt still, wacht auf, hält das Stück Faden und lässt es fallen.
+//! Aufprall und Leere. Die Hauptperson liegt still, wacht auf, hält das Stück Faden und lässt es fallen.
 
 use godot::classes::{ColorRect, INode, Node};
 use godot::prelude::*;
 
 use crate::faden::Faden;
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
 use crate::gebiete::gebiet::Gebiet;
 use crate::hilfe::{Weg, blende, lade_szene, noch_da, warte};
@@ -24,8 +24,8 @@ pub struct Leere {
     lider: OnReady<Gd<ColorRect>>,
     #[init(node = "../Welt")]
     welt: OnReady<Gd<Node2D>>,
-    #[init(node = "../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
     /// Das abgerissene Stück, solange er es in der Hand hat.
     in_der_hand: Option<Gd<Faden>>,
 
@@ -35,16 +35,16 @@ pub struct Leere {
 #[godot_api]
 impl INode for Leere {
     fn ready(&mut self) {
-        // Nach dem Helden, damit das Stück Faden genau in seiner Hand bleibt.
+        // Nach der Hauptperson, damit das Stück Faden genau in der Hand bleibt.
         self.base_mut().set_physics_process_priority(20);
         self.gebiet.signals().bereit().connect_other(&*self, Self::bereit);
     }
 
     fn physics_process(&mut self, _delta: f64) {
-        let mut ort = self.held.get_global_position();
+        let mut ort = self.hauptperson.get_global_position();
         if ort.x < 96.0 {
             ort.x = 96.0;
-            self.held.set_global_position(ort);
+            self.hauptperson.set_global_position(ort);
         }
         let hand = self.hand();
         if let Some(stueck) = &mut self.in_der_hand {
@@ -57,7 +57,7 @@ impl INode for Leere {
 impl Leere {
     fn bereit(&mut self) {
         if self.gebiet.bind().einstieg == "leere" {
-            self.held.set_global_position(Vector2::new(230.0, 200.0));
+            self.hauptperson.set_global_position(Vector2::new(230.0, 200.0));
             let mut kamera = self.gebiet.bind().kamera.clone();
             kamera.bind_mut().springen();
             klang::umgebung("leere_schleife", 3.0, 0.0);
@@ -71,15 +71,15 @@ impl Leere {
     }
 
     fn hand(&self) -> Vector2 {
-        let held = self.held.bind();
-        self.held.get_global_position() + held.koerper.get_position() + held.koerper.bind().hand()
+        let hauptperson = self.hauptperson.bind();
+        self.hauptperson.get_global_position() + hauptperson.koerper.get_position() + hauptperson.koerper.bind().hand()
     }
 
     async fn aufwachen(mut ich: Gd<Self>) -> Result<(), Weg> {
-        let mut held = ich.bind().held.clone();
-        let mut koerper = held.bind().koerper.clone();
+        let mut hauptperson = ich.bind().hauptperson.clone();
+        let mut koerper = hauptperson.bind().koerper.clone();
         let stille = ich.bind().stille;
-        held.bind_mut().fuehren();
+        hauptperson.bind_mut().fuehren();
         koerper.bind_mut().zeige("liegen", 1.0);
         klang::umgebung("wind_schleife", 1.0, 0.0);
         warte(&ich, stille).await?;
@@ -117,7 +117,7 @@ impl Leere {
         Self::blinzeln(&ich, false).await?;
         warte(&ich, 0.5).await?;
         Self::spiele(&ich, &mut koerper, "aufstehen").await?;
-        held.bind_mut().freigeben();
+        hauptperson.bind_mut().freigeben();
         klang::umgebung("leere_schleife", 9.0, 0.0);
         Ok(())
     }

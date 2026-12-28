@@ -121,18 +121,18 @@ func _process(delta: float) -> void:
 		if _letzte_szene == _bis:
 			_ende(0)
 			return
-	var held := get_tree().get_first_node_in_group("held") as Held
-	if held != null and (held.zustand == Held.GESTOSSEN) != _lag:
+	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	if hauptperson != null and (hauptperson.zustand == Hauptperson.GESTOSSEN) != _lag:
 		_lag = not _lag
 		if _lag:
-			print("[%6.1f s] Held umgestoßen bei x=%.0f" % [_zeit, held.global_position.x])
+			print("[%6.1f s] Hauptperson umgestoßen bei x=%.0f" % [_zeit, hauptperson.global_position.x])
 	if (get_tree().get_first_node_in_group("verrueckter") != null) != _er_da:
 		_er_da = not _er_da
 		_auftritte += 1 if _er_da else 0
 		_auftritte_neubau += 1 if _er_da else 0
-		print("[%6.1f s] Der Verrückte %s, Held bei x=%.0f" % [_zeit, "ist da" if _er_da else "ist weg", held.global_position.x if held != null else 0.0])
-	if _bis.is_valid_float() and held != null and held.global_position.x >= float(_bis):
-		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, held.global_position.x])
+		print("[%6.1f s] Der Verrückte %s, Hauptperson bei x=%.0f" % [_zeit, "ist da" if _er_da else "ist weg", hauptperson.global_position.x if hauptperson != null else 0.0])
+	if _bis.is_valid_float() and hauptperson != null and hauptperson.global_position.x >= float(_bis):
+		print("[%6.1f s] Ziel erreicht bei x=%.0f" % [_zeit, hauptperson.global_position.x])
 		_ende(0)
 		return
 	# Nur kurz vor einem Bild wird gezeichnet, das spart viel Zeit.
@@ -141,17 +141,17 @@ func _process(delta: float) -> void:
 		RenderingServer.render_loop_enabled = _zeit - _letztes_bild >= _abstand - 0.1
 	if not _bilder.is_empty() and _zeit - _letztes_bild >= _abstand:
 		_letztes_bild = _zeit
-		_foto(held)
+		_foto(hauptperson)
 	_bot.bummelt = _bummelt and _zeit >= _erst
 	if _bummelt and _zeit > _erst + _bummelzeit:
 		_bummelt = false
 		_bot.bummelt = false
 		print("[%6.1f s] Schluss mit Bummeln in %s" % [_zeit, _letzte_szene])
-	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau"] and held != null:
-		_von = minf(_von, held.global_position.x)
-		_weit = maxf(_weit, held.global_position.x)
-		if held.global_position.y > 215.0:
-			print("FEHLER: Der Held ist aus der Straße gefallen: ", held.global_position)
+	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau"] and hauptperson != null:
+		_von = minf(_von, hauptperson.global_position.x)
+		_weit = maxf(_weit, hauptperson.global_position.x)
+		if hauptperson.global_position.y > 215.0:
+			print("FEHLER: Die Hauptperson ist aus der Straße gefallen: ", hauptperson.global_position)
 			_ende(1)
 			return
 		if _zeit > _hoechstens:
@@ -159,9 +159,9 @@ func _process(delta: float) -> void:
 			_ende(0)
 			return
 	if _zeit > _hoechstens:
-		print("[%6.1f s] ABBRUCH in %s, Held: %s" % [_zeit, _letzte_szene, held.global_position if held != null else Vector2.ZERO])
-		if held != null:
-			print("Zustand %d, steuerbar %s, geduckt %s, Hände voll %s" % [held.zustand, held.steuerbar, held.geduckt, held.haende_voll])
+		print("[%6.1f s] ABBRUCH in %s, Hauptperson: %s" % [_zeit, _letzte_szene, hauptperson.global_position if hauptperson != null else Vector2.ZERO])
+		if hauptperson != null:
+			print("Zustand %d, steuerbar %s, geduckt %s, Hände voll %s" % [hauptperson.zustand, hauptperson.steuerbar, hauptperson.geduckt, hauptperson.haende_voll])
 		var aufzug := get_tree().root.find_child("Aufzug", true, false) as Aufzug
 		if aufzug != null:
 			print("Aufzug: Stand %.0f, %d Steine im Korb, trägt einen: %s, nächster bei %s" % [aufzug.stand, aufzug.steine_im_korb(), aufzug.traegt_stein(), aufzug.naechster_stein()])
@@ -170,21 +170,21 @@ func _process(delta: float) -> void:
 
 func _bei_stoerung(welche: String) -> void:
 	_stoerungen.append(welche)
-	var held := get_tree().get_first_node_in_group("held") as Held
-	print("[%6.1f s] Störung: %s, Held bei x=%.0f" % [_zeit, welche, held.global_position.x])
+	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	print("[%6.1f s] Störung: %s, Hauptperson bei x=%.0f" % [_zeit, welche, hauptperson.global_position.x])
 
 
 func _bei_entdeckung(welche: String) -> void:
 	if welche in _uebrig:
 		_uebrig.erase(welche)
-		var held := get_tree().get_first_node_in_group("held") as Held
-		print("[%6.1f s] Entdeckt: %s, Held bei x=%.0f, noch %d" % [_zeit, welche, held.global_position.x, _uebrig.size()])
+		var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+		print("[%6.1f s] Entdeckt: %s, Hauptperson bei x=%.0f, noch %d" % [_zeit, welche, hauptperson.global_position.x, _uebrig.size()])
 
 
-func _foto(held: Held) -> void:
+func _foto(hauptperson: Hauptperson) -> void:
 	await RenderingServer.frame_post_draw
 	var bild := get_viewport().get_texture().get_image()
-	var wo := "%s_%04d" % [_haupt.aktueller_name, int(held.global_position.x) if held != null else 0]
+	var wo := "%s_%04d" % [_haupt.aktueller_name, int(hauptperson.global_position.x) if hauptperson != null else 0]
 	bild.save_png("%s/%03d_%s.png" % [_bilder, _nummer, wo])
 	_nummer += 1
 

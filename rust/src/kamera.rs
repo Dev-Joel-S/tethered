@@ -1,4 +1,4 @@
-//! Folgt dem Helden mit Vorausblick, bleibt in den Grenzen des Gebiets und rastet auf ganze Pixel ein.
+//! Folgt der Hauptperson mit Vorausblick, bleibt in den Grenzen des Gebiets und rastet auf ganze Pixel ein.
 
 use godot::classes::camera_2d::Camera2DProcessCallback;
 use godot::classes::{Camera2D, CharacterBody2D, ICamera2D, Node2D};

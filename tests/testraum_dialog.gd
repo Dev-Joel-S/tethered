@@ -8,7 +8,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var kamera: Kamera = $Kamera
-	kamera.ziel = $Held
+	kamera.ziel = $Hauptperson
 	kamera.springen()
 
 

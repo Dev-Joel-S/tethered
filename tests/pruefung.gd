@@ -16,7 +16,7 @@ func _ready() -> void:
 		"neubau": _neubau, "neustart": _neustart, "rennen": _rennen, "wald": _wald, "kabel": _kabel, "bus": _bus,
 		"lauern": _lauern, "keller": _keller, "steg": _steg, "last": _last,
 		"am_faden": _am_faden, "strasse": _strasse, "tuer": _tuer, "vogel": _vogel, "bewirken": _bewirken, "fenster": _fenster,
-		"gefuehl": _gefuehl, "titel": _titel,
+		"gefuehl": _gefuehl, "titel": _titel, "katze": _katze,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -152,7 +152,7 @@ func _dialoge() -> void:
 		for a: Dictionary in nachbarin[k].get("antworten", []):
 			if a["text"] == "Ich bin gestürzt.":
 				wege.append(a["weiter"])
-	pruefe(wege == (["sturz"] as Array[String]), "der Held kann der Nachbarin nicht vom Sturz erzählen")
+	pruefe(wege == (["sturz"] as Array[String]), "die Hauptperson kann der Nachbarin nicht vom Sturz erzählen")
 	pruefe(nachbarin["sturz"]["saetze"] == ["Gestürzt? Du stehst doch."], "die Nachbarin antwortet anders auf den Sturz")
 	pruefe(nachbarin["sturz"]["weiter"] == "kartoffeln", "nach dem Sturz kommt nichts Alltägliches")
 
@@ -184,25 +184,25 @@ func _endet(knoten: Dictionary, k: String, weg: Array, besucht: Dictionary) -> b
 func _gespraeche() -> void:
 	var raum: Node2D = (load("res://tests/testraum_dialog.tscn") as PackedScene).instantiate()
 	add_child(raum)
-	var held: Held = raum.get_node("Held")
+	var hauptperson: Hauptperson = raum.get_node("Hauptperson")
 	var npc: Npc = raum.get_node("Nachbarin")
 	npc.set("gespraech", "")
 	await _bilder(20)
-	held.global_position.x = npc.global_position.x - 40.0
+	hauptperson.global_position.x = npc.global_position.x - 40.0
 	var ende := [0]
 	Dialog.beendet.connect(func(_n: String) -> void: ende[0] += 1)
 	pruefe(Dialog.beginne("nachbarin", npc), "Gespräch beginnt nicht")
 	pruefe(not Dialog.beginne("kehrer", npc), "zwei Gespräche laufen gleichzeitig")
 	await _bis_antwort()
-	pruefe(held.auswahl_offen, "Springen ist während der Auswahl nicht gesperrt")
+	pruefe(hauptperson.auswahl_offen, "Springen ist während der Auswahl nicht gesperrt")
 	# Kein Zeitlimit: zehn Sekunden warten ändert nichts.
 	await _bilder(600)
 	pruefe(Dialog.offene_antworten() > 0, "die Auswahl verschwindet von selbst")
 	var vorher: String = Dialog.knoten
-	held.global_position.x = npc.global_position.x + 300.0
+	hauptperson.global_position.x = npc.global_position.x + 300.0
 	await _bilder(30)
-	pruefe(Dialog.pausiert and not held.auswahl_offen, "Weglaufen pausiert das Gespräch nicht")
-	held.global_position.x = npc.global_position.x - 40.0
+	pruefe(Dialog.pausiert and not hauptperson.auswahl_offen, "Weglaufen pausiert das Gespräch nicht")
+	hauptperson.global_position.x = npc.global_position.x - 40.0
 	await _bis_antwort()
 	pruefe(Dialog.knoten == vorher, "nach der Rückkehr geht es nicht an derselben Stelle weiter")
 	var runden := 0
@@ -215,13 +215,13 @@ func _gespraeche() -> void:
 			await _bilder(20)
 			await _druck("bestaetigen")
 	pruefe(ende[0] == 1 and not Dialog.laeuft(), "Gespräch endet nicht, wenn man nur schweigt")
-	pruefe(not held.auswahl_offen, "Springen bleibt nach dem Gespräch gesperrt")
+	pruefe(not hauptperson.auswahl_offen, "Springen bleibt nach dem Gespräch gesperrt")
 	# Weggelaufen und von jemand anderem angesprochen: Das erste Gespräch fängt später neu an.
 	npc.set("gespraech", "nachbarin")
-	held.global_position.x = npc.global_position.x - 40.0
+	hauptperson.global_position.x = npc.global_position.x - 40.0
 	await _bilder(10)
-	pruefe(Dialog.gespraech == "nachbarin" and npc.gesprochen, "die Nachbarin spricht den Helden nicht an")
-	held.global_position.x = raum.get_node("Haendler").global_position.x - 30.0
+	pruefe(Dialog.gespraech == "nachbarin" and npc.gesprochen, "die Nachbarin spricht die Hauptperson nicht an")
+	hauptperson.global_position.x = raum.get_node("Haendler").global_position.x - 30.0
 	await _bilder(10)
 	pruefe(Dialog.gespraech == "haendler" and not npc.gesprochen, "das abgebrochene Gespräch ist verloren")
 	pruefe(ende[0] == 1, "ein abgebrochenes Gespräch gilt als beendet")
@@ -256,8 +256,8 @@ func _neustart() -> void:
 	await _bilder(200)
 	pruefe(haupt.aktueller_name == "wald", "„Von vorn“ führt nicht in den Wald, sondern nach: " + haupt.aktueller_name)
 	pruefe(not Spielstand.frei and Spielstand.verletzung == 0.0, "der Spielstand wird nicht zurückgesetzt")
-	var held := get_tree().get_first_node_in_group("held") as Held
-	pruefe(held != null and held.faden != null and held.faden.sichtbarkeit == 0.0, "der Faden des Helden ist am Anfang nicht unsichtbar")
+	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	pruefe(hauptperson != null and hauptperson.faden != null and hauptperson.faden.sichtbarkeit == 0.0, "der Faden der Hauptperson ist am Anfang nicht unsichtbar")
 	haupt.queue_free()
 	await _bilder(3)
 
@@ -307,43 +307,43 @@ func _viertel() -> void:
 	var viertel: Gebiet = (load("res://gebiete/verfall.tscn") as PackedScene).instantiate()
 	add_child(viertel)
 	await _bilder(80)
-	var held := viertel.held
+	var hauptperson := viertel.hauptperson
 	var wagen: Schiebbar = viertel.get_node("Welt/Wagen")
 	var mauer := 2320.0
 	# Gesund und mit Anlauf: Die Mauer allein ist zu hoch.
-	held.global_position = Vector2(mauer - 8.0, 203.0)
+	hauptperson.global_position = Vector2(mauer - 8.0, 203.0)
 	Input.action_press("rechts")
 	for i in 6:
 		Input.action_press("springen")
 		await _bilder(24)
 		Input.action_release("springen")
 		await _bilder(24)
-	pruefe(held.global_position.x < mauer and held.zustand == Held.FREI, "die Mauer geht auch ohne Wagen")
+	pruefe(hauptperson.global_position.x < mauer and hauptperson.zustand == Hauptperson.FREI, "die Mauer geht auch ohne Wagen")
 	Input.action_release("rechts")
-	# Von rechts nach links und wieder zurück: Er bleibt in seinen Grenzen, der Held kommt immer vorbei.
+	# Von rechts nach links und wieder zurück: Er bleibt in seinen Grenzen, die Hauptperson kommt immer vorbei.
 	Input.action_press("links")
 	await _bilder(420)
 	pruefe(is_equal_approx(wagen.global_position.x, wagen.von), "nach links geschoben steht er bei %.1f statt %.1f" % [wagen.global_position.x, wagen.von])
-	pruefe(held.global_position.x > wagen.global_position.x, "der Held steckt im Wagen")
+	pruefe(hauptperson.global_position.x > wagen.global_position.x, "die Hauptperson steckt im Wagen")
 	Input.action_release("links")
-	held.global_position = Vector2(wagen.von - 60.0, 203.0)
+	hauptperson.global_position = Vector2(wagen.von - 60.0, 203.0)
 	Input.action_press("rechts")
 	await _bilder(120)
-	pruefe(held.schiebt and held.koerper.animation == &"schieben", "der Held schiebt nicht")
+	pruefe(hauptperson.schiebt and hauptperson.koerper.animation == &"schieben", "die Hauptperson schiebt nicht")
 	await _bilder(420)
 	pruefe(is_equal_approx(wagen.global_position.x, wagen.bis), "nach rechts geschoben steht er bei %.1f statt %.1f" % [wagen.global_position.x, wagen.bis])
-	pruefe(not held.schiebt, "am Anschlag schiebt er weiter")
+	pruefe(not hauptperson.schiebt, "am Anschlag schiebt er weiter")
 	# Verletzt wie auf dem Heimweg: über den Wagen und an der Mauer hoch.
 	Spielstand.verletzung = 0.75
 	for i in 12:
-		if held.global_position.y < 130.0 and held.is_on_floor():
+		if hauptperson.global_position.y < 130.0 and hauptperson.is_on_floor():
 			break
 		Input.action_press("springen")
 		Input.action_press("hochziehen")
 		await _bilder(26)
 		Input.action_release("springen")
 		await _bilder(20)
-	pruefe(held.global_position.y < 130.0, "mit Wagen kommt der verletzte Held nicht auf die Mauer")
+	pruefe(hauptperson.global_position.y < 130.0, "mit Wagen kommt der verletzte Hauptperson nicht auf die Mauer")
 	Input.action_release("rechts")
 	Input.action_release("hochziehen")
 	viertel.queue_free()
@@ -357,26 +357,26 @@ func _ohne_fuehrung() -> void:
 	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
 	add_child(stadt)
 	await _bilder(100)
-	var held := stadt.held
-	var anfang := held.global_position.x
+	var hauptperson := stadt.hauptperson
+	var anfang := hauptperson.global_position.x
 	# Bei der Ankunft zieht keine Seite: erst ist niemand im Bild, dann kommt von links und rechts zugleich jemand.
 	pruefe(_im_bild(stadt, -1) == 0 and _im_bild(stadt, 1) == 0, "bei der Ankunft steht schon jemand im Bild")
 	await _bilder(330)
 	pruefe(_im_bild(stadt, -1) == 1 and _im_bild(stadt, 1) == 1, "es kommt nur von einer Seite jemand")
-	pruefe(anfang == 90.0 and held.steuerbar and held.automatik == 0.0, "der Held läuft am Anfang von selbst los")
+	pruefe(anfang == 90.0 and hauptperson.steuerbar and hauptperson.automatik == 0.0, "die Hauptperson läuft am Anfang von selbst los")
 	for richtung: int in [1, -1]:
 		await _bilder(40)
-		held.global_position.x = -500.0
+		hauptperson.global_position.x = -500.0
 		stadt.kamera.springen()
 		var taste := "rechts" if richtung > 0 else "links"
 		Input.action_press(taste)
 		var voraus := -99.0
 		for i in 150:
 			await get_tree().physics_frame
-			voraus = maxf(voraus, (stadt.kamera.global_position.x - held.global_position.x) * richtung)
+			voraus = maxf(voraus, (stadt.kamera.global_position.x - hauptperson.global_position.x) * richtung)
 		Input.action_release(taste)
 		pruefe(voraus <= 1.0, "die Kamera schaut nach %s %.0f Punkte voraus" % [taste, voraus])
-		pruefe(absf(held.global_position.x + 500.0) > 120.0, "nach %s geht es nicht weiter" % taste)
+		pruefe(absf(hauptperson.global_position.x + 500.0) > 120.0, "nach %s geht es nicht weiter" % taste)
 	# Gleich starke Laternen in gleichmäßigem Abstand, sonst kein Licht auf der Straße.
 	var lampen: Array[float] = []
 	var staerken := {}
@@ -410,28 +410,28 @@ func _ohne_fuehrung() -> void:
 			for satz: String in knoten[k]["saetze"]:
 				for wort: String in ["da lang", "geh rein", "geh mal", "komm mit", "nach rechts", "nach links", "treppe", "da drüben"]:
 					pruefe(not satz.to_lower().contains(wort), "%s weist einen Weg: %s" % [gespraech, satz])
-	# Der alte Mann geht seinen Weg, auch wenn der Held nicht kommt.
-	held.global_position.x = 1700.0
+	# Der alte Mann geht seinen Weg, auch wenn die Hauptperson nicht kommt.
+	hauptperson.global_position.x = 1700.0
 	Dialog.beendet.emit("nachbarin")
 	await _bilder(480)
-	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf den Helden")
+	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf die Hauptperson")
 	# Auf die Bank setzt er sich nur, wenn man will.
 	var treppe: Treppe = stadt.get_node("Welt/Treppe")
-	held.global_position.x = 2416.0
-	await _gehe(held, 2700.0, true)
-	await _gehe(held, (stadt.get_node("Welt/BankOben") as Node2D).global_position.x - 4.0)
+	hauptperson.global_position.x = 2416.0
+	await _gehe(hauptperson, 2700.0, true)
+	await _gehe(hauptperson, (stadt.get_node("Welt/BankOben") as Node2D).global_position.x - 4.0)
 	await _bilder(600)
-	pruefe(treppe.drauf and not (stadt.get_node("Ablauf") as Stadt).sitzt(), "der Held setzt sich von selbst")
+	pruefe(treppe.drauf and not (stadt.get_node("Ablauf") as Stadt).sitzt(), "die Hauptperson setzt sich von selbst")
 	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
 
 
-## Wie viele Leute links (-1) oder rechts (1) vom Helden im Bild sind.
+## Wie viele Leute links (-1) oder rechts (1) von der Hauptperson im Bild sind.
 func _im_bild(stadt: Gebiet, seite: int) -> int:
 	var anzahl := 0
 	for b in get_tree().get_nodes_in_group("bewohner"):
-		var weg := ((b as Node2D).global_position.x - stadt.held.global_position.x) * seite
+		var weg := ((b as Node2D).global_position.x - stadt.hauptperson.global_position.x) * seite
 		anzahl += int(weg > 0.0 and weg < 245.0)
 	return anzahl
 
@@ -442,7 +442,7 @@ func _stadtrand() -> void:
 	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
 	add_child(stadt)
 	await _bilder(20)
-	var held := stadt.held
+	var hauptperson := stadt.hauptperson
 	var kind: Npc = stadt.get_node("Figuren/Ballkind")
 	var mann: Npc = stadt.get_node("Figuren/AlterMann")
 	var ball: Ball = stadt.get_node("Figuren/Ball")
@@ -450,12 +450,12 @@ func _stadtrand() -> void:
 	var treppe: Treppe = stadt.get_node("Welt/Treppe")
 	var bank: Node2D = stadt.get_node("Welt/BankOben")
 	# Vor dem Gespräch mit der Nachbarin ist die Treppe zu.
-	held.global_position = Vector2(2150.0, 200.0)
-	while not spiel.streckt_den_arm() and held.global_position.x < 2425.0:
-		await _gehe(held, held.global_position.x + 20.0, true)
+	hauptperson.global_position = Vector2(2150.0, 200.0)
+	while not spiel.streckt_den_arm() and hauptperson.global_position.x < 2425.0:
+		await _gehe(hauptperson, hauptperson.global_position.x + 20.0, true)
 	var weiteste := kind.global_position.x
-	await _gehe(held, 2430.0, true)
-	pruefe(held.global_position.y > 199.0 and not treppe.offen, "die Treppe ist schon vor dem Gespräch offen")
+	await _gehe(hauptperson, 2430.0, true)
+	pruefe(hauptperson.global_position.y > 199.0 and not treppe.offen, "die Treppe ist schon vor dem Gespräch offen")
 	Dialog.beendet.emit("nachbarin")
 	var umkehr: Array[float] = []
 	var zuletzt := 0.0
@@ -476,15 +476,15 @@ func _stadtrand() -> void:
 	pruefe(spiel.spielt_ohne_ball(), "das Kind spielt nicht weiter")
 	pruefe(ball.ruht() and absf(ball.global_position.x - spiel.fundort) < 40.0, "der Ball liegt bei %.0f" % ball.global_position.x)
 	# Hinter der Ecke, unter der Terrasse
-	await _gehe(held, ball.global_position.x - 8.0)
+	await _gehe(hauptperson, ball.global_position.x - 8.0)
 	await _bilder(60)
 	pruefe((stadt.get_node("Welt/Vorderwand") as Sprite2D).self_modulate.a == 0.0, "die Wand vor den Fundstücken bleibt zu")
 	await _druck("hochziehen")
-	pruefe(ball.getragen(), "der Held hebt den Ball nicht auf")
-	await _gehe(held, 3100.0)
-	pruefe(held.global_position.x < 2970.0 and held.global_position.y > 199.0, "der Durchgang hat kein Ende")
+	pruefe(ball.getragen(), "die Hauptperson hebt den Ball nicht auf")
+	await _gehe(hauptperson, 3100.0)
+	pruefe(hauptperson.global_position.x < 2970.0 and hauptperson.global_position.y > 199.0, "der Durchgang hat kein Ende")
 	# Zurück zum Kind
-	await _gehe(held, kind.global_position.x + 12.0)
+	await _gehe(hauptperson, kind.global_position.x + 12.0)
 	pruefe(ball.getragen(), "der Ball geht unterwegs verloren")
 	await _druck("hochziehen")
 	var geschaut := false
@@ -492,7 +492,7 @@ func _stadtrand() -> void:
 		await get_tree().physics_frame
 		geschaut = geschaut or spiel.schaut_hin()
 	pruefe(geschaut and not ball.getragen(), "das Kind schaut den Ball nicht an")
-	await _gehe(held, 2380.0)
+	await _gehe(hauptperson, 2380.0)
 	var ort := ball.global_position
 	geschaut = false
 	for i in 420:
@@ -501,18 +501,18 @@ func _stadtrand() -> void:
 	pruefe(spiel.spielt_ohne_ball() and not geschaut, "das Kind spielt nach dem Hinschauen nicht ohne Ball weiter")
 	pruefe(ball.global_position == ort and absf(ort.x - kind.global_position.x) < 40.0, "der Ball bleibt nicht neben dem Kind liegen")
 	# Die Treppe hoch, einmal wieder ganz herunter und noch einmal hoch, dann auf die Bank
-	await _gehe(held, 2700.0, true)
-	pruefe(absf(held.global_position.y - 72.0) < 0.5, "oben steht der Held auf Höhe %.1f" % held.global_position.y)
-	await _gehe(held, 2380.0)
-	pruefe(held.global_position.y > 199.0 and not treppe.drauf, "unten steht der Held auf Höhe %.1f" % held.global_position.y)
-	await _gehe(held, 2700.0, true)
+	await _gehe(hauptperson, 2700.0, true)
+	pruefe(absf(hauptperson.global_position.y - 72.0) < 0.5, "oben steht die Hauptperson auf Höhe %.1f" % hauptperson.global_position.y)
+	await _gehe(hauptperson, 2380.0)
+	pruefe(hauptperson.global_position.y > 199.0 and not treppe.drauf, "unten steht die Hauptperson auf Höhe %.1f" % hauptperson.global_position.y)
+	await _gehe(hauptperson, 2700.0, true)
 	var enden: Array[String] = []
 	stadt.weiter.connect(func(ziel: String, _f: Color, _a: float, _b: float) -> void: enden.append(ziel))
-	await _gehe(held, bank.global_position.x - 6.0)
+	await _gehe(hauptperson, bank.global_position.x - 6.0)
 	await _druck("hochziehen")
-	pruefe((stadt.get_node("Ablauf") as Stadt).sitzt(), "der Held setzt sich nicht")
+	pruefe((stadt.get_node("Ablauf") as Stadt).sitzt(), "die Hauptperson setzt sich nicht")
 	await _bilder(600)
-	pruefe(held.koerper.animation == &"sitzen" and stadt.kamera.zoom.x < 0.95, "die Kamera fährt nicht zurück")
+	pruefe(hauptperson.koerper.animation == &"sitzen" and stadt.kamera.zoom.x < 0.95, "die Kamera fährt nicht zurück")
 	await _bilder(900)
 	pruefe(is_equal_approx(stadt.kamera.zoom.x, 0.32) and enden == (["titel"] as Array[String]), "die Totale endet nicht: Zoom %.2f, %s" % [stadt.kamera.zoom.x, enden])
 	stadt.queue_free()
@@ -527,16 +527,16 @@ func _neubau() -> void:
 	var gebiet: Gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
 	add_child(gebiet)
 	await _bilder(90)
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var aufzug: Aufzug = gebiet.get_node("Welt/Aufzug")
 	var ablauf: Neubau = gebiet.get_node("Ablauf")
 	var mitte := aufzug.global_position.x
 	pruefe(gebiet.find_children("*", "Npc", true, false).is_empty(), "im neuen Viertel ist jemand")
 	pruefe(gebiet.find_children("*", "Faden", true, false).size() <= 1, "im neuen Viertel hängt ein fremder Faden")
 	# Mit einem Stein ruckt der Aufzug nur und kommt zurück.
-	held.global_position = Vector2(mitte, 199.0)
+	hauptperson.global_position = Vector2(mitte, 199.0)
 	await _bilder(20)
-	pruefe(aufzug.auf_der_buehne() and aufzug.steine_im_korb() == 1, "der Held steht nicht auf der Bühne")
+	pruefe(aufzug.auf_der_buehne() and aufzug.steine_im_korb() == 1, "die Hauptperson steht nicht auf der Bühne")
 	await _druck("hochziehen")
 	var hoch := 0.0
 	for i in 180:
@@ -544,45 +544,45 @@ func _neubau() -> void:
 		hoch = maxf(hoch, aufzug.stand)
 	pruefe(hoch > 2.0 and hoch < 20.0 and aufzug.stand == 0.0, "mit einem Stein steigt der Aufzug bis %.0f und bleibt bei %.0f" % [hoch, aufzug.stand])
 	# Von dort kommt er ohne Hilfe wieder auf das Podest.
-	await _hinauf(held, mitte - 65.0)
-	pruefe(held.global_position.x < mitte - 50.0 and held.global_position.y < 170.0, "er kommt nicht aus dem Schacht, x=%.0f y=%.0f" % [held.global_position.x, held.global_position.y])
+	await _hinauf(hauptperson, mitte - 65.0)
+	pruefe(hauptperson.global_position.x < mitte - 50.0 and hauptperson.global_position.y < 170.0, "er kommt nicht aus dem Schacht, x=%.0f y=%.0f" % [hauptperson.global_position.x, hauptperson.global_position.y])
 	var stein := aufzug.naechster_stein().x
-	await _gehe(held, stein)
-	await _hin(held, stein)
+	await _gehe(hauptperson, stein)
+	await _hin(hauptperson, stein)
 	await _druck("hochziehen")
 	await _bilder(5)
 	pruefe(aufzug.traegt_stein(), "er hebt den Stein auf dem Podest nicht auf")
 	# Wirft er ihn in den Schacht, ist er nicht verloren.
-	await _gehe(held, mitte)
-	await _hin(held, mitte)
+	await _gehe(hauptperson, mitte)
+	await _hin(hauptperson, mitte)
 	await _druck("hochziehen")
 	await _bilder(40)
-	pruefe(not aufzug.traegt_stein() and absf(aufzug.naechster_stein().x - held.global_position.x) < 12.0, "der abgelegte Stein ist weg")
+	pruefe(not aufzug.traegt_stein() and absf(aufzug.naechster_stein().x - hauptperson.global_position.x) < 12.0, "der abgelegte Stein ist weg")
 	await _druck("hochziehen")
 	await _bilder(5)
 	pruefe(aufzug.traegt_stein(), "er hebt den Stein im Schacht nicht wieder auf")
-	await _hinauf(held, mitte - 58.0)
-	await _hin(held, mitte - 52.0)
+	await _hinauf(hauptperson, mitte - 58.0)
+	await _hin(hauptperson, mitte - 52.0)
 	await _druck("hochziehen")
 	await _bilder(5)
 	pruefe(aufzug.steine_im_korb() == 2, "der Stein landet nicht im Korb")
-	await _gehe(held, aufzug.naechster_stein().x)
-	await _hin(held, aufzug.naechster_stein().x)
+	await _gehe(hauptperson, aufzug.naechster_stein().x)
+	await _hin(hauptperson, aufzug.naechster_stein().x)
 	await _druck("hochziehen")
-	await _gehe(held, mitte - 52.0)
-	await _hin(held, mitte - 52.0)
+	await _gehe(hauptperson, mitte - 52.0)
+	await _hin(hauptperson, mitte - 52.0)
 	await _druck("hochziehen")
 	await _bilder(5)
 	pruefe(aufzug.steine_im_korb() == 3, "es sind %d Steine im Korb" % aufzug.steine_im_korb())
-	await _gehe(held, mitte)
-	await _hin(held, mitte)
+	await _gehe(hauptperson, mitte)
+	await _hin(hauptperson, mitte)
 	await _druck("hochziehen")
 	for i in 600:
 		await get_tree().physics_frame
 		if aufzug.stand >= aufzug.hoehe:
 			break
 	await _bilder(10)
-	pruefe(aufzug.stand == aufzug.hoehe and aufzug.auf_der_buehne() and held.global_position.y < 80.0, "der Aufzug bringt ihn nicht hinauf")
+	pruefe(aufzug.stand == aufzug.hoehe and aufzug.auf_der_buehne() and hauptperson.global_position.y < 80.0, "der Aufzug bringt ihn nicht hinauf")
 	# Und wieder hinunter.
 	await _druck("hochziehen")
 	for i in 600:
@@ -590,27 +590,27 @@ func _neubau() -> void:
 		if aufzug.stand <= 0.0:
 			break
 	await _bilder(10)
-	pruefe(aufzug.stand == 0.0 and held.global_position.y > 195.0, "der Aufzug bringt ihn nicht wieder hinunter")
+	pruefe(aufzug.stand == 0.0 and hauptperson.global_position.y > 195.0, "der Aufzug bringt ihn nicht wieder hinunter")
 	# Springt er unterwegs ab, holt er die Bühne von unten zurück.
 	await _druck("hochziehen")
 	await _bilder(30)
-	held.global_position = Vector2(mitte - 30.0, 199.0)
+	hauptperson.global_position = Vector2(mitte - 30.0, 199.0)
 	await _bilder(420)
-	pruefe(aufzug.stand == aufzug.hoehe and held.global_position.y > 195.0, "der Aufzug fährt nicht allein weiter")
-	await _gehe(held, mitte)
+	pruefe(aufzug.stand == aufzug.hoehe and hauptperson.global_position.y > 195.0, "der Aufzug fährt nicht allein weiter")
+	await _gehe(hauptperson, mitte)
 	await _druck("hochziehen")
 	for i in 420:
 		await get_tree().physics_frame
-	pruefe(aufzug.stand == 0.0 and aufzug.auf_der_buehne(), "der Aufzug lässt sich von unten nicht holen: Stand %.0f, Held %s" % [aufzug.stand, held.global_position])
+	pruefe(aufzug.stand == 0.0 and aufzug.auf_der_buehne(), "der Aufzug lässt sich von unten nicht holen: Stand %.0f, Hauptperson %s" % [aufzug.stand, hauptperson.global_position])
 	# Es wird nur später, auch wenn er umkehrt.
 	var zeit := ablauf.tageszeit()
-	held.global_position = Vector2(300.0, 199.0)
+	hauptperson.global_position = Vector2(300.0, 199.0)
 	await _bilder(10)
 	pruefe(ablauf.tageszeit() >= zeit, "die Zeit läuft rückwärts")
 	var lampen := get_tree().get_nodes_in_group("lampe")
 	pruefe(lampen.size() >= 5 and lampen.all(func(l: Strassenlampe) -> bool: return l.hell() == 0.0), "Laternen brennen schon vor dem Schaltkasten")
 	var kasten: Kleinigkeit = gebiet.get_node("Welt/Schaltkasten")
-	held.global_position = Vector2(kasten.global_position.x, 199.0)
+	hauptperson.global_position = Vector2(kasten.global_position.x, 199.0)
 	await _bilder(20)
 	await _druck("hochziehen")
 	await _bilder(600)
@@ -622,16 +622,16 @@ func _neubau() -> void:
 
 
 ## Springt an eine Kante und zieht sich hoch, bis diese Stelle erreicht ist.
-func _hinauf(held: Held, x: float) -> void:
-	var richtung := "rechts" if x > held.global_position.x else "links"
+func _hinauf(hauptperson: Hauptperson, x: float) -> void:
+	var richtung := "rechts" if x > hauptperson.global_position.x else "links"
 	Input.action_press(richtung)
 	for i in 900:
 		await get_tree().physics_frame
-		if i % 40 == 0 or held.zustand == Held.HAENGT and i % 10 == 0:
+		if i % 40 == 0 or hauptperson.zustand == Hauptperson.HAENGT and i % 10 == 0:
 			Input.action_press("springen")
 		elif i % 10 == 5:
 			Input.action_release("springen")
-		if (held.global_position.x >= x) == (richtung == "rechts") and held.zustand == Held.FREI:
+		if (hauptperson.global_position.x >= x) == (richtung == "rechts") and hauptperson.zustand == Hauptperson.FREI:
 			break
 	Input.action_release("springen")
 	Input.action_release(richtung)
@@ -639,11 +639,11 @@ func _hinauf(held: Held, x: float) -> void:
 
 
 ## Stellt sich in kleinen Schritten genau an eine Stelle.
-func _hin(held: Held, x: float) -> void:
+func _hin(hauptperson: Hauptperson, x: float) -> void:
 	for i in 40:
-		if absf(held.global_position.x - x) < 5.0:
+		if absf(hauptperson.global_position.x - x) < 5.0:
 			break
-		var richtung := "rechts" if x > held.global_position.x else "links"
+		var richtung := "rechts" if x > hauptperson.global_position.x else "links"
 		Input.action_press(richtung)
 		await _bilder(3)
 		Input.action_release(richtung)
@@ -651,33 +651,33 @@ func _hin(held: Held, x: float) -> void:
 
 
 ## Läuft bis zu dieser Stelle, wenn nichts im Weg ist.
-func _gehe(held: Held, x: float, hoch := false) -> void:
-	var richtung := "rechts" if x > held.global_position.x else "links"
+func _gehe(hauptperson: Hauptperson, x: float, hoch := false) -> void:
+	var richtung := "rechts" if x > hauptperson.global_position.x else "links"
 	Input.action_press(richtung)
 	if hoch:
 		Input.action_press("hochziehen")
 	for i in 900:
 		await get_tree().physics_frame
-		if (held.global_position.x >= x) == (richtung == "rechts"):
+		if (hauptperson.global_position.x >= x) == (richtung == "rechts"):
 			break
 	Input.action_release(richtung)
 	Input.action_release("hochziehen")
 	await _bilder(12)
 
 
-## Erzählt der Held, woher er kommt, geht der alte Mann auf Abstand und dreht sich weg.
+## Erzählt die Hauptperson, woher sie kommt, geht der alte Mann auf Abstand und dreht sich weg.
 func _ausweichen() -> void:
 	var raum: Node2D = (load("res://tests/testraum_dialog.tscn") as PackedScene).instantiate()
 	add_child(raum)
-	var held: Held = raum.get_node("Held")
+	var hauptperson: Hauptperson = raum.get_node("Hauptperson")
 	var npc: Npc = raum.get_node("Nachbarin")
 	npc.gespraech = "alter_mann"
 	await _bilder(5)
-	held.global_position.x = npc.global_position.x - 50.0
+	hauptperson.global_position.x = npc.global_position.x - 50.0
 	var vorher := npc.global_position.x
 	await _bilder(5)
 	await _bis_antwort()
-	pruefe(Dialog.gespraech == "alter_mann" and npc.global_position.x == vorher, "er weicht schon aus, bevor der Held etwas sagt")
+	pruefe(Dialog.gespraech == "alter_mann" and npc.global_position.x == vorher, "er weicht schon aus, bevor die Hauptperson etwas sagt")
 	await _bilder(20)
 	await _druck("bestaetigen")
 	await _bilder(20)
@@ -708,9 +708,9 @@ func _zu(gebiet: Gebiet) -> void:
 	Spielstand.neu_beginnen()
 
 
-func _stelle(held: Held, x: float, y: float) -> void:
-	held.global_position = Vector2(x, y)
-	held.velocity = Vector2.ZERO
+func _stelle(hauptperson: Hauptperson, x: float, y: float) -> void:
+	hauptperson.global_position = Vector2(x, y)
+	hauptperson.velocity = Vector2.ZERO
 	await _bilder(12)
 
 
@@ -725,67 +725,67 @@ func _halte(aktion: String, bilder: int) -> void:
 func _rennen() -> void:
 	for fall: Array in [[0.0, 100.0, 125.0], [0.6, 30.0, 70.0]]:
 		var gebiet := await _oeffne("haeuser", fall[0])
-		var held := gebiet.held
-		await _stelle(held, 80.0, 200.0)
+		var hauptperson := gebiet.hauptperson
+		await _stelle(hauptperson, 80.0, 200.0)
 		Input.action_press("rechts")
 		await _bilder(20)
-		var anfang := held.velocity.x
+		var anfang := hauptperson.velocity.x
 		await _bilder(110)
 		pruefe(anfang < 80.0, "er rennt sofort los")
-		pruefe(held.velocity.x > fall[1] and held.velocity.x < fall[2], "bei Verletzung %.1f läuft er mit %.0f" % [fall[0], held.velocity.x])
-		pruefe(held.rennt() == (fall[0] == 0.0), "rennt() stimmt nicht")
+		pruefe(hauptperson.velocity.x > fall[1] and hauptperson.velocity.x < fall[2], "bei Verletzung %.1f läuft er mit %.0f" % [fall[0], hauptperson.velocity.x])
+		pruefe(hauptperson.rennt() == (fall[0] == 0.0), "rennt() stimmt nicht")
 		Input.action_release("rechts")
 		await _bilder(30)
 		if fall[0] == 0.0:
 			var dose: Wurfding = gebiet.get_node("Welt/Dose1")
-			await _stelle(held, dose.global_position.x, 202.0)
+			await _stelle(hauptperson, dose.global_position.x, 202.0)
 			await _druck("hochziehen")
 			await _bilder(4)
-			pruefe(dose.getragen() and held.haende_voll, "er hebt die Dose nicht auf")
+			pruefe(dose.getragen() and hauptperson.haende_voll, "er hebt die Dose nicht auf")
 			var von := dose.global_position
 			await _druck("hochziehen")
 			var hoch := 0.0
 			for i in 120:
 				await get_tree().physics_frame
 				hoch = maxf(hoch, von.y - dose.global_position.y)
-			pruefe(not dose.fliegt() and not held.haende_voll, "die Dose bleibt nicht liegen")
+			pruefe(not dose.fliegt() and not hauptperson.haende_voll, "die Dose bleibt nicht liegen")
 			pruefe(hoch > 20.0 and absf(dose.global_position.x - von.x) > 60.0, "die Dose fliegt nur %.0f weit und %.0f hoch" % [dose.global_position.x - von.x, hoch])
 			# Geduckt legt er sie nur hin.
-			await _stelle(held, dose.global_position.x, 202.0)
+			await _stelle(hauptperson, dose.global_position.x, 202.0)
 			await _druck("hochziehen")
 			await _bilder(4)
 			Input.action_press("ducken")
 			await _bilder(12)
 			await _druck("hochziehen")
 			await _bilder(40)
-			pruefe(not dose.getragen() and absf(dose.global_position.x - held.global_position.x) < 24.0, "geduckt legt er die Dose nicht hin")
+			pruefe(not dose.getragen() and absf(dose.global_position.x - hauptperson.global_position.x) < 24.0, "geduckt legt er die Dose nicht hin")
 			# Ein tiefer Fall wirft ihn nicht um, er geht nur in die Knie.
 			Input.action_release("ducken")
-			held.global_position = Vector2(700.0, 90.0)
+			hauptperson.global_position = Vector2(700.0, 90.0)
 			await _bilder(60)
-			var steht := held.zustand == Held.FREI and held.is_on_floor()
+			var steht := hauptperson.zustand == Hauptperson.FREI and hauptperson.is_on_floor()
 			await _bilder(40)
 			Input.action_press("rechts")
 			await _bilder(20)
-			pruefe(steht and held.velocity.x > 50.0, "nach einem tiefen Fall geht es nicht weiter")
+			pruefe(steht and hauptperson.velocity.x > 50.0, "nach einem tiefen Fall geht es nicht weiter")
 		await _zu(gebiet)
 
 
 ## Springt an der Stelle und sagt, wie hoch und wie weit er kommt.
-func _sprung(held: Held, x: float, laufend := false) -> Vector2:
-	await _stelle(held, x, 200.0)
+func _sprung(hauptperson: Hauptperson, x: float, laufend := false) -> Vector2:
+	await _stelle(hauptperson, x, 200.0)
 	if laufend:
 		Input.action_press("rechts")
 		await _bilder(25)
-	var von := held.global_position
+	var von := hauptperson.global_position
 	var hoch := 0.0
 	Input.action_press("springen")
 	for i in 90:
 		await get_tree().physics_frame
-		hoch = maxf(hoch, von.y - held.global_position.y)
-		if i > 10 and held.is_on_floor():
+		hoch = maxf(hoch, von.y - hauptperson.global_position.y)
+		if i > 10 and hauptperson.is_on_floor():
 			break
-	var weit := held.global_position.x - von.x
+	var weit := hauptperson.global_position.x - von.x
 	Input.action_release("springen")
 	Input.action_release("rechts")
 	await _bilder(20)
@@ -795,13 +795,13 @@ func _sprung(held: Held, x: float, laufend := false) -> Vector2:
 ## Springen, Bremsen, kleine Gesten. An der Sprunghöhe und Sprungweite hängen alle Strecken.
 func _gefuehl() -> void:
 	var gebiet := await _oeffne("haeuser")
-	var held := gebiet.held
-	var koerper: AnimatedSprite2D = held.get_node("Koerper")
-	var frei := await _sprung(held, 60.0)
-	var lauf := await _sprung(held, 60.0, true)
+	var hauptperson := gebiet.hauptperson
+	var koerper: AnimatedSprite2D = hauptperson.get_node("Koerper")
+	var frei := await _sprung(hauptperson, 60.0)
+	var lauf := await _sprung(hauptperson, 60.0, true)
 	print("Sprung: %.1f hoch, im Laufen %.1f weit" % [frei.y, lauf.x])
 	# Über ihm hängt etwas. Streift er es knapp, kommt er vorbei, sitzt es richtig über ihm, nicht.
-	var form: CollisionShape2D = held.find_children("*", "CollisionShape2D", true, false)[0]
+	var form: CollisionShape2D = hauptperson.find_children("*", "CollisionShape2D", true, false)[0]
 	var halb := form.shape.get_rect().size.x / 2.0
 	for fall: Array in [[3.0, true], [9.0, false]]:
 		for seite: float in [1.0, -1.0]:
@@ -810,23 +810,23 @@ func _gefuehl() -> void:
 			var kasten := RectangleShape2D.new()
 			kasten.size = Vector2(30.0, 10.0)
 			kante.shape = kasten
-			ding.collision_layer = held.collision_mask
+			ding.collision_layer = hauptperson.collision_mask
 			ding.add_child(kante)
 			gebiet.get_node("Welt").add_child(ding)
-			await _stelle(held, 60.0, 200.0)
-			ding.global_position = held.global_position + Vector2(seite * (halb + 15.0 - fall[0]), -46.0)
+			await _stelle(hauptperson, 60.0, 200.0)
+			ding.global_position = hauptperson.global_position + Vector2(seite * (halb + 15.0 - fall[0]), -46.0)
 			await _bilder(2)
-			var sprung := await _sprung(held, 60.0)
+			var sprung := await _sprung(hauptperson, 60.0)
 			pruefe((sprung.y > frei.y - 2.0) == fall[1], "%.0f Pixel unter einer Ecke springt er %.1f hoch" % [fall[0], sprung.y])
 			ding.queue_free()
 			await _bilder(2)
 	# Aus dem Rennen heraus bremst er.
-	await _stelle(held, 60.0, 200.0)
+	await _stelle(hauptperson, 60.0, 200.0)
 	await _halte("rechts", 110)
 	await _bilder(4)
 	pruefe(koerper.animation == &"bremsen", "aus dem Rennen bremst er nicht, sondern: %s" % koerper.animation)
 	await _bilder(40)
-	pruefe(koerper.animation != &"bremsen" and absf(held.velocity.x) < 1.0, "er hört nicht auf zu bremsen")
+	pruefe(koerper.animation != &"bremsen" and absf(hauptperson.velocity.x) < 1.0, "er hört nicht auf zu bremsen")
 	# Steht er lange da, tut er eine Kleinigkeit, und beim ersten Schritt ist sie vorbei.
 	var geste := &""
 	for i in 1200:
@@ -872,59 +872,59 @@ func _titel() -> void:
 ## Der Stamm trägt, bis er drüben ist. Aus der Schlucht kommt er nach beiden Seiten. Was ihn aufhält, gibt nach.
 func _wald() -> void:
 	var gebiet := await _oeffne("wald")
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	gebiet.get_node("Figuren/Katze").queue_free()
 	var stamm: Bruch = gebiet.get_node("Welt/Bruecke")
-	await _stelle(held, 2311.0, 246.0)
-	pruefe(held.global_position.y > 240.0 and not stamm.gebrochen, "unter dem Stamm ist kein Platz")
-	await _stelle(held, 2240.0, 196.0)
+	await _stelle(hauptperson, 2311.0, 246.0)
+	pruefe(hauptperson.global_position.y > 240.0 and not stamm.gebrochen, "unter dem Stamm ist kein Platz")
+	await _stelle(hauptperson, 2240.0, 196.0)
 	await _bilder(300)
-	pruefe(not stamm.gebrochen and held.global_position.y < 200.0, "der Stamm bricht unter ihm")
-	await _gehe(held, 2430.0)
+	pruefe(not stamm.gebrochen and hauptperson.global_position.y < 200.0, "der Stamm bricht unter ihm")
+	await _gehe(hauptperson, 2430.0)
 	await _bilder(20)
-	pruefe(stamm.gebrochen and held.global_position.y < 200.0, "der Stamm bricht nicht hinter ihm")
-	await _stelle(held, 2311.0, 246.0)
-	await _hinauf(held, 2210.0)
-	pruefe(held.global_position.y < 200.0, "nach links kommt er nicht aus der Schlucht: %s" % held.global_position)
-	await _stelle(held, 2311.0, 246.0)
-	await _hinauf(held, 2412.0)
-	pruefe(held.global_position.y < 200.0, "nach rechts kommt er nicht aus der Schlucht: %s" % held.global_position)
+	pruefe(stamm.gebrochen and hauptperson.global_position.y < 200.0, "der Stamm bricht nicht hinter ihm")
+	await _stelle(hauptperson, 2311.0, 246.0)
+	await _hinauf(hauptperson, 2210.0)
+	pruefe(hauptperson.global_position.y < 200.0, "nach links kommt er nicht aus der Schlucht: %s" % hauptperson.global_position)
+	await _stelle(hauptperson, 2311.0, 246.0)
+	await _hinauf(hauptperson, 2412.0)
+	pruefe(hauptperson.global_position.y < 200.0, "nach rechts kommt er nicht aus der Schlucht: %s" % hauptperson.global_position)
 	for i in [1, 2, 3]:
 		var stelle: Zerren = gebiet.get_node("Welt/Zerren%d" % i)
 		var x := stelle.global_position.x
-		await _stelle(held, x - 40.0, stelle.global_position.y)
+		await _stelle(hauptperson, x - 40.0, stelle.global_position.y)
 		Input.action_press("rechts")
 		var laengste := 0
 		var steht := 0
 		for b in 420:
 			await get_tree().physics_frame
-			steht = steht + 1 if held.velocity.x < 26.0 else 0
+			steht = steht + 1 if hauptperson.velocity.x < 26.0 else 0
 			laengste = maxi(laengste, steht)
-			if held.global_position.x > x + 60.0:
+			if hauptperson.global_position.x > x + 60.0:
 				break
 		Input.action_release("rechts")
 		pruefe(laengste > 25, "an Stelle %d hält ihn nichts auf" % i)
-		pruefe(held.global_position.x > x + 58.0 and held.gebremst == 1.0, "an Stelle %d kommt er nicht frei" % i)
+		pruefe(hauptperson.global_position.x > x + 58.0 and hauptperson.gebremst == 1.0, "an Stelle %d kommt er nicht frei" % i)
 	await _zu(gebiet)
 
 
 ## Das Kabel stößt ihn zurück. In der Pause kommt er durch, auch mit dem schlimmen Bein, und eine Dose schaltet es ab.
 func _kabel() -> void:
 	var gebiet := await _oeffne("verfall", 0.75)
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var strom: Takt = gebiet.get_node("Welt/Strom")
 	var mitte := strom.global_position.x
-	await _stelle(held, mitte, 202.0)
+	await _stelle(hauptperson, mitte, 202.0)
 	var getroffen := 0
 	for i in 420:
 		await get_tree().physics_frame
-		if held.zustand == Held.GESTOSSEN:
+		if hauptperson.zustand == Hauptperson.GESTOSSEN:
 			getroffen += 1
 	pruefe(getroffen > 0, "das Kabel tut ihm nichts")
 	await _bilder(120)
-	pruefe(held.zustand == Held.FREI and absf(held.global_position.x - mitte) < 120.0, "nach dem Schlag geht es nicht weiter")
+	pruefe(hauptperson.zustand == Hauptperson.FREI and absf(hauptperson.global_position.x - mitte) < 120.0, "nach dem Schlag geht es nicht weiter")
 	var wo := strom.von_bis()
-	await _stelle(held, wo.x - 12.0, 200.0)
+	await _stelle(hauptperson, wo.x - 12.0, 200.0)
 	for i in 600:
 		await get_tree().physics_frame
 		if not strom.gefaehrlich() and strom.bis_dahin() > 3.6:
@@ -933,24 +933,24 @@ func _kabel() -> void:
 	var heil := true
 	for i in 260:
 		await get_tree().physics_frame
-		heil = heil and held.zustand == Held.FREI
-		if held.global_position.x > wo.y + 6.0:
+		heil = heil and hauptperson.zustand == Hauptperson.FREI
+		if hauptperson.global_position.x > wo.y + 6.0:
 			break
 	Input.action_release("rechts")
-	pruefe(heil and held.global_position.x > wo.y, "in der Pause kommt er mit dem schlimmen Bein nicht durch")
+	pruefe(heil and hauptperson.global_position.x > wo.y, "in der Pause kommt er mit dem schlimmen Bein nicht durch")
 	var kasten: Sicherung = gebiet.get_node("Welt/Kasten")
 	var dose: Wurfding = gebiet.get_node("Welt/Dose1")
-	await _stelle(held, dose.global_position.x - 4.0, 198.0)
+	await _stelle(hauptperson, dose.global_position.x - 4.0, 198.0)
 	await _druck("hochziehen")
 	await _bilder(6)
 	pruefe(dose.getragen(), "die Dose am Schrott geht nicht aufzuheben")
-	await _gehe(held, 848.0)
+	await _gehe(hauptperson, 848.0)
 	await _druck("hochziehen")
 	await _bilder(90)
 	pruefe(kasten.durch and strom.tot, "die Dose trifft den Kasten nicht, sie liegt bei %s" % dose.global_position)
-	await _stelle(held, mitte, 202.0)
+	await _stelle(hauptperson, mitte, 202.0)
 	await _bilder(400)
-	pruefe(held.zustand == Held.FREI and absf(held.global_position.x - mitte) < 3.0, "das Kabel ist nicht tot")
+	pruefe(hauptperson.zustand == Hauptperson.FREI and absf(hauptperson.global_position.x - mitte) < 3.0, "das Kabel ist nicht tot")
 	await _zu(gebiet)
 
 
@@ -958,43 +958,43 @@ func _kabel() -> void:
 func _bus() -> void:
 	for davor in [false, true]:
 		var gebiet := await _oeffne("verfall", 0.6)
-		var held := gebiet.held
+		var hauptperson := gebiet.hauptperson
 		var bus: Rollt = gebiet.get_node("Welt/Bus")
 		var start := bus.global_position.x
-		await _stelle(held, start, 66.0)
+		await _stelle(hauptperson, start, 66.0)
 		for i in 400:
 			await get_tree().physics_frame
 			if bus.unterwegs:
 				break
 		pruefe(bus.unterwegs, "der Bus rollt nicht los")
 		if davor:
-			await _stelle(held, start + 120.0, 123.0)
+			await _stelle(hauptperson, start + 120.0, 123.0)
 			await _bilder(500)
-			pruefe(not bus.angekommen and held.global_position.y > 118.0 and held.global_position.x > start + 90.0, "der Bus überfährt ihn: %s" % held.global_position)
-			await _hinauf(held, start + 290.0)
+			pruefe(not bus.angekommen and hauptperson.global_position.y > 118.0 and hauptperson.global_position.x > start + 90.0, "der Bus überfährt ihn: %s" % hauptperson.global_position)
+			await _hinauf(hauptperson, start + 290.0)
 			await _bilder(400)
-			pruefe(held.global_position.x > start + 285.0, "vor dem Bus sitzt er fest")
+			pruefe(hauptperson.global_position.x > start + 285.0, "vor dem Bus sitzt er fest")
 		else:
 			for i in 500:
 				await get_tree().physics_frame
 				if bus.angekommen:
 					break
-			pruefe(held.global_position.y < 70.0 and absf(held.global_position.x - bus.global_position.x) < 30.0, "er fährt nicht mit")
-			await _gehe(held, start + 300.0)
-			await _hinauf(held, start + 300.0)
-			pruefe(held.global_position.x > start + 295.0, "vom Bus kommt er nicht weiter")
+			pruefe(hauptperson.global_position.y < 70.0 and absf(hauptperson.global_position.x - bus.global_position.x) < 30.0, "er fährt nicht mit")
+			await _gehe(hauptperson, start + 300.0)
+			await _hinauf(hauptperson, start + 300.0)
+			pruefe(hauptperson.global_position.x > start + 295.0, "vom Bus kommt er nicht weiter")
 		pruefe(bus.angekommen, "der Bus kommt nicht am Klotz an")
 		await _zu(gebiet)
 
 
-## Wer sich rechtzeitig versteckt, wird nicht gefunden. Krach lockt ihn weg. Erwischt er den Helden, haut er danach ab.
+## Wer sich rechtzeitig versteckt, wird nicht gefunden. Krach lockt ihn weg. Erwischt er die Hauptperson, haut er danach ab.
 func _lauern() -> void:
 	for art: String in ["tuer", "ducken", "krach", "stehen"]:
 		for saat in 8:
 			seed(_grundsaat + 100 + saat)
 			var gebiet := await _oeffne("haeuser", 0.2)
-			var held := gebiet.held
-			await _stelle(held, 1100.0, 202.0)
+			var hauptperson := gebiet.hauptperson
+			await _stelle(hauptperson, 1100.0, 202.0)
 			await _bilder(5)
 			var er := get_tree().get_first_node_in_group("verrueckter") as Verrueckter
 			pruefe(er != null, "er lauert nirgends")
@@ -1002,13 +1002,13 @@ func _lauern() -> void:
 				await _zu(gebiet)
 				continue
 			var getroffen := [0]
-			held.aufgestanden.connect(func() -> void: getroffen[0] += 1)
+			hauptperson.aufgestanden.connect(func() -> void: getroffen[0] += 1)
 			match art:
 				"tuer", "stehen":
 					# Er steht vor der dunklen Tür, bis er bemerkt wird.
 					er.global_position.x = 1450.0
 					er.revier = Vector2(1440.0, 1460.0)
-					await _stelle(held, 1358.0, 202.0)
+					await _stelle(hauptperson, 1358.0, 202.0)
 					for i in 1500:
 						await get_tree().physics_frame
 						if er.hat_ihn_bemerkt():
@@ -1018,12 +1018,12 @@ func _lauern() -> void:
 						await _bilder(75)
 						await _druck("hochziehen")
 						await _bilder(4)
-						pruefe(held.zustand == Held.VERSTECKT, "er tritt nicht in die Tür")
+						pruefe(hauptperson.zustand == Hauptperson.VERSTECKT, "er tritt nicht in die Tür")
 						await _bilder(600)
 						pruefe(getroffen[0] == 0, "in der Tür wird er gefunden")
 						await _druck("rechts")
 						await _bilder(20)
-						pruefe(held.zustand == Held.FREI, "er kommt nicht wieder aus der Tür")
+						pruefe(hauptperson.zustand == Hauptperson.FREI, "er kommt nicht wieder aus der Tür")
 					else:
 						await _bilder(700)
 						pruefe(getroffen[0] == 1, "wer stehen bleibt, wird %d Mal umgestoßen" % getroffen[0])
@@ -1032,7 +1032,7 @@ func _lauern() -> void:
 				"ducken":
 					er.global_position.x = 1330.0
 					er.revier = Vector2(1320.0, 1340.0)
-					await _stelle(held, 1140.0, 202.0)
+					await _stelle(hauptperson, 1140.0, 202.0)
 					Input.action_press("ducken")
 					await _bilder(900)
 					pruefe(getroffen[0] == 0 and (not is_instance_valid(er) or not er.hat_ihn_bemerkt()), "hinter dem Wrack wird er gefunden")
@@ -1048,41 +1048,41 @@ func _lauern() -> void:
 ## Durch den Keller: unter dem Dampf hindurch, die Kiste unter die Leiter, hinauf.
 func _keller() -> void:
 	var gebiet := await _oeffne("haeuser", 0.45)
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var dampf: Takt = gebiet.get_node("Welt/Dampf")
 	var kiste: Schiebbar = gebiet.get_node("Welt/Kellerkiste")
 	var leiter: Leiter = gebiet.get_node("Welt/Kellerleiter")
-	await _stelle(held, dampf.global_position.x, 290.0)
+	await _stelle(hauptperson, dampf.global_position.x, 290.0)
 	var getroffen := false
 	for i in 420:
 		await get_tree().physics_frame
-		getroffen = getroffen or held.zustand == Held.GESTOSSEN
+		getroffen = getroffen or hauptperson.zustand == Hauptperson.GESTOSSEN
 	pruefe(getroffen, "der Dampf tut ihm nichts")
 	await _bilder(150)
-	await _stelle(held, dampf.global_position.x - 40.0, 290.0)
+	await _stelle(hauptperson, dampf.global_position.x - 40.0, 290.0)
 	Input.action_press("ducken")
 	Input.action_press("rechts")
 	var heil := true
 	for i in 420:
 		await get_tree().physics_frame
-		heil = heil and held.zustand == Held.FREI
+		heil = heil and hauptperson.zustand == Hauptperson.FREI
 	Input.action_release("ducken")
 	Input.action_release("rechts")
-	pruefe(heil and held.global_position.x > dampf.global_position.x + 30.0, "geduckt kommt er nicht unter dem Dampf durch")
+	pruefe(heil and hauptperson.global_position.x > dampf.global_position.x + 30.0, "geduckt kommt er nicht unter dem Dampf durch")
 	# Ohne Kiste ist die Leiter zu hoch.
-	await _stelle(held, leiter.global_position.x, 290.0)
+	await _stelle(hauptperson, leiter.global_position.x, 290.0)
 	Input.action_press("hochziehen")
 	for i in 5:
 		await _halte("springen", 25)
 		await _bilder(25)
 	Input.action_release("hochziehen")
-	pruefe(held.global_position.y > 280.0 and held.zustand == Held.FREI, "er erreicht die Leiter ohne Kiste: %s" % held.global_position)
+	pruefe(hauptperson.global_position.y > 280.0 and hauptperson.zustand == Hauptperson.FREI, "er erreicht die Leiter ohne Kiste: %s" % hauptperson.global_position)
 	# Auch von der falschen Seite geschoben bleibt sie in ihren Grenzen, und er kommt an ihr vorbei.
-	await _stelle(held, kiste.global_position.x + 60.0, 290.0)
+	await _stelle(hauptperson, kiste.global_position.x + 60.0, 290.0)
 	await _halte("links", 420)
 	pruefe(is_equal_approx(kiste.global_position.x, kiste.von), "die Kiste steht links falsch")
-	await _hinauf(held, kiste.von - 30.0)
-	pruefe(held.global_position.x < kiste.von - 25.0, "er kommt nicht über die Kiste")
+	await _hinauf(hauptperson, kiste.von - 30.0)
+	pruefe(hauptperson.global_position.x < kiste.von - 25.0, "er kommt nicht über die Kiste")
 	Input.action_press("rechts")
 	for i in 1500:
 		await get_tree().physics_frame
@@ -1090,80 +1090,80 @@ func _keller() -> void:
 			break
 	Input.action_release("rechts")
 	pruefe(is_equal_approx(kiste.global_position.x, kiste.bis), "die Kiste kommt nicht bis zur Leiter")
-	await _hinauf(held, kiste.bis - 4.0)
-	await _hin(held, leiter.global_position.x)
+	await _hinauf(hauptperson, kiste.bis - 4.0)
+	await _hin(hauptperson, leiter.global_position.x)
 	Input.action_press("hochziehen")
 	for i in 4:
-		if held.zustand != Held.FREI or held.global_position.y < 210.0:
+		if hauptperson.zustand != Hauptperson.FREI or hauptperson.global_position.y < 210.0:
 			break
 		await _halte("springen", 25)
 		await _bilder(25)
 	await _bilder(150)
 	Input.action_release("hochziehen")
-	pruefe(held.global_position.y < 204.0 and held.zustand == Held.FREI, "mit Kiste kommt er nicht hinauf: %s" % held.global_position)
+	pruefe(hauptperson.global_position.y < 204.0 and hauptperson.zustand == Hauptperson.FREI, "mit Kiste kommt er nicht hinauf: %s" % hauptperson.global_position)
 	await _zu(gebiet)
 
 
 ## Die Bretter brechen, wenn er stehen bleibt. Unten steht eine Leiter, und die geht auch hinunter.
 func _steg() -> void:
 	var gebiet := await _oeffne("haeuser", 0.0)
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var brett: Bruch = gebiet.get_node("Welt/Brett2")
 	var leiter: Leiter = gebiet.get_node("Welt/Stegleiter")
-	await _stelle(held, brett.global_position.x, 200.0)
+	await _stelle(hauptperson, brett.global_position.x, 200.0)
 	await _bilder(60)
 	pruefe(not brett.gebrochen, "das Brett bricht zu früh")
 	await _bilder(200)
-	pruefe(brett.gebrochen and held.global_position.y > 275.0, "das Brett bricht nicht")
-	await _gehe(held, leiter.global_position.x)
-	await _hin(held, leiter.global_position.x)
+	pruefe(brett.gebrochen and hauptperson.global_position.y > 275.0, "das Brett bricht nicht")
+	await _gehe(hauptperson, leiter.global_position.x)
+	await _hin(hauptperson, leiter.global_position.x)
 	await _halte("hochziehen", 34)
-	pruefe(held.zustand == Held.KLETTERT and held.global_position.y < 262.0, "er klettert nicht")
-	var hier := held.global_position.y
+	pruefe(hauptperson.zustand == Hauptperson.KLETTERT and hauptperson.global_position.y < 262.0, "er klettert nicht")
+	var hier := hauptperson.global_position.y
 	await _bilder(30)
-	pruefe(held.global_position.y == hier, "auf der Leiter rutscht er")
+	pruefe(hauptperson.global_position.y == hier, "auf der Leiter rutscht er")
 	await _halte("ducken", 90)
-	pruefe(held.zustand == Held.FREI and held.global_position.y > 278.0, "er kommt nicht wieder hinunter")
+	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y > 278.0, "er kommt nicht wieder hinunter")
 	await _halte("hochziehen", 200)
-	pruefe(held.zustand == Held.FREI and held.global_position.y < 202.0 and held.global_position.x > 3232.0, "er kommt nicht hinauf: %s" % held.global_position)
+	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y < 202.0 and hauptperson.global_position.x > 3232.0, "er kommt nicht hinauf: %s" % hauptperson.global_position)
 	# Von oben steigt er mit Ducken auf die Leiter, und springen lässt ihn los.
-	await _hin(held, 3240.0)
+	await _hin(hauptperson, 3240.0)
 	await _druck("ducken")
 	await _bilder(6)
-	pruefe(held.zustand == Held.KLETTERT, "von oben kommt er nicht auf die Leiter")
+	pruefe(hauptperson.zustand == Hauptperson.KLETTERT, "von oben kommt er nicht auf die Leiter")
 	await _druck("springen")
 	await _bilder(60)
-	pruefe(held.zustand == Held.FREI and held.global_position.y > 275.0, "er springt nicht von der Leiter")
+	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y > 275.0, "er springt nicht von der Leiter")
 	await _zu(gebiet)
 
 
 ## Die Last trägt ihn hinüber. Fällt er, kommt er über die Leiter zurück.
 func _last() -> void:
 	var gebiet := await _oeffne("neubau")
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var last: Pendel = gebiet.get_node("Welt/Last")
 	var wo := last.von_bis()
-	await _stelle(held, last.global_position.x, 199.0)
+	await _stelle(hauptperson, last.global_position.x, 199.0)
 	var leiter: Leiter = gebiet.get_node("Welt/Gerueststiege")
-	await _gehe(held, leiter.global_position.x + 4.0)
-	await _hin(held, leiter.global_position.x)
+	await _gehe(hauptperson, leiter.global_position.x + 4.0)
+	await _hin(hauptperson, leiter.global_position.x)
 	await _halte("hochziehen", 230)
-	pruefe(held.global_position.y < 74.0 and held.global_position.x < 2000.0, "aus der Lücke kommt er nicht zurück aufs Dach: %s" % held.global_position)
+	pruefe(hauptperson.global_position.y < 74.0 and hauptperson.global_position.x < 2000.0, "aus der Lücke kommt er nicht zurück aufs Dach: %s" % hauptperson.global_position)
 	# Mitten auf der Last bleibt er stehen und wird mitgenommen.
-	held.global_position = last.mitte() + Vector2(0, -1)
-	held.velocity = Vector2.ZERO
+	hauptperson.global_position = last.mitte() + Vector2(0, -1)
+	hauptperson.velocity = Vector2.ZERO
 	var weit := Vector2(INF, -INF)
 	for i in 500:
 		await get_tree().physics_frame
-		weit = Vector2(minf(weit.x, held.global_position.x), maxf(weit.y, held.global_position.x))
-	pruefe(held.global_position.distance_to(last.mitte()) < 8.0, "er rutscht von der Last: %s" % (held.global_position - last.mitte()))
+		weit = Vector2(minf(weit.x, hauptperson.global_position.x), maxf(weit.y, hauptperson.global_position.x))
+	pruefe(hauptperson.global_position.distance_to(last.mitte()) < 8.0, "er rutscht von der Last: %s" % (hauptperson.global_position - last.mitte()))
 	pruefe(weit.y - weit.x > 110.0, "die Last nimmt ihn nur %.0f weit mit" % (weit.y - weit.x))
 	for i in 900:
 		await get_tree().physics_frame
 		if last.mitte().x > last.global_position.x + 57.0:
 			break
-	await _gehe(held, wo.y + 20.0)
-	pruefe(held.global_position.y < 74.0 and held.global_position.x > wo.y, "von der Last kommt er nicht aufs zweite Dach: %s" % held.global_position)
+	await _gehe(hauptperson, wo.y + 20.0)
+	pruefe(hauptperson.global_position.y < 74.0 and hauptperson.global_position.x > wo.y, "von der Last kommt er nicht aufs zweite Dach: %s" % hauptperson.global_position)
 	await _zu(gebiet)
 
 
@@ -1172,23 +1172,23 @@ func _am_faden() -> void:
 	var dauer: Array[int] = []
 	for frei: bool in [false, true]:
 		var gebiet := await _oeffne("wald" if not frei else "verfall")
-		var held := gebiet.held
-		await _stelle(held, 420.0, 200.0)
+		var hauptperson := gebiet.hauptperson
+		await _stelle(hauptperson, 420.0, 200.0)
 		await _bilder(30)
-		var start := held.global_position.x
+		var start := hauptperson.global_position.x
 		Input.action_press("rechts")
 		for i in 40:
 			await get_tree().physics_frame
-			if absf(held.global_position.x - start) > 0.05:
+			if absf(hauptperson.global_position.x - start) > 0.05:
 				dauer.append(i)
 				break
 		Input.action_release("rechts")
 		if not frei:
-			await _stelle(held, 2700.0, 198.0)
+			await _stelle(hauptperson, 2700.0, 198.0)
 			await _halte("rechts", 90)
-			var straff := held.faden.spannung
+			var straff := hauptperson.faden.spannung
 			await _halte("links", 110)
-			var locker := held.faden.spannung
+			var locker := hauptperson.faden.spannung
 			pruefe(straff > 0.3 and locker < straff * 0.4, "der Faden lässt nicht locker: %.2f, dann %.2f" % [straff, locker])
 		await _zu(gebiet)
 	pruefe(dauer.size() == 2 and dauer[0] - dauer[1] == 4, "die Verspätung stimmt nicht: %s Bilder" % [dauer])
@@ -1197,7 +1197,7 @@ func _am_faden() -> void:
 ## Was er in der ersten Straße tut, ist in den nächsten schon passiert. Das Spiegelbild bleibt am Ende stehen.
 func _strasse() -> void:
 	var gebiet := await _oeffne("haeuser")
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var schleife: Schleife = gebiet.get_node("Welt/Schleife")
 	var dose: Wurfding = gebiet.get_node("Welt/Dose5")
 	var anfang := schleife.global_position.x
@@ -1207,16 +1207,16 @@ func _strasse() -> void:
 	for n: String in ["Fern", "Mitte"]:
 		var schicht: CanvasItem = gebiet.get_node("Hintergrund/" + n)
 		pruefe(schicht.modulate.a == 1.0 and schicht.modulate.get_luminance() < 0.8, n + " hat die falsche Farbe: %s" % schicht.modulate)
-		await _stelle(held, anfang + lang + 200.0, 200.0)
+		await _stelle(hauptperson, anfang + lang + 200.0, 200.0)
 		pruefe(schicht.modulate.a < 0.01, n + " ist hinter dem Nebel zu sehen")
-		await _stelle(held, 80.0, 200.0)
+		await _stelle(hauptperson, 80.0, 200.0)
 	# Alles steht dreimal an derselben Stelle.
-	for n: String in ["Haus1", "Haus2", "Zaun", "Laterne", "Zettel"]:
+	for n: String in ["Haus1", "Haus2", "Zaun", "Laterne"]:
 		var eins: Node2D = gebiet.get_node("Welt/Gleich1" + n)
 		for k in [1, 2]:
 			var da: Node2D = gebiet.get_node("Welt/Gleich%d%s" % [k + 1, n])
 			pruefe(da.position == eins.position + Vector2(lang * k, 0), n + " steht nicht an derselben Stelle")
-	await _stelle(held, dose.global_position.x, 200.0)
+	await _stelle(hauptperson, dose.global_position.x, 200.0)
 	await _druck("hochziehen")
 	await _bilder(4)
 	pruefe(dose.getragen(), "die Dose lässt sich nicht aufheben")
@@ -1225,19 +1225,19 @@ func _strasse() -> void:
 	await _bilder(200)
 	var wo := dose.global_position.x - anfang
 	pruefe(schleife.raum(wo) == 0, "die Dose liegt woanders: %.0f" % wo)
-	await _stelle(held, anfang + lang + 300.0, 200.0)
+	await _stelle(hauptperson, anfang + lang + 300.0, 200.0)
 	await _bilder(5)
 	pruefe(is_equal_approx(dose.global_position.x - anfang, wo + lang), "in der zweiten Straße liegt die Dose falsch")
-	await _stelle(held, dose.global_position.x, 200.0)
+	await _stelle(hauptperson, dose.global_position.x, 200.0)
 	await _druck("hochziehen")
 	await _bilder(4)
 	pruefe(dose.getragen(), "in der zweiten Straße lässt sie sich nicht aufheben")
-	await _stelle(held, anfang + 2.0 * lang + 250.0, 200.0)
+	await _stelle(hauptperson, anfang + 2.0 * lang + 250.0, 200.0)
 	await _druck("hochziehen")
 	await _bilder(200)
 	pruefe(schleife.raum(dose.global_position.x - anfang) == 2, "mitgenommen bleibt sie nicht bei ihm")
 	# Der Käfig: In der zweiten Straße sitzt der Vogel noch drin, in der dritten nicht mehr.
-	await _stelle(held, anfang + schleife.kaefig.x + 11.0, 200.0)
+	await _stelle(hauptperson, anfang + schleife.kaefig.x + 11.0, 200.0)
 	await _druck("hochziehen")
 	await _bilder(10)
 	pruefe(schleife.offen_seit == 0 and Spielstand.vogel_frei, "der Käfig geht nicht auf")
@@ -1245,8 +1245,8 @@ func _strasse() -> void:
 	# Der Spiegel
 	for k in [1, 2, 3]:
 		var spiegel: Spiegel = gebiet.get_node("Welt/Spiegel%d" % k)
-		await _stelle(held, spiegel.global_position.x - 60.0, 200.0)
-		await _gehe(held, spiegel.global_position.x + 60.0)
+		await _stelle(hauptperson, spiegel.global_position.x - 60.0, 200.0)
+		await _gehe(hauptperson, spiegel.global_position.x + 60.0)
 		pruefe(spiegel.steht == (k == 3), "Spiegel %d macht das Falsche" % k)
 	await _zu(gebiet)
 
@@ -1254,29 +1254,29 @@ func _strasse() -> void:
 ## Wer drückt, hält die Tür zu. Lässt er sie los, geht sie auf. Zurück durch die Straße kommt er auch.
 func _tuer() -> void:
 	var gebiet := await _oeffne("haeuser")
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var tuer: Tuer = gebiet.get_node("Welt/Tuer")
 	var x := tuer.global_position.x
-	await _stelle(held, x - 90.0, 200.0)
+	await _stelle(hauptperson, x - 90.0, 200.0)
 	Input.action_press("rechts")
 	await _bilder(900)
-	pruefe(not tuer.auf and held.global_position.x < x, "sie geht auf, obwohl er drückt")
+	pruefe(not tuer.auf and hauptperson.global_position.x < x, "sie geht auf, obwohl er drückt")
 	pruefe(tuer.weit < 0.05, "sie ist nicht zu")
 	for i in 6:
 		await _halte("springen", 20)
 		await _bilder(30)
-	pruefe(held.global_position.x < x and held.zustand == Held.FREI, "er kommt über die Tür: %s" % held.global_position)
+	pruefe(hauptperson.global_position.x < x and hauptperson.zustand == Hauptperson.FREI, "er kommt über die Tür: %s" % hauptperson.global_position)
 	Input.action_release("rechts")
 	await _bilder(130)
 	pruefe(tuer.auf, "sie geht nicht auf")
-	await _gehe(held, x + 60.0)
-	pruefe(held.global_position.x > x + 50.0, "er kommt nicht hindurch")
-	await _gehe(held, x - 200.0)
-	pruefe(held.global_position.x < x - 190.0, "er kommt nicht zurück")
+	await _gehe(hauptperson, x + 60.0)
+	pruefe(hauptperson.global_position.x > x + 50.0, "er kommt nicht hindurch")
+	await _gehe(hauptperson, x - 200.0)
+	pruefe(hauptperson.global_position.x < x - 190.0, "er kommt nicht zurück")
 	await _zu(gebiet)
 
 
-## Im neuen Viertel sitzt der Vogel nur, wenn der Held ihm aufgemacht hat. Kommt er näher, fliegt er auf die Laterne.
+## Im neuen Viertel sitzt der Vogel nur, wenn die Hauptperson ihm aufgemacht hat. Kommt sie näher, fliegt er auf die Laterne.
 func _vogel() -> void:
 	for frei: bool in [false, true]:
 		Spielstand.neu_beginnen()
@@ -1289,7 +1289,7 @@ func _vogel() -> void:
 		pruefe((vogel != null) == frei, "der Vogel ist zur falschen Zeit am Brunnen")
 		if vogel != null:
 			var heim := vogel.position
-			await _stelle(gebiet.held, vogel.global_position.x - 20.0, 200.0)
+			await _stelle(gebiet.hauptperson, vogel.global_position.x - 20.0, 200.0)
 			await _bilder(150)
 			pruefe(vogel.position.distance_to(heim) > 80.0, "er fliegt nicht weg")
 			await _bilder(200)
@@ -1300,16 +1300,16 @@ func _vogel() -> void:
 ## Bekommt er etwas selbst hin, heilt das Bein ein Stück. Jedes zählt nur einmal.
 func _bewirken() -> void:
 	var gebiet := await _oeffne("haeuser", 0.9)
-	var held := gebiet.held
+	var hauptperson := gebiet.hauptperson
 	var tuer: Tuer = gebiet.get_node("Welt/Tuer")
-	await _stelle(held, tuer.global_position.x - 24.0, 200.0)
+	await _stelle(hauptperson, tuer.global_position.x - 24.0, 200.0)
 	var vorher: float = Spielstand.verletzung
 	await _bilder(180)
 	var nachher: float = Spielstand.verletzung
 	pruefe(tuer.auf and vorher - nachher > 0.05 and vorher - nachher < 0.08, "die Tür hilft dem Bein nicht: %.3f" % (vorher - nachher))
 	var leiter: Leiter = gebiet.get_node("Welt/Stegleiter")
 	for i in 2:
-		await _stelle(held, leiter.global_position.x, 278.0)
+		await _stelle(hauptperson, leiter.global_position.x, 278.0)
 		vorher = Spielstand.verletzung
 		await _halte("hochziehen", 220)
 		var weg: float = vorher - Spielstand.verletzung
@@ -1322,22 +1322,86 @@ func _fenster() -> void:
 	for saat in 3:
 		seed(40 + saat)
 		var gebiet := await _oeffne("haeuser", 0.2)
-		var held := gebiet.held
-		await _stelle(held, 1100.0, 202.0)
+		var hauptperson := gebiet.hauptperson
+		await _stelle(hauptperson, 1100.0, 202.0)
 		await _bilder(5)
 		var er := get_tree().get_first_node_in_group("verrueckter") as Verrueckter
 		er.global_position.x = 1450.0
 		er.revier = Vector2(1440.0, 1460.0)
-		await _stelle(held, 1358.0, 202.0)
+		await _stelle(hauptperson, 1358.0, 202.0)
 		var hell := 0
 		for i in 1500:
 			await get_tree().physics_frame
 			for n in gebiet.get_node("Welt").get_children():
 				if n is ColorRect and n.z_index == -5 and not n.is_queued_for_deletion():
 					hell += 1
-					pruefe(absf(n.global_position.x - held.global_position.x) < 240.0, "das Fenster ist nicht im Bild")
+					pruefe(absf(n.global_position.x - hauptperson.global_position.x) < 240.0, "das Fenster ist nicht im Bild")
 			if hell > 0 and i > 1400:
 				break
 		pruefe(hell >= 88 and hell <= 92, "das Fenster ist %d Bilder lang hell" % hell)
 		await _zu(gebiet)
 	seed(1)
+
+
+## In der Stadt kommt die Katze einmal von hinten und geht zu ihm, egal ob er steht oder geht. Danach nie wieder.
+func _katze() -> void:
+	for fall: String in ["steht", "rechts", "links"]:
+		var gebiet := await _oeffne("stadt")
+		var hauptperson := gebiet.hauptperson
+		var besuch: Katzenbesuch = gebiet.get_node("Katzenbesuch")
+		var tiere := gebiet.get_node("Figuren").find_children("*", "Katze", true, false).size()
+		pruefe(tiere == 0, "die Katze ist schon vor dem Gespräch da")
+		for npc in gebiet.get_node("Figuren").find_children("*", "Npc", true, false):
+			(npc as Npc).gesprochen = true
+		await _stelle(hauptperson, {"steht": 1130.0, "rechts": 300.0, "links": 1900.0}[fall], 200.0)
+		await _halte("rechts", 30)
+		besuch.beginnen()
+		if fall != "steht":
+			Input.action_press(fall)
+		var katze: Katze = null
+		var nah := 9999.0
+		var blick := 0.0
+		for i in 1300:
+			await get_tree().physics_frame
+			var da := gebiet.get_node("Figuren").find_children("*", "Katze", true, false)
+			if da.is_empty():
+				continue
+			if katze == null:
+				katze = da[0]
+				blick = hauptperson.blick
+				var bild := gebiet.kamera.global_position.x
+				pruefe(absf(katze.global_position.x - bild) > 245.0, "sie erscheint mitten im Bild")
+				pruefe((katze.global_position.x - hauptperson.global_position.x) * blick < 0.0, "sie kommt nicht von hinten")
+				pruefe(katze.find_children("*", "Faden", true, false).is_empty(), "die Katze hat einen Faden")
+			nah = minf(nah, absf(katze.global_position.x - hauptperson.global_position.x))
+			if besuch.sitzt():
+				break
+		pruefe(katze != null and nah < 14.0, "%s: die Katze kommt nur auf %.0f heran" % [fall, nah])
+		pruefe(besuch.sitzt(), fall + ": sie setzt sich nicht")
+		pruefe(Dialog.gespraech == "", "jemand sagt etwas dazu")
+		Input.action_release("links")
+		Input.action_release("rechts")
+		if fall == "steht":
+			# Bückt er sich zu ihr, kommt sie noch einmal.
+			await _bilder(130)
+			Input.action_press("ducken")
+			await _bilder(12)
+			pruefe(besuch.bei_ihm(), "er bückt sich, und sie bleibt sitzen")
+			Input.action_release("ducken")
+			for i in 400:
+				await get_tree().physics_frame
+				if besuch.sitzt():
+					break
+		# Sie bleibt sitzen, wenn er geht, und zeigt ihm nichts.
+		if katze != null:
+			var sass := katze.global_position.x
+			await _bilder(60)
+			pruefe(absf(katze.global_position.x - sass) < 0.5, "sie läuft vor")
+		await _stelle(hauptperson, hauptperson.global_position.x + (700.0 if hauptperson.global_position.x < 1300.0 else -700.0), 200.0)
+		await _bilder(200)
+		pruefe(gebiet.get_node("Figuren").find_children("*", "Katze", true, false).is_empty(), fall + ": sie ist noch da")
+		besuch.beginnen()
+		await _bilder(300)
+		pruefe(gebiet.get_node("Figuren").find_children("*", "Katze", true, false).is_empty(), fall + ": sie kommt ein zweites Mal")
+		pruefe(Spielstand.katze_war_da, "der Besuch zählt nicht")
+		await _zu(gebiet)

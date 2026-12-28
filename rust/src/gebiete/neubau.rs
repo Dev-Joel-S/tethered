@@ -1,4 +1,4 @@
-//! Das Viertel hinter der Terrasse. Alles ist fertig, und noch nie war jemand hier. Während er hindurchgeht,
+//! Das Viertel hinter der Terrasse. Alles ist fertig, und noch nie hat jemand hier gewohnt. Während er hindurchgeht,
 //! wird es Nacht und wieder Morgen. Am Ende hört die Straße auf, und die Sonne geht auf.
 
 use godot::classes::{INode, Node};
@@ -34,7 +34,7 @@ pub struct Neubau {
     #[export]
     #[init(val = Vector2::new(1010.0, 1200.0))]
     pub ueberfall: Vector2,
-    /// Hier bleibt der Held stehen und schaut (x).
+    /// Hier bleibt die Hauptperson stehen und schaut (x).
     #[export]
     #[init(val = 3104.0)]
     pub ende: f32,
@@ -75,7 +75,7 @@ impl INode for Neubau {
 
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
-        let x = self.gebiet.bind().held.get_global_position().x;
+        let x = self.gebiet.bind().hauptperson.get_global_position().x;
         self.weit = self.weit.max(x);
         if let Some(seit) = &mut self.strom {
             *seit += delta;
@@ -177,10 +177,10 @@ impl Neubau {
 
     async fn morgen(ich: Gd<Self>) -> Result<(), Weg> {
         let gebiet = ich.bind().gebiet.clone();
-        let (mut held, mut kamera) = (gebiet.bind().held.clone(), gebiet.bind().kamera.clone());
-        held.bind_mut().steuerbar = false;
-        held.bind_mut().blick = 1.0;
-        let ort = held.get_global_position() + Vector2::new(70.0, -78.0);
+        let (mut hauptperson, mut kamera) = (gebiet.bind().hauptperson.clone(), gebiet.bind().kamera.clone());
+        hauptperson.bind_mut().steuerbar = false;
+        hauptperson.bind_mut().blick = 1.0;
+        let ort = hauptperson.get_global_position() + Vector2::new(70.0, -78.0);
         kamera.bind_mut().schaue_auf(ort, 0.8, 5.0);
         klang::umgebung("", 5.0, 0.0);
         warte(&ich, 1.5).await?;

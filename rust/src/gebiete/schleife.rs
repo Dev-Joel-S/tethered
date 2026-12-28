@@ -6,7 +6,7 @@
 use godot::classes::{Input, Sprite2D, Texture2D};
 use godot::prelude::*;
 
-use crate::figuren::held::{Held, Zustand};
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::kaefigvogel::Kaefigvogel;
 use crate::gebiete::wurfding::Wurfding;
 use crate::hilfe;
@@ -44,7 +44,7 @@ pub struct Schleife {
     kaefige: Vec<(Gd<Sprite2D>, Gd<Kaefigvogel>)>,
     dosen: Vec<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -52,8 +52,8 @@ pub struct Schleife {
 #[godot_api]
 impl INode2D for Schleife {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.base_mut().set_physics_process_priority(25);
         let (Some(kaefigbild), Some(vogelbild)) = (self.kaefigbild.clone(), self.vogelbild.clone()) else {
             return;
@@ -87,14 +87,14 @@ impl INode2D for Schleife {
     fn physics_process(&mut self, _delta: f64) {
         self.dose_nachziehen();
         let griff = {
-            let held = self.held.bind();
-            held.steuerbar
-                && held.zustand == Zustand::Frei
-                && !held.haende_voll
+            let hauptperson = self.hauptperson.bind();
+            hauptperson.steuerbar
+                && hauptperson.zustand == Zustand::Frei
+                && !hauptperson.haende_voll
                 && Input::singleton().is_action_just_pressed("hochziehen")
         };
         if griff && self.offen_seit < 0 {
-            let ort = self.held.get_global_position() - self.base().get_global_position();
+            let ort = self.hauptperson.get_global_position() - self.base().get_global_position();
             let raum = self.raum(ort.x);
             let weg = ort.x - (self.kaefig.x + 11.0 + raum as f32 * self.laenge);
             if weg.abs() < 13.0 && ort.y.abs() < 24.0 && (0..self.anzahl).contains(&raum) {
@@ -147,10 +147,10 @@ impl Schleife {
         let drin = (0..self.anzahl).contains(&raum) && !dose.bind().getragen();
         let mut echt = raum;
         if drin && !dose.bind().fliegt() {
-            let held = self.raum(self.held.get_global_position().x - hier.x).clamp(0, self.anzahl - 1);
-            ort.x += (held - raum) as f32 * self.laenge;
+            let hauptperson = self.raum(self.hauptperson.get_global_position().x - hier.x).clamp(0, self.anzahl - 1);
+            ort.x += (hauptperson - raum) as f32 * self.laenge;
             dose.set_global_position(ort);
-            echt = held;
+            echt = hauptperson;
         }
         let drehung = dose.bind().drehung();
         for (i, bild) in self.dosen.iter_mut().enumerate() {

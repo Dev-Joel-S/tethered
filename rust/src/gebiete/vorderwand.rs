@@ -1,9 +1,9 @@
-//! Wand im Vordergrund, die aufgeht wie ein Schnitt, sobald der Held dahinter ist.
+//! Wand im Vordergrund, die aufgeht wie ein Schnitt, sobald die Hauptperson dahinter ist.
 
 use godot::classes::{CanvasItem, ISprite2D, Sprite2D};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe::{hin_zu, mit_alpha};
 
 #[derive(GodotClass)]
@@ -23,8 +23,8 @@ pub struct Vorderwand {
 
     #[init(val = 1.0)]
     deckung: f32,
-    #[init(node = "../../Figuren/Held")]
-    held: OnReady<Gd<Held>>,
+    #[init(node = "../../Figuren/Hauptperson")]
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Sprite2D>,
 }
@@ -32,7 +32,7 @@ pub struct Vorderwand {
 #[godot_api]
 impl ISprite2D for Vorderwand {
     fn physics_process(&mut self, delta: f64) {
-        let mitte = self.held.get_global_position() - Vector2::new(0.0, 14.0);
+        let mitte = self.hauptperson.get_global_position() - Vector2::new(0.0, 14.0);
         let soll = if self.raum.contains_point(mitte) { 0.0 } else { 1.0 };
         if self.deckung == soll {
             return;

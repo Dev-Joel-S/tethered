@@ -1,8 +1,8 @@
-//! Krähe oder Taube. Sitzt, pickt und fliegt auf, wenn der Held zu nah kommt.
+//! Krähe oder Taube. Sitzt, pickt und fliegt auf, wenn die Hauptperson zu nah kommt.
 
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
 use crate::hilfe::{self, hin_zu, vorzeichen, zufall, zufallszahl};
 use crate::spiel::klang;
@@ -37,7 +37,7 @@ pub struct Vogel {
     #[init(node = "Koerper")]
     koerper: OnReady<Gd<Koerper>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -45,8 +45,8 @@ pub struct Vogel {
 #[godot_api]
 impl INode2D for Vogel {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         let (blattname, spiegeln) = (self.blattname.clone(), self.spiegeln);
         self.koerper.bind_mut().set_blattname(blattname);
         self.koerper.set_flip_h(spiegeln);
@@ -74,7 +74,7 @@ impl INode2D for Vogel {
             let sitzt = self.koerper.bind().bewegung() == "sitzen";
             self.koerper.bind_mut().zeige(if self.pickt && sitzt { "picken" } else { "sitzen" }, 1.0);
         }
-        let weg = self.held.get_global_position() - self.base().get_global_position();
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
         if weg.x.abs() < self.scheu && weg.y.abs() < 90.0 {
             self.auffliegen(-vorzeichen(weg.x));
         }

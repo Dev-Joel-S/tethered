@@ -1,4 +1,4 @@
-//! Ein Standbild einer Figur, das sich noch einmal woanders zeichnen lässt: im Spiegel oder als Schatten.
+//! Ein Standbild einer Figur, das sich noch einmal woanders zeichnen lässt, zum Beispiel im Spiegel.
 
 use godot::classes::{AtlasTexture, CanvasItem, SpriteFrames, Texture2D};
 use godot::prelude::*;

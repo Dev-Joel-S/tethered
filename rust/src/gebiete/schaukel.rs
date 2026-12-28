@@ -3,7 +3,7 @@
 use godot::classes::Sprite2D;
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe::{self, vorzeichen};
 use crate::spiel::klang;
 
@@ -20,7 +20,7 @@ pub struct Schaukel {
     #[init(node = "Brett")]
     brett: OnReady<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -28,16 +28,16 @@ pub struct Schaukel {
 #[godot_api]
 impl INode2D for Schaukel {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.winkel = self.schwung;
         self.base_mut().add_to_group("schlagziel");
     }
 
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
-        let weg = (self.held.get_global_position().x - self.base().get_global_position().x).abs();
-        let lauf = self.held.get_velocity().x;
+        let weg = (self.hauptperson.get_global_position().x - self.base().get_global_position().x).abs();
+        let lauf = self.hauptperson.get_velocity().x;
         if weg < 14.0 && lauf.abs() > 20.0 && self.tempo.abs() < 0.6 {
             self.tempo += lauf.signum() * 1.1;
         }

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c264mdactxacb"
-path="res://.godot/imported/zettel.png-dec572406ac11c1cdb1de567f24b0524.ctex"
+uid="uid://bt1b26eh0wxlt"
+path="res://.godot/imported/hauptperson.png-6e939b2b978a2312c0fb26de7c55fc38.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/grafik/haeuser/zettel.png"
-dest_files=["res://.godot/imported/zettel.png-dec572406ac11c1cdb1de567f24b0524.ctex"]
+source_file="res://assets/grafik/figuren/hauptperson.png"
+dest_files=["res://.godot/imported/hauptperson.png-6e939b2b978a2312c0fb26de7c55fc38.ctex"]
 
 [params]
 

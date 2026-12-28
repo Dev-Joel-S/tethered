@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="form"]
 size = Vector2(8, 28)
 
-[node name="Held" type="Held" groups=["held"]]
+[node name="Hauptperson" type="Hauptperson" groups=["hauptperson"]]
 z_index = 10
 collision_layer = 2
 collision_mask = 1
@@ -17,7 +17,7 @@ position = Vector2(0, -14)
 shape = SubResource("form")
 
 [node name="Koerper" type="Koerper" parent="."]
-blattname = "held"
+blattname = "hauptperson"
 
 [node name="Kopf" type="Marker2D" parent="."]
 position = Vector2(0, -32)

@@ -332,7 +332,7 @@ KRAGEN = pose(lean=4, kopf=10, tv=5, th=-6, kv=4, kh=3, av=58, ah=52, ev=104, eh
 HANG = pose(lean=2, kopf=-12, tv=5, th=-9, kv=8, kh=16, av=174, ah=166, ev=4, eh=8, boden=False)
 
 
-def held_bewegungen():
+def hauptperson_bewegungen():
     hang = [dict(HANG, tv=5 + 4 * math.sin(i * math.pi / 2), th=-9 - 4 * math.sin(i * math.pi / 2 + .6),
                  lean=2 + 1.5 * math.sin(i * math.pi / 2)) for i in range(4)]
     zug = folge([HANG, dict(HANG, av=150, ev=62, ah=146, eh=66, tv=16, kv=34, th=4, kh=30, lean=6, kopf=-18),
@@ -396,7 +396,7 @@ def held_bewegungen():
 
 
 def von_hinten(farbe, sitzt, wehen=0.0, breite=48, hoehe=48):
-    """Der Held von hinten. sitzt: 0 steht, 1 sitzt auf einer Bank, deren Lehne davor liegt."""
+    """Die Hauptperson von hinten. sitzt: 0 steht, 1 sitzt auf einer Bank, deren Lehne davor liegt."""
     F = {k: hexfarbe(v) for k, v in farbe.items()}
     im = Image.new("RGBA", (breite * S, hoehe * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -587,13 +587,13 @@ def farben(stoff, arm, dunkel, hose, hose_dunkel, haar, haut="#b9b6b0", haut_dun
                 haut=haut, haut_dunkel=haut_dunkel, schuh=schuh, **mehr)
 
 
-def held():
+def hauptperson():
     f = farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
                haut_dunkel="#8d949b", kragen="#8fa0ad")
-    b = held_bewegungen()
+    b = hauptperson_bewegungen()
     b["hinsetzen"] = ([von_hinten(f, t) for t in (0, 0, .3, .75, 1)], 6, False)
     b["sitzen"] = ([von_hinten(f, 1, w) for w in (0, .5, 1.1, .6)], 1.6, True)
-    blatt("held", Puppe(f, mantel=6.5), b)
+    blatt("hauptperson", Puppe(f, mantel=6.5), b)
 
 
 def npcs():
@@ -739,6 +739,6 @@ def verrueckter():
 
 
 if __name__ == "__main__":
-    held()
+    hauptperson()
     npcs()
     verrueckter()

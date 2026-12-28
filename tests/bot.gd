@@ -54,11 +54,11 @@ var _gedrueckt := {}
 
 func _physics_process(_delta: float) -> void:
 	_takt += 1
-	var held := get_tree().get_first_node_in_group("held") as Held
-	if held == null or not aktiv:
+	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	if hauptperson == null or not aktiv:
 		alles_los()
 		return
-	if bummelt and _bummeln(held):
+	if bummelt and _bummeln(hauptperson):
 		return
 	if Dialog.laeuft() and not Dialog.pausiert:
 		_laufe(0)
@@ -66,58 +66,58 @@ func _physics_process(_delta: float) -> void:
 		_antworten()
 		return
 	_setze("bestaetigen", false)
-	var gebiet := held.get_node_or_null("../..") as Gebiet
-	if _strecke(held):
+	var gebiet := hauptperson.get_node_or_null("../..") as Gebiet
+	if _strecke(hauptperson):
 		return
 	if gebiet != null and gebiet.has_node("Welt/Aufzug"):
-		_neubau(gebiet, held)
+		_neubau(gebiet, hauptperson)
 		return
 	if gebiet != null and gebiet.einstieg in ["wieder", "terrasse"]:
-		var fuss := (gebiet.get_node("Welt/Treppe") as Treppe).global_position.x - held.global_position.x
+		var fuss := (gebiet.get_node("Welt/Treppe") as Treppe).global_position.x - hauptperson.global_position.x
 		_setze("springen", false)
 		_setze("ducken", false)
-		if held.zustand == Held.FREI and held.global_position.y > 199.0:
+		if hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.y > 199.0:
 			# Er ist heruntergelaufen und muss die Treppe wieder hinauf.
 			_laufe(1 if fuss > -4.0 else -1)
 			_setze("hochziehen", absf(fuss) < 12.0)
 			return
-		_laufe(1 if held.zustand == Held.FREI or _takt % 40 < 5 else 0)
+		_laufe(1 if hauptperson.zustand == Hauptperson.FREI or _takt % 40 < 5 else 0)
 		_setze("hochziehen", false)
 		return
 	if gebiet != null and gebiet.frei:
-		_stadt(gebiet, held)
+		_stadt(gebiet, hauptperson)
 		return
 	_abschnitt = 0
 	_setze("links", false)
 	_setze("rechts", true)
-	_setze("hochziehen", held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT)
-	if held.zustand != Held.FREI:
+	_setze("hochziehen", hauptperson.zustand == Hauptperson.HAENGT or hauptperson.zustand == Hauptperson.GEFUEHRT)
+	if hauptperson.zustand != Hauptperson.FREI:
 		_setze("ducken", false)
 		return
-	var tief_belegt := _belegt(held, -5.0, 15.0)
-	var mitte_belegt := _belegt(held, -10.0, 15.0)
-	var hoch_belegt := _belegt(held, -24.0, 15.0) or _belegt_ueber(held)
-	_setze("ducken", (hoch_belegt or _schleicht(held)) and not mitte_belegt)
-	if held.is_on_floor() and (tief_belegt or mitte_belegt) and _sprung_rest <= -8:
+	var tief_belegt := _belegt(hauptperson, -5.0, 15.0)
+	var mitte_belegt := _belegt(hauptperson, -10.0, 15.0)
+	var hoch_belegt := _belegt(hauptperson, -24.0, 15.0) or _belegt_ueber(hauptperson)
+	_setze("ducken", (hoch_belegt or _schleicht(hauptperson)) and not mitte_belegt)
+	if hauptperson.is_on_floor() and (tief_belegt or mitte_belegt) and _sprung_rest <= -8:
 		_sprung_rest = 26
 	_sprung_rest -= 1
 	_setze("springen", _sprung_rest > 0)
 
 
 ## Leitern, Kabel, Dampf, der Bus und die Last am Kran. Wahr, solange er damit beschäftigt ist.
-func _strecke(held: Held) -> bool:
-	var ort := held.global_position
-	if held.zustand == Held.KLETTERT:
+func _strecke(hauptperson: Hauptperson) -> bool:
+	var ort := hauptperson.global_position
+	if hauptperson.zustand == Hauptperson.KLETTERT:
 		_drueck(0, false, false, true)
 		return true
-	if held.zustand == Held.VERSTECKT:
+	if hauptperson.zustand == Hauptperson.VERSTECKT:
 		_drueck(1 if _takt % 30 < 3 else 0)
 		return true
-	if held.zustand != Held.FREI:
+	if hauptperson.zustand != Hauptperson.FREI:
 		return false
-	if _last_holen(held):
+	if _last_holen(hauptperson):
 		return true
-	var schleife := held.get_node_or_null("../../Welt/Schleife") as Schleife
+	var schleife := hauptperson.get_node_or_null("../../Welt/Schleife") as Schleife
 	if schleife != null and neugierig and schleife.offen_seit < 0 and absf(ort.x - schleife.global_position.x - schleife.kaefig.x - 11.0) < 9.0:
 		_drueck(0, false, false, _takt % 30 < 3)
 		return true
@@ -176,16 +176,16 @@ func _strecke(held: Held) -> bool:
 
 
 ## Steht die Kiste noch nicht richtig, geht er über sie zurück und schiebt weiter.
-func _last_holen(held: Held) -> bool:
+func _last_holen(hauptperson: Hauptperson) -> bool:
 	for name: String in ["Kellerkiste", "Wagen"]:
-		var last := held.get_node_or_null("../../Welt/" + name) as Schiebbar
-		if last == null or not last.frei(1.0) or absf(held.global_position.y - last.global_position.y) > 72.0:
+		var last := hauptperson.get_node_or_null("../../Welt/" + name) as Schiebbar
+		if last == null or not last.frei(1.0) or absf(hauptperson.global_position.y - last.global_position.y) > 72.0:
 			continue
 		var halb := last.form.size.x / 2.0
-		var weg := held.global_position.x - last.global_position.x
+		var weg := hauptperson.global_position.x - last.global_position.x
 		if weg < -halb - 14.0:
 			_hinter_der_last = false
-		elif weg > -halb - 2.0 and held.global_position.x < last.bis + halb + 8.0:
+		elif weg > -halb - 2.0 and hauptperson.global_position.x < last.bis + halb + 8.0:
 			_hinter_der_last = true
 		if _hinter_der_last:
 			_drueck(-1, _takt % 50 < 26)
@@ -193,11 +193,11 @@ func _last_holen(held: Held) -> bool:
 	return false
 
 
-func _schleicht(held: Held) -> bool:
+func _schleicht(hauptperson: Hauptperson) -> bool:
 	if not leise:
 		return false
 	for n in get_tree().get_nodes_in_group("verrueckter"):
-		var weg := (n as Node2D).global_position.x - held.global_position.x
+		var weg := (n as Node2D).global_position.x - hauptperson.global_position.x
 		if weg < 215.0 and weg > -90.0:
 			return true
 	return false
@@ -211,11 +211,11 @@ func _drueck(richtung: int, springen := false, ducken := false, hochziehen := fa
 
 
 ## Erst nach links bis ans Wasser, dann nach rechts bis hinter die Fundstücke, dann die Treppe hoch zur Bank.
-func _stadt(gebiet: Gebiet, held: Held) -> void:
-	var x := held.global_position.x
+func _stadt(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
+	var x := hauptperson.global_position.x
 	var treppe := gebiet.get_node("Welt/Treppe") as Treppe
 	var bank := gebiet.get_node("Welt/BankOben") as Node2D
-	var vor := _etwas_vor_ihm(held)
+	var vor := _etwas_vor_ihm(hauptperson)
 	if vor != null:
 		_davor(vor)
 		return
@@ -231,7 +231,7 @@ func _stadt(gebiet: Gebiet, held: Held) -> void:
 		if x > 2950.0:
 			_abschnitt = 2
 	elif treppe.drauf:
-		var da := held.global_position.distance_to(bank.global_position) < 12.0
+		var da := hauptperson.global_position.distance_to(bank.global_position) < 12.0
 		_laufe(0 if da else 1)
 		_setze("hochziehen", da and _takt % 20 < 2)
 	else:
@@ -241,23 +241,23 @@ func _stadt(gebiet: Gebiet, held: Held) -> void:
 
 
 ## Schaut sich alles an, legt Steine in den Korb, bis es reicht, und fährt hoch.
-func _neubau(gebiet: Gebiet, held: Held) -> void:
+func _neubau(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 	_setze("springen", false)
 	_setze("ducken", false)
-	_setze("hochziehen", held.zustand == Held.HAENGT)
-	if held.zustand != Held.FREI:
+	_setze("hochziehen", hauptperson.zustand == Hauptperson.HAENGT)
+	if hauptperson.zustand != Hauptperson.FREI:
 		return
-	var vor := _etwas_vor_ihm(held)
+	var vor := _etwas_vor_ihm(hauptperson)
 	if vor != null and gebiet.verlassen == false:
 		_davor(vor)
 		return
 	_bilder_davor = 0
 	var aufzug := gebiet.get_node("Welt/Aufzug") as Aufzug
-	var x := held.global_position.x
+	var x := hauptperson.global_position.x
 	var korb := aufzug.global_position.x - 48.0
 	var ziel := INF
 	# Steht er unten und sie ist oben, holt er sie.
-	if aufzug.stand > 0.0 and held.global_position.y > 180.0 and x > aufzug.global_position.x - 50.0 and x < aufzug.global_position.x + 32.0:
+	if aufzug.stand > 0.0 and hauptperson.global_position.y > 180.0 and x > aufzug.global_position.x - 50.0 and x < aufzug.global_position.x + 32.0:
 		_laufe(1 if x < aufzug.global_position.x - 24.0 else 0)
 		_setze("hochziehen", _takt % 30 < 2)
 		return
@@ -269,7 +269,7 @@ func _neubau(gebiet: Gebiet, held: Held) -> void:
 		elif aufzug.steine_im_korb() < 3:
 			ziel = stein.x
 			# Liegt er unten an der Wand, muss er zu ihm hinunter.
-			tiefer = stein.y > 180.0 and stein.x > aufzug.global_position.x - 62.0 and held.global_position.y < 160.0
+			tiefer = stein.y > 180.0 and stein.x > aufzug.global_position.x - 62.0 and hauptperson.global_position.y < 160.0
 			if tiefer:
 				ziel = maxf(ziel, aufzug.global_position.x - 40.0)
 		elif aufzug.stand < aufzug.hoehe:
@@ -279,7 +279,7 @@ func _neubau(gebiet: Gebiet, held: Held) -> void:
 		return
 	var weg := ziel - x
 	# Mit einem Stein muss er erst aus dem Schacht heraus, von unten reicht er nicht an den Korb.
-	var im_schacht := aufzug.traegt_stein() and held.global_position.y > 190.0 and x > aufzug.global_position.x - 50.0
+	var im_schacht := aufzug.traegt_stein() and hauptperson.global_position.y > 190.0 and x > aufzug.global_position.x - 50.0
 	var da := absf(weg) < 6.0 and not tiefer and not im_schacht
 	# Auf der Bühne wartet er, bis sie steht.
 	if aufzug.stand > 0.0 and aufzug.auf_der_buehne():
@@ -287,14 +287,14 @@ func _neubau(gebiet: Gebiet, held: Held) -> void:
 		return
 	_laufe(-1 if im_schacht else (0 if da else (1 if weg > 0.0 else -1)))
 	# Aus dem Schacht kommt er nur mit einem Sprung an die Kante.
-	_setze("springen", (im_schacht or weg < 0.0) and x > aufzug.global_position.x - 50.0 and held.global_position.y > 190.0 and _takt % 40 < 20)
+	_setze("springen", (im_schacht or weg < 0.0) and x > aufzug.global_position.x - 50.0 and hauptperson.global_position.y > 190.0 and _takt % 40 < 20)
 	_setze("hochziehen", da and _takt % 30 < 2)
 
 
 ## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.
-func _bummeln(held: Held) -> bool:
-	var gebiet := held.get_node_or_null("../..") as Gebiet
-	if gebiet == null or held.zustand not in [Held.FREI, Held.KLETTERT, Held.VERSTECKT]:
+func _bummeln(hauptperson: Hauptperson) -> bool:
+	var gebiet := hauptperson.get_node_or_null("../..") as Gebiet
+	if gebiet == null or hauptperson.zustand not in [Hauptperson.FREI, Hauptperson.KLETTERT, Hauptperson.VERSTECKT]:
 		return false
 	_noch -= 1
 	if _noch <= 0:
@@ -312,8 +312,8 @@ func _bummeln(held: Held) -> bool:
 
 
 ## Eine Kleinigkeit, für die er stehen bleiben oder zugreifen muss. Nach einer Weile gibt er auf.
-func _etwas_vor_ihm(held: Held) -> Kleinigkeit:
-	if _bilder_davor > 400 or held.zustand != Held.FREI:
+func _etwas_vor_ihm(hauptperson: Hauptperson) -> Kleinigkeit:
+	if _bilder_davor > 400 or hauptperson.zustand != Hauptperson.FREI:
 		return null
 	for n in get_tree().get_nodes_in_group("entdeckung"):
 		var k := n as Kleinigkeit
@@ -364,10 +364,10 @@ func _antworten() -> void:
 		_setze("auswahl_runter", true)
 
 
-func _belegt(held: Held, hoehe: float, weite: float) -> bool:
-	var von := held.global_position + Vector2(0, hoehe)
-	var frage := PhysicsRayQueryParameters2D.create(von, von + Vector2(weite, 0), 1, [held.get_rid()])
-	var treffer := held.get_world_2d().direct_space_state.intersect_ray(frage)
+func _belegt(hauptperson: Hauptperson, hoehe: float, weite: float) -> bool:
+	var von := hauptperson.global_position + Vector2(0, hoehe)
+	var frage := PhysicsRayQueryParameters2D.create(von, von + Vector2(weite, 0), 1, [hauptperson.get_rid()])
+	var treffer := hauptperson.get_world_2d().direct_space_state.intersect_ray(frage)
 	if treffer.is_empty():
 		return false
 	# Was sich noch schieben lässt, wird geschoben und nicht übersprungen.
@@ -375,13 +375,13 @@ func _belegt(held: Held, hoehe: float, weite: float) -> bool:
 	return (last == null or not last.frei(1.0)) and absf((treffer["normal"] as Vector2).x) > 0.75
 
 
-func _belegt_ueber(held: Held) -> bool:
-	if not held.geduckt:
+func _belegt_ueber(hauptperson: Hauptperson) -> bool:
+	if not hauptperson.geduckt:
 		return false
-	var von := held.global_position + Vector2(-6, -12)
+	var von := hauptperson.global_position + Vector2(-6, -12)
 	for x: float in [0.0, 6.0, 12.0]:
-		var frage := PhysicsRayQueryParameters2D.create(von + Vector2(x, 0), von + Vector2(x, -15), 1, [held.get_rid()])
-		if not held.get_world_2d().direct_space_state.intersect_ray(frage).is_empty():
+		var frage := PhysicsRayQueryParameters2D.create(von + Vector2(x, 0), von + Vector2(x, -15), 1, [hauptperson.get_rid()])
+		if not hauptperson.get_world_2d().direct_space_state.intersect_ray(frage).is_empty():
 			return true
 	return false
 

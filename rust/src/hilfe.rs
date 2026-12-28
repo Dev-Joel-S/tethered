@@ -6,7 +6,7 @@ use godot::classes::{
 use godot::obj::Inherits;
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 
 // ------------------------------------------------------------ Rechnen
 
@@ -103,8 +103,8 @@ pub fn lebt<T: Inherits<Node>>(knoten: &Option<Gd<T>>) -> Option<Gd<T>> {
     knoten.as_ref().filter(|k| k.is_instance_valid()).cloned()
 }
 
-pub fn finde_held(knoten: &Gd<Node>) -> Option<Gd<Held>> {
-    knoten.get_tree().get_first_node_in_group("held")?.try_cast().ok()
+pub fn finde_hauptperson(knoten: &Gd<Node>) -> Option<Gd<Hauptperson>> {
+    knoten.get_tree().get_first_node_in_group("hauptperson")?.try_cast().ok()
 }
 
 pub fn lade_szene(pfad: &str) -> Gd<Node> {

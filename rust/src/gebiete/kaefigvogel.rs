@@ -3,14 +3,14 @@
 use godot::classes::{ISprite2D, Sprite2D};
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe::{self, wurf, zufall};
 use crate::spiel::{klang, spielstand};
 
 #[derive(GodotClass)]
 #[class(init, base = Sprite2D)]
 pub struct Kaefigvogel {
-    /// Ist nur da, wenn der Held ihm den Käfig aufgemacht hat.
+    /// Ist nur da, wenn die Hauptperson ihm den Käfig aufgemacht hat.
     #[export]
     pub nur_frei: bool,
     /// Kommt ihm jemand zu nah, fliegt er dorthin, von seinem Platz aus gesehen.
@@ -29,7 +29,7 @@ pub struct Kaefigvogel {
     ruf: f32,
     huepft: f32,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Sprite2D>,
 }
@@ -37,8 +37,8 @@ pub struct Kaefigvogel {
 #[godot_api]
 impl ISprite2D for Kaefigvogel {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         self.heim = self.base().get_position();
         self.ziel = self.heim;
         self.base_mut().set_hframes(5);
@@ -53,7 +53,7 @@ impl ISprite2D for Kaefigvogel {
             self.fliegen(delta);
             return;
         }
-        let weg = self.held.get_global_position() - self.base().get_global_position();
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
         if self.zuflucht != Vector2::ZERO && self.ziel == self.heim && weg.x.abs() < 42.0 {
             self.von = self.heim;
             self.ziel = self.heim + self.zuflucht;

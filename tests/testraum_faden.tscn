@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://ui/thema.tres" id="thema"]
 [ext_resource type="Script" path="res://tests/testraum_faden.gd" id="1"]
-[ext_resource type="PackedScene" path="res://figuren/held.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://figuren/hauptperson.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://kamera/kamera.tscn" id="4"]
 
 [sub_resource type="LabelSettings" id="u1"]
@@ -26,7 +26,7 @@ kante = 1
 farbe = Color(0.06667, 0.08627, 0.1098, 1)
 licht = Color(0.298, 0.3451, 0.3882, 1)
 
-[node name="Held" parent="." instance=ExtResource("3")]
+[node name="Hauptperson" parent="." instance=ExtResource("3")]
 position = Vector2(120, 200)
 
 [node name="Kamera" parent="." instance=ExtResource("4")]

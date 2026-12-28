@@ -1,8 +1,8 @@
-//! Läuft dem Helden voraus und macht ihm vor, wie es weitergeht.
+//! Läuft der Hauptperson voraus und macht ihr vor, wie es weitergeht.
 
 use godot::prelude::*;
 
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::koerper::Koerper;
 use crate::figuren::wegpunkt::{Art, Wegpunkt};
 use crate::hilfe::{self, hin_zu};
@@ -37,10 +37,11 @@ pub struct Katze {
     wartezeit: f32,
     fertig: bool,
 
+    #[var]
     #[init(node = "Koerper")]
-    koerper: OnReady<Gd<Koerper>>,
+    pub koerper: OnReady<Gd<Koerper>>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -48,8 +49,8 @@ pub struct Katze {
 #[godot_api]
 impl INode2D for Katze {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         if let Some(weg) = &self.weg {
             for k in weg.get_children().iter_shared() {
                 if let Ok(punkt) = k.try_cast::<Wegpunkt>() {
@@ -91,7 +92,7 @@ impl Katze {
 
     fn warten(&mut self, delta: f32, naehe: f32) {
         self.wartezeit += delta;
-        let weg = self.held.get_global_position().x - self.base().get_global_position().x;
+        let weg = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
         // Ab und zu blickt sie zurück, und das Glöckchen klingt.
         let takt = self.wartezeit % 4.2;
         let bild = if takt > 1.4 && takt < 3.4 { "zurueckblicken" } else { "sitzen" };

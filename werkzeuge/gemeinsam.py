@@ -13,7 +13,7 @@ CUTSCENES = WURZEL / "assets" / "cutscenes"
 SCHRIFT = WURZEL / "assets" / "schrift"
 
 # Vorhandene Dateien bleiben unangetastet, außer man ruft das Skript mit --neu auf.
-# Mit Namen dahinter werden nur diese neu erzeugt:  python3 figuren.py --neu held
+# Mit Namen dahinter werden nur diese neu erzeugt:  python3 figuren.py --neu hauptperson
 NEU = "--neu" in sys.argv
 NUR = [a for a in sys.argv[1:] if not a.startswith("--")]
 

@@ -6,7 +6,7 @@ use godot::classes::{CanvasItem, Sprite2D, Texture2D};
 use godot::prelude::*;
 
 use crate::figuren::abbild::Abbild;
-use crate::figuren::held::Held;
+use crate::figuren::hauptperson::Hauptperson;
 use crate::hilfe;
 
 /// So viele Bilder hängt das Spiegelbild hinterher, wenn es sich verspätet.
@@ -45,7 +45,7 @@ pub struct Spiegel {
     zeit: f32,
     verlauf: VecDeque<Abbild>,
     #[init(val = OnReady::manual())]
-    held: OnReady<Gd<Held>>,
+    hauptperson: OnReady<Gd<Hauptperson>>,
 
     base: Base<Node2D>,
 }
@@ -53,8 +53,8 @@ pub struct Spiegel {
 #[godot_api]
 impl INode2D for Spiegel {
     fn ready(&mut self) {
-        let held = hilfe::finde_held(&self.to_gd().upcast()).expect("Der Held fehlt im Gebiet.");
-        self.held.init(held);
+        let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        self.hauptperson.init(hauptperson);
         if let Some(textur) = self.textur.clone() {
             let mut bild = Sprite2D::new_alloc();
             bild.set_texture(&textur);
@@ -68,12 +68,12 @@ impl INode2D for Spiegel {
 
     fn physics_process(&mut self, delta: f64) {
         self.zeit += delta as f32;
-        let weg = self.held.get_global_position().x - self.base().get_global_position().x;
+        let weg = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
         if weg.abs() > 320.0 {
             self.verlauf.clear();
             return;
         }
-        let koerper = self.held.bind().koerper.clone();
+        let koerper = self.hauptperson.bind().koerper.clone();
         self.verlauf.extend(Abbild::von(&koerper));
         while self.verlauf.len() > VERZUG {
             self.verlauf.pop_front();
@@ -98,7 +98,7 @@ impl INode2D for Spiegel {
         let glas = self.glas;
         let boden = glas.end().y + 1.0;
         let bild = if self.steht {
-            let koerper = self.held.bind().koerper.clone();
+            let koerper = self.hauptperson.bind().koerper.clone();
             let bilder = koerper.get_sprite_frames();
             let nr = (self.zeit * 4.0) as i32;
             bilder.and_then(|b| Abbild::aus(&b, "stehen", nr, koerper.get_offset().y)).map(|mut a| {

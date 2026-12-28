@@ -1,4 +1,4 @@
-//! Der Wald. Je weiter der Held läuft, desto straffer der Faden, desto zäher der Schritt.
+//! Der Wald. Je weiter die Hauptperson läuft, desto straffer der Faden, desto zäher der Schritt.
 
 use godot::classes::{INode, Node};
 use godot::prelude::*;
@@ -56,13 +56,13 @@ impl INode for Wald {
     }
 
     fn physics_process(&mut self, delta: f64) {
-        let geht = self.gebiet.bind().held.get_velocity().x;
+        let geht = self.gebiet.bind().hauptperson.get_velocity().x;
         if geht.abs() > 8.0 {
             self.zurueck = hin_zu(self.zurueck, if geht < 0.0 { 1.0 } else { 0.0 }, delta as f32 * 1.6);
         }
         self.weg_wirkt();
         // Die Katze ist im Nebel verschwunden, nur ihr Glöckchen ist noch zu hören.
-        if self.held_x() > 3080.0 && self.klippe.bind().lage == Lage::Ruhe {
+        if self.hauptperson_x() > 3080.0 && self.klippe.bind().lage == Lage::Ruhe {
             self.glocke -= delta as f32;
             if self.glocke <= 0.0 {
                 self.glocke = zufall(1.8, 3.0);
@@ -79,8 +79,8 @@ impl INode for Wald {
 #[godot_api]
 impl Wald {
     fn bereit(&mut self) {
-        let mut held = self.gebiet.bind().held.clone();
-        held.bind_mut().faden_bremst = true;
+        let mut hauptperson = self.gebiet.bind().hauptperson.clone();
+        hauptperson.bind_mut().faden_bremst = true;
         self.klippe.signals().abgestuerzt().connect_other(&*self, |ich: &mut Self| {
             let grau = Color::from_rgb(0.02, 0.025, 0.035);
             ich.gebiet.signals().weiter().emit("sturz", grau, 0.22, 0.25);
@@ -91,7 +91,7 @@ impl Wald {
             self.schichten.push(Schicht { nebel, anfang, ziel });
         }
         if self.gebiet.bind().einstieg == "klippe" {
-            held.set_global_position(Vector2::new(3170.0, 200.0));
+            hauptperson.set_global_position(Vector2::new(3170.0, 200.0));
             self.gebiet.get_node_as::<Node>("Figuren/Katze").queue_free();
             let mut kamera = self.gebiet.bind().kamera.clone();
             kamera.bind_mut().springen();
@@ -99,17 +99,17 @@ impl Wald {
         self.weg_wirkt();
     }
 
-    fn held_x(&self) -> f32 {
-        self.gebiet.bind().held.get_global_position().x
+    fn hauptperson_x(&self) -> f32 {
+        self.gebiet.bind().hauptperson.get_global_position().x
     }
 
     fn weg_wirkt(&mut self) {
-        let x = self.held_x();
+        let x = self.hauptperson_x();
         let t = sanft(self.zaeh_ab, self.zaeh_bis, x);
         let (faden, gebremst) = {
             let gebiet = self.gebiet.bind();
-            let held = gebiet.held.bind();
-            (held.faden.clone(), held.gebremst)
+            let hauptperson = gebiet.hauptperson.bind();
+            (hauptperson.faden.clone(), hauptperson.gebremst)
         };
         // Hält ihn etwas auf, ist auch der Faden straff.
         let halt = 1.0 - gebremst;
