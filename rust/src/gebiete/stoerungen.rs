@@ -126,6 +126,11 @@ impl Stoerungen {
         }
     }
 
+    /// Es kommt nichts mehr, zum Beispiel nach einem Testsprung hinter alle Stellen.
+    pub fn ueberspringen(&mut self) {
+        self.offen.clear();
+    }
+
     #[func]
     pub fn ausloesen(&mut self, welche: GString) {
         let alle = bewohner(&self.to_gd().upcast());

@@ -64,6 +64,9 @@ pub struct Npc {
 
     #[var]
     pub gesprochen: bool,
+    /// Ein Ablauf bestimmt, wo die Figur ist und was sie tut (siehe fuehre). Der Faden rechnet weiter.
+    #[var]
+    pub gefuehrt: bool,
 
     #[var]
     #[init(node = "Koerper")]
@@ -85,7 +88,8 @@ pub struct Npc {
     spannung: f32,
     im_gespraech: bool,
     redet: bool,
-    straff: f32,
+    /// Wie straff der Faden mindestens ist, 0 bis 1.
+    pub straff: f32,
     ruck: f32,
     still: f32,
     takt: f32,
@@ -139,7 +143,9 @@ impl INode2D for Npc {
         }
         self.takt = (self.takt - delta).max(0.0);
         self.ruck = (self.ruck - delta).max(0.0);
-        if self.im_gespraech {
+        if self.gefuehrt {
+            // Ort und Bewegung kommen von außen.
+        } else if self.im_gespraech {
             self.sprechen(delta);
         } else if self.will_reden() && self.ansprechen() {
             self.gesprochen = true;
@@ -208,6 +214,16 @@ impl Npc {
         self.faden.set_physics_process(false);
     }
 
+    #[func]
+    pub fn haelt_inne(&self) -> bool {
+        self.still > 0.0
+    }
+
+    /// Zeigt eine Bewegung, solange die Figur geführt wird.
+    pub fn fuehre(&mut self, bewegung: &str, tempo: f32) {
+        self.zeige(bewegung, tempo);
+    }
+
     /// Geht eine Weile im selben Schritt wie alle anderen.
     #[func]
     pub fn im_takt(&mut self, dauer: f32) {
@@ -217,7 +233,7 @@ impl Npc {
     /// Ist gerade unterwegs, steht also nicht an einem Ende seines Wegs.
     #[func]
     pub fn unterwegs(&self) -> bool {
-        self.geht() && !self.im_gespraech && (self.zeit >= 0.0 || self.takt > 0.0)
+        self.geht() && !self.gefuehrt && !self.im_gespraech && (self.zeit >= 0.0 || self.takt > 0.0)
     }
 
     fn zeige(&mut self, bewegung: &str, tempo: f32) {

@@ -8,7 +8,7 @@ der Heimweg wird länger als gedacht.
 | ![Wald im Nebel, die Katze springt über eine Wurzel](doku/wald.png) | ![Offene Hütte mit gedecktem Tisch, die Lampe brennt noch](doku/verfall.png) |
 | ![Verlassene Häuser, jemand springt über ein Autowrack](doku/haeuser.png) | ![Bunte Häuser am Abend, ein Gespräch vor der Wäscheleine](doku/stadt.png) |
 
-Das hier ist der spielbare Anfang, etwa sechs Minuten am Stück und länger, wenn man sich Zeit
+Das hier ist der spielbare Anfang, etwa sieben Minuten am Stück und länger, wenn man sich Zeit
 lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik und Sounds sind noch Platzhalter und lassen sich Datei für Datei austauschen.
@@ -35,7 +35,7 @@ Einstellungen für beide Systeme.
 | Laufen | A und D oder ← und → | linker Stick, Steuerkreuz |
 | Springen | Leertaste | A |
 | Ducken | S oder ↓ | nach unten |
-| Hochziehen, Greifen | W oder ↑ | nach oben |
+| Hochziehen, Greifen, Treppe, Hinsetzen | W, ↑ oder E | nach oben oder X |
 | Antwort wählen | W und S oder ↑ und ↓ | nach oben, nach unten |
 | Antwort bestätigen | E, Enter oder Leertaste | A |
 | Pause | Esc | Start |
@@ -48,8 +48,7 @@ Antwort.
 
 - Alle Texte liegen als JSON in `daten/dialoge/`, die Farben jedes Gebiets in `daten/farben/`.
 - Eine neue Grafik oder ein neuer Sound kommt unter gleichem Namen in `assets/`.
-- Startet man aus Godot, springen die Tasten 1 bis 9 direkt zu den einzelnen Stellen.
-
+- Startet man aus Godot, springen die Tasten 1 bis 9 und 0 direkt zu den einzelnen Stellen.
 - Der Code steckt in `rust/src/`. `werkzeuge/bauen.sh` baut ihn neu, was dafür installiert sein
   muss, steht in [PROJEKT.md](PROJEKT.md#code-ändern-und-bauen).
 

@@ -268,6 +268,18 @@ def einzeln():
     schreiben("schluss", sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((55, 82.4, 110, 164.8, 220))) * np.sin(np.pi * t / 5) ** 1.2, .4)
 
 
+    t = zeit(.2)                  # Gummiball auf Stein
+    n = len(t)
+    schreiben("ball", np.sin(2 * np.pi * (185 * t - 210 * t ** 2)) * huelle(n, .002, .035) + .3 * band(rausch(.2), 300, 1500) * huelle(n, .001, .012), .5)
+    t = zeit(1.3)                 # Eisentörchen, lange nicht geölt
+    f = 620 + 240 * np.sin(np.pi * t / 1.3) + 26 * np.sin(2 * np.pi * 13 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / R) + .5 * np.sin(2 * np.pi * np.cumsum(f * 2.71) / R)
+    x *= np.maximum(0, np.sin(2 * np.pi * 1.6 * t + .4)) ** .6 * (.6 + .4 * np.sin(2 * np.pi * 31 * t)) * np.sin(np.pi * t / 1.3) ** .5
+    x = band(x, 500, 3400)
+    x[-int(R * .3):] += blech(.3, 330) * .5
+    schreiben("tor", x, .4)
+
+
 if __name__ == "__main__":
     schleifen()
     einzeln()

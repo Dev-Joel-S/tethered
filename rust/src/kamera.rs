@@ -4,7 +4,7 @@ use godot::classes::camera_2d::Camera2DProcessCallback;
 use godot::classes::{Camera2D, CharacterBody2D, ICamera2D, Node2D};
 use godot::prelude::*;
 
-use crate::hilfe::{hin_zu, lebt, lerp, zufall};
+use crate::hilfe::{hin_zu, lebt, lerp, sanft, zufall};
 
 #[derive(GodotClass)]
 #[class(init, base = Camera2D)]
@@ -46,8 +46,18 @@ pub struct Kamera {
     staerke: f32,
     #[init(val = 1.0)]
     abklingen: f32,
+    fahrt: Option<Fahrt>,
 
     base: Base<Camera2D>,
+}
+
+/// Die Kamera fährt zurück und zeigt dabei immer mehr.
+struct Fahrt {
+    von: Vector2,
+    nach: Vector2,
+    zoom: f32,
+    zeit: f32,
+    dauer: f32,
 }
 
 /// Weicher Übergang eines Werts, der sich jederzeit umlenken lässt.
@@ -87,8 +97,18 @@ impl ICamera2D for Kamera {
         ich.make_current();
     }
 
+    fn exit_tree(&mut self) {
+        if self.fahrt.is_some() {
+            self.einrasten(true);
+        }
+    }
+
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
+        if self.fahrt.is_some() {
+            self.fahren(delta);
+            return;
+        }
         self.blick.weiter(delta);
         let Some(ziel) = lebt(&self.ziel) else {
             return;
@@ -155,6 +175,41 @@ impl Kamera {
         self.base_mut().set_zoom(if an { Vector2::new(2.0, 2.0) } else { Vector2::ONE });
         self.hoehe = if an { 26.0 } else { 62.0 };
         self.springen();
+    }
+
+    /// Fährt langsam zurück, bis `mitte` in der Bildmitte liegt und alles nur noch `zoom` mal so groß ist.
+    /// Danach bleibt sie dort stehen.
+    #[func]
+    pub fn fahre_zurueck(&mut self, mitte: Vector2, zoom: f32, dauer: f32) {
+        let von = self.base().get_global_position();
+        self.fahrt = Some(Fahrt { von, nach: mitte, zoom: zoom.clamp(0.05, 0.95), zeit: 0.0, dauer: dauer.max(0.1) });
+        // Im Raster der Spielpixel würde die Fahrt ruckeln.
+        self.einrasten(false);
+    }
+
+    /// Zoom, bei dem die laufende Fahrt endet.
+    pub fn zoom_am_ende(&self) -> f32 {
+        self.fahrt.as_ref().map_or(0.5, |f| f.zoom)
+    }
+
+    fn einrasten(&self, an: bool) {
+        if let Some(mut bild) = self.base().get_viewport() {
+            bild.set_snap_2d_transforms_to_pixel(an);
+        }
+    }
+
+    fn fahren(&mut self, delta: f32) {
+        let Some(f) = &mut self.fahrt else {
+            return;
+        };
+        f.zeit += delta;
+        let zoom = (f.zoom.ln() * sanft(0.0, f.dauer, f.zeit)).exp();
+        // So bleibt während der Fahrt immer derselbe Punkt an seiner Stelle.
+        let ort = f.von.lerp(f.nach, (1.0 / zoom - 1.0) / (1.0 / f.zoom - 1.0));
+        let mut ich = self.base_mut();
+        ich.set_zoom(Vector2::splat(zoom));
+        ich.set_global_position(ort);
+        ich.force_update_scroll();
     }
 
     fn setzen(&mut self, punkt: Vector2) {

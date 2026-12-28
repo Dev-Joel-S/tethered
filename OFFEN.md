@@ -22,5 +22,14 @@ neutral.
 | Wer in seinem Haus Licht gemacht hat | Die Nachbarin erwähnt es, das Gespräch endet davor. |
 | Warum mit der Glocke ein Zug durch alle Fäden geht | Es passiert in der Stadt, niemand bemerkt es. |
 | Was mit den Leuten im Verfallsviertel passiert ist | Man sieht nur, was sie liegen gelassen haben. |
-| Warum das Schaukelpferd von dort heil in der Stadt steht | Es steht einfach da. |
+| Warum das Schaukelpferd von dort heil in der Stadt ist | Es steht unter der Terrasse, zwischen allem anderen. |
 | Was die drei Störungen in der Stadt sind | Niemand reagiert darauf. |
+| Warum die Fäden an bestimmten Stellen straff werden | Das Kind und der alte Mann kommen nicht weiter. Beide nehmen es hin. |
+| Warum das Kind seinen Ball nicht wiedererkennt | Es schaut ihn an und spielt ohne ihn weiter. |
+| Wer die Bank dort oben hingestellt hat | Sie steht da, und nie hat jemand darauf gesessen. |
+
+## Zurückgestellt
+
+**Das Telefon.** Am Ende der Straße klingelt eine Telefonzelle. Immer wieder geht jemand los, um
+abzuheben, und kehrt kurz davor um. Der Held hebt ab und hört dasselbe Rauschen wie aus dem Radio im
+Verfallsviertel. Die Idee ist nicht gebaut. Offen ist, ob sie ins Spiel kommt, und wenn ja, wer anruft.

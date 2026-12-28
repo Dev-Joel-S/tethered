@@ -23,13 +23,40 @@
 [ext_resource type="PackedScene" path="res://figuren/npc.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="27"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/pferd.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/durchgang.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/terrasse.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/treppe.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/tor.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/bank_oben.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/haufen.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/zeitung.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/brief.png" id="47"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/ball_gelb.png" id="48"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/hut_stroh.png" id="49"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/kinderschuh.png" id="50"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/ballon.png" id="51"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/brief_offen.png" id="52"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/drachen.png" id="53"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/muetze.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/hut_grau.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/schirm.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/ball_leder.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/ball_gruen.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/funde/ball_klein.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/durchgang_vorn.png" id="60"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ball.png" id="61"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/panorama.png" id="62"]
+[ext_resource type="Shader" path="res://gebiete/shader/stufenlos.gdshader" id="63"]
 
-[sub_resource type="CanvasItemMaterial" id="u1"]
-blend_mode = 1
+[sub_resource type="RectangleShape2D" id="wand"]
+size = Vector2(36, 108)
+
+[sub_resource type="ShaderMaterial" id="stufenlos"]
+shader = ExtResource("63")
 
 [node name="Stadt" instance=ExtResource("24")]
 palette = ExtResource("2")
-breite = 2120
+breite = 3160
 umgebungston = "stadt_schleife"
 schritt_ton = "schritt_stein"
 hereinlaufen = true
@@ -68,7 +95,7 @@ drift = Vector2(-7, 4)
 farbe = Color(1, 0.949, 0.7843, 0.4)
 
 [node name="Boden" type="Boden" parent="Welt"]
-profil = PackedVector2Array(-80, 200, 2300, 200)
+profil = PackedVector2Array(-80, 200, 3700, 200)
 tiefe = 300
 kante = 3
 saat = 6
@@ -276,14 +303,257 @@ position = Vector2(2004, 94)
 scale = Vector2(0.4, 0.4)
 farbe = Color(1, 0.8784, 0.5412, 0.4)
 
-[node name="Pferd" type="Bewegt" parent="Welt"]
-position = Vector2(1226, 202)
+[node name="Baum4" type="Sprite2D" parent="Welt"]
+position = Vector2(2222, 202)
+z_index = -4
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-35, -116)
+
+[node name="Laterne4" type="Sprite2D" parent="Welt"]
+position = Vector2(2336, 202)
+z_index = -2
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-12, -112)
+
+[node name="Licht5" parent="Welt" instance=ExtResource("25")]
+position = Vector2(2336, 102)
+scale = Vector2(0.5, 0.5)
+farbe = Color(1, 0.902, 0.6431, 0.34)
+
+[node name="Durchgang" type="Sprite2D" parent="Welt"]
+position = Vector2(2612, 84)
+z_index = -6
+texture = ExtResource("40")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Terrasse" type="Sprite2D" parent="Welt"]
+position = Vector2(2612, 72)
+z_index = -4
+texture = ExtResource("41")
+centered = false
+offset = Vector2(0, -40)
+
+[node name="Treppe" type="Treppe" parent="Welt"]
+position = Vector2(2420, 200)
+
+[node name="Bild" type="Sprite2D" parent="Welt/Treppe"]
+position = Vector2(0, 0)
+z_index = -3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, -164)
+
+[node name="Tor" type="Sprite2D" parent="Welt/Treppe"]
+position = Vector2(0, 0)
+z_index = -2
+texture = ExtResource("43")
+centered = false
+offset = Vector2(-17, -32)
+hframes = 2
+
+[node name="BankOben" type="Sprite2D" parent="Welt"]
+position = Vector2(2880, 73)
+z_index = -1
+texture = ExtResource("44")
+centered = false
+offset = Vector2(-23, -24)
+
+[node name="Ende" type="StaticBody2D" parent="Welt"]
+position = Vector2(2984, 146)
+collision_mask = 0
+
+[node name="Form" type="CollisionShape2D" parent="Welt/Ende"]
+shape = SubResource("wand")
+
+[node name="Funde" type="Node2D" parent="Welt"]
+
+[node name="Haufen1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2816, 201)
+z_index = -2
+texture = ExtResource("45")
+centered = false
+offset = Vector2(0, -40)
+
+[node name="Zeitung1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2676, 201)
+z_index = -1
+texture = ExtResource("46")
+centered = false
+offset = Vector2(0, -7)
+
+[node name="Brief1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2703, 201)
+z_index = -1
+texture = ExtResource("47")
+centered = false
+offset = Vector2(0, -9)
+
+[node name="BallGelb1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2724, 200)
+z_index = -1
+texture = ExtResource("48")
+centered = false
+offset = Vector2(0, -11)
+
+[node name="HutStroh1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2742, 201)
+z_index = -1
+texture = ExtResource("49")
+centered = false
+offset = Vector2(0, -10)
+
+[node name="Kinderschuh1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2800, 201)
+z_index = -1
+texture = ExtResource("50")
+centered = false
+offset = Vector2(0, -7)
+
+[node name="Ballon1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2814, 201)
+z_index = -1
+texture = ExtResource("51")
+centered = false
+offset = Vector2(0, -8)
+
+[node name="BriefOffen1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2839, 201)
+z_index = -1
+texture = ExtResource("52")
+centered = false
+offset = Vector2(0, -9)
+
+[node name="Drachen1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2850, 199)
+z_index = -1
+texture = ExtResource("53")
+centered = false
+offset = Vector2(0, -27)
+
+[node name="Muetze1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2762, 201)
+z_index = -1
+texture = ExtResource("54")
+centered = false
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="HutGrau1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2884, 189)
+z_index = -1
+texture = ExtResource("55")
+centered = false
+offset = Vector2(0, -9)
+rotation = -0.12
+
+[node name="Schirm1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2902, 198)
+z_index = -1
+texture = ExtResource("56")
+centered = false
+offset = Vector2(0, -23)
+
+[node name="BallLeder1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2873, 200)
+z_index = -1
+texture = ExtResource("57")
+centered = false
+offset = Vector2(0, -10)
+
+[node name="BallGruen1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2931, 201)
+z_index = -1
+texture = ExtResource("58")
+centered = false
+offset = Vector2(0, -8)
+
+[node name="Brief2" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2912, 180)
+z_index = -1
+texture = ExtResource("47")
+centered = false
+offset = Vector2(0, -9)
+flip_h = true
+rotation = 0.2
+
+[node name="BallKlein1" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2898, 175)
+z_index = -1
+texture = ExtResource("59")
+centered = false
+offset = Vector2(0, -6)
+
+[node name="Zeitung2" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2944, 190)
+z_index = -1
+texture = ExtResource("46")
+centered = false
+offset = Vector2(0, -7)
+flip_h = true
+rotation = 0.1
+
+[node name="Brief3" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2772, 201)
+z_index = -1
+texture = ExtResource("47")
+centered = false
+offset = Vector2(0, -9)
+flip_h = true
+
+[node name="BallKlein2" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2860, 201)
+z_index = 12
+texture = ExtResource("59")
+centered = false
+offset = Vector2(0, -6)
+
+[node name="HutGrau2" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2926, 201)
+z_index = 12
+texture = ExtResource("55")
+centered = false
+offset = Vector2(0, -9)
+flip_h = true
+
+[node name="BriefOffen2" type="Sprite2D" parent="Welt/Funde"]
+position = Vector2(2953, 201)
+z_index = 12
+texture = ExtResource("52")
+centered = false
+offset = Vector2(0, -9)
+
+[node name="Pferd" type="Bewegt" parent="Welt/Funde"]
+position = Vector2(2836, 201)
 z_index = -1
 texture = ExtResource("30")
 centered = false
 offset = Vector2(-15, -27)
-pendel = 0.05
-takt = 0.55
+pendel = 0.035
+takt = 0.4
+
+[node name="Lichtschacht" parent="Welt" instance=ExtResource("25")]
+position = Vector2(2834, 146)
+scale = Vector2(1.1, 1.5)
+z_index = 5
+farbe = Color(0.74, 0.86, 0.9, 0.34)
+
+[node name="Eingang" parent="Welt" instance=ExtResource("25")]
+position = Vector2(2622, 160)
+scale = Vector2(0.9, 1.3)
+z_index = -5
+farbe = Color(0.9, 0.86, 0.68, 0.22)
+
+[node name="Vorderwand" type="Vorderwand" parent="Welt" node_paths=PackedStringArray("mit")]
+position = Vector2(2634, 84)
+z_index = 30
+texture = ExtResource("60")
+centered = false
+offset = Vector2(0, 0)
+raum = Rect2(2642, 90, 330, 112)
+mit = NodePath("../../Vordergrund/Vorn")
 
 [node name="FrauTasche" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(470, 200)
@@ -383,6 +653,16 @@ gespraech = "nachbarin"
 ansprechweite = 66
 spiegeln = true
 
+[node name="Ballkind" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(2240, 200)
+blattname = "ballkind"
+
+[node name="Ball" type="Ball" parent="Figuren"]
+position = Vector2(2246, 180)
+z_index = 9
+texture = ExtResource("61")
+hframes = 8
+
 [node name="Taube1" parent="Figuren" instance=ExtResource("27")]
 position = Vector2(872, 200)
 blattname = "taube"
@@ -416,6 +696,24 @@ spiegeln = false
 [node name="Held" parent="Figuren" index="0"]
 position = Vector2(16, 200)
 
+[node name="Fernsicht" type="CanvasLayer" parent="."]
+layer = -5
+
+[node name="Panorama" type="Panorama" parent="Fernsicht"]
+
+[node name="Bild" type="Sprite2D" parent="Fernsicht/Panorama"]
+texture_filter = 4
+material = SubResource("stufenlos")
+texture = ExtResource("62")
+centered = false
+
+[node name="Faeden" type="Fernfaeden" parent="Fernsicht/Panorama"]
+stellen = "res://assets/grafik/stadt/panorama.json"
+
 [node name="Stoerungen" type="Stoerungen" parent="."]
+
+[node name="Ballspiel" type="Ballspiel" parent="."]
+
+[node name="Abendgang" type="Abendgang" parent="."]
 
 [node name="Ablauf" type="Stadt" parent="."]

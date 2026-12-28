@@ -41,7 +41,7 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt"]:
+	if _start in ["aufprall", "leere", "verfall", "haeuser", "stadt", "treppe"]:
 		Spielstand.frei = true
 		Spielstand.verletzung = {"verfall": 0.75, "haeuser": 0.45, "stadt": 0.1}.get(_start, 1.0)
 	_bot = Bot.new()
@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 			_ende(1)
 			return
 		_letzte_szene = _haupt.aktueller_name
-		if _letzte_szene == "stadt":
+		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
 		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])
 		if _letzte_szene == _bis:

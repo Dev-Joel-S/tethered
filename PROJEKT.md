@@ -36,7 +36,8 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 5 | Leere | Er humpelt durch völlige Leere. | etwas klarer |
 | 6 | Verfallsviertel | Hütten, Wellblech, slumartig. Alles sieht aus, als wären die Leute mitten in etwas verschwunden: gedeckter Tisch, halb aufgehängte Wäsche, ein rauschendes Radio, ein Bus mit laufendem Blinker. Er schiebt einen Wagen an eine Mauer und klettert über den Bus. Am Rand reißt der Nebel auf, und in der Ferne stehen die Lichter der Stadt. | erstes Ocker |
 | 7 | Verlassene Häuser | Leere Fenster. Der Verrückte taucht kurz auf. | mehr Grün und Blau |
-| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Einer weicht aus, wenn der Held sagt, woher er kommt. Das kaputte Schaukelpferd aus dem Viertel steht hier heil vor einem Haus. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Ende nach dem ersten längeren Gespräch. | klar farbig |
+| 8 | Stadt | Seine Stadt, die fremd wirkt. Hier sieht er zum ersten Mal die Fäden der anderen: Alle tragen deutlich sichtbare Fäden und verhalten sich normal, wenige grüßen ihn kurz. Einer weicht aus, wenn der Held sagt, woher er kommt. Dreimal stimmt kurz etwas nicht: Alle Fenster gehen zugleich an, alle stehen still, alle gehen im selben Schritt. Vor seinem Haus führt er das erste längere Gespräch. | klar farbig |
+| 9 | Treppe | Am Ende der Straße rollt einem Kind der Ball weg, und es kommt nur ein paar Schritte hinterher. Der alte Mann vom Brunnen steigt die Treppe hoch und dreht immer auf derselben Stufe um. Der Held geht weiter und kann sich oben auf die Bank setzen. Die Kamera fährt zurück, bis man die Stadt mit allen Fäden sieht. Stille, dann der Titel. | klar farbig |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 
@@ -47,7 +48,7 @@ Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 | Laufen | A/D, ←/→ | linker Stick, Steuerkreuz |
 | Springen | Leertaste | A |
 | Ducken | S, ↓ | Stick/Kreuz unten |
-| Hochziehen, Greifen | W, ↑ | Stick/Kreuz oben |
+| Hochziehen, Greifen, Treppe, Hinsetzen | W, ↑, E | Stick/Kreuz oben, X |
 | Antwort wählen | W/S, ↑/↓ | Stick/Kreuz oben, unten |
 | Antwort bestätigen | E, Enter, Leertaste | A |
 | Pause | Esc | Start |
@@ -56,6 +57,26 @@ Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe.
 Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt der Held nicht; laufen kann er weiter.
+
+## Das Ende der Straße
+
+**Der Ball.** Geht der Held nach dem letzten Haus weiter, fliegt dem Kind der Ball daneben. Es rennt
+hinterher, der Faden wird straff, es bleibt mit ausgestrecktem Arm stehen und spielt danach ohne Ball
+weiter. Der Ball rollt an der Treppe vorbei unter die Terrasse. Dort liegt alles, was je so weit gerollt
+oder geweht ist, auch das Schaukelpferd aus dem Verfallsviertel, sauber und heil. Der Held kann den Ball
+aufheben und wieder ablegen. Liegt er neben dem Kind, schaut es ihn kurz an und spielt ohne ihn weiter.
+Darauf weist im Spiel nichts hin.
+
+**Die Treppe.** Nach dem Gespräch mit der Nachbarin geht der alte Mann vom Brunnen zur Treppe und öffnet
+das Törchen, vorher ist es zu. Er steigt bis zur 17. Stufe, dort wird sein Faden straff, und er dreht um.
+Das wiederholt er für immer. Bis zu dieser Stufe ist die Treppe ausgetreten, darüber ist sie wie neu.
+Oben setzt sich der Held mit derselben Taste auf die Bank, oder von selbst, wenn er eine Weile davor stehen
+bleibt.
+
+**Die Totale.** Die Stadt ist ein gemaltes Bild (`assets/grafik/stadt/panorama.png`), davor steht die
+echte Straße. Die 536 Fäden darin sind einfache Linien ohne Physik, sie werden einmal gebaut und danach
+nur noch gezeichnet. Wo sie anfangen, steht in `panorama.json`. Bildmitte, Zoom, Dauer und Stille stellst
+du in `gebiete/stadt.tscn` am Knoten `Ablauf` ein.
 
 ## Dialoge
 
@@ -194,7 +215,6 @@ Bildrate auf der HD 620, Windows und ein echtes Gamepad kannst nur du prüfen.
 - Kein Tod, keine Lebensanzeige, kein Speichern. Pausemenü mit „Weiter“ und „Beenden“.
 - Der Verrückte stößt den Helden nur um.
 - Das erste längere Gespräch führt der Held mit einer älteren Nachbarin vor seinem Haus.
-- Am Ende blendet das Bild ab und zeigt den Titel.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.
 
 Was ich bewusst nicht entscheide, steht in [OFFEN.md](OFFEN.md).
@@ -216,8 +236,8 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 1 | Wald | 6 | Verfallsviertel |
 | 2 | Klippe | 7 | Verlassene Häuser |
 | 3 | Sturz | 8 | Stadt |
-| 4 | Aufprall | 9 | Titel am Ende |
-| 5 | Leere | | |
+| 4 | Aufprall | 9 | Treppe, das Gespräch ist schon vorbei |
+| 5 | Leere | 0 | Titel am Ende |
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.
@@ -225,7 +245,7 @@ Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_fa
 **Automatische Prüfungen**
 
 ```bash
-# Eingaben, Faden, Dialoge, Neustart
+# Eingaben, Faden, Dialoge, Ball, Treppe, Neustart
 godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn
 # Ein Bot spielt den ganzen Abschnitt durch
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=wald --bis=ende

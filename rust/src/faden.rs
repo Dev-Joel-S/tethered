@@ -9,6 +9,8 @@ use godot::prelude::*;
 use crate::hilfe::{lerp, mit_alpha, sanft, wurf, zufall};
 use crate::spiel::bild;
 
+/// Das Rot, das im ganzen Spiel nur die Fäden haben.
+pub const FARBE: Color = Color::from_rgb(0.8, 0.06, 0.1);
 const DURCHGAENGE: usize = 7;
 const RAND: f32 = 60.0;
 
@@ -42,7 +44,7 @@ pub struct Faden {
     #[init(val = 22)]
     pub abschnitte: i32,
     #[export]
-    #[init(val = Color::from_rgb(0.8, 0.06, 0.1))]
+    #[init(val = FARBE)]
     pub farbe: Color,
     #[export]
     #[init(val = 1.0)]
@@ -125,7 +127,7 @@ impl INode2D for Faden {
         let sprung = kopf - self.letzter_kopf;
         if sprung.length() > 60.0 && !self.unten_los {
             self.verschieben(sprung);
-        } else if self.mitgehen > 0.0 && !self.gerissen && !self.oben_frei {
+        } else if self.mitgehen > 0.0 && !self.gerissen && !self.oben_frei && !self.anker_fest {
             self.verschieben(Vector2::new(sprung.x * self.mitgehen, 0.0));
         }
         self.letzter_kopf = kopf;
@@ -193,6 +195,16 @@ impl Faden {
         self.anker_fest = true;
         self.anker = punkt;
         self.auslegen();
+    }
+
+    /// Weiter als bis `grenze` (x) geht der Anker nicht mit. Dahinter zieht der Faden schräg zurück.
+    #[func]
+    pub fn halten_bei(&mut self, grenze: f32) {
+        let kopf = self.base().get_global_position();
+        self.anker_fest = kopf.x > grenze;
+        if self.anker_fest {
+            self.anker = Vector2::new(grenze, kopf.y - self.laenge);
+        }
     }
 
     /// Kraft, mit der ein gedehnter Faden am Kopf zieht. Null, solange er nicht länger ist als laenge.
@@ -353,7 +365,7 @@ impl Faden {
         let Some(kamera) = self.base().get_viewport().and_then(|v| v.get_camera_2d()) else {
             return true;
         };
-        let halb = self.base().get_viewport_rect().size / 2.0;
+        let halb = self.base().get_viewport_rect().size / 2.0 / kamera.get_zoom();
         let mitte = kamera.get_screen_center_position();
         let hier = self.base().get_global_position();
         (hier.x - mitte.x).abs() < halb.x + RAND && hier.y > mitte.y - halb.y - 20.0

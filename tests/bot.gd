@@ -24,7 +24,19 @@ func _physics_process(_delta: float) -> void:
 		return
 	_setze("bestaetigen", false)
 	_setze("rechts", true)
-	_setze("hochziehen", held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT)
+	var hoch := held.zustand == Held.HAENGT or held.zustand == Held.GEFUEHRT
+	var treppe := get_tree().get_first_node_in_group("treppe") as Treppe
+	if treppe != null and held.zustand == Held.FREI:
+		var weg := treppe.global_position.x - held.global_position.x
+		if treppe.offen:
+			hoch = absf(weg) < 14.0 and not treppe.drauf
+		elif weg < 60.0:
+			# Das Törchen ist noch zu: davor warten.
+			_setze("rechts", false)
+	if _an_der_bank(held):
+		hoch = _takt % 20 < 2
+		_setze("rechts", false)
+	_setze("hochziehen", hoch)
 	if held.zustand != Held.FREI:
 		_setze("ducken", false)
 		return
@@ -36,6 +48,11 @@ func _physics_process(_delta: float) -> void:
 		_sprung_rest = 26
 	_sprung_rest -= 1
 	_setze("springen", _sprung_rest > 0)
+
+
+func _an_der_bank(held: Held) -> bool:
+	var bank := held.get_node_or_null("../../Welt/BankOben") as Node2D
+	return bank != null and held.global_position.distance_to(bank.global_position) < 12.0
 
 
 ## Lässt sich kurz Zeit, wählt dann nach antwortart und bestätigt.

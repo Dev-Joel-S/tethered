@@ -339,6 +339,48 @@ def held_bewegungen():
     }
 
 
+def von_hinten(farbe, sitzt, wehen=0.0, breite=48, hoehe=48):
+    """Der Held von hinten. sitzt: 0 steht, 1 sitzt auf einer Bank, deren Lehne davor liegt."""
+    F = {k: hexfarbe(v) for k, v in farbe.items()}
+    im = Image.new("RGBA", (breite * S, hoehe * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ox, oy = breite / 2, hoehe - 2
+
+    def flaeche(p, f):
+        d.polygon([((x + ox) * S, (y + oy) * S) for x, y in p], fill=f)
+
+    def glied(a, b, w, f):
+        p = [((x + ox) * S, (y + oy) * S) for x, y in (a, b)]
+        d.line([p[0], p[1]], fill=f, width=int(w * 2 * S))
+        for x, y in p:
+            d.ellipse([x - w * S, y - w * S, x + w * S, y + w * S], fill=f)
+
+    t = sitzt
+    huefte, schulter = -13.8 + 4.2 * t, -23.2 + 4.0 * t
+    kopf = schulter - 4.6
+    if t < .9:
+        for x in (-1.9, 1.9):
+            glied((x, huefte), (x * 1.05, -1.6), 1.3, F["hose_dunkel" if x < 0 else "hose"])
+            glied((x - .4, -1), (x + .4, -1), 1.05, F["schuh"])
+    for s in (-1, 1):
+        ellbogen = (s * (4.3 + .7 * t), schulter + 5.2)
+        glied((s * 3.1, schulter + .8), ellbogen, 1.25, F["stoff_dunkel"])
+        glied(ellbogen, (s * (4.4 - 1.6 * t), schulter + 9.6 - 1.4 * t), 1.1, F["stoff_dunkel"])
+        if t < .5:
+            glied((s * 4.4, schulter + 10.2), (s * 4.4, schulter + 10.3), 1.0, F["haut"])
+    saum = huefte + 6.2 - 4.0 * t
+    flaeche([(-3.4, schulter - .4), (3.4, schulter - .4), (3.7, huefte), (4.4, saum), (-4.4, saum), (-3.7, huefte)], F["stoff"])
+    flaeche([(-.35, huefte - 1), (.35, huefte - 1), (.5, saum), (-.5, saum)], F["stoff_dunkel"])
+    flaeche([(-3.0, schulter + .6), (3.0, schulter + .6), (2.2, schulter - .9), (-2.2, schulter - .9)], F["stoff"])
+    glied((0, schulter), (0, kopf), 1.25, F["haut_dunkel"])
+    glied((-2.0, schulter - .4), (2.0, schulter - .4), .95, F["kragen"])
+    d.ellipse([(ox - 3.0) * S, (oy + kopf - 3.0) * S, (ox + 3.0) * S, (oy + kopf + 2.6) * S], fill=F["haar"])
+    for x, h in ((-3.3, 1.9), (-1.7, 4.1), (.5, 4.5), (2.4, 3.3), (3.5, 1.0)):
+        flaeche([(x * .6 - 1, kopf - h * .4), (x * .6 + 1, kopf - h * .4), (x + wehen, kopf - h)], F["haar"])
+    daten = {"kopf": [0.0, round(kopf - 3.6, 1)], "hand": [round(4.4 - 1.6 * t, 1), round(schulter + 9.6, 1)]}
+    return verkleinern(im, S), daten
+
+
 # ---------------------------------------------------------------- Requisiten
 
 def besen(d, g, glied, flaeche, kreis, F, wann):
@@ -451,13 +493,13 @@ def reden(n=6, **k):
 # ---------------------------------------------------------------- Blätter
 
 def blatt(name, puppe, bewegungen):
-    """bewegungen: name -> (posen, fps, schleife[, zusatz])"""
+    """bewegungen: name -> (posen, fps, schleife[, zusatz]). Eine Pose darf auch ein fertiges (Bild, Daten) sein."""
     ziel = GRAFIK / "figuren" / f"{name}.png"
     alle, info = [], {"breite": puppe.b, "hoehe": puppe.h, "fuss": 2, "bewegungen": {}}
     for bn, bew in bewegungen.items():
         posen, fps, schleife = bew[:3]
         zusatz = bew[3] if len(bew) > 3 else puppe.extra
-        bilder = [puppe.bild(p, zusatz) for p in posen]
+        bilder = [p if isinstance(p, tuple) else puppe.bild(p, zusatz) for p in posen]
         info["bewegungen"][bn] = {"zeile": len(alle), "bilder": len(bilder), "fps": fps, "schleife": schleife,
                                   "kopf": [b[1]["kopf"] for b in bilder], "hand": [b[1]["hand"] for b in bilder]}
         alle.append([b[0] for b in bilder])
@@ -479,9 +521,12 @@ def farben(stoff, arm, dunkel, hose, hose_dunkel, haar, haut="#b9b6b0", haut_dun
 
 
 def held():
-    p = Puppe(farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
-                     haut_dunkel="#8d949b", kragen="#8fa0ad"), mantel=6.5)
-    blatt("held", p, held_bewegungen())
+    f = farben("#2b3a4e", "#34465c", "#1d2836", "#1c232d", "#151b23", "#1b2028", haut="#c4c6c8",
+               haut_dunkel="#8d949b", kragen="#8fa0ad")
+    b = held_bewegungen()
+    b["hinsetzen"] = ([von_hinten(f, t) for t in (0, 0, .3, .75, 1)], 6, False)
+    b["sitzen"] = ([von_hinten(f, 1, w) for w in (0, .5, 1.1, .6)], 1.6, True)
+    blatt("held", Puppe(f, mantel=6.5), b)
 
 
 def npcs():
@@ -518,6 +563,8 @@ def npcs():
     p = Puppe(f, .68, "jacke", "wirr", dicke=.86, hoehe=56, extra=ballon)
     blatt("kind", p, {"stehen": (stehen(av=96, ev=40), 4, True), "laufen": (gehzyklus(8, weite=32, av=92, ev=40), 11, True),
                       "reden": (reden(av=96, ev=40), 6, True)})
+
+    ballkind()
 
     f = farben("#5a5f86", "#686e97", "#434766", "#3b4152", "#2e3341", "#54483a")
     p = Puppe(f, .98, "mantel", "lang", mantel=8)
@@ -558,6 +605,26 @@ def npcs():
     f = farben("#4d6b7a", "#5a7a8a", "#3a5260", "#3b3f45", "#2d3035", "#8b8674", hut="#6f6a4c", krempe="#5a563d")
     p = Puppe(f, 1.06, "mantel", "kurz", mantel=6.5)
     blatt("passant", p, grund(7))
+
+
+def ballkind():
+    """Wirft einen Ball hoch und fängt ihn. Ohne Ball sieht es genauso aus."""
+    f = farben("#5f9a78", "#6da987", "#437257", "#5b6378", "#474e60", "#3f3427")
+    p = Puppe(f, .7, "jacke", "kurz", dicke=.88)
+    unten = pose(lean=7, kopf=4, tv=9, th=-9, kv=10, kh=6, av=44, ah=34, ev=42, eh=44)
+    tief = pose(lean=18, kopf=-4, tv=26, th=4, kv=48, kh=34, av=30, ah=22, ev=26, eh=26)
+    hoch = pose(lean=-4, kopf=-26, tv=6, th=-8, kv=2, kh=2, av=158, ah=150, ev=8, eh=8)
+    warten = pose(lean=-3, kopf=-32, tv=8, th=-10, kv=4, kh=3, av=112, ah=102, ev=34, eh=36)
+    fangen = pose(lean=2, kopf=-12, tv=8, th=-9, kv=8, kh=5, av=84, ah=74, ev=44, eh=46)
+    werfen = folge([unten, tief], 3) + [misch(tief, hoch, .55), hoch, misch(hoch, warten, .6), warten, warten, warten,
+                                        misch(warten, fangen, .7), misch(fangen, unten, .55)]
+    strecken = [pose(lean=19 + a, kopf=-20 - a, tv=30, th=-26, kv=22, kh=6, av=74 + a, ah=-36, ev=4, eh=22)
+                for a in (0, 1.5, 3, 1)]
+    schauen = folge([unten, pose(lean=15, kopf=30, tv=8, th=-7, kv=8, kh=5, av=16, ah=6, ev=14, eh=14)], 4)
+    blatt("ballkind", p, {"stehen": (stehen(av=14, ev=20), 4, True), "laufen": (gehzyklus(8, weite=30), 9, True),
+                          "reden": (reden(), 6, True), "werfen": (werfen, 8, True),
+                          "rennen": (gehzyklus(8, weite=42, knie=62, lean=15, arme=38, armknick=40, kopf=-6), 14, True),
+                          "strecken": (strecken, 7, True), "schauen": (schauen, 6, False)})
 
 
 def verrueckter():

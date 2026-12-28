@@ -14,6 +14,7 @@ func _ready() -> void:
 	await _stoerungen()
 	await _viertel()
 	await _ausweichen()
+	await _stadtrand()
 	await _neustart()
 	print("%d Prüfungen, %d Fehler" % [_anzahl, _fehler])
 	await Klang.still()
@@ -325,6 +326,106 @@ func _viertel() -> void:
 	viertel.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
+
+
+## Der Ball, das Kind und der alte Mann am Ende der Straße, danach die Treppe bis zur Bank.
+func _stadtrand() -> void:
+	Spielstand.frei = true
+	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	add_child(stadt)
+	await _bilder(20)
+	var held := stadt.held
+	var kind: Npc = stadt.get_node("Figuren/Ballkind")
+	var mann: Npc = stadt.get_node("Figuren/AlterMann")
+	var ball: Ball = stadt.get_node("Figuren/Ball")
+	var spiel: Ballspiel = stadt.get_node("Ballspiel")
+	var treppe: Treppe = stadt.get_node("Welt/Treppe")
+	var bank: Node2D = stadt.get_node("Welt/BankOben")
+	# Vor dem Gespräch mit der Nachbarin ist die Treppe zu.
+	held.global_position = Vector2(2150.0, 200.0)
+	while not spiel.streckt_den_arm() and held.global_position.x < 2425.0:
+		await _gehe(held, held.global_position.x + 20.0, true)
+	var weiteste := kind.global_position.x
+	await _gehe(held, 2430.0, true)
+	pruefe(held.global_position.y > 199.0 and not treppe.offen, "die Treppe ist schon vor dem Gespräch offen")
+	Dialog.beendet.emit("nachbarin")
+	var umkehr: Array[float] = []
+	var zuletzt := 0.0
+	for i in 5400:
+		await get_tree().physics_frame
+		var x := mann.global_position.x
+		if x < zuletzt and (umkehr.is_empty() or umkehr[-1] < 0.0):
+			umkehr.append(zuletzt)
+		elif x > zuletzt and not umkehr.is_empty() and umkehr[-1] > 0.0:
+			umkehr.append(-zuletzt)
+		zuletzt = x
+		if umkehr.filter(func(u: float) -> bool: return u > 0.0).size() == 3:
+			break
+	umkehr = umkehr.filter(func(u: float) -> bool: return u > 0.0)
+	var stufe := treppe.stufe_x(17)
+	pruefe(umkehr.size() == 3 and umkehr.all(func(u: float) -> bool: return absf(u - stufe) < 1.0), "der alte Mann dreht nicht immer auf derselben Stufe um: %s statt %.0f" % [umkehr, stufe])
+	pruefe(weiteste > spiel.grenze - 6.0 and weiteste < spiel.grenze + 2.0, "das Kind kommt bis %.0f statt %.0f" % [weiteste, spiel.grenze])
+	pruefe(spiel.spielt_ohne_ball(), "das Kind spielt nicht weiter")
+	pruefe(ball.ruht() and absf(ball.global_position.x - spiel.fundort) < 40.0, "der Ball liegt bei %.0f" % ball.global_position.x)
+	# Hinter der Ecke, unter der Terrasse
+	await _gehe(held, ball.global_position.x - 8.0)
+	await _bilder(60)
+	pruefe((stadt.get_node("Welt/Vorderwand") as Sprite2D).self_modulate.a == 0.0, "die Wand vor den Fundstücken bleibt zu")
+	await _druck("hochziehen")
+	pruefe(ball.getragen(), "der Held hebt den Ball nicht auf")
+	await _gehe(held, 3100.0)
+	pruefe(held.global_position.x < 2970.0 and held.global_position.y > 199.0, "der Durchgang hat kein Ende")
+	# Zurück zum Kind
+	await _gehe(held, kind.global_position.x + 12.0)
+	pruefe(ball.getragen(), "der Ball geht unterwegs verloren")
+	await _druck("hochziehen")
+	var geschaut := false
+	for i in 120:
+		await get_tree().physics_frame
+		geschaut = geschaut or spiel.schaut_hin()
+	pruefe(geschaut and not ball.getragen(), "das Kind schaut den Ball nicht an")
+	await _gehe(held, 2380.0)
+	var ort := ball.global_position
+	geschaut = false
+	for i in 420:
+		await get_tree().physics_frame
+		geschaut = geschaut or (i > 240 and spiel.schaut_hin())
+	pruefe(spiel.spielt_ohne_ball() and not geschaut, "das Kind spielt nach dem Hinschauen nicht ohne Ball weiter")
+	pruefe(ball.global_position == ort and absf(ort.x - kind.global_position.x) < 40.0, "der Ball bleibt nicht neben dem Kind liegen")
+	# Die Treppe hoch, einmal wieder ganz herunter und noch einmal hoch, dann auf die Bank
+	await _gehe(held, 2700.0, true)
+	pruefe(absf(held.global_position.y - 72.0) < 0.5, "oben steht der Held auf Höhe %.1f" % held.global_position.y)
+	await _gehe(held, 2380.0)
+	pruefe(held.global_position.y > 199.0 and not treppe.drauf, "unten steht der Held auf Höhe %.1f" % held.global_position.y)
+	await _gehe(held, 2700.0, true)
+	var enden: Array[String] = []
+	stadt.weiter.connect(func(ziel: String, _f: Color, _a: float, _b: float) -> void: enden.append(ziel))
+	await _gehe(held, bank.global_position.x - 6.0)
+	await _druck("hochziehen")
+	pruefe((stadt.get_node("Ablauf") as Stadt).sitzt(), "der Held setzt sich nicht")
+	await _bilder(600)
+	pruefe(held.koerper.animation == &"sitzen" and stadt.kamera.zoom.x < 0.95, "die Kamera fährt nicht zurück")
+	await _bilder(900)
+	pruefe(is_equal_approx(stadt.kamera.zoom.x, 0.32) and enden == (["ende"] as Array[String]), "die Totale endet nicht: Zoom %.2f, %s" % [stadt.kamera.zoom.x, enden])
+	stadt.queue_free()
+	await _bilder(3)
+	pruefe(get_viewport().snap_2d_transforms_to_pixel, "nach der Totalen fehlt das Pixelraster")
+	Spielstand.neu_beginnen()
+
+
+## Läuft bis zu dieser Stelle, wenn nichts im Weg ist.
+func _gehe(held: Held, x: float, hoch := false) -> void:
+	var richtung := "rechts" if x > held.global_position.x else "links"
+	Input.action_press(richtung)
+	if hoch:
+		Input.action_press("hochziehen")
+	for i in 900:
+		await get_tree().physics_frame
+		if (held.global_position.x >= x) == (richtung == "rechts"):
+			break
+	Input.action_release(richtung)
+	Input.action_release("hochziehen")
+	await _bilder(12)
 
 
 ## Erzählt der Held, woher er kommt, geht der alte Mann auf Abstand und dreht sich weg.
