@@ -472,6 +472,7 @@ func _ohne_fuehrung() -> void:
 	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf die Hauptperson")
 	# Auf die Bank setzt er sich nur, wenn man will.
 	var treppe: Treppe = stadt.get_node("Welt/Treppe")
+	pruefe(treppe.offen, "am zweiten Abend ist die Treppe wieder zu")
 	hauptperson.global_position.x = 2416.0
 	await _gehe(hauptperson, 2700.0, true)
 	await _gehe(hauptperson, (stadt.get_node("Welt/BankOben") as Node2D).global_position.x - 4.0)
@@ -511,12 +512,10 @@ func _stadtrand() -> void:
 	var weiteste := kind.global_position.x
 	await _gehe(hauptperson, 2430.0, true)
 	pruefe(hauptperson.global_position.y > 199.0 and not treppe.offen, "die Treppe ist schon vor dem Gespräch offen")
-	# Am ersten Abend ist der alte Mann schon wieder unten.
+	# Schon am ersten Abend macht der alte Mann nach dem Gespräch auf.
 	Dialog.beendet.emit("nachbarin")
-	await _bilder(60 * 20)
-	pruefe(not treppe.offen, "schon am ersten Abend geht der alte Mann die Treppe hoch")
-	Spielstand.abende = 1
-	Dialog.beendet.emit("nachbarin")
+	await _bilder(60 * 2)
+	pruefe(Spielstand.abende == 0 and treppe.offen, "nach dem Gespräch bleibt die Treppe zu")
 	var umkehr: Array[float] = []
 	var zuletzt := 0.0
 	for i in 5400:
