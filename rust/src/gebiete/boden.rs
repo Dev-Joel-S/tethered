@@ -14,6 +14,7 @@ pub enum Kante {
     Gras,
     Schutt,
     Pflaster,
+    Schnee,
 }
 
 /// Auf dieser Ebene laufen die Hunde. Kisten und Dächer sind nicht dabei, denn klettern können sie nicht.
@@ -58,6 +59,9 @@ pub struct Boden {
     /// So weit franst der linke Rand aus, wo der Boden in einen anderen übergeht.
     #[export]
     pub fransen: f32,
+    /// Hier (x) liegt kein Schnee, zum Beispiel in einer Höhle.
+    #[export]
+    pub kahl: PackedVector2Array,
 
     form: Option<Gd<CollisionPolygon2D>>,
     /// Die gemalte Oberfläche in Stücken, eins je Bildbreite.
@@ -84,6 +88,11 @@ impl IStaticBody2D for Boden {
         }
         let mut umriss = self.umriss();
         let ecken = umriss.as_mut_slice();
+        if self.kante == Kante::Schnee {
+            // Die Fläche liegt etwas tiefer, sonst schaut sie an Hängen über den gemalten Schnee.
+            let n = ecken.len() - 2;
+            ecken[..n].iter_mut().for_each(|e| e.y += 4.0);
+        }
         ecken[0].x += self.fransen;
         ecken[ecken.len() - 1].x += self.fransen;
         if self.farbe_rechts.a == 0.0 {
@@ -244,6 +253,7 @@ struct Maler {
     kante: Kante,
     saat: i32,
     fransen: f32,
+    kahl: Vec<Vector2>,
     strasse: i32,
 }
 
@@ -300,6 +310,7 @@ impl Maler {
             kante: boden.kante,
             saat: boden.saat as i32,
             fransen: boden.fransen,
+            kahl: boden.kahl.to_vec(),
             strasse: p[0].y.round() as i32,
         }
     }
@@ -373,13 +384,14 @@ impl Maler {
         let x = self.links + i;
         // Senkrechte Wände von Gruben und Stufen bekommen eine helle Kante.
         let wand = self.oben(i - 1) > y || self.oben(i + 1) > y;
-        if wand && tief > 1 {
+        if wand && tief > 1 && self.kante != Kante::Schnee {
             return self.ton(x, y, tief, if self.kante == Kante::Gras { 0.1 } else { 0.22 });
         }
         let anteil = match self.kante {
             Kante::Pflaster if (self.oben(i) - self.strasse).abs() < 12 => self.pflaster(x, tief),
             Kante::Gras => self.erde(x, y, tief, 0.3),
             Kante::Schutt => self.erde(x, y, tief, 0.55),
+            Kante::Schnee => return self.schnee(x, y, tief),
             _ => self.glatt(x, y, tief),
         };
         self.ton(x, y, tief, anteil)
@@ -433,6 +445,70 @@ impl Maler {
             hell = 0.16;
         }
         hell
+    }
+
+    /// Zu welchem Brocken ein Pixel gehört und wie weit es bis zum Riss daneben ist.
+    fn brocken(&self, x: i32, y: i32) -> ((i32, i32), f32) {
+        const BREIT: i32 = 30;
+        const HOCH: i32 = 21;
+        let (zx, zy) = (x.div_euclid(BREIT), y.div_euclid(HOCH));
+        let (mut nah, mut zweit, mut wer) = (f32::MAX, f32::MAX, (0, 0));
+        for i in zx - 1..=zx + 1 {
+            for j in zy - 1..=zy + 1 {
+                let mx = (i as f32 + 0.1 + 0.8 * streu(i, j, self.saat + 11)) * BREIT as f32;
+                let my = (j as f32 + 0.1 + 0.8 * streu(i, j, self.saat + 23)) * HOCH as f32;
+                let (dx, dy) = (x as f32 - mx, (y as f32 - my) * 1.35);
+                let weit = (dx * dx + dy * dy).sqrt();
+                if weit < nah {
+                    (zweit, nah, wer) = (nah, weit, (i, j));
+                } else {
+                    zweit = zweit.min(weit);
+                }
+            }
+        }
+        (wer, zweit - nah)
+    }
+
+    /// Oben Schnee, dick in den Mulden, dann Fels mit Bruchkanten.
+    fn schnee(&self, x: i32, y: i32, tief: i32) -> Color {
+        const LICHT: Color = Color::from_rgb(0.965, 0.973, 0.957);
+        const HALB: Color = Color::from_rgb(0.827, 0.902, 0.949);
+        const SCHATTEN: Color = Color::from_rgb(0.651, 0.796, 0.902);
+        const TIEF: Color = Color::from_rgb(0.498, 0.671, 0.839);
+        let i = x - self.links;
+        let steil = (self.oben(i + 6) - self.oben(i - 6)).abs() as f32 / 12.0;
+        let welle = (x as f32 * 0.037).sin() + 0.6 * (x as f32 * 0.093 + 1.7).sin();
+        let dick = (13.0 + 3.6 * welle) * (1.0 - 0.55 * steil.min(1.0)) + 2.6 * streu(x.div_euclid(3), 7, self.saat);
+        let t = tief as f32 + (muster(x, y) - 0.5) * 2.6;
+        let kahl = self.kahl.iter().any(|k| {
+            let franse = 5.0 * streu(y.div_euclid(3), 5, self.saat);
+            x as f32 > k.x + franse && (x as f32) < k.y - franse
+        });
+        if kahl && tief < 3 {
+            return self.ton(x, y, tief, 0.34 - 0.06 * tief as f32);
+        }
+        if t < dick && !kahl {
+            // Zum Fels hin wird er blau. Dazwischen liegen Wehen wie flache Schichten.
+            let wehe = (y as f32 * 0.9 + 2.2 * (x as f32 * 0.05).sin()).sin() > 0.86 && tief > 3;
+            return match t / dick {
+                a if a < 0.34 && !wehe => LICHT,
+                a if a < 0.66 => HALB,
+                a if a < 0.88 => SCHATTEN,
+                _ => TIEF,
+            };
+        }
+        // Der Fels ist in ungleiche Brocken gesprungen, jeder mit eigenem Ton. Die obere Kante fängt Licht.
+        let (nummer, rand) = self.brocken(x, y);
+        let (drueber, _) = self.brocken(x, y - 2);
+        let platte = streu(nummer.0, nummer.1, self.saat + 60);
+        let hell = if rand < 1.5 {
+            -0.2
+        } else if drueber != nummer {
+            0.26
+        } else {
+            0.24 * platte - 0.07
+        };
+        self.ton(x, y, tief, hell)
     }
 
     /// Gehwegplatten, Bordstein und davor die Straße aus kleinen Steinen.

@@ -90,6 +90,7 @@ impl INode2D for Stock {
         let mut ich = self.base_mut();
         ich.add_to_group("stock");
         ich.add_to_group("hell");
+        ich.add_to_group("waerme");
         ich.add_child(&bild);
         ich.add_child(&feuer);
         ich.set_physics_process_priority(20);
@@ -127,6 +128,17 @@ impl Stock {
     #[func]
     pub fn haelt_ab(&self) -> f32 {
         if self.brennt > 0.0 { SCHEIN } else { 0.0 }
+    }
+
+    /// Eine Fackel wärmt ein wenig, siehe gebiete/kaelte.rs.
+    #[func]
+    fn wie_warm(&self) -> f32 {
+        if self.brennt > 0.0 { 0.34 } else { 0.0 }
+    }
+
+    #[func]
+    pub fn ist_weg(&self) -> bool {
+        self.wo == Wo::Weg
     }
 
     fn drueckt(&self) -> bool {

@@ -65,6 +65,8 @@ var _gedrueckt := {}
 var _traumspieler := Traumspieler.new()
 ## Der Weg durch die versunkene Stadt, solange er dort ist.
 var _tief: BotVersunken
+## Und der über das Gebirge.
+var _oben: BotGebirge
 
 
 func _physics_process(delta: float) -> void:
@@ -101,6 +103,12 @@ func _physics_process(delta: float) -> void:
 		_tief.spiele(gebiet, hauptperson)
 		return
 	_tief = null
+	if gebiet != null and gebiet.has_node("Welt/Kaelte"):
+		if _oben == null:
+			_oben = BotGebirge.new(self)
+		_oben.spiele(gebiet, hauptperson)
+		return
+	_oben = null
 	if gebiet != null and gebiet.has_node("AufDemSee"):
 		_sumpf(gebiet, hauptperson)
 		return

@@ -425,7 +425,7 @@ impl Tageslauf {
         ich.bind_mut().erkalten();
         let mut baum = ich.get_tree();
         baum.call_group("merkt", "merken", &[]);
-        for gruppe in ["vogel", "jaeger", "stock", "jagt", "floss"] {
+        for gruppe in ["vogel", "jaeger", "stock", "jagt", "floss", "feuerplatz", "schneeball"] {
             baum.call_group(gruppe, "neuer_tag", &[]);
         }
         spielstand::spielstand().bind_mut().speichern();

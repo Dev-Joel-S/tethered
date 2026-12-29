@@ -10,7 +10,7 @@ B=200; W0=200; G=342; PLATZ=460; KINO=400; KANAL=404
 UNTEN=560                       # so tief reicht das Wasser im Bild
 WERK=PLAN["werk"]["ort"][0]; HALLE=PLAN["halle"]["ort"][0]; MARKT=434; STRASSE=8200; TREPPE=STRASSE+670
 s=Szene("Versunken",musik="musik_versunken",musik_nach=14.0,raum=0,palette=Roh("PAL"),breite=9770,umgebungston="versunken_schleife",umgebung_db=-6.0,
-        schritt_ton="schritt_stein",danach="ende",hereinlaufen=True,frei=True)
+        schritt_ton="schritt_stein",danach="gebirge",hereinlaufen=True,frei=True)
 s.wurzel[1]["palette"]=s.e("Resource","res://daten/farben/versunken.tres")
 H="Hintergrund"
 s.n("Fern","Ebene",H,scroll_scale=V(.06,.2),textur=s.t("versunken/fern"),rolle=0)

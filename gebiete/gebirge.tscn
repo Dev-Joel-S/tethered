@@ -1,0 +1,1640 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://daten/farben/gebirge.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/fern.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/gipfel.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/panorama.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/wolkenmeer.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/zaehne.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/arve1.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/arve3.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/arve2.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/latsche1.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/latsche3.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/latsche2.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/fels4.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/fels2.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/fels1.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle1_innen.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle1_vorn.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle2_innen.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle2_vorn.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle3_innen.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle3_vorn.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle4_innen.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/hoehle4_vorn.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/matte.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/schilfbett.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/schneebruecke.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/sims2.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/sims3.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/spaltwand1.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/sims1.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/zahn.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/schneesims1.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/quelle.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/spaltwand2.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/holz.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/eishalle_innen.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/eishalle_vorn.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/grafik/innen/stock.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/grafik/innen/flamme.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/horst.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/fels3.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/zapfen.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/unterstand.png" id="43"]
+[ext_resource type="PackedScene" path="res://figuren/hase.tscn" id="44"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/enzian.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/edelweiss.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/feder.png" id="47"]
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="48"]
+
+[node name="Gebirge" instance=ExtResource("48")]
+musik = "musik_gebirge"
+musik_nach = 6
+raum = 0
+palette = ExtResource("1")
+breite = 14740
+umgebungston = "gebirge_schleife"
+umgebung_db = -5
+schritt_ton = "schritt_schnee"
+danach = "tal"
+hereinlaufen = true
+frei = true
+
+[node name="Wiese" type="Boden" parent="Welt"]
+z_index = -6
+profil = PackedVector2Array(-120, 200, 250, 200, 330, 188, 470, 160, 540, 156, 862, 156, 930, 144, 1040, 112, 1130, 104)
+tiefe = 300
+kante = 1
+saat = 71
+farbe = Color(0.2902, 0.3373, 0.2824, 1)
+licht = Color(0.5608, 0.6824, 0.3843, 1)
+farbe_rechts = Color(0.302, 0.3373, 0.4235, 1)
+licht_rechts = Color(0.5451, 0.6039, 0.5804, 1)
+wandel = Vector2(860, 1120)
+
+[node name="Schnee" type="Boden" parent="Welt"]
+z_index = -6
+profil = PackedVector2Array(1130, 104, 1131, 78, 1210, 74, 1300, 70, 1302, 42, 1420, 34, 1560, -8, 1660, -14, 1662, -42, 1790, -48, 1930, -84, 2060, -88, 2200, -120, 2300, -124, 2420, -124, 2421, -40, 2513, -40, 2514, -124, 2600, -124, 2700, -146, 2702, -174, 2830, -178, 2960, -178, 2961, -94, 3053, -94, 3054, -178, 3418, -178, 3419, -418, 3420, -418, 3880, -418, 3960, -418, 4010, -418, 4240, -484, 4300, -486, 4392, -466, 4400, -466, 4401, -354, 4503, -354, 4504, -466, 4600, -470, 4760, -520, 4860, -526, 5760, -526, 5900, -560, 6020, -564, 6400, -564, 6450, -564, 6780, -564, 6920, -598, 7010, -600, 7210, -600, 7310, -600, 7311, -516, 7367, -516, 7368, -600, 7460, -600, 7461, -516, 7521, -516, 7522, -600, 7640, -600, 7750, -638, 7870, -642, 8010, -642, 8130, -668, 8230, -670, 8300, -684, 8420, -732, 8560, -736, 8562, -764, 8700, -770, 8860, -826, 8980, -830, 9100, -834, 9360, -730, 9490, -722, 9540, -726, 9600, -742, 9640, -742, 9900, -742, 9980, -752, 9982, -780, 10100, -786, 10102, -814, 10220, -820, 10360, -884, 10500, -890, 10660, -954, 10800, -966, 10920, -1004, 11000, -1010, 11220, -1010, 11300, -996, 11700, -796, 11800, -784, 11860, -796, 11920, -798, 12400, -558, 12450, -554, 12460, -554, 12461, -470, 12535, -470, 12536, -538, 12760, -412, 12840, -404, 12910, -416, 12970, -416, 13440, -182, 13490, -178, 13500, -178, 13501, -94, 13587, -94, 13588, -160, 13960, 26, 14100, 42)
+tiefe = 300
+kante = 4
+kahl = PackedVector2Array(3458, 3842, 6056, 6364, 6464, 8216, 9656, 9884)
+saat = 72
+farbe = Color(0.302, 0.3373, 0.4235, 1)
+licht = Color(0.5451, 0.5922, 0.6784, 1)
+
+[node name="Tal" type="Boden" parent="Welt"]
+z_index = -6
+profil = PackedVector2Array(14040, 35.1429, 14100, 42, 14240, 60, 14440, 76, 14940, 86)
+tiefe = 300
+kante = 1
+saat = 73
+fransen = 56
+farbe = Color(0.302, 0.3373, 0.4235, 1)
+licht = Color(0.5451, 0.5922, 0.6784, 1)
+farbe_rechts = Color(0.302, 0.3608, 0.298, 1)
+licht_rechts = Color(0.5608, 0.749, 0.3843, 1)
+wandel = Vector2(14100, 14300)
+
+[node name="Fern" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.03, 0.012)
+textur = ExtResource("2")
+rolle = 0
+
+[node name="Gipfel" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.07, 0.03)
+textur = ExtResource("3")
+rolle = 0
+
+[node name="Panorama" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.05, 0.05)
+textur = ExtResource("4")
+rolle = 0
+versatz = Vector2(0, 24)
+visible = false
+
+[node name="Wolkenmeer" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.13, 0.07)
+textur = ExtResource("5")
+rolle = 0
+versatz = Vector2(0, -6)
+
+[node name="Zaehne" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.3, 0.12)
+textur = ExtResource("6")
+rolle = 0
+versatz = Vector2(0, 14)
+
+[node name="Schweben" type="Schwebeteilchen" parent="Vordergrund"]
+anzahl = 12
+drift = Vector2(-9, 5)
+farbe = Color(1, 1, 1, 0.5)
+
+[node name="Arve1" type="Sprite2D" parent="Welt"]
+position = Vector2(60, 200)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+
+[node name="Arve2" type="Sprite2D" parent="Welt"]
+position = Vector2(170, 200)
+z_index = -5
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-33, -116)
+
+[node name="Arve3" type="Sprite2D" parent="Welt"]
+position = Vector2(300, 192.5)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+flip_h = true
+
+[node name="Arve4" type="Sprite2D" parent="Welt"]
+position = Vector2(980, 129.455)
+z_index = -5
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-33, -116)
+flip_h = true
+
+[node name="Arve5" type="Sprite2D" parent="Welt"]
+position = Vector2(1080, 108.444)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+
+[node name="Arve6" type="Sprite2D" parent="Welt"]
+position = Vector2(1240, 72.6667)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+
+[node name="Arve7" type="Sprite2D" parent="Welt"]
+position = Vector2(1370, 37.3898)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+flip_h = true
+
+[node name="Arve8" type="Sprite2D" parent="Welt"]
+position = Vector2(1520, 4)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+flip_h = true
+
+[node name="Arve9" type="Sprite2D" parent="Welt"]
+position = Vector2(1730, -45.1875)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+
+[node name="Arve10" type="Sprite2D" parent="Welt"]
+position = Vector2(1880, -71.1429)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+
+[node name="Arve11" type="Sprite2D" parent="Welt"]
+position = Vector2(2110, -99.4286)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+flip_h = true
+
+[node name="Latsche1" type="Sprite2D" parent="Welt"]
+position = Vector2(230, 200)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche2" type="Sprite2D" parent="Welt"]
+position = Vector2(430, 168)
+z_index = -2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-29, -22)
+
+[node name="Latsche3" type="Sprite2D" parent="Welt"]
+position = Vector2(905, 148.412)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Latsche4" type="Sprite2D" parent="Welt"]
+position = Vector2(1170, 76.0253)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche5" type="Sprite2D" parent="Welt"]
+position = Vector2(1460, 22)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Latsche6" type="Sprite2D" parent="Welt"]
+position = Vector2(1620, -11.6)
+z_index = -2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-29, -22)
+
+[node name="Latsche7" type="Sprite2D" parent="Welt"]
+position = Vector2(1830, -58.2857)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Latsche8" type="Sprite2D" parent="Welt"]
+position = Vector2(2240, -121.6)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Fels1" type="Sprite2D" parent="Welt"]
+position = Vector2(390, 176)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels2" type="Sprite2D" parent="Welt"]
+position = Vector2(1090, 107.556)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+
+[node name="Fels3" type="Sprite2D" parent="Welt"]
+position = Vector2(1590, -9.8)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+flip_h = true
+
+[node name="Fels4" type="Sprite2D" parent="Welt"]
+position = Vector2(2020, -86.7692)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+flip_h = true
+
+[node name="Fels5" type="Sprite2D" parent="Welt"]
+position = Vector2(2330, -124)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Hoehle1" type="Sprite2D" parent="Welt"]
+position = Vector2(700, 156)
+z_index = -4
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-165, -147)
+
+[node name="Wand1" type="Vorderwand" parent="Welt"]
+position = Vector2(700, 156)
+z_index = 14
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-165, -147)
+raum = Rect2(549, 82, 302, 78)
+dauer = 0.5
+
+[node name="RaumHoehle1" type="Klangraum" parent="Welt"]
+position = Vector2(549, 82)
+bereich = Rect2(0, 0, 302, 78)
+raum = 4
+
+[node name="Hoehle2" type="Sprite2D" parent="Welt"]
+position = Vector2(3650, -418)
+z_index = -4
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-210, -167)
+
+[node name="Wand2" type="Vorderwand" parent="Welt"]
+position = Vector2(3650, -418)
+z_index = 14
+texture = ExtResource("19")
+centered = false
+offset = Vector2(-210, -167)
+raum = Rect2(3454, -492, 392, 78)
+dauer = 0.5
+
+[node name="RaumHoehle2" type="Klangraum" parent="Welt"]
+position = Vector2(3454, -492)
+bereich = Rect2(0, 0, 392, 78)
+raum = 4
+
+[node name="Hoehle3" type="Sprite2D" parent="Welt"]
+position = Vector2(6210, -564)
+z_index = -4
+texture = ExtResource("20")
+centered = false
+offset = Vector2(-170, -147)
+
+[node name="Wand3" type="Vorderwand" parent="Welt"]
+position = Vector2(6210, -564)
+z_index = 14
+texture = ExtResource("21")
+centered = false
+offset = Vector2(-170, -147)
+raum = Rect2(6054, -638, 312, 78)
+dauer = 0.5
+
+[node name="RaumHoehle3" type="Klangraum" parent="Welt"]
+position = Vector2(6054, -638)
+bereich = Rect2(0, 0, 312, 78)
+raum = 4
+
+[node name="Hoehle4" type="Sprite2D" parent="Welt"]
+position = Vector2(9770, -742)
+z_index = -4
+texture = ExtResource("22")
+centered = false
+offset = Vector2(-130, -127)
+
+[node name="Wand4" type="Vorderwand" parent="Welt"]
+position = Vector2(9770, -742)
+z_index = 14
+texture = ExtResource("23")
+centered = false
+offset = Vector2(-130, -127)
+raum = Rect2(9654, -816, 232, 78)
+dauer = 0.5
+
+[node name="RaumHoehle4" type="Klangraum" parent="Welt"]
+position = Vector2(9654, -816)
+bereich = Rect2(0, 0, 232, 78)
+raum = 4
+
+[node name="Bett1" type="Schlafplatz" parent="Welt"]
+position = Vector2(730, 156)
+polster = 5
+breite = 32
+tuer_offen = 48
+tuer_zu = 0
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett1"]
+position = Vector2(48, 1)
+z_index = -3
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager1" type="Sprite2D" parent="Welt"]
+position = Vector2(730, 157)
+z_index = -1
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-32, -9)
+
+[node name="Bruecke1" type="Bruch" parent="Welt"]
+position = Vector2(2467, -124)
+z_index = 2
+textur = ExtResource("26")
+breite = 94
+tiefe = 70
+haelt = 1
+ueberstand = 1
+ton = "schnee_rutscht"
+
+[node name="Sims1" type="Hindernis" parent="Welt"]
+position = Vector2(2409, -128)
+z_index = 1
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-42, -26, 84, 7)])
+einweg = true
+
+[node name="Sims2" type="Hindernis" parent="Welt"]
+position = Vector2(2493, -136)
+z_index = 1
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-58, -26, 116, 7)])
+einweg = true
+
+[node name="Spalte1" type="Sprite2D" parent="Welt"]
+position = Vector2(2467, -31)
+z_index = -7
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-47, -92)
+
+[node name="Sims3" type="Hindernis" parent="Welt"]
+position = Vector2(2453, -42)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims4" type="Hindernis" parent="Welt"]
+position = Vector2(2483, -70)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Bruecke2" type="Bruch" parent="Welt"]
+position = Vector2(3007, -178)
+z_index = 2
+textur = ExtResource("26")
+breite = 94
+tiefe = 70
+haelt = 1
+ueberstand = 1
+ton = "schnee_rutscht"
+
+[node name="Sims5" type="Hindernis" parent="Welt"]
+position = Vector2(2949, -182)
+z_index = 1
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-42, -26, 84, 7)])
+einweg = true
+
+[node name="Sims6" type="Hindernis" parent="Welt"]
+position = Vector2(3033, -190)
+z_index = 1
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-58, -26, 116, 7)])
+einweg = true
+
+[node name="Spalte2" type="Sprite2D" parent="Welt"]
+position = Vector2(3007, -85)
+z_index = -7
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-47, -92)
+
+[node name="Sims7" type="Hindernis" parent="Welt"]
+position = Vector2(2993, -96)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims8" type="Hindernis" parent="Welt"]
+position = Vector2(3023, -124)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Fels6" type="Sprite2D" parent="Welt"]
+position = Vector2(2560, -124)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+
+[node name="Fels7" type="Sprite2D" parent="Welt"]
+position = Vector2(2780, -176.438)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+flip_h = true
+
+[node name="Fels8" type="Sprite2D" parent="Welt"]
+position = Vector2(3120, -178)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels9" type="Sprite2D" parent="Welt"]
+position = Vector2(3915, -418)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+flip_h = true
+
+[node name="Fels10" type="Sprite2D" parent="Welt"]
+position = Vector2(4270, -485)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels11" type="Sprite2D" parent="Welt"]
+position = Vector2(4560, -468.333)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+
+[node name="Latsche9" type="Sprite2D" parent="Welt"]
+position = Vector2(2650, -135)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Latsche10" type="Sprite2D" parent="Welt"]
+position = Vector2(2880, -178)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche11" type="Sprite2D" parent="Welt"]
+position = Vector2(3130, -178)
+z_index = -2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-29, -22)
+
+[node name="Zahn1" type="Sprite2D" parent="Welt"]
+position = Vector2(2350, -124)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Zahn2" type="Sprite2D" parent="Welt"]
+position = Vector2(2900, -178)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Sims9" type="Hindernis" parent="Welt"]
+position = Vector2(3268, -182)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims1" type="Bruch" parent="Welt"]
+position = Vector2(3362, -208)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims10" type="Hindernis" parent="Welt"]
+position = Vector2(3362, -212)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims2" type="Bruch" parent="Welt"]
+position = Vector2(3268, -238)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims11" type="Hindernis" parent="Welt"]
+position = Vector2(3362, -242)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims3" type="Bruch" parent="Welt"]
+position = Vector2(3268, -268)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims12" type="Hindernis" parent="Welt"]
+position = Vector2(3268, -272)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims4" type="Bruch" parent="Welt"]
+position = Vector2(3362, -298)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims13" type="Hindernis" parent="Welt"]
+position = Vector2(3362, -302)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims5" type="Bruch" parent="Welt"]
+position = Vector2(3268, -328)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims14" type="Hindernis" parent="Welt"]
+position = Vector2(3268, -332)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims6" type="Bruch" parent="Welt"]
+position = Vector2(3362, -358)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Sims15" type="Hindernis" parent="Welt"]
+position = Vector2(3362, -362)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Schneesims7" type="Bruch" parent="Welt"]
+position = Vector2(3268, -388)
+z_index = 1
+textur = ExtResource("32")
+breite = 60
+tiefe = 40
+haelt = 0.3
+ueberstand = 0
+einweg = true
+ton = "schnee_rutscht"
+
+[node name="Zahn3" type="Sprite2D" parent="Welt"]
+position = Vector2(3190, -178)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Quelle" type="Sprite2D" parent="Welt"]
+position = Vector2(3740, -418)
+z_index = 1
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-59, -2)
+
+[node name="Dampf" type="Dampf" parent="Welt"]
+position = Vector2(3740, -418)
+z_index = 6
+breite = 96
+
+[node name="Bett2" type="Schlafplatz" parent="Welt"]
+position = Vector2(3560, -418)
+polster = 5
+breite = 32
+tuer_offen = 48
+tuer_zu = 0
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett2"]
+position = Vector2(48, 1)
+z_index = -3
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager2" type="Sprite2D" parent="Welt"]
+position = Vector2(3560, -417)
+z_index = -1
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-32, -9)
+
+[node name="Schneeball" type="Schneeball" parent="Welt"]
+position = Vector2(3985, -423)
+z_index = 3
+wo = Vector2(3905, 4498)
+spalte = Vector3(4400, 4504, -466)
+
+[node name="Spalte3" type="Sprite2D" parent="Welt"]
+position = Vector2(4452, -345)
+z_index = -7
+texture = ExtResource("34")
+centered = false
+offset = Vector2(-52, -120)
+
+[node name="Sims16" type="Hindernis" parent="Welt"]
+position = Vector2(4432, -356)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims17" type="Hindernis" parent="Welt"]
+position = Vector2(4442, -384)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims18" type="Hindernis" parent="Welt"]
+position = Vector2(4430, -412)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Zahn4" type="Sprite2D" parent="Welt"]
+position = Vector2(5260, -526)
+z_index = -5
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Fels12" type="Sprite2D" parent="Welt"]
+position = Vector2(5310, -526)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+
+[node name="Fels13" type="Sprite2D" parent="Welt"]
+position = Vector2(4700, -501.25)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels14" type="Sprite2D" parent="Welt"]
+position = Vector2(5880, -555.143)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+
+[node name="Latsche12" type="Sprite2D" parent="Welt"]
+position = Vector2(5930, -561)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche13" type="Sprite2D" parent="Welt"]
+position = Vector2(5968, -562.267)
+z_index = -2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-29, -22)
+
+[node name="Feuerplatz" type="Feuerplatz" parent="Welt"]
+position = Vector2(6250, -564)
+z_index = 2
+holz = PackedVector2Array(-300, 2.33333, 90, 0)
+
+[node name="Bett3" type="Schlafplatz" parent="Welt"]
+position = Vector2(6130, -564)
+polster = 5
+breite = 32
+tuer_offen = 48
+tuer_zu = 0
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett3"]
+position = Vector2(48, 1)
+z_index = -3
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager3" type="Sprite2D" parent="Welt"]
+position = Vector2(6130, -563)
+z_index = -1
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-32, -9)
+
+[node name="Schilder" type="Sprite2D" parent="Welt"]
+position = Vector2(6090, -564)
+z_index = -2
+texture = ExtResource("35")
+centered = false
+offset = Vector2(-15, -12)
+
+[node name="Eishalle" type="Sprite2D" parent="Welt"]
+position = Vector2(7340, -564)
+z_index = -7
+texture = ExtResource("36")
+centered = false
+offset = Vector2(-890, -460)
+
+[node name="Hallenwand" type="Vorderwand" parent="Welt"]
+position = Vector2(7340, -564)
+z_index = 14
+texture = ExtResource("37")
+centered = false
+offset = Vector2(-890, -460)
+raum = Rect2(6484, -824, 1712, 360)
+dauer = 0.7
+
+[node name="RaumEishalle" type="Klangraum" parent="Welt"]
+position = Vector2(6484, -824)
+bereich = Rect2(0, 0, 1712, 360)
+raum = 4
+
+[node name="Eiswand1" type="Eiswand" parent="Welt"]
+position = Vector2(6822, -573.2)
+z_index = 6
+
+[node name="Eiswand2" type="Eiswand" parent="Welt"]
+position = Vector2(7256, -599)
+z_index = 6
+
+[node name="Eiswand3" type="Eiswand" parent="Welt"]
+position = Vector2(7790, -638.333)
+z_index = 6
+
+[node name="Sims19" type="Hindernis" parent="Welt"]
+position = Vector2(7331, -517)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims20" type="Hindernis" parent="Welt"]
+position = Vector2(7345, -545)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims21" type="Hindernis" parent="Welt"]
+position = Vector2(7483, -517)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims22" type="Hindernis" parent="Welt"]
+position = Vector2(7497, -545)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Fels15" type="Sprite2D" parent="Welt"]
+position = Vector2(6546, -564)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels16" type="Sprite2D" parent="Welt"]
+position = Vector2(7690, -617.273)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+
+[node name="Stock1" type="Stock" parent="Welt"]
+position = Vector2(6302, -565)
+z_index = 5
+textur = ExtResource("38")
+flamme = ExtResource("39")
+
+[node name="Stuetze1" type="Sprite2D" parent="Welt"]
+position = Vector2(8624, -767.826)
+z_index = -4
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -36)
+
+[node name="Stuetze2" type="Sprite2D" parent="Welt"]
+position = Vector2(8684, -767.826)
+z_index = -4
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -16)
+
+[node name="Platte1" type="Hindernis" parent="Welt"]
+position = Vector2(8650, -787.826)
+z_index = 4
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-56, -26, 112, 7)])
+einweg = true
+
+[node name="Stuetze3" type="Sprite2D" parent="Welt"]
+position = Vector2(8994, -831.333)
+z_index = -4
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -36)
+
+[node name="Stuetze4" type="Sprite2D" parent="Welt"]
+position = Vector2(9054, -831.333)
+z_index = -4
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -16)
+
+[node name="Platte2" type="Hindernis" parent="Welt"]
+position = Vector2(9020, -851.333)
+z_index = 4
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-56, -26, 112, 7)])
+einweg = true
+
+[node name="Stuetze5" type="Sprite2D" parent="Welt"]
+position = Vector2(9524, -728.667)
+z_index = -4
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -36)
+
+[node name="Stuetze6" type="Sprite2D" parent="Welt"]
+position = Vector2(9584, -728.667)
+z_index = -4
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -16)
+
+[node name="Platte3" type="Hindernis" parent="Welt"]
+position = Vector2(9550, -748.667)
+z_index = 4
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-56, -26, 112, 7)])
+einweg = true
+
+[node name="Stuetze7" type="Sprite2D" parent="Welt"]
+position = Vector2(10154, -817.966)
+z_index = -4
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -36)
+
+[node name="Stuetze8" type="Sprite2D" parent="Welt"]
+position = Vector2(10214, -817.966)
+z_index = -4
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -16)
+
+[node name="Platte4" type="Hindernis" parent="Welt"]
+position = Vector2(10180, -837.966)
+z_index = 4
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-56, -26, 112, 7)])
+einweg = true
+
+[node name="Stuetze9" type="Sprite2D" parent="Welt"]
+position = Vector2(10554, -922)
+z_index = -4
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -36)
+
+[node name="Stuetze10" type="Sprite2D" parent="Welt"]
+position = Vector2(10614, -922)
+z_index = -4
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -16)
+
+[node name="Platte5" type="Hindernis" parent="Welt"]
+position = Vector2(10580, -942)
+z_index = 4
+textur = ExtResource("28")
+formen = Array[Rect2]([Rect2(-56, -26, 112, 7)])
+einweg = true
+
+[node name="Fels17" type="Sprite2D" parent="Welt"]
+position = Vector2(8360, -708)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+
+[node name="Fels18" type="Sprite2D" parent="Welt"]
+position = Vector2(8780, -798)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Fels19" type="Sprite2D" parent="Welt"]
+position = Vector2(8910, -827.667)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+flip_h = true
+
+[node name="Fels20" type="Sprite2D" parent="Welt"]
+position = Vector2(10040, -782.949)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+flip_h = true
+
+[node name="Fels21" type="Sprite2D" parent="Welt"]
+position = Vector2(10440, -887.429)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+
+[node name="Fels22" type="Sprite2D" parent="Welt"]
+position = Vector2(10860, -985)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Zahn5" type="Sprite2D" parent="Welt"]
+position = Vector2(8500, -734.286)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Zahn6" type="Sprite2D" parent="Welt"]
+position = Vector2(9070, -833)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Zahn7" type="Sprite2D" parent="Welt"]
+position = Vector2(10300, -856.571)
+z_index = -7
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -90)
+
+[node name="Horst" type="Sprite2D" parent="Welt"]
+position = Vector2(10760, -962.571)
+z_index = -2
+texture = ExtResource("40")
+centered = false
+offset = Vector2(-58, -26)
+
+[node name="Horstfels" type="Sprite2D" parent="Welt"]
+position = Vector2(10760, -962.571)
+z_index = -4
+texture = ExtResource("41")
+centered = false
+offset = Vector2(-52, -60)
+
+[node name="Vogel" type="GrosserVogel" parent="Figuren"]
+position = Vector2(8800, -1000)
+z_index = 16
+wo = Vector2(8460, 10880)
+deckung = Array[Rect2]([Rect2(8588, -811.826, 124, 50), Rect2(8958, -875.333, 124, 50), Rect2(9488, -772.667, 124, 50), Rect2(10118, -861.966, 124, 50), Rect2(10518, -966, 124, 50), Rect2(9648, -822, 244, 86), Rect2(6484, -824, 1712, 360)])
+
+[node name="Koerper" type="Koerper" parent="Figuren/Vogel"]
+blattname = "grosser_vogel_fern"
+
+[node name="Zapfen1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9686, -812)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 1
+
+[node name="Zapfen2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9718, -809)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 1.19
+
+[node name="Zapfen3" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9746, -806)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 1.33
+
+[node name="Zapfen4" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9790, -812)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 1.5
+
+[node name="Zapfen5" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9820, -809)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 1.68
+
+[node name="Zapfen6" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9852, -806)
+z_index = 3
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-16, 0)
+hframes = 10
+weite = 9
+stelle = Vector2(0, 40)
+tempo = 10
+ton = "schimmern"
+ton_db = -15
+ton_hoehe = 2
+
+[node name="Fels23" type="Sprite2D" parent="Welt"]
+position = Vector2(11050, -1010)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Gipfelstein" type="Sprite2D" parent="Welt"]
+position = Vector2(11180, -1010)
+z_index = -4
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-29, -88)
+
+[node name="Spalte4" type="Sprite2D" parent="Welt"]
+position = Vector2(12498, -461)
+z_index = -7
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-47, -92)
+
+[node name="Sims23" type="Hindernis" parent="Welt"]
+position = Vector2(12486, -471)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims24" type="Hindernis" parent="Welt"]
+position = Vector2(12508, -496)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Spalte5" type="Sprite2D" parent="Welt"]
+position = Vector2(13544, -85)
+z_index = -7
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-47, -92)
+
+[node name="Sims25" type="Hindernis" parent="Welt"]
+position = Vector2(13532, -95)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Sims26" type="Hindernis" parent="Welt"]
+position = Vector2(13554, -120)
+z_index = 1
+textur = ExtResource("30")
+formen = Array[Rect2]([Rect2(-30, -26, 60, 7)])
+einweg = true
+
+[node name="Fels24" type="Sprite2D" parent="Welt"]
+position = Vector2(11830, -790)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+
+[node name="Fels25" type="Sprite2D" parent="Welt"]
+position = Vector2(11890, -797)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+flip_h = true
+
+[node name="Fels26" type="Sprite2D" parent="Welt"]
+position = Vector2(12880, -410.857)
+z_index = -3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-26, -35)
+flip_h = true
+
+[node name="Fels27" type="Sprite2D" parent="Welt"]
+position = Vector2(14070, 38.5714)
+z_index = -3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-37, -53)
+
+[node name="Fels28" type="Sprite2D" parent="Welt"]
+position = Vector2(14500, 77.2)
+z_index = -3
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-17, -15)
+
+[node name="Arve12" type="Sprite2D" parent="Welt"]
+position = Vector2(12930, -416)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+
+[node name="Arve13" type="Sprite2D" parent="Welt"]
+position = Vector2(13990, 29.4286)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+flip_h = true
+
+[node name="Arve14" type="Sprite2D" parent="Welt"]
+position = Vector2(14120, 44.5714)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+
+[node name="Arve15" type="Sprite2D" parent="Welt"]
+position = Vector2(14230, 58.7143)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+flip_h = true
+
+[node name="Arve16" type="Sprite2D" parent="Welt"]
+position = Vector2(14420, 74.4)
+z_index = -5
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-33, -116)
+
+[node name="Arve17" type="Sprite2D" parent="Welt"]
+position = Vector2(14550, 78.2)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-29, -100)
+
+[node name="Arve18" type="Sprite2D" parent="Welt"]
+position = Vector2(14650, 80.2)
+z_index = -5
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-23, -74)
+flip_h = true
+
+[node name="Arve19" type="Sprite2D" parent="Welt"]
+position = Vector2(14720, 81.6)
+z_index = -5
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-33, -116)
+flip_h = true
+
+[node name="Latsche14" type="Sprite2D" parent="Welt"]
+position = Vector2(12860, -407.429)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche15" type="Sprite2D" parent="Welt"]
+position = Vector2(14030, 34)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Latsche16" type="Sprite2D" parent="Welt"]
+position = Vector2(14160, 49.7143)
+z_index = -2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-29, -22)
+
+[node name="Latsche17" type="Sprite2D" parent="Welt"]
+position = Vector2(14370, 70.4)
+z_index = -2
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-31, -20)
+
+[node name="Latsche18" type="Sprite2D" parent="Welt"]
+position = Vector2(14480, 76.8)
+z_index = -2
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-22, -15)
+
+[node name="Unterstand" type="Sprite2D" parent="Welt"]
+position = Vector2(14310, 67.6)
+z_index = 2
+texture = ExtResource("43")
+centered = false
+offset = Vector2(-52, -46)
+
+[node name="Bett4" type="Schlafplatz" parent="Welt"]
+position = Vector2(14310, 65.6)
+polster = 5
+breite = 32
+tuer_offen = 48
+tuer_zu = 0
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett4"]
+position = Vector2(48, 1)
+z_index = -3
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager4" type="Sprite2D" parent="Welt"]
+position = Vector2(14310, 66.6)
+z_index = -1
+texture = ExtResource("25")
+centered = false
+offset = Vector2(-32, -9)
+
+[node name="Hauptperson" parent="Figuren" index="0"]
+position = Vector2(16, 200)
+
+[node name="Ziege1" type="Ziege" parent="Figuren"]
+position = Vector2(520, 157.143)
+blattname = "ziege_braun"
+weg = PackedVector2Array(520, 157.143, 1118, 105.067, 1146, 77.2405, 1290, 70.4444, 1318, 40.9153, 1646, -13.16, 1676, -42.6562, 1980, -85.5385, 2330, -124, 2381, -124, 2405, -154, 2441, -154, 2473, -162, 2539, -162, 2573, -124, 2688, -143.36, 2718, -174.5, 2800, -177.062, 2921, -178, 2945, -208, 2981, -208, 3013, -216, 3079, -216, 3113, -178, 3230, -178, 3260, -208, 3276, -208, 3354, -238, 3370, -238, 3354, -268, 3370, -268, 3260, -298, 3276, -298, 3354, -328, 3370, -328, 3260, -358, 3276, -358, 3354, -388, 3370, -388, 3440, -418, 3452, -418)
+spruenge = PackedInt32Array(1, 3, 5, 9, 11, 13, 15, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38)
+scheu = 0
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege1"]
+blattname = "ziege_braun"
+
+[node name="Ziege2" type="Ziege" parent="Figuren"]
+position = Vector2(554, 156)
+blattname = "ziege_grau"
+weg = PackedVector2Array(554, 156, 1118, 105.067, 1146, 77.2405, 1290, 70.4444, 1318, 40.9153, 1646, -13.16, 1676, -42.6562, 2014, -86.5846, 2364, -124, 2381, -124, 2405, -154, 2441, -154, 2473, -162, 2539, -162, 2573, -124, 2688, -143.36, 2718, -174.5, 2834, -178, 2921, -178, 2945, -208, 2981, -208, 3013, -216, 3079, -216, 3113, -178, 3230, -178, 3260, -208, 3276, -208, 3354, -238, 3370, -238, 3354, -268, 3370, -268, 3260, -298, 3276, -298, 3354, -328, 3370, -328, 3260, -358, 3276, -358, 3354, -388, 3370, -388, 3440, -418, 3452, -418)
+spruenge = PackedInt32Array(1, 3, 5, 9, 11, 13, 15, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38)
+scheu = 26
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege2"]
+blattname = "ziege_grau"
+
+[node name="Ziege3" type="Ziege" parent="Figuren"]
+position = Vector2(498, 158.4)
+blattname = "ziege_jung"
+weg = PackedVector2Array(498, 158.4, 1118, 105.067, 1146, 77.2405, 1290, 70.4444, 1318, 40.9153, 1646, -13.16, 1676, -42.6562, 1958, -84.8615, 2308, -124, 2381, -124, 2405, -154, 2441, -154, 2473, -162, 2539, -162, 2573, -124, 2688, -143.36, 2718, -174.5, 2778, -176.375, 2921, -178, 2945, -208, 2981, -208, 3013, -216, 3079, -216, 3113, -178, 3230, -178, 3260, -208, 3276, -208, 3354, -238, 3370, -238, 3354, -268, 3370, -268, 3260, -298, 3276, -298, 3354, -328, 3370, -328, 3260, -358, 3276, -358, 3354, -388, 3370, -388, 3440, -418, 3452, -418)
+spruenge = PackedInt32Array(1, 3, 5, 9, 11, 13, 15, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38)
+scheu = 8
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege3"]
+blattname = "ziege_jung"
+
+[node name="Ziege4" type="Ziege" parent="Figuren"]
+position = Vector2(8440, -732.571)
+blattname = "ziege_grau"
+weg = PackedVector2Array(8440, -732.571, 8540, -735.429, 8582, -764.87, 8790, -801.5, 9050, -832.333, 9400, -727.538, 9590, -739.333, 9920, -744.5, 9968, -750.5, 9998, -780.814, 10088, -785.39, 10118, -814.814, 10320, -865.714, 10700, -957.429, 10810, -969.167)
+spruenge = PackedInt32Array(1, 8, 10)
+scheu = 6
+unterstand = PackedFloat32Array(8650, 9020, 9550, 10180, 10580)
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege4"]
+blattname = "ziege_grau"
+
+[node name="Ziege5" type="Ziege" parent="Figuren"]
+position = Vector2(8480, -733.714)
+blattname = "ziege_braun"
+weg = PackedVector2Array(8480, -733.714, 8540, -735.429, 8582, -764.87, 8830, -815.5, 9090, -833.667, 9440, -725.077, 9590, -739.333, 9940, -747, 9968, -750.5, 9998, -780.814, 10088, -785.39, 10118, -814.814, 10360, -884, 10740, -960.857, 10850, -981.833)
+spruenge = PackedInt32Array(1, 8, 10)
+scheu = 34
+unterstand = PackedFloat32Array(8650, 9020, 9550, 10180, 10580)
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege5"]
+blattname = "ziege_braun"
+
+[node name="Ziege6" type="Ziege" parent="Figuren"]
+position = Vector2(8458, -733.086)
+blattname = "ziege_jung"
+weg = PackedVector2Array(8458, -733.086, 8540, -735.429, 8582, -764.87, 8808, -807.8, 9068, -832.933, 9418, -726.431, 9590, -739.333, 9929, -745.625, 9968, -750.5, 9998, -780.814, 10088, -785.39, 10118, -814.814, 10338, -873.943, 10718, -958.971, 10828, -974.867)
+spruenge = PackedInt32Array(1, 8, 10)
+scheu = 20
+unterstand = PackedFloat32Array(8650, 9020, 9550, 10180, 10580)
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege6"]
+blattname = "ziege_jung"
+
+[node name="Murmeltiere1" type="Murmeltiere" parent="Figuren"]
+position = Vector2(1840, -60.8571)
+z_index = 2
+plaetze = PackedVector2Array(-34, 10.7429, 0, 2, 40, -8.28571)
+
+[node name="Murmeltiere2" type="Murmeltiere" parent="Figuren"]
+position = Vector2(8890, -827)
+z_index = 2
+plaetze = PackedVector2Array(-30, 3, 8, 1.73333, 52, 0.266667)
+
+[node name="Hase1" parent="Figuren" instance=ExtResource("44")]
+position = Vector2(2170, -113.143)
+
+[node name="Hase2" parent="Figuren" instance=ExtResource("44")]
+position = Vector2(14200, 54.8571)
+
+[node name="Enzian1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(350, 185)
+z_index = 4
+texture = ExtResource("45")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 18
+tempo = 8
+bleibt = true
+
+[node name="Enzian2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1010, 121.727)
+z_index = 4
+texture = ExtResource("45")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 18
+tempo = 8
+bleibt = true
+
+[node name="Enzian3" type="Kleinigkeit" parent="Welt"]
+position = Vector2(14190, 54.5714)
+z_index = 4
+texture = ExtResource("45")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 18
+tempo = 8
+bleibt = true
+
+[node name="Enzian4" type="Kleinigkeit" parent="Welt"]
+position = Vector2(14400, 73.8)
+z_index = 4
+texture = ExtResource("45")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 18
+tempo = 8
+bleibt = true
+
+[node name="Enzian5" type="Kleinigkeit" parent="Welt"]
+position = Vector2(14600, 80.2)
+z_index = 4
+texture = ExtResource("45")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 18
+tempo = 8
+bleibt = true
+
+[node name="Edelweiss1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1410, 35.678)
+z_index = 4
+texture = ExtResource("46")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 16
+tempo = 7
+bleibt = true
+
+[node name="Edelweiss2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2660, -136.2)
+z_index = 4
+texture = ExtResource("46")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 16
+tempo = 7
+bleibt = true
+
+[node name="Edelweiss3" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3890, -417)
+z_index = 4
+texture = ExtResource("46")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 16
+tempo = 7
+bleibt = true
+
+[node name="Edelweiss4" type="Kleinigkeit" parent="Welt"]
+position = Vector2(12850, -404.714)
+z_index = 4
+texture = ExtResource("46")
+centered = false
+offset = Vector2(-12, -16)
+hframes = 9
+weite = 16
+tempo = 7
+bleibt = true
+
+[node name="Feder" type="Sprite2D" parent="Welt"]
+position = Vector2(10810, -968.167)
+z_index = 3
+texture = ExtResource("47")
+centered = false
+offset = Vector2(-9, -10)
+
+[node name="Spuren" type="Schneespuren" parent="Welt"]
+z_index = -1
+wo = PackedVector2Array(1134, 3444, 3866, 6038, 6388, 6450, 8230, 9636, 9906, 14100)
+
+[node name="Kaelte" type="Kaelte" parent="Welt"]
+wo = Vector2(1150, 14100)
+hoehlen = Array[Rect2]([Rect2(543, 76, 314, 86), Rect2(3448, -498, 404, 86), Rect2(6048, -644, 324, 86), Rect2(9648, -822, 244, 86), Rect2(6484, -824, 1712, 360)])
+windschatten = Array[Rect2]([Rect2(2514, -184, 92, 66), Rect2(5254, -586, 92, 66), Rect2(8314, -768, 92, 66), Rect2(8864, -887.667, 92, 66), Rect2(10394, -947.429, 92, 66), Rect2(8590, -827.826, 120, 66), Rect2(8960, -891.333, 120, 66), Rect2(9490, -788.667, 120, 66), Rect2(10120, -877.966, 120, 66), Rect2(10520, -982, 120, 66), Rect2(2420, -118, 94, 90), Rect2(2960, -172, 94, 90), Rect2(4400, -458, 104, 110), Rect2(3230, -418, 190, 246)])
+
+[node name="Tageslauf" type="Tageslauf" parent="."]
+erster_platz = NodePath("../Welt/Bett1")
+szenenname = "gebirge"
+
+[node name="Ablauf" type="Gebirge" parent="."]
+zeiten = PackedVector2Array(0, 0.74, 3400, 0.82, 6200, 0.9, 9800, 0.955, 11100, 0.995, 14700, 1.05)
+sturm = Vector4(4560, 5000, 5800, 6500)
+irre = Vector2(4980, 5640)
+boeen = PackedVector2Array(1250, 2300, 2560, 2940, 8300, 9600, 9950, 11000)
+dunkel = Vector4(6450, 6570, 8110, 8230)
+aussicht = Vector2(10700, 11700)
+fels = PackedVector2Array(-200, 1130, 14100, 14000)

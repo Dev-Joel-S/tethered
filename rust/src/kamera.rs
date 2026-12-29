@@ -178,6 +178,17 @@ impl Kamera {
         }
     }
 
+    /// Rückt mit ihm an eine Stelle, die genauso aussieht. Niemand merkt es.
+    #[func]
+    pub fn versetze(&mut self, um: Vector2) {
+        self.lage += um;
+        self.boden_y += um.y;
+        self.setzen(self.lage);
+        if let Some(mut gebiet) = self.base().get_parent() {
+            gebiet.reset_physics_interpolation();
+        }
+    }
+
     /// Zieht den Blick zu einem Punkt. staerke 0 bis 1.
     #[func]
     pub fn schaue_auf(&mut self, punkt: Vector2, #[opt(default = 0.6)] staerke: f32, #[opt(default = 1.5)] dauer: f32) {

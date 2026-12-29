@@ -36,6 +36,10 @@ pub struct Bruch {
     #[init(val = 46.0)]
     pub tiefe: f32,
 
+    /// Von unten springt er hindurch.
+    #[export]
+    pub einweg: bool,
+
     #[var]
     pub gebrochen: bool,
     /// Seit jemand darauf steht. Kleiner als 0: noch niemand.
@@ -66,6 +70,7 @@ impl IStaticBody2D for Bruch {
         kasten.set_size(Vector2::new(self.breite, 5.0));
         let mut form = CollisionShape2D::new_alloc();
         form.set_shape(&kasten);
+        form.set_one_way_collision(self.einweg);
         form.set_position(Vector2::new(0.0, 2.5));
         let ueberstand = self.ueberstand;
         for seite in 0..2 {

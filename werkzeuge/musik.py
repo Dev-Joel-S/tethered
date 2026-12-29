@@ -237,6 +237,70 @@ def musik_versunken(z):
     return raum(leiern(x, z, .8), z, 5.4, .6, hoch=4600), -29
 
 
+def musik_gebirge(z):
+    """Unten einzelne Klaviertöne in viel Raum. Es steigt mit ihm: Nach und nach kommen Streicher dazu, in der Mitte
+    verschwindet fast alles im Rauschen, und danach ist es weit und hell."""
+    s = 1.7
+    x = leer(272)
+    akkorde = ["D2 A2 F#3", "B1 F#2 D3", "G1 D2 B2", "A1 E2 C#3", "D2 A2 E3", "F#1 C#2 A2", "G1 D2 B2", "E2 B2 G3"]
+    for i in range(17):
+        a = akkorde[i % 8].split()
+        wann = i * 15.2
+        leise = .25 if 7 <= i <= 9 else 1
+        streuen(x, flaeche(z, a, 21, hell=360 + 34 * i, an=5, aus=7), wann, .7 * max(.4, leise))
+        if i > 3:
+            streuen(x, streicher(z, a[2], 14, .3 * leise, an=4, aus=5, hell=760 + 30 * i), wann, .6, .35)
+        if i > 10:
+            streuen(x, streicher(z, a[1], 14, .34, an=4, aus=5, hell=900), wann, .6, -.35)
+            streuen(x, flaeche(z, [a[2]], 18, hell=1500, an=6, aus=6), wann, .16)
+    folge(x, z, klavier, s, "-:4 A3:2 D4:2 F#4:5 -:3 E4:2 D4:2 B3:6 -:4 D4:2 G4:2 A4:5 -:3 F#4:3 E4:6 -:3 A3:2 D4:2 A4:4 G4:2 F#4:6", .4, 0)
+    folge(x, z, glas, s, "-:3 F#5:4 -:7 A5:3 -:6 E5:5 -:8 D5:4", .13, 48 * s, wackeln=.09)
+    folge(x, z, streicher, s, "A4:4 F#4:2 G4:2 E4:6 -:2 F#4:3 D4:3 B3:7 -:2 D4:3 E4:3 F#4:4 A4:5 -:1 B4:4 A4:2 F#4:3 E4:3 D4:8", .46, 168, hell=1250)
+    folge(x, z, klavier, s, "D4:1 A4:1 D5:4 -:4 C#4:1 A4:1 E5:4 -:4 B3:1 G4:1 D5:4 -:4 A3:1 F#4:1 A4:5 -:4 " * 2, .3, 172)
+    return raum(leiern(x, z, .35), z, 6.2, .66, hoch=5200), -29
+
+
+def musik_tal(z):
+    """Warm und freundlich, im Dreiertakt. Beim ersten Mal ist jede Wiederholung noch etwas voller, danach bleibt sie
+    gleich. Es fehlt nichts, und nichts kommt mehr dazu."""
+    s = .62
+    lied = ["G3 B3 D4 G4", "C3 E4 G4 C5", "G3 B3 D4 B4", "D3 A3 F#4 A4", "E3 B3 G4 B4", "C3 G3 E4 G4", "A2 E3 C4 E4", "D3 A3 D4 F#4"]
+    melodie = "D5:2 B4:1 C5:2 E5:1 D5:3 A4:3 G4:2 B4:1 C5:2 B4:1 A4:3 F#4:3"
+    x = leer(24 * s * 16 + 14)
+    for runde in range(16):
+        ab = runde * 24 * s
+        for i, a in enumerate(lied):
+            bass, *oben = a.split()
+            wann = ab + i * 3 * s
+            streuen(x, zupfer(z, bass, .4, .9), wann, .7, -.2)
+            for k in (1, 2):
+                streuen(x, zupfer(z, oben[(k + i) % 3], z(.2, .28), .55), wann + k * s + z(-.02, .02), .7, .25)
+            if runde > 1:
+                streuen(x, flaeche(z, [bass, oben[0], oben[1]], 3 * s + 2.4, hell=700, an=.9, aus=2), wann, .3)
+        if runde % 2 or runde < 1:
+            folge(x, z, klavier, s, melodie, .3, ab)
+        if runde > 3 and runde % 4 in (0, 1):
+            folge(x, z, pfeife, s, melodie, .2, ab)
+        if runde > 5 and runde % 4 in (2, 3):
+            folge(x, z, streicher, s, "D4:6 E4:6 G4:6 F#4:6", .26, ab, hell=900)
+    return raum(leiern(x, z, .3), z, 3.0, .45, hoch=5200), -28
+
+
+def musik_bleiben(z):
+    """Wer bleibt. Dieselbe Melodie, immer langsamer, bis nur noch ein Ton übrig ist, der niemandem fehlt."""
+    x = leer(74)
+    streuen(x, flaeche(z, ["G2", "D3", "B3"], 60, hell=520, an=8, aus=20), 0, .8)
+    toene = "D5 B4 C5 E5 D5 A4 G4 B4 C5 B4 A4 G4 D4 G4".split()
+    t, schritt = 3.0, 1.3
+    for n in toene:
+        streuen(x, klavier(z, n, 7.0, .34, 1.4), t, .7, z(-.2, .2))
+        t += schritt
+        schritt *= 1.16
+    y = raum(x, z, 5.5, .62, hoch=4200)
+    y[:, -int(R * 12):] *= np.linspace(1, 0, int(R * 12)) ** 1.4
+    return y, -29
+
+
 def kasten_schleife(z):
     """Aus dem Spielkasten: kleine Metallzungen auf einer Walze. Läuft nahtlos und eiert ein wenig."""
     s = .235
@@ -342,21 +406,21 @@ def schluss(z):
     """Nach dem letzten Bild. Ein Akkord, der stehen bleibt."""
     x = leer(14)
     streuen(x, flaeche(z, ["A1", "E2", "B2", "C#3"], 13, hell=420, an=1.4, aus=8), 0, .9)
-    spiele(x, z, klavier, .1, "A2 E3 B3", .5, dauer=6)
-    spiele(x, z, klavier, 2.4, "C#4", .4, dauer=6)
-    spiele(x, z, klavier, 4.8, "E4 B4", .32, dauer=6)
+    spiele(x, z, klavier, .1, "A2 E3 B3", .5)
+    spiele(x, z, klavier, 2.4, "C#4", .4)
+    spiele(x, z, klavier, 4.8, "E4 B4", .32)
     x[:, -int(R * 3):] *= np.linspace(1, 0, int(R * 3)) ** 1.5
     y = raum(x, z, 3.6, .6)
     y[:, -int(R * 1.5):] *= np.linspace(1, 0, int(R * 1.5))
     return y, -27
 
 
-STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_versunken, musik_getragen, kasten_schleife, schluss,
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_versunken, musik_gebirge, musik_tal, musik_bleiben, musik_getragen, kasten_schleife, schluss,
            traum_schirme_schleife, traum_bahn_schleife, traum_band_schleife, traum_nummer_schleife, traum_zimmer_schleife]
 
 
 # Die neueren Stücke sind länger und feiner gespeichert.
-NEU = ("musik_sumpf", "musik_versunken", "musik_getragen")
+NEU = ("musik_sumpf", "musik_versunken", "musik_getragen", "musik_gebirge", "musik_tal", "musik_bleiben")
 
 
 def eins(i):

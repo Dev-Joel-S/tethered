@@ -88,9 +88,9 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse", "sumpf", "versunken"]:
+	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse", "sumpf", "versunken", "gebirge", "tal"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0, "sumpf": 0.0, "versunken": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0, "sumpf": 0.0, "versunken": 0.0, "gebirge": 0.0, "tal": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
@@ -122,6 +122,11 @@ func _verrueckte() -> int:
 		if (k is ColorRect and k.z_index == -5) or (k is Koerper and k.blattname == "verrueckter"):
 			n += 0 if k.is_queued_for_deletion() else 1
 	return n
+
+
+## Bei welchem Punkt seines Weges der Bot ist.
+func _punkt() -> String:
+	return _bot._tief.wo() + " " if _bot._tief != null else _bot._oben.wo() + " " if _bot._oben != null else ""
 
 
 func _fisch() -> String:
@@ -175,7 +180,7 @@ func _process(delta: float) -> void:
 			print("FEHLER: Land, ein Pferd kam: %s, nicht entdeckt: %s" % [_vertraut, _uebrig])
 			_ende(1)
 			return
-		if _letzte_szene in ["sumpf", "versunken"] and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
+		if _letzte_szene in ["sumpf", "versunken", "gebirge", "tal"] and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
 			print("FEHLER: %s, nicht entdeckt: %s" % [_letzte_szene, _uebrig])
 			_ende(1)
 			return
@@ -183,7 +188,7 @@ func _process(delta: float) -> void:
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
-		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land", "sumpf", "versunken"]:
+		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land", "sumpf", "versunken", "gebirge", "tal"]:
 			_uebrig.clear()
 			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):
@@ -204,7 +209,7 @@ func _process(delta: float) -> void:
 	if _spur > 0.0 and hauptperson != null and _zeit - _letzte_spur >= _spur:
 		_letzte_spur = _zeit
 		var jaeger := get_tree().get_first_node_in_group("jaeger") as Jaeger
-		print("[%6.1f s] %s Zustand %d Tag %d %s%s" % [_zeit, hauptperson.global_position.round(), hauptperson.zustand, Spielstand.tag, "" if _bot._tief == null else _bot._tief.wo() + " ",_fisch() if jaeger == null else "Jäger %s tut %d" % [jaeger.global_position.round(), jaeger.tut]])
+		print("[%6.1f s] %s Zustand %d Tag %d %s%s" % [_zeit, hauptperson.global_position.round(), hauptperson.zustand, Spielstand.tag, _punkt(),_fisch() if jaeger == null else "Jäger %s tut %d" % [jaeger.global_position.round(), jaeger.tut]])
 	if hauptperson != null and (hauptperson.zustand == Hauptperson.GESTOSSEN) != _lag:
 		_lag = not _lag
 		if _lag:

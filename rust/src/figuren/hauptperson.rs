@@ -14,6 +14,7 @@ use crate::faden::Faden;
 use crate::figuren::koerper::Koerper;
 use crate::figuren::mitfahren::Mitfahrt;
 use crate::figuren::schwimmen;
+use crate::gebiete::kaelte::Kaelte;
 use crate::gebiete::leiter::Leiter;
 use crate::gebiete::schiebbar::Schiebbar;
 use crate::gebiete::tritt;
@@ -59,6 +60,9 @@ const ANLAUF: f32 = 0.55;
 /// Mit einem schlimmeren Bein rennt er nicht.
 const RENNT_BIS: f32 = 0.25;
 const KLETTERN: f32 = 52.0;
+/// So schnell rollt er einen Schneeball vor sich her, und so schnell rutscht er höchstens einen Hang hinunter.
+const KUGEL: f32 = 40.0;
+const RUTSCHT: f32 = 255.0;
 /// Fällt er tiefer, geht er bei der Landung in die Knie.
 const TIEFER_FALL: f32 = 96.0;
 /// Am höchsten Punkt schwebt er einen Augenblick, danach fällt er schneller, als er gestiegen ist.
@@ -126,6 +130,18 @@ pub struct Hauptperson {
     /// Schiebt gerade etwas vor sich her.
     #[var]
     pub schiebt: bool,
+    /// Vor ihm liegt der Schneeball, siehe gebiete/schneeball.rs.
+    #[var]
+    pub schiebt_kugel: bool,
+    /// Wie kalt ihm ist, 0 bis 1. Siehe gebiete/kaelte.rs.
+    #[var]
+    pub friert: f32,
+    /// Der Boden ist verschneit. Duckt er sich am Hang, rutscht er hinunter.
+    #[var]
+    pub glatt: bool,
+    #[var]
+    pub rutscht: bool,
+    spritzt: i32,
     /// Etwas hält ihn auf. 1 heißt, er kommt normal voran.
     #[var]
     #[init(val = 1.0)]
@@ -308,7 +324,7 @@ impl Hauptperson {
 
     // ------------------------------------------------------------ Laufen, Springen
 
-    pub(super) fn eingabe_x(&self) -> f32 {
+    pub fn eingabe_x(&self) -> f32 {
         if self.automatik != 0.0 {
             return self.automatik;
         }
@@ -377,7 +393,7 @@ impl Hauptperson {
                 t *= 1.0 + 0.45 * v * takt;
             }
         }
-        t * self.gebremst * lerp(1.0, RENNEN, sanft(ANLAUF, ANLAUF + 0.5, self.anlauf))
+        t * self.gebremst * Kaelte::tempo(self.friert) * lerp(1.0, RENNEN, sanft(ANLAUF, ANLAUF + 0.5, self.anlauf))
     }
 
     /// Er macht ein Geräusch, das so weit zu hören ist.
@@ -406,6 +422,7 @@ impl Hauptperson {
             && self.automatik == 0.0
             && !self.geduckt
             && !self.schiebt
+            && self.friert < 0.55
             && !self.traegt_schwer
             && self.gegenwind < 0.3;
         let laeuft = x.abs() > 0.9 && x * self.blick > 0.0 && self.base().get_velocity().x.abs() > 50.0;
@@ -454,6 +471,9 @@ impl Hauptperson {
             let hoechstens = last.bind().tempo;
             ziel = ziel.clamp(-hoechstens, hoechstens);
         }
+        if self.schiebt_kugel {
+            ziel = ziel.clamp(-KUGEL, KUGEL);
+        }
         let wind = if self.geduckt { 0.0 } else { self.gegenwind };
         if wind > 0.0 {
             ziel *= if ziel > 0.0 { 1.0 - 0.94 * wind } else { 1.0 + 0.15 * wind };
@@ -471,6 +491,16 @@ impl Hauptperson {
             kraft *= LUFTKONTROLLE;
         }
         let mut v = self.base().get_velocity();
+        self.rutschen(am_boden, v.x);
+        if self.rutscht {
+            // Den Hang hinunter wird er schneller, im Flachen läuft es langsam aus.
+            let hang = if am_boden { self.base().get_floor_normal().x } else { 0.0 };
+            (ziel, kraft) = if hang.abs() > 0.1 {
+                (hang.signum() * RUTSCHT, hang.abs() * 520.0)
+            } else {
+                (0.0, if am_boden { 58.0 } else { 12.0 })
+            };
+        }
         v.x = hin_zu(v.x, ziel, kraft * delta);
         let zug = if v.y.abs() < SCHEITEL {
             SCHWEBEN
@@ -481,7 +511,7 @@ impl Hauptperson {
         };
         v.y = (v.y + *self.schwerkraft * if am_boden { 1.0 } else { zug } * delta).min(FALLEN_MAX);
 
-        if self.sprungwunsch > 0.0 && self.luftzeit < NACHSICHT && !self.geduckt {
+        if self.sprungwunsch > 0.0 && self.luftzeit < NACHSICHT && (!self.geduckt || self.rutscht) {
             v.y = -SPRUNG * lerp(1.0, 0.86, self.zaehigkeit) * lerp(1.0, 0.86, verletzung);
             self.sprungwunsch = 0.0;
             self.luftzeit = NACHSICHT;
@@ -492,7 +522,7 @@ impl Hauptperson {
             v.y += *self.schwerkraft * 0.9 * delta;
         }
 
-        self.schiebt = last.is_some() && v.x * x > 0.0;
+        self.schiebt = (last.is_some() || self.schiebt_kugel) && v.x * x > 0.0;
         if self.schiebt
             && let Some(mut last) = last
         {
@@ -545,6 +575,26 @@ impl Hauptperson {
             let ruhig = x == 0.0 && v.length() < 7.0 && self.faehrt_ruhig();
             if !self.haltung(ruhig, delta) {
                 self.bild_waehlen(v, verletzung);
+            }
+        }
+    }
+
+    /// Geduckt am verschneiten Hang geht es von selbst hinunter. Auch ein Sprung unterwegs hält ihn nicht auf.
+    fn rutschen(&mut self, am_boden: bool, v: f32) {
+        let hang = if am_boden { self.base().get_floor_normal().x.abs() } else { 0.0 };
+        let lange = self.rutscht && v.abs() > 34.0;
+        let rutscht = self.glatt && if am_boden { self.geduckt && (hang > 0.2 || lange) } else { lange };
+        if rutscht && !self.rutscht {
+            self.spritzt = 0;
+        }
+        self.rutscht = rutscht;
+        if rutscht && am_boden {
+            self.spritzt += 1;
+            if self.spritzt % 9 == 1 {
+                self.wirbel(-6.0 * v.signum(), -v.signum(), 5);
+            }
+            if self.spritzt % 26 == 1 {
+                klang::spiele("schnee_rutscht", lerp(-24.0, -13.0, v.abs() / RUTSCHT), 1.0, 0.08);
             }
         }
     }
@@ -634,7 +684,9 @@ impl Hauptperson {
     /// Ein bisschen Staub an den Füßen.
     fn wirbel(&mut self, neben: f32, richtung: f32, menge: i32) {
         let ort = self.base().get_global_position() + Vector2::new(neben, -1.0);
-        let farbe = if self.schritt_ton.to_string().contains("stein") {
+        let farbe = if self.schritt_ton.to_string().contains("schnee") {
+            Color::from_rgba(0.95, 0.98, 1.0, 0.8)
+        } else if self.schritt_ton.to_string().contains("stein") {
             Color::from_rgba(0.72, 0.74, 0.72, 0.42)
         } else {
             Color::from_rgba(0.46, 0.5, 0.5, 0.5)
@@ -676,6 +728,8 @@ impl Hauptperson {
             self.zeige("ducken", 1.0);
         } else if !self.base().is_on_floor() && self.luftzeit > 0.06 {
             self.zeige(if tempo.y < 20.0 { "sprung" } else { "fall" }, 1.0);
+        } else if self.rutscht {
+            self.zeige("sitzfahrt", 1.0);
         } else if self.geduckt {
             if v > 6.0 {
                 self.zeige("schleichen", v / 34.0);
@@ -699,7 +753,11 @@ impl Hauptperson {
                 self.zeige("rennen", (v / 117.0).clamp(0.7, 1.1));
             } else {
                 // Geteilt wird durch das Tempo, für das die Bilder gezeichnet sind. So rutschen die Füße nicht.
-                let (gang, passt) = if self.zaehigkeit > 0.4 { ("laufen_schwer", 50.0) } else { ("laufen", TEMPO) };
+                let (gang, passt) = if self.zaehigkeit > 0.4 || self.friert > 0.62 {
+                    ("laufen_schwer", 50.0)
+                } else {
+                    ("laufen", TEMPO)
+                };
                 self.zeige(gang, (v / passt).clamp(0.35, 1.3));
             }
         } else if verletzung > 0.3 {
