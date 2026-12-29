@@ -115,7 +115,7 @@ s.n("Luft", "Luftblase", position=V(BOGEN - 40, 296), groesse=V(88, 20))
 z = random.Random(21)
 for i, x in enumerate((4860, 4930, 5010, 5090, 5400, 5470, 5560, 5640)):
     s.n("Tang#", "Tang", position=V(x, h(x) + 2), z_index=2, anzahl=9, breite=30.0, hoehe=float(30 + i * 17 % 38), farbe=F(("#6fbf7a", "#58a886", "#a6cf6a")[i % 3]))
-for x, y, n, f in ((4960, 330, 22, "#f5d76a"), (5120, 372, 16, "#9aa6f0"), (5520, 330, 26, "#e6c25c")):
+for x, y, n, f in ((4960, 330, 22, "#f5d76a"), (5120, 372, 16, "#9aa6f0"), (5520, 330, 26, "#e0c25c")):
     s.n("Schwarm#", "Schwarm", position=V(x, y), z_index=3, anzahl=n, heim=Roh("Rect2(-60, -26, 120, 52)"), farbe=F(f))
 s.n("Leuchten", "Meeresleuchten", z_index=15)
 

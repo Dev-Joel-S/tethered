@@ -1863,7 +1863,7 @@ position = Vector2(5520, 330)
 z_index = 3
 anzahl = 26
 heim = Rect2(-60, -26, 120, 52)
-farbe = Color(0.902, 0.7608, 0.3608, 1)
+farbe = Color(0.8784, 0.7608, 0.3608, 1)
 
 [node name="Leuchten" type="Meeresleuchten" parent="Welt"]
 z_index = 15
