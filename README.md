@@ -8,19 +8,61 @@
 Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand geht an einem hellen Morgen seiner Katze nach, und
 der Heimweg wird länger als gedacht.
 
-![Startmenü: ein Wald im Nebel, der Schriftzug Tethered an roten Fäden, unten steht jemand mit dem Rücken zu uns](doku/menue.png)
+<p align="center">
+<a href="doku/tethered_trailer.mp4"><img src="doku/trailer.webp" alt="Ausschnitte aus dem Trailer: ein heller Morgen, ein Faden reißt, das Titelbild, die Stadt am Abend und die Fahrt über den See" width="800"></a>
+<br>
+<a href="doku/tethered_trailer.mp4">Trailer ansehen</a> (anderthalb Minuten, mit Ton)
+</p>
+
+## Bilder
+
+### Ein heller Morgen
 
 | | |
 |---|---|
-| ![Heller Morgen hinter den Häusern, jemand geht an ihnen vorbei, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
-| ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) | ![Verfallene Hütten mit einem Weg über die Dächer, unten streunen Hunde](doku/verfall.png) |
-| ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) |
-| ![Nacht im Wald, ein kleines Feuer mit Kochtopf, am Rand des Lichts sitzen Augenpaare](doku/nacht.png) | ![Ein Spielautomat aus Blech, hinter der Scheibe läuft ein Männchen mit Hut nach Hause](doku/kasten.png) |
-| ![Ein aufgeschnittenes Haus mit drei Stockwerken, im mittleren geht ein großes schwarzes Tier auf dünnen Beinen umher](doku/jaeger.png) | ![Oben zwischen zwei Häusern: Die Hauptperson steht vor einem schmalen Steg aus Brettern](doku/bretter.png) |
-| ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
-| ![Ein Traum: zwei Leute auf einer Holzbank in der letzten Bahn, ihr Kopf liegt auf seiner Schulter](doku/bahn.png) | ![Ein aufgeschlagenes Buch mit einem kleinen Bild aus dem Spiel und kurzen Texten zu Sigmund Freud und Anne Cleary](doku/menuebuch.png) |
-| ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
-| ![Ein grüner Sumpf im Nebel, jemand steht bis zu den Knien im Wasser neben einem großen bemoosten Stein](doku/sumpf.png) | ![Dunkler Wald im Wasser, Glühwürmchen leuchten zwischen dem Schilf](doku/wuermchen.png) |
+| ![Heller Morgen hinter den Häusern, jemand geht an ihnen vorbei, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Wald im Nebel, jemand läuft über einen Stamm, der über einer Schlucht liegt](doku/wald.png) |
+| ![Eine Klippe im Nebel, jemand hängt an einem Ast über dem Abgrund](doku/klippe.png) | ![Ganz nah: ein dicker roter Faden, an dem schon einzelne Fasern gerissen sind](doku/riss.png) |
+
+### Der Heimweg
+
+| | |
+|---|---|
+| ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) | ![Nacht im Wald, ein kleines Feuer mit Kochtopf, am Rand des Lichts sitzen Augenpaare](doku/nacht.png) |
+| ![Verfallene Hütten mit einem Weg über die Dächer, unten streunen Hunde](doku/verfall.png) | ![Oben zwischen zwei Häusern: Die Hauptperson steht vor einem schmalen Steg aus Brettern](doku/bretter.png) |
+| ![Verlassene Häuser mit zerbrochenen Fenstern, davor ein Autowrack](doku/haeuser.png) | ![Ein aufgeschnittenes Haus mit drei Stockwerken, im mittleren geht ein großes schwarzes Tier auf dünnen Beinen umher](doku/jaeger.png) |
+
+### Die Stadt
+
+| | |
+|---|---|
+| ![Abend in der Stadt, die Hauptperson steht am Obststand, von den Leuten führen rote Fäden nach oben](doku/stadt.png) | ![Ein Spielautomat aus Blech, hinter der Scheibe läuft ein Männchen mit Hut nach Hause](doku/kasten.png) |
+| ![Sein Zimmer am Abend, die Vorderwand vom Haus ist weg](doku/daheim.png) | ![Oben auf der Treppe: Unter ihm liegt die ganze Stadt, und aus jedem Haus führen rote Fäden in den Himmel](doku/treppe.png) |
+
+### Nachts, wenn er schläft
+
+| | |
+|---|---|
+| ![Ein Traum: ein nasser Platz von oben, bunte Schirme laufen durcheinander](doku/schirme.png) | ![Ein Traum: ein Warteraum, drei Leute auf einer Bank, an der Tafel steht seine Nummer noch nicht](doku/nummer.png) |
+| ![Ein Traum: zwei Leute auf einer Holzbank in der letzten Bahn, ihr Kopf liegt auf seiner Schulter](doku/bahn.png) | ![Ein Traum: nachts in einer Werkstatt, er trägt ein kleines grünes Haus, am Fenster leuchtet schon ein fertiges](doku/band.png) |
+
+### Weiter draußen
+
+| | |
+|---|---|
+| ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Nacht, unten in einem halb fertigen Haus brennt eine Stehlampe, jemand sitzt dort am Tisch](doku/wohnung.png) |
+| ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) |
+| ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) | ![Ein grüner Sumpf im Nebel, jemand steht bis zu den Knien im Wasser neben einem großen bemoosten Stein](doku/sumpf.png) |
+| ![Eine Hütte auf Pfählen über dem Wasser, davor hängt ein Kessel](doku/huette.png) | ![Jemand kauert auf einem Floß und treibt unter einem querliegenden Baumstamm hindurch](doku/floss.png) |
+| ![Dunkler Wald im Wasser, Glühwürmchen leuchten zwischen dem Schilf](doku/wuermchen.png) | ![Der Stein, auf dem er steht, hebt sich aus dem Wasser und hat einen Kopf](doku/stein.png) |
+| ![Auf dem See: Ein riesiges Tier mit einem Wald auf dem Rücken geht über jemanden hinweg, der auf einem kleineren sitzt](doku/seefahrt.png) | ![Dasselbe von nah, er sitzt auf dem bemoosten Panzer und schaut nach oben](doku/seefahrt_nah.png) |
+
+### Das Menü
+
+| | |
+|---|---|
+| ![Startmenü: ein Wald im Nebel, der Schriftzug Tethered an roten Fäden, unten steht jemand mit dem Rücken zu uns](doku/menue.png) | ![Ein aufgeschlagenes Buch mit einem kleinen Bild aus dem Spiel und kurzen Texten zu Sigmund Freud und Anne Cleary](doku/menuebuch.png) |
+
+## Wie lang
 
 Das hier ist der spielbare Anfang, gut eine halbe Stunde, wenn man sich ein bisschen umsieht, und
 länger, wenn man sich Zeit lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
@@ -39,6 +81,12 @@ chmod +x Tethered-x86_64.AppImage
 ```
 
 `werkzeuge/appimage.sh` baut sie, mehr dazu steht in [PROJEKT.md](PROJEKT.md#appimage).
+
+### Unter Windows
+
+`Tethered-windows.zip` entpacken und `tethered.exe` starten. Die `tethered.dll` muss im selben Ordner bleiben, darin
+steckt der Code. Das Programm ist nicht signiert, deshalb fragt Windows beim ersten Mal nach: „Weitere Informationen“,
+dann „Trotzdem ausführen“. `werkzeuge/windows.sh` baut die Datei.
 
 ### Aus Godot
 
@@ -80,8 +128,8 @@ Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
-Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel, bei den
-verlassenen Häusern, in seinem Zimmer und im Sumpf.
+Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause.
+Schlafplätze gibt es im Verfallsviertel, bei den verlassenen Häusern, in seinem Zimmer und im Sumpf.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 

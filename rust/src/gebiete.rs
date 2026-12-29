@@ -81,6 +81,7 @@ pub mod umstossbar;
 pub mod versteck;
 pub mod vorderwand;
 pub mod wasser;
+pub mod wasserwand;
 pub mod wasserwerk;
 pub mod wind;
 pub mod wurfding;

@@ -159,7 +159,7 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Floß | E stößt es mit der Stange an, das macht Wellen. Geduckt paddelt er mit der Hand, das ist langsam und leise. Unter tiefen Ästen muss er sich ducken. | `Floss` |
 | Glühwürmchen | Unter den Bäumen sieht er fast nichts. Bleibt er stehen, kommen sie, und bald blinken sie zusammen und zeigen den Weg. | `Gluehwuermchen` |
 | Planke | Drei Lücken, eine Planke. Er legt sie hin, geht hinüber und nimmt sie wieder mit. Fällt sie ins Wasser, liegt sie wieder da, wo sie zuletzt lag. | `Planke`, `Luecke` |
-| Der tiefe See | Er steigt auf den größten Stein und wartet. | `AufDemSee` |
+| Der tiefe See | Er steigt auf den größten Stein und wartet. Unterwegs schwankt er mit, setzt sich hin und schaut hoch, wenn der Riese über ihm ist. Jede Taste geht vor. | `AufDemSee`, `Mitfahrt` |
 
 Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannung` am Gebiet).
 
@@ -308,7 +308,8 @@ jederzeit, die Nacht geht trotzdem weiter. Am Morgen hört der Abschnitt auf.
 
 Kein Mensch und kein Faden. Alles hier hängt an einer Sache: Das Wasser merkt sich, was sich bewegt. Jeder
 Schritt, jeder Wurf und jede Ente schickt einen Ring los, und den sieht man auch. Die großen Tiere (`Brocken`) haben wie
-alle anderen Hunger, Angst und ein Revier. Haben sie gefressen, lassen sie ihn in Ruhe.
+alle anderen Hunger, Angst und ein Revier. Haben sie gefressen, lassen sie ihn in Ruhe. Kommt das alte Tier mit ihm auf
+dem Rücken, tauchen die anderen kurz ab und ziehen davor oder dahinter vorbei (`spur` am `Brocken`).
 
 **Allein und zu zweit.** Wo das Wasser tief ist, springt ihm die Katze auf die Schulter.
 
@@ -566,6 +567,18 @@ godot --path . --fixed-fps 60 --audio-driver Dummy res://tests/messung.tscn -- -
 godot --headless --path . -s werkzeuge/pruefe_farben.gd
 ```
 
+**Trailer**
+
+```bash
+# Dreht alle Stellen im echten Spiel und schneidet sie, braucht xvfb-run und ffmpeg
+python3 werkzeuge/trailer.py drehen
+python3 werkzeuge/trailer.py schneiden
+```
+
+Oben in `werkzeuge/trailer.py` steht der Schnitt, eine Zeile pro Einstellung, darunter die Musik. Mit `--klein` geht es
+viel schneller, dann landet alles nur in `builds/`. Wo er steht und was er tut, steht in `tests/trailer.gd`. Der See
+läuft genau auf die Musik, deshalb zählt die Zeit dort ab ihrem ersten Ton.
+
 **Leistung**
 
 `messung.tscn` lässt die Hauptperson laufen und schreibt auf, wie lange Rechnen und Zeichnen dauern. Zuletzt lagen
@@ -613,6 +626,10 @@ In Godot unter „Projekt > Exportieren“ sind Linux und Windows eingerichtet. 
 ersten Mal bietet Godot dort die Exportvorlagen zum Herunterladen an. Die Programme landen in
 `builds/`, das nicht ins Repo kommt. Neben dem Programm liegt jeweils die Bibliothek aus `bin/`,
 die beiden gehören zusammen.
+
+### Windows
+
+`werkzeuge/windows.sh` packt `tethered.exe` und `tethered.dll` in `builds/Tethered-windows.zip`.
 
 ### AppImage
 

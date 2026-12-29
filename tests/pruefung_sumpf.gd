@@ -29,6 +29,9 @@ func _wellen() -> void:
 	var tier := gebiet.get_node("Figuren/Brocken1") as Brocken
 	var gebissen := [0]
 	tier.erwischt.connect(func(_r: float) -> void: gebissen[0] += 1)
+	# Auch eine Ente, die daneben landet, weckt es. Hier geht es nur um ihn.
+	for ente: String in ["Ente1", "Ente2"]:
+		gebiet.get_node("Figuren/" + ente).free()
 	await _stelle(gebiet, 1190.0, 212.0, 1200)
 	_p.pruefe(tier.was_es_tut() in ["Liegt", "Schaut"] and gebissen[0] == 0, "er steht nur da, und das Tier tut: %s" % tier.was_es_tut())
 	# Ein Stein weit weg von ihm: Es geht dorthin und nicht zu ihm.

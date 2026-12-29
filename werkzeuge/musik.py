@@ -210,6 +210,33 @@ def musik_getragen(z):
     return raum(leiern(x, z, .35), z, 4.4, .56, hoch=4600), -28
 
 
+def musik_versunken(z):
+    """Dieselben Akkorde und dieselbe Melodie wie in seiner Stadt, nur viel älter: halb so schnell, von Glas und
+    Klavier gespielt, und die acht Zupfer finden sich nicht mehr zusammen. Es ist hell hier, nicht traurig."""
+    s = 1.55
+    harmonie = ["F2 C4 F4 A4", "D2 A3 D4 F4", "Bb1 Bb3 D4 F4", "C2 G3 C4 E4", "F2 C4 F4 A4", "A2 C4 E4 A4", "Bb1 Bb3 D4 G4"]
+    takte = 38
+    x = leer(s * 4 * takte)
+    for i in range(takte - 1):
+        bass, *oben = harmonie[i % 7].split()
+        wann = i * 4 * s
+        streuen(x, flaeche(z, [bass, oben[0], oben[1]], 4 * s + 5, hell=620 + 90 * (i % 4), an=2.6, aus=4.5), wann, .62)
+        dicht = (.34, .62, .85, .5)[i // 7 % 4]                      # mal fehlen viele Töne, mal wenige
+        for k in range(8):
+            if z() < dicht:
+                was, extra = (zupfer, {"ab": z(.4, .8)}) if z() < .6 else (glas, {"dauer": 3.4})
+                streuen(x, was(z, oben[(0, 1, 2, 1, 0, 1, 2, 1)[k]], laut=z(.14, .3), **extra), wann + k * s / 2 + z(-.09, .22), .7, -.6 + 1.2 * (k % 2))
+        if i % 14 >= 9:
+            streuen(x, streicher(z, oben[2], 4 * s, .16, hell=900), wann, .7, .3)
+    lied = "A4:4 F4:4 G4:4 E4:2 G4:2 F4:4 E4:4 D4:4"
+    folge(x, z, glas, s, lied, .3, 7 * 4 * s, wackeln=.06)
+    folge(x, z, klavier, s, lied.replace("4:", "3:"), .4, 14 * 4 * s, wackeln=.05, dumpf=1.5)
+    folge(x, z, streicher, s, "C4:6 A3:6 Bb3:8 G3:4 -:4", .3, 21 * 4 * s, hell=800)
+    folge(x, z, klavier, s, "A4:4 F4:4 G4:4 E4:2 G4:2 F4:6 -:2 C5:4", .34, 28 * 4 * s, wackeln=.05, dumpf=1.3)
+    folge(x, z, glas, s, "-:2 A5:2 -:2 F5:4 -:2 G5:2 -:3 E5:3 -:2 D5:6", .16, 28 * 4 * s, wackeln=.08)
+    return raum(leiern(x, z, .8), z, 5.4, .6, hoch=4600), -29
+
+
 def kasten_schleife(z):
     """Aus dem Spielkasten: kleine Metallzungen auf einer Walze. Läuft nahtlos und eiert ein wenig."""
     s = .235
@@ -324,12 +351,12 @@ def schluss(z):
     return y, -27
 
 
-STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_getragen, kasten_schleife, schluss,
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_versunken, musik_getragen, kasten_schleife, schluss,
            traum_schirme_schleife, traum_bahn_schleife, traum_band_schleife, traum_nummer_schleife, traum_zimmer_schleife]
 
 
 # Die neueren Stücke sind länger und feiner gespeichert.
-NEU = ("musik_sumpf", "musik_getragen")
+NEU = ("musik_sumpf", "musik_versunken", "musik_getragen")
 
 
 def eins(i):

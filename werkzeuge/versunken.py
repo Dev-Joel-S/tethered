@@ -252,7 +252,8 @@ def haeuser():
         im = fange(f"x/{name}", b, h, wand, dach, saat, spalten, reihen, ("loch", "loch", "dunkel", "bretter") if name != "heim" else ("dunkel",),
                    form, laden, tuer, .45 if name != "heim" else .0, unten, rahmen=rahmen)
         speichern(altern(im, WASSER, saat, 1.0 if name != "heim" else .6, 7), ZIEL / f"{name}.png")
-    for name, linie, sockel in (("treppe", None, 6), ("terrasse", None, 0), ("brunnen", -20, 9), ("laterne", -20, 0), ("bank", -20, 3), ("stand", -20, 5), ("bank_oben", None, 0)):
+    treppe()
+    for name, linie, sockel in (("brunnen", -20, 9), ("laterne", -20, 0), ("bank", -20, 3), ("stand", -20, 5), ("bank_oben", None, 0)):
         im = Image.open(GRAFIK / f"stadt/{name}.png").convert("RGBA")
         if name == "laterne":                          # Hier brennt schon lange nichts mehr
             a = np.asarray(im).astype(float)
@@ -261,6 +262,39 @@ def haeuser():
             im = Image.fromarray(a.astype(np.uint8), "RGBA")
         l = im.height if linie is None else linie
         speichern(altern(im, l, len(name), .8, sockel), ZIEL / f"{name}.png")
+
+
+def treppe():
+    """Dieselbe Treppe wie bei ihm, nur mit elf Stufen mehr, denn sie fängt unten auf dem Grund an."""
+    alt = Image.open(GRAFIK / "stadt/treppe.png").convert("RGBA")
+    b, h = 11 * 6, 11 * 4
+    im = Image.new("RGBA", (alt.width + b, alt.height + h))
+    for ort in ((b, h), (0, h), (b, 0)):
+        im.alpha_composite(alt, ort)
+    speichern(altern(im, h + 164 - 142, 6, .9, 6), ZIEL / "treppe.png")
+    alt = Image.open(GRAFIK / "stadt/terrasse.png").convert("RGBA")
+    wand = alt.crop((363, 52, 820, 172))
+    im = Image.new("RGBA", (820, 216))
+    for x in (0, 363):
+        for y in (52, 52 + 80, 52 + 96):
+            im.paste(wand, (x, y))
+    im.alpha_composite(alt.crop((0, 0, 820, 52)))
+    im = Image.fromarray(np.asarray(im).copy(), "RGBA")
+    speichern(altern(im, 70, 9, .9, 6), ZIEL / "terrasse.png")
+
+
+def bogen():
+    """Ein Pfeiler der alten Brücke. Unten ist er offen."""
+    from stadtrand import mauerwerk
+    b, hh, tuer = 60, 262, 54
+    z = random.Random(67)
+    bl = Blatt(b, hh)
+    mauerwerk(bl, z, 6, 14, 48, hh - 14, "#a9ab95", "#8c8f7c", 10, .25)
+    bl.kasten(0, 8, b, 8, c("#c9cbb0")); bl.kasten(0, 16, b, 2, c("#7d7f6c"))
+    bl.flaeche([(0, 8), (0, 0), (9, 3), (14, 1), (22, 5), (31, 2), (40, 6), (47, 4), (59, 8)], c("#a7a98f"))   # hier ging sie weiter
+    mauerwerk(bl, z, 6, hh - tuer, 48, tuer, "#4f6a70", "#3f575d", 9, .1)
+    bl.kasten(4, hh - tuer - 3, 52, 4, c("#c9cbb0", .9)); bl.kasten(6, hh - tuer + 1, 48, 3, c("#2f454c"))
+    speichern(altern(schattieren(bl.im, 1.05, .82, .95), 200 - (406 - hh), 67, 1, 5), ZIEL / "bogen.png")
 
 
 # ------------------------------------------------------------------ Häuser, in die man hineinkommt
@@ -676,4 +710,5 @@ if __name__ == "__main__":
     werk()
     heim_innen()
     tor()
+    bogen()
     dinge()

@@ -140,7 +140,70 @@ def sumpf_nacht_schleife(z):
     return raum(x, z, 3.0, .42, hoch=4600), -31
 
 
-UMGEBUNGEN = [sumpf_schleife, sumpf_nacht_schleife]
+def moewe(z):
+    """Eine Möwe, weit weg: ein paar Rufe, jeder etwas tiefer."""
+    x = np.zeros(int(R * 2.6))
+    for k in range(int(z(2, 5))):
+        s = z(.26, .42)
+        t = zeit(s)
+        f = z(980, 1150) * (1 - .05 * k) * (1 + .28 * np.sin(np.pi * np.clip(t / s * 1.25, 0, 1)))
+        y = (np.sin(2 * np.pi * np.cumsum(f) / R) + .5 * np.sin(4 * np.pi * np.cumsum(f) / R)) * np.sin(np.pi * t / s) ** .8
+        i = int(k * .47 * R)
+        x[i:i + len(y)] += y[:len(x) - i]
+    return x
+
+
+def plaetschern(z, s, wellen):
+    """Kleine Wellen an einer Mauer, jede kommt und läuft wieder ab."""
+    x = leer(s)
+    for _ in range(int(s * wellen)):
+        d = z(.9, 2.2)
+        t = zeit(d)
+        y = norm(band(z.rausch(d), z(300, 520), z(1900, 3600), .5)) * np.sin(np.pi * np.clip(t / d, 0, 1) ** z(.5, .8)) ** 2
+        streuen(x, y, z(0, s), z(.1, .5), z(-1, 1))
+    return x
+
+
+def versunken_schleife(z):
+    """Über den Dächern: Wasser an Mauern, Möwen, irgendwo klappert etwas im Wind."""
+    s = 190
+    x = luft(z, s, 160, 1100) * .2 + plaetschern(z, s, 1.5) * .8 + glucksen(z, s, 4.4) * .5
+    for _ in range(9):
+        streuen(x, moewe(z), z(0, s), z(.03, .09), z(-1, 1))
+    for _ in range(8):                                              # ein loser Laden
+        wo, wann = z(-.9, .9), z(0, s)
+        for k in range(int(z(1, 4))):
+            streuen(x, holz_schlag(z), wann + k * z(.6, 1.1), z(.02, .05), wo)
+    for _ in range(5):                                              # weit unten schlägt es noch
+        t = zeit(5)
+        y = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / a) * g for f, a, g in ((196, 1.8, 1), (394, 1.2, .5), (531, .7, .3)))
+        streuen(x, y * np.minimum(1, t / .02), z(0, s), z(.03, .06), z(-.6, .6))
+    return raum(x, z, 2.0, .3, hoch=5600), -31
+
+
+def tiefe_schleife(z):
+    """Unter Wasser: alles ist nah und dumpf, und ganz unten summt es."""
+    s = 184
+    t = zeit(s)
+    x = luft(z, s, 45, 260) * .5
+    for f, g in ((55, .16), (82.5, .1), (110.3, .06)):
+        ton = np.sin(2 * np.pi * round(f * s) / s * t) * (.3 + .7 * verlauf(z, s, (1, 2, 3, 5))) * g
+        x += np.stack([ton * z(.7, 1), ton * z(.7, 1)])
+    for _ in range(46):
+        streuen(x, blubbern(z), z(0, s), z(.05, .2), z(-1, 1))
+    for _ in range(150):                                            # Krebse und Steinchen, ganz leises Knistern
+        d = .012
+        streuen(x, norm(band(z.rausch(d), 1500, 5200, .5)) * huelle(int(R * d), .001, .003), z(0, s), z(.02, .09), z(-1, 1))
+    for _ in range(7):                                              # Balken, die arbeiten
+        d = z(1.6, 2.8)
+        q = zeit(d)
+        f = z(62, 96) * (1 + .12 * np.sin(2 * np.pi * z(.3, .8) * q))
+        y = norm(band(2 * ((np.cumsum(f) / R) % 1) - 1, 70, 520, .5)) * np.sin(np.pi * q / d) ** 2
+        streuen(x, y, z(0, s), z(.05, .12), z(-1, 1))
+    return raum(x, z, 4.2, .55, hoch=1500), -30
+
+
+UMGEBUNGEN = [sumpf_schleife, sumpf_nacht_schleife, versunken_schleife, tiefe_schleife]
 
 
 # ---------------------------------------------------------------- Kurze Töne
@@ -311,7 +374,71 @@ def schimmern(z):
     return x
 
 
+def fisch_ruft(z):
+    """Der lange Fisch: ein Ton, den man eher im Bauch hat als im Ohr. Er steigt ein kleines Stück."""
+    s = 2.8
+    t = zeit(s)
+    f = 58 + 16 * np.sin(np.pi * np.clip(t / 2.2, 0, 1)) ** 2
+    ph = np.cumsum(f) / R
+    y = np.sin(2 * np.pi * ph) + .5 * np.sin(4 * np.pi * ph) + .22 * np.sin(6 * np.pi * ph + 1)
+    return y * np.clip(t / .5, 0, 1) * np.exp(-np.maximum(0, t - 1.7) / .35) * (1 + .15 * np.sin(2 * np.pi * 7 * t)) + norm(band(z.rausch(s), 90, 420, .5)) * np.sin(np.pi * t / s) ** 3 * .25
+
+
+def fisch_kommt(z):
+    s = 2.4
+    t = zeit(s)
+    y = norm(band(z.rausch(s), 60, 700, .5)) * np.clip(t / 1.9, 0, 1) ** 2 * np.exp(-np.maximum(0, t - 1.9) / .12)
+    return y * (.65 + .35 * np.sin(2 * np.pi * (2.2 + 1.2 * t) * t)) + np.sin(2 * np.pi * np.cumsum(40 + 14 * t) / R) * np.clip(t / 2, 0, 1) ** 2 * np.exp(-np.maximum(0, t - 1.9) / .1) * .7
+
+
+def fisch_schnappt(z):
+    s = 1.3
+    n = int(R * s)
+    x = norm(band(z.rausch(s), 60, 700, .5)) * huelle(n, .003, .09) + np.sin(2 * np.pi * np.cumsum(90 * np.exp(-zeit(s) * 9) + 38) / R) * huelle(n, .004, .13)
+    x[:int(R * 1.3)] += np.pad(blubbern(z), (0, n))[:n][:int(R * 1.3)] * .5
+    return x
+
+
+def aal_zischt(z):
+    s = .8
+    t = zeit(s)
+    return norm(band(z.rausch(s), 700, 3800, .5)) * np.clip(t / .05, 0, 1) * np.exp(-np.maximum(0, t - .3) / .14) * (1 + .5 * np.sin(2 * np.pi * 37 * t))
+
+
+def aal_flieht(z):
+    s = 1.5
+    t = zeit(s)
+    y = norm(band(z.rausch(s), 160, 1700, .5)) * np.clip(t / .04, 0, 1) * np.exp(-t / .3) * (.6 + .4 * np.sin(2 * np.pi * 9 * t))
+    y[:int(R * 1.4)] += blubbern(z) * .5
+    return y
+
+
+def rad_dreht(z):
+    """Ein großes, altes Rad: Es klemmt, dann gibt es nach."""
+    s = 2.0
+    t = zeit(s)
+    x = np.zeros(len(t))
+    for k in range(9):
+        i = int((.1 + k * .19 + z(0, .04)) * R)
+        d = zeit(.5)[:len(t) - i]
+        for f, a, g in ((z(210, 260), .05, 1), (z(560, 700), .035, .6), (z(1300, 1650), .02, .25)):
+            x[i:i + len(d)] += np.sin(2 * np.pi * f * d) * np.exp(-d / a) * g * (.5 + .07 * k)
+    f = 150 + 70 * np.clip(t / 1.4, 0, 1) + 9 * np.sin(2 * np.pi * 5.3 * t)
+    quietscht = norm(band(2 * ((np.cumsum(f) / R) % 1) - 1, 300, 1700, .4)) * np.sin(np.pi * np.clip(t / 1.8, 0, 1)) ** 1.4 * (.6 + .4 * np.sin(2 * np.pi * 21 * t))
+    return x + quietscht * .5
+
+
+def schacht_laeuft(z):
+    """Wasser schießt durch ein enges Rohr. Lang genug, dass es sich überlappen lässt."""
+    s = 2.6
+    t = zeit(s)
+    y = norm(band(z.rausch(s), 110, 2100, .5)) + .8 * norm(band(z.rausch(s), 50, 240, .5))
+    return y * np.sin(np.pi * np.clip(t / s, 0, 1)) ** .9 + wasser_faellt(z, s) * .3
+
+
 KURZ = {
+    "fisch_ruft": (fisch_ruft, 2, .8), "fisch_kommt": (fisch_kommt, 1, .75), "fisch_schnappt": (fisch_schnappt, 2, .8),
+    "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
     "abtauchen": (abtauchen, 2, .5), "auftauchen": (auftauchen, 3, .5), "luft_holen": (luft_holen, 2, .42), "luftnot": (luftnot, 1, .5),
     "brocken_atmet": (brocken_atmet, 2, .6), "brocken_hebt": (brocken_hebt, 2, .7), "brocken_schnaubt": (brocken_schnaubt, 2, .5),
     "brocken_grollt": (brocken_grollt, 2, .75), "brocken_schnappt": (brocken_schnappt, 2, .8), "brocken_schritt": (brocken_schritt, 4, .55),
