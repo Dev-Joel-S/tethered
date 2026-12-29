@@ -237,6 +237,13 @@ impl Wurfding {
         if let Some(b) = &mut self.bild {
             b.rotate(self.v.x * 0.05 * delta);
         }
+        for w in self.base().get_tree().get_nodes_in_group("wasser").iter_shared() {
+            if let Ok(mut w) = w.try_cast::<crate::gebiete::wasser::Wasser>()
+                && w.bind_mut().platschen(von, nach, 3.6)
+            {
+                self.v *= 0.45;
+            }
+        }
         for z in self.base().get_tree().get_nodes_in_group("wurfziel").iter_shared() {
             let mut z = z.cast::<Node2D>();
             let weg = z.get_global_position() - nach;

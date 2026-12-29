@@ -2,6 +2,8 @@
 
 pub mod abbild;
 pub mod blatt;
+pub mod brocken;
+pub mod ente;
 pub mod hase;
 pub mod hauptperson;
 pub mod hund;
@@ -12,6 +14,7 @@ pub mod npc;
 pub mod pferd;
 pub mod rudel;
 pub mod rudelhund;
+pub mod schwimmen;
 pub mod spielkatze;
 pub mod verrueckter;
 pub mod vogel;

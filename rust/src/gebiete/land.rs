@@ -82,7 +82,6 @@ pub struct Land {
     unterwegs: bool,
     ton: String,
     besuch: bool,
-    am_ende: f32,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
@@ -278,15 +277,6 @@ impl Land {
         if self.laeuft && !self.besuch && self.zeit > 1.6 {
             self.besuch = true;
             self.pferd_kommt();
-        }
-        if self.zeit >= NAECHSTER_MORGEN && ort.x > self.see && !self.gebiet.bind().verlassen {
-            self.am_ende += delta;
-            if self.am_ende > if self.sitzt.is_some() { 6.0 } else { 14.0 } {
-                self.gebiet.bind_mut().verlassen = true;
-                self.gebiet.signals().weiter().emit("ende", Color::from_rgb(0.9, 0.88, 0.78), 4.0, 2.0);
-                klang::umgebung("", 5.0, 0.0);
-                klang::musik("", 0.0, 0.0);
-            }
         }
         if self.unterwegs {
             return;

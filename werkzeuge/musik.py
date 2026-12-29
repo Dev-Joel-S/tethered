@@ -174,6 +174,42 @@ def musik_land(z):
     return raum(leiern(x, z, .4), z, 4.0, .55, hoch=4800), -29
 
 
+def musik_sumpf(z):
+    """Viel Luft, tiefe Pfeifen und einzelne gezupfte Töne wie Tropfen. Nach der Mitte kommt eine Stimme dazu."""
+    s = 204
+    x = leer(s)
+    klang = (["D2", "A2", "E3"], ["Bb1", "F2", "D3"], ["G1", "D2", "Bb2"], ["A1", "E2", "C3"], ["D2", "A2", "F3"], ["F1", "C2", "A2"],
+             ["Bb1", "F2", "C3"], ["G1", "D2", "A2"], ["D2", "A2", "E3"], ["E2", "B2", "G3"], ["C2", "G2", "E3"], ["A1", "E2", "B2"])
+    for i, a in enumerate(klang):
+        streuen(x, flaeche(z, a, 23, hell=430, an=6, aus=8), i * 17, .8)
+    toene = ("D4", "E4", "F4", "A4", "C5", "D5", "E5", "A5")
+    t = 7.0
+    while t < s - 12:                                                # Tropfen, die sich nie ganz einigen
+        wo = z(-.7, .7)
+        for k in range(int(z(1, 4))):
+            streuen(x, zupfer(z, z.wahl(toene), z(.16, .34), z(.35, .7)), t + k * z(.4, .8), .5, wo)
+        t += z(3.2, 7.5)
+    folge(x, z, pfeife, 1.6, "-:12 D3:5 -:2 F3:3 E3:7 -:6 A2:6 -:2 C3:3 D3:8 -:7", .32)
+    folge(x, z, glas, 1.6, "-:26 A4:4 -:3 G4:3 E4:6 -:9 D4:4 F4:3 E4:8 -:12 A4:4 C5:3 B4:3 G4:7", .2)
+    folge(x, z, streicher, 1.7, "-:58 D4:4 E4:2 F4:3 A4:6 -:3 G4:3 F4:2 D4:8 -:4 C4:3 E4:3 D4:9", .36, hell=820)
+    folge(x, z, klavier, 1.7, "-:70 D3:3 A3:3 E4:5 -:5 C3:3 G3:3 E4:6 -:5 A2:3 E3:3 B3:7", .3, dumpf=1.7)
+    return raum(leiern(x, z, .6), z, 5.2, .62, hoch=4000), -30
+
+
+def musik_getragen(z):
+    """Langsam wie große Schritte. Zwei Akkorde wiegen hin und her, darüber eine einfache Melodie."""
+    s = 128
+    x = leer(s)
+    for i in range(16):
+        a = (["G1", "D2", "B2"], ["C2", "G2", "E3"], ["E2", "B2", "G3"], ["D2", "A2", "F#3"])[i // 2 % 4]
+        streuen(x, flaeche(z, a, 12.5, hell=560, an=3.6, aus=5), i * 8, .8)
+        for k in range(4):                                           # der Schritt
+            streuen(x, zupfer(z, a[0], .34 if k % 2 == 0 else .22, .9), i * 8 + k * 2, .55, -.15 if k % 2 else .15)
+    folge(x, z, streicher, 2.0, "-:4 D4:2 E4:1 G4:3 -:1 F#4:1 E4:2 B3:4 -:2 C4:2 D4:1 E4:3 D4:1 B3:1 A3:5 -:2 D4:2 E4:1 G4:2 A4:2 B4:4 -:1 A4:1 G4:2 E4:3 D4:2 G4:6", .42, hell=1000)
+    folge(x, z, klavier, 1.0, "-:32 " + "G3:1 D4:1 B4:2 -:4 G3:1 E4:1 C5:2 -:4 " * 3 + "E3:1 B3:1 G4:2 -:4 D3:1 A3:1 F#4:2 -:4 " * 2, .28, dumpf=1.5)
+    return raum(leiern(x, z, .35), z, 4.4, .56, hoch=4600), -28
+
+
 def kasten_schleife(z):
     """Aus dem Spielkasten: kleine Metallzungen auf einer Walze. Läuft nahtlos und eiert ein wenig."""
     s = .235
@@ -288,8 +324,12 @@ def schluss(z):
     return y, -27
 
 
-STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, kasten_schleife, schluss,
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_getragen, kasten_schleife, schluss,
            traum_schirme_schleife, traum_bahn_schleife, traum_band_schleife, traum_nummer_schleife, traum_zimmer_schleife]
+
+
+# Die neueren Stücke sind länger und feiner gespeichert.
+NEU = ("musik_sumpf", "musik_getragen")
 
 
 def eins(i):
@@ -299,7 +339,7 @@ def eins(i):
     x, db = was(Zufall(was.__name__))
     if was.__name__.startswith("musik_"):
         x = x * bogen(x.shape[1], .4, 5.0)
-    ogg(was.__name__, x, db)
+    ogg(was.__name__, x, db, guete=6 if was.__name__ in NEU else 4)
 
 
 if __name__ == "__main__":

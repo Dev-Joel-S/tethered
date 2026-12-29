@@ -6,6 +6,11 @@ ceiling_db = -0.5
 pre_gain_db = 0.0
 release = 0.12
 
+[sub_resource type="AudioEffectLowPassFilter" id="4"]
+resource_name = "Unter Wasser"
+cutoff_hz = 9000.0
+resonance = 0.35
+
 [sub_resource type="AudioEffectReverb" id="2"]
 resource_name = "Raum"
 predelay_msec = 24.0
@@ -29,8 +34,10 @@ bus/0/mute = false
 bus/0/bypass_fx = false
 bus/0/volume_db = 0.0
 bus/0/send = &""
-bus/0/effect/0/effect = SubResource("1")
-bus/0/effect/0/enabled = true
+bus/0/effect/0/effect = SubResource("4")
+bus/0/effect/0/enabled = false
+bus/0/effect/1/effect = SubResource("1")
+bus/0/effect/1/enabled = true
 bus/1/name = &"Effekte"
 bus/1/solo = false
 bus/1/mute = false

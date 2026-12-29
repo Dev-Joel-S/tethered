@@ -50,6 +50,7 @@ umgebungston = "land_schleife"
 umgebung_db = -6.0
 schritt_ton = "schritt_gras"
 davor = "zurueck"
+danach = "sumpf"
 hereinlaufen = true
 frei = true
 

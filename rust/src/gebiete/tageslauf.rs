@@ -40,11 +40,15 @@ pub struct Tageslauf {
     #[var]
     pub steht: bool,
     takt: i32,
+    /// Unter dichten Bäumen ist es auch am Tag dunkel, 0 bis 1.
+    #[var]
+    pub schatten: f32,
 
     #[init(node = "..")]
     gebiet: OnReady<Gd<Gebiet>>,
-    #[init(node = "../Figuren/Rudel")]
-    rudel: OnReady<Gd<Rudel>>,
+    rudel: Option<Gd<Rudel>>,
+    /// Andere Tiere, die ihn erwischen können (Gruppe "jagt"). Sie haben `erwischt`, `pause` und `gefahr`.
+    andere: Vec<Gd<Node>>,
     jaeger: Option<Gd<Jaeger>>,
     dunkel: Option<Gd<ColorRect>>,
     palette: Option<[Color; 3]>,
@@ -72,7 +76,17 @@ impl INode for Tageslauf {
                 p.signals().gewaehlt().connect_other(&*self, |ich: &mut Self, platz| ich.hinlegen(platz));
             }
         }
-        self.rudel.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
+        self.rudel = self.base().try_get_node_as::<Rudel>("../Figuren/Rudel");
+        if let Some(r) = &self.rudel {
+            r.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
+        }
+        self.andere = self.base().get_tree().get_nodes_in_group("jagt").iter_shared().collect();
+        let gebissen = self.base().callable("umgeworfen");
+        for a in &mut self.andere {
+            a.connect("erwischt", &gebissen);
+        }
+        let er = crate::hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
+        er.signals().ausser_atem().connect_other(&*self, |ich: &mut Self| ich.ausgehen(1.1));
         self.jaeger = self.base().get_tree().get_first_node_in_group("jaeger").and_then(|j| j.try_cast().ok());
         if let Some(j) = &self.jaeger {
             j.signals().erwischt().connect_other(&*self, |ich: &mut Self, richtung| ich.umgeworfen(richtung));
@@ -116,13 +130,18 @@ impl INode for Tageslauf {
             self.himmel();
         }
         let zeit = uhr();
-        self.rudel.bind_mut().dunkel = nacht(zeit);
-        let hinter_ihm = self.rudel.bind().hinter_ihm_her();
+        let mut hinter_ihm = false;
+        if let Some(r) = &mut self.rudel {
+            r.bind_mut().dunkel = nacht(zeit);
+            hinter_ihm = r.bind().hinter_ihm_her();
+        }
         let gespannt: f32 = if hinter_ihm { 0.6 } else { 0.0 };
         let jaeger = self.jaeger.as_ref().map_or(0.0, |j| j.bind().gefahr());
         if hier {
             let mulmig = self.mulmig();
-            let spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger).max(mulmig) };
+            let andere = self.andere.iter().map(|a| crate::hilfe::zahl(&a.clone().call("gefahr", &[])));
+            let andere = andere.fold(0.0, f32::max);
+            let spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger).max(mulmig).max(andere) };
             self.gebiet.bind_mut().spannung = spannung;
         }
     }
@@ -189,7 +208,8 @@ impl Tageslauf {
         let abends = Color::from_rgb(1.0, 0.95, 0.86);
         let nachts = Color::from_rgb(0.54, 0.62, 0.84);
         s.ton = Color::WHITE.lerp(abends, warm as f64).lerp(nachts, dunkel as f64);
-        s.sterne = lerp(0.0, 0.7, dunkel);
+        s.ton = s.ton.lerp(Color::from_rgb(0.14, 0.2, 0.22), 0.94 * self.schatten as f64);
+        s.sterne = lerp(0.0, 0.7, dunkel) * (1.0 - self.schatten);
         self.gebiet.bind_mut().stimme(&s, Vector3::ZERO);
     }
 
@@ -248,13 +268,32 @@ impl Tageslauf {
     /// Solange er träumt, passiert draußen nichts, was er verschlafen könnte.
     fn tiere_ruhen(&mut self, ruhen: bool) {
         let wie = if ruhen { ProcessMode::DISABLED } else { ProcessMode::INHERIT };
-        self.rudel.set_process_mode(wie);
+        if let Some(r) = &mut self.rudel {
+            r.set_process_mode(wie);
+        }
+        for a in &mut self.andere {
+            a.set_process_mode(wie);
+        }
         if let Some(j) = &mut self.jaeger {
             j.set_process_mode(wie);
         }
     }
 
-    /// Ein Hund hat ihn. Es wird schwarz, noch bevor er richtig liegt.
+    /// Pause heißt, sie sehen ihn nicht, solange es schwarz ist.
+    fn halten(&mut self, an: bool) {
+        if let Some(r) = &mut self.rudel {
+            r.bind_mut().pause = an;
+        }
+        if let Some(j) = &mut self.jaeger {
+            j.bind_mut().pause = an;
+        }
+        for a in &mut self.andere {
+            a.set("pause", &an.to_variant());
+        }
+    }
+
+    /// Ein Tier hat ihn. Es wird schwarz, noch bevor er richtig liegt.
+    #[func]
     fn umgeworfen(&mut self, richtung: f32) {
         if self.schlaeft {
             return;
@@ -367,11 +406,7 @@ impl Tageslauf {
     async fn nacht_vorbei(mut ich: Gd<Self>) -> Result<(), Weg> {
         let platz = ich.bind().platz().ok_or(Weg)?;
         ich.bind_mut().vergessen_wo(&platz);
-        let mut rudel = ich.bind().rudel.clone();
-        rudel.bind_mut().pause = true;
-        if let Some(mut j) = ich.bind().jaeger.clone() {
-            j.bind_mut().pause = true;
-        }
+        ich.bind_mut().halten(true);
         klang::spiele("tuer_zu", -30.0, 0.7, 0.0);
         warte(&ich, 1.5).await?;
         {
@@ -380,11 +415,13 @@ impl Tageslauf {
             let (szene, name) = (stand.schlaf_szene.clone(), stand.schlaf_platz.clone());
             stand.ausgeschlafen(szene, name);
         }
-        rudel.bind_mut().neuer_tag();
+        if let Some(mut r) = ich.bind().rudel.clone() {
+            r.bind_mut().neuer_tag();
+        }
         ich.bind_mut().erkalten();
         let mut baum = ich.get_tree();
         baum.call_group("merkt", "merken", &[]);
-        for gruppe in ["vogel", "jaeger", "stock"] {
+        for gruppe in ["vogel", "jaeger", "stock", "jagt"] {
             baum.call_group(gruppe, "neuer_tag", &[]);
         }
         spielstand::spielstand().bind_mut().speichern();
@@ -411,10 +448,7 @@ impl Tageslauf {
         platz.bind_mut().stelle_tuer(true);
         gebiet.bind().kamera.clone().bind_mut().springen();
         ich.bind_mut().himmel();
-        ich.bind().rudel.clone().bind_mut().pause = false;
-        if let Some(mut j) = ich.bind().jaeger.clone() {
-            j.bind_mut().pause = false;
-        }
+        ich.bind_mut().halten(false);
         warte(&ich, 0.6).await?;
         let dunkel = ich.bind().dunkel.clone().ok_or(Weg)?;
         platz.bind_mut().schiebe_tuer(false, 2.2);

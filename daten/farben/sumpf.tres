@@ -1,0 +1,14 @@
+[gd_resource type="Palette" format=3]
+
+[resource]
+himmel_oben = Color(0.33, 0.52, 0.5, 1)
+himmel_unten = Color(0.68, 0.8, 0.68, 1)
+licht = Color(0.86, 0.93, 0.74, 1)
+fern = Color(0.62, 0.76, 0.68, 1)
+mittel = Color(0.36, 0.54, 0.47, 1)
+nah = Color(0.17, 0.32, 0.28, 1)
+vordergrund = Color(0.05, 0.12, 0.1, 1)
+nebel = Color(0.66, 0.8, 0.72, 1)
+farbkraft_anfang = 0.9
+farbkraft_ende = 0.9
+vignette = 0.36

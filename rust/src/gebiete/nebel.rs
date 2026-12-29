@@ -34,6 +34,10 @@ pub struct Nebel {
     #[export]
     pub eigene_farbe: bool,
 
+    /// 1 heißt, man sieht nichts mehr von dem, was dahinter ist.
+    #[var]
+    pub zu: f32,
+
     #[init(val = OnReady::new(ShaderMaterial::new_gd))]
     material: OnReady<Gd<ShaderMaterial>>,
 
@@ -91,13 +95,17 @@ impl Nebel {
             return;
         };
         let ecke = kamera.get_global_position() - Vector2::new(240.0, 135.0);
-        let sichtbar = self.dichte > 0.01;
+        let zu = self.zu.clamp(0.0, 1.0);
+        let dichte = self.dichte + (1.0 - self.dichte) * zu;
+        let sichtbar = dichte > 0.01;
         {
             let mut ich = self.base_mut();
             ich.set_global_position(ecke);
             ich.set_visible(sichtbar);
         }
-        let (dichte, tiefe) = (self.dichte, self.tiefe);
+        let tiefe = self.tiefe;
+        let ueberall = self.ueberall + (1.0 - self.ueberall) * zu;
+        self.material.set_shader_parameter("ueberall", &ueberall.to_variant());
         self.material.set_shader_parameter("dichte", &dichte.to_variant());
         self.material.set_shader_parameter("tiefe", &tiefe.to_variant());
     }

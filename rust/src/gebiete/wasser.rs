@@ -45,6 +45,9 @@ pub struct Wasser {
     pub ufer: f32,
     #[export]
     pub watbar: bool,
+    /// Hier ist es tiefer, als er groß ist. Er muss schwimmen.
+    #[export]
+    pub tief: bool,
 
     drin: bool,
     ton_vorher: GString,
@@ -78,6 +81,9 @@ impl INode2D for Wasser {
             material.set_shader_parameter(name, &wert);
         }
         self.base_mut().add_to_group("wasser");
+        if self.tief {
+            self.base_mut().add_to_group("tief");
+        }
         // Erst das Bild festhalten, wie es bis hierher gezeichnet ist, dann spiegeln. Die Ringe liegen obenauf.
         let mut kopie = BackBufferCopy::new_alloc();
         kopie.set_copy_mode(CopyMode::VIEWPORT);
@@ -112,11 +118,15 @@ impl INode2D for Wasser {
             drop(er);
             if drin {
                 klang::spiele("platsch", -15.0, 1.1, 0.1);
+                let fiel = !self.hauptperson.is_on_floor();
                 self.ring(ort.x);
+                self.wellen(ort.x, if fiel { 3.2 } else { 0.7 });
             }
         }
         if drin && (ort.x - self.letzter_ring).abs() > 11.0 {
             self.ring(ort.x);
+            let wie = self.wie_laut_er_geht();
+            self.wellen(ort.x, wie);
         }
         self.katze_platscht(hier);
         if self.ringe.is_empty() {
@@ -162,11 +172,58 @@ impl Wasser {
             if self.katze_drin.is_none_or(|alt| (alt - x).abs() > 9.0) {
                 self.katze_drin = Some(x);
                 self.ringe.push(Ring { x, alter: 0.4 });
+                self.wellen(x, 0.05);
                 klang::spiele("waten", -24.0, 1.5, 0.1);
             }
         } else {
             self.katze_drin = None;
         }
+    }
+
+    /// Wer hier lebt, spürt jede Welle. Geduckt macht er fast keine, rennend große.
+    fn wie_laut_er_geht(&self) -> f32 {
+        let er = self.hauptperson.bind();
+        if er.geduckt {
+            0.06
+        } else if er.rennt() {
+            1.0
+        } else if er.unter {
+            0.2
+        } else {
+            0.4
+        }
+    }
+
+    /// `x` ist von hier aus gemessen.
+    fn wellen(&mut self, x: f32, staerke: f32) {
+        let hier = self.base().get_global_position().x + x;
+        let mut baum = self.base().get_tree();
+        baum.call_group("spuert_wellen", "welle", &[hier.to_variant(), staerke.to_variant()]);
+    }
+
+    /// Hier (x in der Welt) bewegt sich etwas auf dem Wasser.
+    pub fn kraeuseln(&mut self, x: f32, staerke: f32) {
+        let hier = x - self.base().get_global_position().x;
+        if (0.0..self.groesse.x).contains(&hier) {
+            self.ringe.push(Ring { x: hier, alter: 0.2 });
+            self.wellen(hier, staerke);
+        }
+    }
+
+    /// Etwas ist ins Wasser gefallen (Weltkoordinaten). Stimmt das, wird es hier still und dort laut.
+    pub fn platschen(&mut self, von: Vector2, nach: Vector2, staerke: f32) -> bool {
+        let hier = self.base().get_global_position();
+        let x = nach.x - hier.x;
+        if von.y > hier.y || nach.y < hier.y || !(0.0..self.groesse.x).contains(&x) {
+            return false;
+        }
+        for alter in [0.0, 0.25, 0.5] {
+            self.ringe.push(Ring { x, alter });
+        }
+        let ich = self.to_gd().upcast();
+        klang::spiele_bei(&ich, "platsch", -6.0, 420.0, 0.08);
+        self.wellen(x, staerke);
+        true
     }
 
     fn ring(&mut self, x: f32) {

@@ -12,6 +12,7 @@ use godot::prelude::*;
 
 use crate::faden::Faden;
 use crate::figuren::koerper::Koerper;
+use crate::figuren::schwimmen;
 use crate::gebiete::leiter::Leiter;
 use crate::gebiete::schiebbar::Schiebbar;
 use crate::gebiete::tritt;
@@ -31,6 +32,7 @@ pub enum Zustand {
     Gefuehrt,
     Klettert,
     Versteckt,
+    Schwimmt,
 }
 
 const TEMPO: f32 = 78.0;
@@ -72,9 +74,9 @@ const ZURUECK: f32 = 0.72;
 const GESTEN: [&str; 2] = ["umsehen", "kragen_richten"];
 
 #[derive(Clone, Copy, Default)]
-struct Wunsch {
+pub(super) struct Wunsch {
     x: f32,
-    springt: bool,
+    pub(super) springt: bool,
 }
 
 #[derive(GodotClass)]
@@ -155,39 +157,53 @@ pub struct Hauptperson {
 
     #[init(val = OnReady::new(hilfe::schwerkraft))]
     schwerkraft: OnReady<f32>,
-    luftzeit: f32,
+    pub(super) luftzeit: f32,
     sprungwunsch: f32,
     #[init(val = true)]
-    war_am_boden: bool,
+    pub(super) war_am_boden: bool,
     kante: Vector2,
     haenge_sperre: f32,
     zugzeit: f32,
     zug_start: Vector2,
     abstand_zur_last: f32,
     /// So lange läuft er schon in dieselbe Richtung.
-    anlauf: f32,
+    pub(super) anlauf: f32,
     /// Höchster Punkt seit dem Absprung.
-    hoechster: f32,
+    pub(super) hoechster: f32,
     /// So lange steckt ihm die Landung noch in den Knien.
     landepause: f32,
     leiter: Option<Gd<Leiter>>,
     versteck: Option<Gd<Versteck>>,
     /// Was er zuletzt wollte. Solange er am Faden hängt, folgt der Körper mit etwas Verspätung.
     wuensche: VecDeque<Wunsch>,
-    wunsch: Wunsch,
+    pub(super) wunsch: Wunsch,
     /// Er kommt gerade aus dem Rennen zum Stehen.
     /// Er will nach rechts, gegen den Wind.
     stemmt: bool,
-    bremst: bool,
+    pub(super) bremst: bool,
     /// So lange federt er nach einer Landung noch nach.
     federn: f32,
     /// So lange steht er schon still, und wann die nächste Geste kommt.
     stillstand: f32,
     #[init(val = 11.0)]
     naechste_geste: f32,
-    geste: bool,
+    pub(super) geste: bool,
     /// So lange greift er noch nach etwas und bleibt dabei stehen.
     greift: f32,
+    /// Wie viel Luft er noch hat, 1 ist voll. Siehe schwimmen.rs.
+    #[var]
+    #[init(val = 1.0)]
+    pub luft: f32,
+    /// Der Kopf ist unter Wasser.
+    #[var]
+    pub unter: bool,
+    /// So schnell treibt ihn das Wasser zur Seite.
+    #[var]
+    pub stroemt: f32,
+    pub(super) luft_vorher_unter: bool,
+    pub(super) gemeldet: bool,
+    pub(super) wiegt: f32,
+    pub(super) blasen: Option<Gd<CpuParticles2D>>,
     /// Drei Staubwolken im Wechsel, damit die nächste die letzte nicht verschluckt.
     staub: Vec<Gd<CpuParticles2D>>,
 
@@ -211,6 +227,9 @@ impl ICharacterBody2D for Hauptperson {
         for s in self.staub.clone() {
             self.base_mut().add_child(&s);
         }
+        let blasen = schwimmen::blasen();
+        self.base_mut().add_child(&blasen);
+        self.blasen = Some(blasen);
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -233,6 +252,7 @@ impl ICharacterBody2D for Hauptperson {
             Zustand::Gefuehrt => {}
             Zustand::Klettert => self.klettern(delta),
             Zustand::Versteckt => self.im_dunkeln(),
+            Zustand::Schwimmt => self.schwimmen(delta),
         }
         if self.steuerbar || self.automatik != 0.0 {
             spielstand::heilen(delta);
@@ -261,19 +281,24 @@ impl Hauptperson {
     const KLETTERT: i32 = Zustand::Klettert as i32;
     #[constant]
     const VERSTECKT: i32 = Zustand::Versteckt as i32;
+    #[constant]
+    const SCHWIMMT: i32 = Zustand::Schwimmt as i32;
 
     #[signal]
     fn gelandet();
     #[signal]
     fn aufgestanden();
+    /// Er war zu lange unter Wasser.
+    #[signal]
+    pub fn ausser_atem();
 
-    fn zeige(&mut self, bewegung: &str, tempo: f32) {
+    pub(super) fn zeige(&mut self, bewegung: &str, tempo: f32) {
         self.koerper.bind_mut().zeige(bewegung, tempo);
     }
 
     // ------------------------------------------------------------ Laufen, Springen
 
-    fn eingabe_x(&self) -> f32 {
+    pub(super) fn eingabe_x(&self) -> f32 {
         if self.automatik != 0.0 {
             return self.automatik;
         }
@@ -503,6 +528,9 @@ impl Hauptperson {
         if !am_boden && v.y > -70.0 && self.haenge_sperre == 0.0 && frei_waehlbar {
             self.kante_suchen();
         }
+        if self.zustand == Zustand::Frei && self.ins_tiefe() {
+            return;
+        }
         if self.zustand == Zustand::Frei {
             self.gesten(x, v, verletzung, delta);
             self.bild_waehlen(v, verletzung);
@@ -650,7 +678,7 @@ impl Hauptperson {
         }
     }
 
-    fn ducken(&mut self, an: bool) {
+    pub(super) fn ducken(&mut self, an: bool) {
         self.geduckt = an;
         let h = if an { DUCK_HOEHE } else { STEH_HOEHE };
         if let Some(form) = self.form.get_shape() {
@@ -683,7 +711,7 @@ impl Hauptperson {
         hilfe::strahl(ich.get_world_2d(), hier + von, hier + nach, ich.get_collision_mask(), Some(ich.get_rid()))
     }
 
-    fn kante_suchen(&mut self) {
+    pub(super) fn kante_suchen(&mut self) {
         let d = self.blick;
         let Some(wand) = self.strahl(Vector2::new(0.0, -22.0), Vector2::new(d * 9.0, -22.0)) else {
             return;
@@ -928,6 +956,7 @@ impl Hauptperson {
     /// Übergibt die Hauptperson an eine Szene. Position und Bild bestimmt dann die Szene.
     #[func]
     pub fn fuehren(&mut self) {
+        self.auftauchen();
         self.zustand = Zustand::Gefuehrt;
         self.anlauf = 0.0;
         self.base_mut().set_velocity(Vector2::ZERO);
@@ -954,6 +983,7 @@ impl Hauptperson {
         if self.geduckt {
             self.ducken(false);
         }
+        self.auftauchen();
         self.zustand = Zustand::Gestossen;
         self.anlauf = 0.0;
         self.blick = -vorzeichen(richtung);

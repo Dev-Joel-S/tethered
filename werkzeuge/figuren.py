@@ -385,8 +385,31 @@ def hauptperson_bewegungen():
                            tv=44 - 22 * w, kv=62 - 26 * w, th=44 + 22 * w, kh=62 + 26 * w))
     rutsch = [pose(lean=-24, kopf=14, tv=52, th=30, kv=16, kh=44, av=-62, ah=104, ev=16, eh=20),
               pose(lean=-34, kopf=20, tv=62, th=42, kv=20, kh=40, av=-74, ah=116, ev=12, eh=26)]
+    # Schwimmen: Arme nach vorn, dann ziehen sie in einem Bogen nach hinten, während die Beine zusammenschlagen.
+    def zug_im_wasser(i, n, lean, kopf, tief):
+        w = 2 * math.pi * i / n
+        zieht = .5 - .5 * math.cos(w)                         # 0 vorn gestreckt, 1 an der Hüfte
+        tritt = max(0, math.sin(w + .5))
+        return pose(boden=False, lean=lean, kopf=kopf, av=112 - 96 * zieht, ev=8 + 46 * math.sin(math.pi * zieht) ** 2,
+                    ah=100 - 90 * zieht, eh=12 + 46 * math.sin(math.pi * zieht) ** 2, tv=-lean + 8 + 34 * tritt, kv=10 + 62 * tritt,
+                    th=-lean - 10 + 26 * tritt, kh=14 + 58 * tritt, dy=tief, saum=-lean * .7)
+    schwimmen = [zug_im_wasser(i, 14, 60 + 4 * math.sin(2 * math.pi * i / 14), -48, 1.5 * math.sin(2 * math.pi * i / 14)) for i in range(14)]
+    tauchen = [zug_im_wasser(i, 14, 82, -16, -4 + 1.5 * math.sin(2 * math.pi * i / 14 + 1)) for i in range(14)]
+    treten = [pose(boden=False, lean=9 + 2 * math.sin(w), kopf=-6, av=70 + 22 * math.sin(w), ev=24, ah=-58 - 20 * math.sin(w), eh=18,
+                   tv=30 + 24 * math.sin(w), kv=52 - 22 * math.sin(w), th=-4 - 24 * math.sin(w), kh=46 + 20 * math.sin(w), saum=12)
+              for w in (2 * math.pi * i / 10 for i in range(10))]
+    treiben = [pose(boden=False, lean=34 + 3 * math.sin(w), kopf=-14, av=74 + 12 * math.sin(w), ev=30, ah=-20 - 12 * math.sin(w), eh=26,
+                    tv=-14 + 9 * math.sin(w), kv=34, th=-40 - 9 * math.sin(w), kh=30, saum=-16 + 6 * math.sin(w), dy=-2)
+               for w in (2 * math.pi * i / 10 for i in range(10))]
+    lehnt = dict(STEH, lean=22, kopf=10, tv=8, th=-10, kv=4, av=78, ev=16, ah=70, eh=20)
     return {
         "stehen": (stehen(), 5, True),
+        "schwimmen": (schwimmen, 13, True),
+        "tauchen": (tauchen, 14, True),
+        "wasser_treten": (treten, 9, True),
+        "treiben": (treiben, 7, True),
+        "lehnen": ([dict(lehnt, lean=22 + .8 * math.sin(2 * math.pi * i / 6)) for i in range(6)], 5, True),
+        "blasen": ([dict(lehnt, lean=22 + 8 * t, kopf=10 + 12 * t) for t in (.5, 1, 1, .9, .6, .2)], 10, False),
         # Das Tempo hier muss zu figuren/hauptperson.rs passen, siehe dort bild_waehlen.
         "laufen": (gang(78, .60, .30, hub=4.2), 24 / .60, True),
         "rennen": (gang(117, .52, .25, hub=8, huefte=11.8, wippen=1.1, lean=15, arme=48, armknick=74, kopf=-6), 24 / .52, True),

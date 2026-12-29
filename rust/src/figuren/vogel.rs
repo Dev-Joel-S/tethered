@@ -139,7 +139,8 @@ impl Vogel {
         let hoehe = if self.blattname == "kraehe" { 1.0 } else { 1.4 };
         klang::spiele("fluegel", -7.0, hoehe, 0.1);
         if self.ruft {
-            klang::spiele("kraehe", -9.0, 1.0, 0.06);
+            let ruf = if self.blattname == "reiher" { "reiher" } else { "kraehe" };
+            klang::spiele(ruf, -9.0, 1.0, 0.06);
         }
         self.signals().aufgeflogen().emit();
     }

@@ -100,6 +100,9 @@ pub struct KlangKnoten {
     raum: Klang,
     raum_ziel: Raum,
     raum_steht: bool,
+    /// Er ist mit dem Kopf unter Wasser, und wie sehr man das schon hört.
+    unter: bool,
+    nass: f32,
     /// Ab still() fängt kein Ton mehr an.
     aus: bool,
 
@@ -132,6 +135,7 @@ impl INode for KlangKnoten {
         }
         let delta = (delta as f32).min(0.1);
         self.raum_angleichen(delta);
+        self.unter_wasser(delta);
         self.musizieren(delta);
     }
 }
@@ -213,6 +217,21 @@ impl KlangKnoten {
         self.raum_ziel = wo;
         if sofort {
             self.raum = wo.klang();
+        }
+    }
+
+    /// Unter Wasser ist alles dumpf.
+    fn unter_wasser(&mut self, delta: f32) {
+        let ziel = self.unter as i32 as f32;
+        if self.nass == ziel {
+            return;
+        }
+        self.nass += (ziel - self.nass).clamp(-delta * 5.0, delta * 5.0);
+        let mut server = AudioServer::singleton();
+        let an = self.nass > 0.0;
+        server.set_bus_effect_enabled(0, 0, an);
+        if let Some(mut f) = server.get_bus_effect(0, 0).and_then(|e| e.try_cast::<AudioEffectLowPassFilter>().ok()) {
+            f.set_cutoff(lerp(9000.0_f32.ln(), 620.0_f32.ln(), self.nass).exp());
         }
     }
 
@@ -496,6 +515,10 @@ pub fn musik_haelt_an(dauer: f32) {
 }
 
 /// Wo man jetzt ist.
+pub fn unter_wasser(an: bool) {
+    klang().bind_mut().unter = an;
+}
+
 pub fn raum(wo: Raum, sofort: bool) {
     klang().bind_mut().raum(wo, sofort);
 }

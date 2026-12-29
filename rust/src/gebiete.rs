@@ -6,6 +6,7 @@
 pub mod gebiet;
 
 pub mod abendgang;
+pub mod auf_dem_see;
 pub mod ballspiel;
 pub mod forst;
 pub mod haeuser;
@@ -20,6 +21,7 @@ pub mod neubau;
 pub mod stadt;
 pub mod stadthund;
 pub mod stoerungen;
+pub mod sumpf;
 pub mod verfall;
 pub mod wald;
 
@@ -34,6 +36,7 @@ pub mod dach;
 pub mod daheim;
 pub mod ebene;
 pub mod gemurmel;
+pub mod gluehwuermchen;
 pub mod gras;
 pub mod hindernis;
 pub mod kaefigvogel;
@@ -43,9 +46,11 @@ pub mod kleinigkeit;
 pub mod klippe;
 pub mod leiter;
 pub mod licht;
+pub mod luftblase;
 pub mod nebel;
 pub mod panorama;
 pub mod pendel;
+pub mod rohrspiel;
 pub mod rollt;
 pub mod sammelbar;
 pub mod schaukel;

@@ -73,6 +73,7 @@ impl IStaticBody2D for Boden {
             let mut ich = self.base_mut();
             ich.set_collision_layer(1 | PFOTEN);
             ich.set_collision_mask(0);
+            ich.add_to_group("boden");
         }
         self.neu();
     }

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="Brocken" type="Brocken"]
+z_index = 8
+
+[node name="Koerper" type="Koerper" parent="."]
+blattname = "brocken"
