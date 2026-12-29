@@ -8,6 +8,7 @@ extends Node
 ## Mit --bummeln=ja läuft er planlos herum, --max begrenzt dann die Sekunden.
 ## Mit --erst=30 spielt er vorher so viele Sekunden normal.
 ## Mit --spur=2 schreibt er alle zwei Sekunden auf, wo er gerade ist.
+## Mit --tief=12 fängt er in der versunkenen Stadt beim zwölften Punkt seines Weges an.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
 const AUF_DER_TREPPE: Array[String] = ["Falter2"]
@@ -82,13 +83,14 @@ func _ready() -> void:
 			"neugierig": _neugierig = teile[1] == "ja"
 			"zuzweit": _zu_zweit = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
+			"tief": BotVersunken.ab = int(teile[1])
 	Spielstand.datei = ""
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse", "sumpf"]:
+	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse", "sumpf", "versunken"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0, "sumpf": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0, "sumpf": 0.0, "versunken": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
@@ -120,6 +122,11 @@ func _verrueckte() -> int:
 		if (k is ColorRect and k.z_index == -5) or (k is Koerper and k.blattname == "verrueckter"):
 			n += 0 if k.is_queued_for_deletion() else 1
 	return n
+
+
+func _fisch() -> String:
+	var f := _haupt.find_child("Fisch", true, false) as LangerFisch
+	return "" if f == null else "Fisch %s %s nass %.1f" % [f.was_er_tut(), f.wo_ist_er().round(), f.nass]
 
 
 ## Die gespielte Katze darf nie lange irgendwo weit weg festsitzen.
@@ -197,7 +204,7 @@ func _process(delta: float) -> void:
 	if _spur > 0.0 and hauptperson != null and _zeit - _letzte_spur >= _spur:
 		_letzte_spur = _zeit
 		var jaeger := get_tree().get_first_node_in_group("jaeger") as Jaeger
-		print("[%6.1f s] %s Zustand %d Tag %d %s" % [_zeit, hauptperson.global_position.round(), hauptperson.zustand, Spielstand.tag, "" if jaeger == null else "Jäger %s tut %d" % [jaeger.global_position.round(), jaeger.tut]])
+		print("[%6.1f s] %s Zustand %d Tag %d %s%s" % [_zeit, hauptperson.global_position.round(), hauptperson.zustand, Spielstand.tag, "" if _bot._tief == null else _bot._tief.wo() + " ",_fisch() if jaeger == null else "Jäger %s tut %d" % [jaeger.global_position.round(), jaeger.tut]])
 	if hauptperson != null and (hauptperson.zustand == Hauptperson.GESTOSSEN) != _lag:
 		_lag = not _lag
 		if _lag:

@@ -8,7 +8,7 @@ def neu(an): szene.SCHIEBEN[:] = [] if an else ALT
 neu(False)
 B=200; W0=202   # Land und Wasserspiegel
 s=Szene("Sumpf",musik="musik_sumpf",musik_nach=10.0,raum=0,palette=Roh("PAL"),breite=7300+FLOSS+PLATZ+PLANKEN,umgebungston="sumpf_schleife",umgebung_db=-6.0,
-        schritt_ton="schritt_gras",danach="ende",hereinlaufen=True,frei=True)
+        schritt_ton="schritt_gras",danach="versunken",hereinlaufen=True,frei=True)
 s.wurzel[1]["palette"]=s.e("Resource","res://daten/farben/sumpf.tres")
 H="Hintergrund"
 s.n("Fern","Ebene",H,scroll_scale=V(.08,.2),textur=s.t("sumpf/fern"),rolle=0)

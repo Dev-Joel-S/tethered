@@ -92,7 +92,7 @@ impl INode2D for LangerFisch {
         if weg > self.wo.size.x / 2.0 + 420.0 {
             return;
         }
-        let nass = self.er_ist_drin() && !self.pause;
+        let nass = self.er_ist_drin() && !self.pause && !self.einer_von_vielen();
         self.nass = if nass { self.nass + delta } else { (self.nass - 9.0 * delta).max(0.0) };
         self.handeln(delta);
         self.schwimmen(delta);
@@ -167,6 +167,22 @@ impl LangerFisch {
         }
     }
 
+    /// Mitten in einem Schwarm findet er ihn nicht heraus. Wer dabei herausfällt, den sieht er sofort.
+    fn einer_von_vielen(&self) -> bool {
+        let er = self.mitte_von_ihm();
+        self.base()
+            .get_tree()
+            .get_nodes_in_group("schwarm")
+            .iter_shared()
+            .any(|s| s.try_cast::<Schwarm>().is_ok_and(|s| s.bind().umgibt(er)))
+    }
+
+    /// Er selbst bleibt unter Wasser, aber was oben schwimmt, erreicht er auch.
+    fn reicht_bis(&self, ort: Vector2) -> bool {
+        let w = self.wo;
+        ort.x > w.position.x && ort.x < w.end().x && ort.y > w.position.y - 34.0 && ort.y < w.end().y
+    }
+
     fn mitte_von_ihm(&self) -> Vector2 {
         self.hauptperson.get_global_position() - Vector2::new(0.0, 12.0)
     }
@@ -174,7 +190,7 @@ impl LangerFisch {
     fn er_ist_drin(&self) -> bool {
         let er = self.mitte_von_ihm();
         self.hauptperson.bind().zustand == Zustand::Schwimmt
-            && self.wo.contains_point(er)
+            && self.reicht_bis(er)
             && !self.schutz.iter_shared().any(|s| s.contains_point(er))
     }
 
@@ -190,10 +206,7 @@ impl LangerFisch {
                 continue;
             };
             let nass = hilfe::zahl(&d.call("wie_nass", &[]));
-            if nass > GEDULD
-                && self.wo.contains_point(d.get_global_position())
-                && bestes.as_ref().is_none_or(|b| nass > b.0)
-            {
+            if nass > GEDULD && self.reicht_bis(d.get_global_position()) && bestes.as_ref().is_none_or(|b| nass > b.0) {
                 bestes = Some((nass, Ziel::Ding(d)));
             }
         }
@@ -315,7 +328,9 @@ impl LangerFisch {
         self.v += fehlt.limit_length(Some(wendig * delta));
         let mut kopf = self.kopf + self.v * delta;
         kopf.x = kopf.x.clamp(self.wo.position.x + 16.0, self.wo.end().x - 16.0);
-        kopf.y = kopf.y.clamp(self.wo.position.y + 4.0, self.wo.end().y - 12.0);
+        // Nur wenn er etwas holt, kommt er bis an die Oberfläche.
+        let oben = if matches!(self.tut, Tut::Kommt | Tut::Schnappt) { -10.0 } else { 4.0 };
+        kopf.y = kopf.y.clamp(self.wo.position.y + oben, self.wo.end().y - 12.0);
         self.kopf = kopf;
         self.leib.folgen(kopf, delta);
     }

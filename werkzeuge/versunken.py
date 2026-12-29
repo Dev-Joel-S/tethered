@@ -112,13 +112,56 @@ def dachreihe(e, z, y, breit, hoch, f, dicht, tuerme=0):
                 kx = x + b * z.uniform(.2, .75)
                 e.kasten(int(kx), int(y - h * .95), max(2, int(b * .06)), int(h * .5), c(f, .86))
         x += b + z.randint(4, 40)
-    for _ in range(tuerme):
-        x = z.uniform(0, e.b)
-        h, b = z.uniform(2.1, 2.9) * hoch[1], z.uniform(.4, .55) * breit[0] + 5
-        e.kasten(int(x), int(y - h), int(b), int(h) + 3, c(f, .97))
-        e.flaeche([(x - 3, y - h), (x + b / 2, y - h - b * 1.7), (x + b + 3, y - h)], c(f, .84))
-        for q in range(3):
-            e.kasten(int(x + b / 2 - 1), int(y - h * (.86 - .26 * q)), 3, 5, c(f, .7))
+    for x, art, gross in tuerme:
+        turm(e, z, x, y, int((z.uniform(.4, .55) * breit[0] + 5) * (.7 + .3 * gross)), gross * 2.4 * hoch[1], f, art)
+
+
+def turm(e, z, x, y, b, h, f, art):
+    """Kein Turm sieht aus wie der nächste: spitz, mit Kuppel, abgebrochen oder schief."""
+    o = y - h
+    if art == "kuppel":
+        e.oval(x + b / 2, o, b / 2 + 1, b * .62, c(f, .84))
+        e.kasten(int(x + b / 2) - 1, int(o - b * .62 - 7), 2, 8, c(f, .8))
+    e.kasten(x, int(o), b, int(h) + 3, c(f, .97))
+    e.kasten(x + b - max(2, b // 4), int(o), max(2, b // 4), int(h) + 3, c(f, .9))
+    if art == "spitz":
+        e.flaeche([(x - 3, o), (x + b / 2, o - b * 1.7), (x + b + 3, o)], c(f, .84))
+    elif art == "kuppel":
+        e.kasten(x - 2, int(o), b + 4, 3, c(f, 1.06))
+    elif art == "stumpf":
+        zacken = [(x, o + 1)]
+        for k in range(1, 6):
+            zacken.append((x + b * k / 6, o - (7, 1, 11, 4, 9)[k - 1] * b / 24))
+        e.flaeche(zacken + [(x + b - 1, o + 1)], c(f, .97))
+    elif art == "schief":
+        e.flaeche([(x - 3, o), (x + b * .95, o - b * 1.35), (x + b + 3, o)], c(f, .84))
+        e.linie([(x + b * .95, o - b * 1.35), (x + b * 1.12, o - b * 1.7)], c(f, .8))
+    elif art == "krone":
+        for k in range(3):
+            e.kasten(int(x - 2 + k * (b + 4) / 3), int(o) - 6, max(3, b // 4), 7, c(f, .9))
+        e.kasten(x - 2, int(o), b + 4, 4, c(f, .86))
+    for q in range(z.randint(1, 3)):
+        e.kasten(int(x + b / 2 - 1), int(y - h * (.86 - .26 * q)), 3, 5, c(f, .7))
+
+
+def spiegelt(im, linie, staerke, saum=True):
+    """Was im Wasser steht, spiegelt sich darin, in Streifen und nach unten schwächer. Am Rand liegt ein heller Saum."""
+    a = np.asarray(im).astype(float)
+    oben = a[:linie][::-1]
+    for y in range(min(a.shape[0] - linie, 74)):
+        q = int(y * 1.25)
+        if q >= oben.shape[0]:
+            break
+        w = int(round(math.sin(y * 1.9) * (y / 22)))
+        reihe = np.roll(oben[q], w, axis=0)
+        da = reihe[..., 3:] / 255
+        t = da * staerke * max(0, 1 - y / 74) * (.55 if y % 5 == 4 else 1)
+        a[linie + y, :, :3] = a[linie + y, :, :3] * (1 - t) + reihe[..., :3] * .92 * t
+    da = a[linie - 1, :, 3] > 0
+    da = da | np.roll(da, 3) | np.roll(da, -3)
+    if saum:
+        a[linie, da, :3] = farbe("#e9f8f4")
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
 def meer(e, von, oben, unten, z, striche):
@@ -149,14 +192,16 @@ def hinten():
         e.flaeche(p + [(e.b + 60, HORIZONT + 2)], c(f))
         for (x1, y1) in p[1::2] if k == 0 else ():
             e.flaeche([(x1, y1), (x1 + 9, y1 + 9), (x1 + 4, y1 + 8), (x1 + 6, y1 + 17), (x1 - 2, y1 + 9), (x1 - 8, y1 + 12)], c("#f4fbfa"))
-    dachreihe(e, z, HORIZONT, (12, 30), (5, 12), "#a9cbd4", .55, 6)
+    dachreihe(e, z, HORIZONT, (12, 30), (5, 12), "#a9cbd4", .55,
+              ((90, "spitz", .9), (122, "stumpf", .55), (430, "kuppel", 1.1), (795, "spitz", 1.25), (812, "krone", .7), (1090, "schief", .8)))
     meer(e, HORIZONT, "#b6dfe2", "#74bccb", z, 130)
-    speichern(e.fertig(), ZIEL / "fern.png")
-    e = Ebene(1500)
+    speichern(spiegelt(e.fertig(), HORIZONT, .4, False), ZIEL / "fern.png")
+    e = Ebene(2300)
     linie = BODEN - 4
-    dachreihe(e, z, linie, (40, 84), (18, 34), "#8fb4b8", .5, 4)
-    meer(e, linie, "#8fcdd6", "#5fadbf", z, 110)
-    speichern(e.fertig(), ZIEL / "mitte.png")
+    dachreihe(e, z, linie, (40, 84), (18, 34), "#8fb4b8", .42,
+              ((150, "spitz", 1.15), (505, "stumpf", .75), (548, "krone", 1.0), (1040, "kuppel", 1.3), (1590, "schief", .9), (1985, "spitz", .7), (2015, "stumpf", 1.05)))
+    meer(e, linie, "#8fcdd6", "#5fadbf", z, 170)
+    speichern(spiegelt(e.fertig(), linie, .5), ZIEL / "mitte.png")
 
 
 def ertrunken(name, breit, saat, f, boden, hoehen, breiten, dichte, tuerme):
@@ -197,6 +242,7 @@ def ertrunken(name, breit, saat, f, boden, hoehen, breiten, dichte, tuerme):
     t = np.clip((y - BODEN) / (boden - BODEN), 0, 1) * .55
     t = np.floor(t * 12 + m) / 12
     a[..., :3] = a[..., :3] * (1 - t[..., None]) + farbe("#c5eee6") * t[..., None]
+    a[:BODEN + 3] = 0                                  # über Wasser ist davon nichts zu sehen
     speichern(Image.fromarray(a.astype(np.uint8), "RGBA"), ZIEL / f"{name}.png")
 
 
@@ -306,7 +352,7 @@ PLAN = {
         (0, 74, 138, 7), (14, 6, 40, 6), (94, 6, 44, 6), (0, 6, 14, 75), (136, 6, 14, 28), (136, 81, 14, 14), (0, 81, 14, 14)]),
     "amt": dict(ort=(2690, 96), gross=(460, 248), fest=[
         (26, 0, 408, 6),                                                                  # First
-        (0, 60, 326, 6), (366, 60, 94, 6),                                                # Boden vom Dach
+        (0, 60, 326, 6), (386, 60, 74, 6),                                                # Boden vom Dach
         (0, 130, 30, 6), (66, 130, 166, 6), (268, 130, 192, 6), (372, 94, 40, 36),        # zweiter Stock, Aktenschrank
         (0, 190, 96, 6), (134, 190, 250, 6), (420, 190, 40, 6),                           # erster Stock
         (0, 60, 8, 148), (452, 60, 8, 24), (452, 130, 8, 118), (200, 196, 8, 12), (210, 136, 8, 54), (204, 66, 8, 64)]),
@@ -315,7 +361,10 @@ PLAN = {
         (0, 160, 60, 6), (100, 160, 50, 6), (470, 80, 10, 146), (550, 0, 10, 96), (550, 140, 10, 132), (480, 80, 70, 6)]),
     "werk": dict(ort=(5300, 20), gross=(464, 324), fest=[
         (0, 0, 464, 6), (0, 0, 14, 120), (0, 168, 60, 7), (0, 168, 14, 156), (150, 0, 14, 280), (300, 0, 14, 280),
-        (254, 88, 46, 7), (404, 64, 96, 7), (450, 0, 14, 16), (450, 64, 14, 260)]),
+        (254, 88, 46, 13), (404, 64, 96, 13), (450, 0, 14, 16), (450, 64, 14, 260)]),
+    "halle": dict(ort=(6800, 172), gross=(1240, 262), luft=(96, 620, 1144), fest=[
+        (0, 46, 1240, 14), (0, 60, 12, 138), (1228, 60, 12, 138)]
+        + [(l + s, 60, 6, 34) for l in (96, 620, 1144) for s in (-54, 48)]),
 }
 
 
@@ -423,7 +472,7 @@ def amt():
     h.schrank(60, 60, 26, 30, "#5d5a48"); h.tisch(230, 60, 30)
     for q in (222, 272, 392):
         h.treibt(q, 194, "stuhl")
-    h.decke(0, 326, 60, 6, rechts=True); h.decke(366, 460, 60, 6, links=True)
+    h.decke(0, 326, 60, 6, rechts=True); h.decke(386, 460, 60, 6, links=True)
     h.decke(0, 30, 130, 6, rechts=True); h.decke(66, 232, 130, 6, True, True); h.decke(268, 460, 130, 6, links=True)
     h.decke(0, 96, 190, 6, rechts=True); h.decke(134, 384, 190, 6, True, True); h.decke(420, 460, 190, 6, links=True)
     h.kasten(0, 246, b, 2, c("#c9c39c"))
@@ -539,7 +588,7 @@ def werk():
     for x in (40, 278, 424):                                    # Fenster ganz oben
         h.kasten(x - 9, 18, 18, 22, LEER); h.linie([(x - 10, 17), (x + 9, 17), (x + 9, 40), (x - 10, 40), (x - 10, 17)], c("#9aa79c")); h.linie([(x, 18), (x, 39)], c("#9aa79c")); h.linie([(x - 9, 28), (x + 8, 28)], c("#9aa79c"))
     grau = "#59686a"
-    for x, y, bb, d in ((0, 168, 60, 7), (254, 88, 46, 7), (404, 64, 60, 7)):   # Stege aus Gitter
+    for x, y, bb, d in ((0, 168, 60, 7), (254, 88, 46, 13), (404, 64, 60, 13)):   # Stege aus Gitter
         h.kasten(x, y, bb, d, c("#6d7f7c")); h.linie([(x, y), (x + bb - 1, y)], c("#b5c4b4"))
         for q in range(x + 2, x + bb, 4):
             h.linie([(q, y + 2), (q, y + d - 2)], c("#4c5b5a"))
@@ -620,6 +669,66 @@ def tor():
     g = Blatt(8, 15)                                            # das Fallgitter, von der Seite
     g.kasten(2, 0, 4, 11, c("#40565c")); g.flaeche([(1, 11), (6, 11), (3.5, 14)], c("#40565c")); g.linie([(2, 0), (2, 10)], c("#7f9698"))
     lege(g, "fallgitter")
+
+
+def halle():
+    """Die Markthalle: Eisenbögen, dazwischen Glas. Oben schaut nur der First aus dem Wasser."""
+    b, hh, feld = 1240, 262, 155
+    z = random.Random(83)
+    eisen, glas = "#4f6f76", "#a9d8d8"
+    bl = Blatt(b, hh)
+    for i in range(b // feld):                                  # Rückwand: Fenster bis zum Boden
+        x = i * feld
+        for k in range(5):
+            fx = x + 10 + k * 28
+            bl.kasten(fx, 86, 23, 128, c(glas, z.uniform(.82, .98)))
+            for y in range(86, 214, 21):
+                bl.linie([(fx, y), (fx + 22, y)], c(eisen, 1.1))
+                if z.random() < .3:
+                    bl.kasten(fx + 1, y + 1, 21, 20, c(glas, .62))
+                elif z.random() < .16:
+                    bl.kasten(fx + 1, y + 1, 21, 20, LEER)
+            bl.oval(fx + 11, 86, 11, 11, c(glas, .86))
+        bl.kasten(x + 6, 214, feld - 8, hh - 214, c("#8d9d8c")); bl.kasten(x + 6, 214, feld - 8, 3, c("#c3ccb4"))
+        for q in range(x + 10, x + feld, 24):
+            bl.linie([(q, 218), (q, hh)], c("#72836f"))
+    im = altern(schattieren(bl.im, 1.03, .9, .97), 30, 83, .9, 5)
+    a = np.asarray(im).copy()
+    fenster = a[80:214, :, 3] > 0
+    a[80:214, :, 3][fenster] = 205                              # man sieht hindurch
+    speichern(Image.fromarray(a, "RGBA"), ZIEL / "halle_innen.png")
+
+    bl = Blatt(b, hh)                                           # davor: Bögen, Träger, Stützen, Giebelwände
+    for i in range(b // feld):
+        x = i * feld
+        for q in range(0, feld + 1):                            # Tonnendach aus Glas
+            y = 46 - 40 * math.sin(math.pi * q / feld) ** .6
+            bl.kasten(x + q, int(y), 1, max(1, 47 - int(y)), c(glas, .9 if (q // 13) % 2 else .8))
+        for q in range(0, feld, 13):
+            y = 46 - 40 * math.sin(math.pi * q / feld) ** .6
+            bl.linie([(x + q, int(y)), (x + q, 46)], c(eisen))
+        p = [(x + q, 46 - 40 * math.sin(math.pi * q / feld) ** .6) for q in range(0, feld + 1, 5)]
+        bl.linie(p, c(eisen, .8), 3); bl.linie([(u, v - 1) for u, v in p], c("#93b3b2"))
+        if z.random() < .6:
+            u = x + z.randint(30, 110)
+            bl.kasten(u, 20, 12, 26, LEER)
+    bl.kasten(0, 46, b, 14, c(eisen, .9)); bl.linie([(0, 46), (b, 46)], c("#93b3b2")); bl.linie([(0, 59), (b, 59)], c(eisen, .6))
+    for x in range(4, b, 10):
+        bl.linie([(x, 48), (x + 9, 57)], c(eisen, .62)); bl.linie([(x + 9, 48), (x, 57)], c(eisen, .62))
+    for i in range(1, b // feld):                               # Stützen mit Kapitell
+        x = i * feld
+        bl.kasten(x - 3, 60, 6, hh - 60, c(eisen)); bl.kasten(x - 3, 60, 1, hh - 60, c("#93b3b2"))
+        bl.kasten(x - 6, 60, 12, 4, c(eisen, 1.15)); bl.kasten(x - 5, hh - 12, 10, 12, c(eisen, .85))
+        for s in (-1, 1):
+            bl.linie([(x + s * 3, 80), (x + s * 9, 70), (x + s * 20, 61)], c(eisen, .9), 2)
+    for l in PLAN["halle"]["luft"]:                             # Blech, das von den Trägern hängt
+        for x in (l - 54, l + 48):
+            bl.kasten(x, 60, 6, 34, c("#5f7f78")); bl.kasten(x, 60, 1, 34, c("#8fb0a2"))
+            for y in (68, 82):
+                bl.kasten(x + 2, y, 2, 2, c("#3c5552"))
+    for x in (0, b - 12):
+        bl.kasten(x, 60, 12, 138, c("#8d9d8c")); bl.kasten(x, 60, 2, 138, c("#c3ccb4")); bl.kasten(x - 2 if x else 0, 194, 14, 4, c("#c3ccb4"))
+    speichern(altern(schattieren(bl.im, 1.03, .9, .97), 30, 84, .8, 0), ZIEL / "halle_vorn.png")
 
 
 def dinge():
@@ -711,4 +820,5 @@ if __name__ == "__main__":
     heim_innen()
     tor()
     bogen()
+    halle()
     dinge()

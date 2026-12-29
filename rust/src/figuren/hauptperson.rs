@@ -815,7 +815,7 @@ impl Hauptperson {
 
     // ------------------------------------------------------------ Leitern
 
-    fn leiter_suchen(&mut self, am_boden: bool) -> bool {
+    pub(super) fn leiter_suchen(&mut self, am_boden: bool) -> bool {
         let input = Input::singleton();
         let hinauf = input.is_action_pressed("hochziehen");
         let hinunter = am_boden && input.is_action_just_pressed("ducken");

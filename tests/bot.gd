@@ -63,6 +63,8 @@ var _bilder_davor := 0
 ## Welche Aktionen er gerade drückt.
 var _gedrueckt := {}
 var _traumspieler := Traumspieler.new()
+## Der Weg durch die versunkene Stadt, solange er dort ist.
+var _tief: BotVersunken
 
 
 func _physics_process(delta: float) -> void:
@@ -93,6 +95,12 @@ func _physics_process(delta: float) -> void:
 			return
 	elif gebiet != null and gebiet.has_node("Figuren/Rudel") and _im_viertel(gebiet, hauptperson):
 		return
+	if gebiet != null and gebiet.has_node("Welt/Wasserwerk"):
+		if _tief == null:
+			_tief = BotVersunken.new(self)
+		_tief.spiele(gebiet, hauptperson)
+		return
+	_tief = null
 	if gebiet != null and gebiet.has_node("AufDemSee"):
 		_sumpf(gebiet, hauptperson)
 		return

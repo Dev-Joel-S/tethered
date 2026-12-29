@@ -10,6 +10,10 @@ use crate::hilfe::{self, zufall};
 const NACHBARN: usize = 7;
 const TEMPO: f32 = 26.0;
 const FLUCHT: f32 = 120.0;
+/// So lange stehen sie am Ende ihrer Reise.
+const RASTET: f32 = 5.0;
+/// So viele um ihn herum genügen, und er ist nur noch einer von ihnen.
+const VERSTECKT: usize = 12;
 
 #[derive(Clone, Copy, Default)]
 struct Kleiner {
@@ -38,9 +42,20 @@ pub struct Schwarm {
     #[export]
     #[init(val = 1.0)]
     pub ruhe: f32,
+    /// So weit zieht der ganze Schwarm nach rechts und wieder zurück. An beiden Enden steht er eine Weile.
+    #[export]
+    pub zieht: f32,
+    #[export]
+    #[init(val = 44.0)]
+    pub reisetempo: f32,
+    /// Wo auf seiner Reise er anfängt, 0 bis 1.
+    #[export]
+    pub anfang: f32,
 
     fische: Vec<Kleiner>,
     zeit: f32,
+    /// Wie weit er gerade gezogen ist, und wohin.
+    weg: f32,
     #[init(val = OnReady::manual())]
     hauptperson: OnReady<Gd<Hauptperson>>,
 
@@ -67,11 +82,16 @@ impl INode2D for Schwarm {
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         let hier = self.base().get_global_position();
+        self.zeit += delta;
+        self.reisen();
         let er = self.hauptperson.get_global_position() - Vector2::new(0.0, 14.0) - hier;
-        if er.x.abs() > 420.0 + self.heim.size.x {
+        if (er.x - self.weg).abs() > 420.0 + self.heim.size.x {
+            // Zu weit weg, um ihn zu sehen. Auf der Reise kommt er trotzdem an.
+            if self.zieht > 0.0 {
+                self.versetzen();
+            }
             return;
         }
-        self.zeit += delta;
         self.ziehen(er, delta);
         self.base_mut().queue_redraw();
     }
@@ -99,10 +119,48 @@ impl INode2D for Schwarm {
     }
 }
 
+#[godot_api]
 impl Schwarm {
+    /// Die Mitte des Schwarms in der Welt.
+    #[func]
+    pub fn mitte(&self) -> Vector2 {
+        let summe = self.fische.iter().map(|f| f.ort).fold(Vector2::ZERO, |a, b| a + b);
+        self.base().get_global_position() + summe / self.fische.len().max(1) as f32
+    }
+
+    fn reisen(&mut self) {
+        if self.zieht <= 0.0 {
+            return;
+        }
+        let hin = self.zieht / self.reisetempo;
+        let ganz = 2.0 * (hin + RASTET);
+        let t = (self.zeit + self.anfang * ganz).rem_euclid(ganz);
+        self.weg = if t < RASTET {
+            0.0
+        } else if t < RASTET + hin {
+            (t - RASTET) * self.reisetempo
+        } else if t < 2.0 * RASTET + hin {
+            self.zieht
+        } else {
+            self.zieht - (t - 2.0 * RASTET - hin) * self.reisetempo
+        };
+    }
+
+    fn versetzen(&mut self) {
+        let mitte = self.heim.center() + Vector2::new(self.weg, 0.0);
+        let jetzt =
+            self.fische.iter().map(|f| f.ort).fold(Vector2::ZERO, |a, b| a + b) / self.fische.len().max(1) as f32;
+        for f in &mut self.fische {
+            f.ort += mitte - jetzt;
+        }
+    }
+
     fn ziehen(&mut self, er: Vector2, delta: f32) {
         let mitte = self.heim.center()
-            + Vector2::new((self.zeit * 0.23).sin(), (self.zeit * 0.31).sin()) * self.heim.size * 0.3;
+            + Vector2::new((self.zeit * 0.23).sin(), (self.zeit * 0.31).sin()) * self.heim.size * 0.3
+            + Vector2::new(self.weg, 0.0);
+        let tempo = if self.zieht > 0.0 { self.reisetempo * 1.25 } else { TEMPO };
+        let zug = if self.zieht > 0.0 { 1.3 } else { 0.35 };
         let alle = self.fische.clone();
         let mut nah: Vec<(f32, usize)> = Vec::with_capacity(alle.len());
         for (i, f) in self.fische.iter_mut().enumerate() {
@@ -124,7 +182,7 @@ impl Schwarm {
                 hin += a.ort - f.ort;
             }
             let n = viele.max(1) as f32;
-            let mut kraft = weg * 420.0 + (mit / n - f.v) * 1.6 + (hin / n) * 1.3 + (mitte - f.ort) * 0.35;
+            let mut kraft = weg * 420.0 + (mit / n - f.v) * 1.6 + (hin / n) * 1.3 + (mitte - f.ort) * zug;
             let flucht = f.ort - er;
             let weit = flucht.length();
             if weit < self.scheu {
@@ -134,7 +192,7 @@ impl Schwarm {
             f.angst = (f.angst - delta * 0.9).max(0.0);
             f.v += kraft.limit_length(Some(260.0 + 700.0 * f.angst)) * delta;
             f.v.y *= 1.0 - 0.9 * delta;
-            let hoechstens = (TEMPO + (FLUCHT - TEMPO) * f.angst) * self.ruhe;
+            let hoechstens = (tempo + (FLUCHT - tempo) * f.angst) * self.ruhe;
             let v = f.v.length();
             if v > hoechstens {
                 f.v *= hoechstens / v;
@@ -143,7 +201,8 @@ impl Schwarm {
             }
             f.ort += f.v * delta;
             // Aus ihrem Wasser kommen sie nicht heraus.
-            let r = self.heim.grow(26.0);
+            let mut r = self.heim.grow(26.0);
+            r.position.x += self.weg;
             if !r.contains_point(f.ort) {
                 f.ort = Vector2::new(f.ort.x.clamp(r.position.x, r.end().x), f.ort.y.clamp(r.position.y, r.end().y));
                 f.v = (mitte - f.ort).limit_length(Some(TEMPO));
@@ -162,6 +221,12 @@ impl Schwarm {
                 f.v += weg / l.max(1.0) * 40.0;
             }
         }
+    }
+
+    /// Ist hier so viel los, dass man einen Einzelnen nicht mehr herausfindet?
+    pub fn umgibt(&self, ort: Vector2) -> bool {
+        let ort = ort - self.base().get_global_position();
+        self.fische.iter().filter(|f| (f.ort - ort).length() < 44.0).count() >= VERSTECKT
     }
 
     /// Wo sie gerade sind (Welt) und wohin sie schauen.

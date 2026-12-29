@@ -153,6 +153,10 @@ impl Hauptperson {
         if self.zustand != Zustand::Schwimmt {
             return;
         }
+        if !unter && darf && self.leiter_suchen(false) {
+            self.auftauchen();
+            return;
+        }
         let v = self.base().get_velocity();
         if !unter && x * self.blick > 0.0 && darf && !self.haende_voll {
             self.kante_suchen();

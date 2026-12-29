@@ -68,7 +68,7 @@ breite = 9510
 umgebungston = "sumpf_schleife"
 umgebung_db = -6
 schritt_ton = "schritt_gras"
-danach = "ende"
+danach = "versunken"
 hereinlaufen = true
 frei = true
 
