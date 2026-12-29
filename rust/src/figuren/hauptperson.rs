@@ -143,6 +143,9 @@ pub struct Hauptperson {
     /// Er trägt etwas Schweres, damit rennt er nicht.
     #[var]
     pub traegt_schwer: bool,
+    /// Etwas Langes auf der Schulter, eine Planke zum Beispiel.
+    #[var]
+    pub traegt_lang: bool,
 
     #[var]
     #[init(node = "Koerper")]
@@ -657,6 +660,8 @@ impl Hauptperson {
             self.zeige("bremsen", 1.0);
         } else if self.schiebt {
             self.zeige("schieben", (v / 30.0).clamp(0.4, 1.2));
+        } else if self.traegt_lang {
+            self.zeige(if v > 7.0 { "tragen" } else { "tragen_stehen" }, (v / 60.0).clamp(0.5, 1.3));
         } else if self.gegenwind > 0.35 && self.stemmt {
             self.zeige("laufen_schwer", 0.6);
         } else if v > 7.0 {

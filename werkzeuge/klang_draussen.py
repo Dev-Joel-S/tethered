@@ -269,6 +269,19 @@ def tropft(z):
     return x
 
 
+def holz_schlag(z):
+    """Ein schweres Brett schlägt auf Holz auf und federt kurz nach."""
+    t = zeit(.55)
+    x = np.zeros(len(t))
+    for wann, laut in ((0, 1), (z(.085, .11), .34), (z(.16, .19), .12)):
+        a = int(wann * R)
+        s = t[:len(t) - a]
+        for f, d, g in ((z(118, 132), 17, 1), (z(262, 290), 26, .7), (z(480, 540), 40, .42), (z(890, 980), 70, .2)):
+            x[a:] += laut * g * np.sin(2 * np.pi * f * s) * np.exp(-d * s)
+        x[a:] += laut * .5 * np.array([z(-1, 1) for _ in range(len(s))]) * np.exp(-160 * s)
+    return x
+
+
 def frosch_ruf(z):
     return pulse(z, GRUNDTON, .46, 30, .6, 260, 2600) + .4 * np.sin(2 * np.pi * GRUNDTON * zeit(.46)) * np.sin(np.pi * zeit(.46) / .46)
 
@@ -303,7 +316,7 @@ KURZ = {
     "brocken_atmet": (brocken_atmet, 2, .6), "brocken_hebt": (brocken_hebt, 2, .7), "brocken_schnaubt": (brocken_schnaubt, 2, .5),
     "brocken_grollt": (brocken_grollt, 2, .75), "brocken_schnappt": (brocken_schnappt, 2, .8), "brocken_schritt": (brocken_schritt, 4, .55),
     "ente": (ente, 3, .35), "reiher": (reiher_ruf, 2, .4),
-    "tropft": (tropft, 3, .3),
+    "tropft": (tropft, 3, .3), "holz_schlag": (holz_schlag, 3, .6),
     "frosch_ruf": (frosch_ruf, 1, .5), "schilfrohr": (schilfrohr, 1, .5), "schimmern": (schimmern, 2, .3),
 }
 

@@ -87,6 +87,7 @@ impl INode2D for Gluehwuermchen {
         self.zeit += delta;
         let er = self.hauptperson.get_global_position() - self.base().get_global_position();
         let fern = (er.x - self.mitte().x).abs();
+        self.einholen(er.x);
         if fern > 900.0 {
             return;
         }
@@ -192,9 +193,12 @@ impl Gluehwuermchen {
             klang::spiele("schimmern", -15.0, 1.0, 0.0);
             self.signals().alle_zusammen().emit(platz);
         }
-        // Ist er vorbeigelaufen, holen sie ihn wieder ein.
-        let x = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
-        if !letzter && self.plaetze[self.platz as usize + 1].x < x + 20.0 {
+    }
+
+    /// Ist er vorbeigelaufen, holen sie ihn wieder ein.
+    fn einholen(&mut self, x: f32) {
+        let naechster = self.plaetze.as_slice().get(self.platz as usize + 1).copied();
+        if naechster.is_some_and(|p| p.x < x + 20.0) {
             self.platz += 1;
             self.zieht = 4.0;
         }

@@ -11,6 +11,8 @@ use crate::hilfe::{self, hin_zu, vorzeichen, zufall};
 use crate::spiel::klang;
 
 const TEMPO: f32 = 13.0;
+/// So nah muss er sein, damit ihre Wellen zählen.
+const GESEHEN: f32 = 340.0;
 const SCHEU: f32 = 58.0;
 
 #[derive(GodotClass)]
@@ -120,6 +122,10 @@ impl Ente {
     }
 
     fn welle(&self, x: f32, staerke: f32) {
+        // Was sie bei den Tieren anrichtet, soll er sehen können. Ist er weit weg, passiert es noch nicht.
+        if (self.hauptperson.get_global_position().x - x).abs() > GESEHEN {
+            return;
+        }
         for w in self.base().get_tree().get_nodes_in_group("wasser").iter_shared() {
             if let Ok(mut w) = w.try_cast::<Wasser>() {
                 w.bind_mut().kraeuseln(x, staerke);

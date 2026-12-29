@@ -93,6 +93,9 @@ func _physics_process(delta: float) -> void:
 			return
 	elif gebiet != null and gebiet.has_node("Figuren/Rudel") and _im_viertel(gebiet, hauptperson):
 		return
+	if gebiet != null and gebiet.has_node("AufDemSee"):
+		_sumpf(gebiet, hauptperson)
+		return
 	if _strecke(hauptperson):
 		return
 	if neugierig and _im_forst(gebiet, hauptperson):
@@ -604,7 +607,8 @@ func _land(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 	_setze("ducken", false)
 	_setze("hochziehen", hauptperson.zustand == Hauptperson.HAENGT)
 	if hauptperson.zustand != Hauptperson.FREI:
-		_laufe(0)
+		var hell := (gebiet.get_node("Ablauf") as Land).tageszeit() > 1.77
+		_laufe(1 if hell and _takt % 60 < 5 else 0)
 		return
 	var x := hauptperson.global_position.x
 	if x > 1230.0 and x < 1300.0 and _gewartet < 1200:
@@ -614,7 +618,7 @@ func _land(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 			_laufe(0)
 			return
 	var stein := (gebiet.get_node("Welt/Sitzstein") as Node2D).global_position.x - x
-	if stein < 60.0:
+	if stein < 60.0 and (gebiet.get_node("Ablauf") as Land).tageszeit() < 1.77:
 		_laufe(0 if absf(stein) < 8.0 else (1 if stein > 0.0 else -1))
 		_setze("hochziehen", absf(stein) < 8.0 and _takt % 30 < 3)
 		return
@@ -626,6 +630,152 @@ func _land(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 	_sprung_rest -= 1
 	if hauptperson.gegenwind < 0.2:
 		_setze("springen", _sprung_rest > 0)
+
+
+## Durch den Sumpf: Solange eins der Tiere unruhig ist, steht er still. Über das tiefe Wasser lässt er sich tragen.
+func _sumpf(gebiet: Gebiet, er: Hauptperson) -> void:
+	var ort := er.global_position
+	_setze("ducken", false)
+	var rohre := gebiet.get_node("Welt/Rohre") as Rohrspiel
+	if rohre.ist_dabei():
+		_blasen(rohre)
+		return
+	if er.zustand == Hauptperson.KLETTERT:
+		_drueck(0, false, false, true)
+		return
+	if er.zustand == Hauptperson.SCHWIMMT:
+		_drueck(1)
+		return
+	if er.zustand != Hauptperson.FREI:
+		_drueck(0, false, false, er.zustand == Hauptperson.HAENGT)
+		return
+	var etwas := _etwas_vor_ihm(er)
+	if etwas != null and neugierig:
+		_davor(etwas)
+		return
+	if _auf_dem_floss(gebiet, er) or _mit_der_planke(gebiet, er):
+		return
+	if neugierig and (_an_den_rohren(gebiet, er) or _bei_den_wuermchen(gebiet, er)):
+		return
+	var alt := gebiet.get_node("Figuren/Alter") as Brocken
+	if alt.auf_dem_ruecken():
+		var drueben := alt.global_position.x > alt.wo.y - 8.0
+		_drueck(1 if drueben else 0, false)
+		return
+	var weg := alt.global_position.x - 4.0 - ort.x
+	if weg > 0.0 and weg < 68.0 and er.is_on_floor():
+		_drueck(1, _takt % 40 < 20)
+		return
+	var auf := gebiet.get_node("Welt/Aufstieg") as Leiter
+	weg = auf.global_position.x - ort.x
+	if ort.y > auf.oben() + 12.0 and absf(weg) < 26.0:
+		_drueck(0 if absf(weg) < 4.0 else int(signf(weg)), false, false, absf(weg) < 4.0)
+		return
+	for b: Brocken in get_tree().get_nodes_in_group("brocken"):
+		var abstand := absf(b.global_position.x - ort.x)
+		if b.traegt or abstand > 270.0 or not er.is_on_floor():
+			continue
+		var wach := b.was_es_tut() not in ["Liegt", "Schaut", "LegtSich"]
+		_lauert = 1 if wach or b.wie_unruhig() > (0.12 if _lauert > 0 else 0.62) else 0
+		if _lauert > 0 and _nass(er):
+			_drueck(0)
+			return
+	_laufe(1)
+	_setze("hochziehen", false)
+	var davor := _belegt(er, -5.0, 15.0) or _belegt(er, -10.0, 15.0) or _belegt(er, -24.0, 15.0)
+	if er.is_on_floor() and davor and _sprung_rest <= -8:
+		_sprung_rest = 26
+	_sprung_rest -= 1
+	_setze("springen", _sprung_rest > 0)
+
+
+## Er stößt sich ab, solange kein Tier unruhig ist. Wo ein Stamm quer hängt, duckt er sich und lässt sich treiben.
+func _auf_dem_floss(gebiet: Gebiet, er: Hauptperson) -> bool:
+	var floss := gebiet.get_node("Welt/Floss1") as Floss
+	if not floss.drauf() or floss.global_position.x > floss.wo.y - 3.0:
+		return false
+	var ort := er.global_position
+	for i in 3:
+		var weg := (gebiet.get_node("Welt/Quer%d" % (i + 1)) as Node2D).global_position.x - ort.x
+		if weg > -92.0 and weg < 104.0:
+			_drueck(0, false, true, floss.tempo < 14.0 and _takt % 8 < 4)
+			return true
+	if ort.x - floss.global_position.x > 12.0:
+		_drueck(-1)
+		return true
+	if er.blick < 0.0:
+		_drueck(1 if _takt % 6 < 3 else 0)
+		return true
+	var ruhig := true
+	for b: Brocken in get_tree().get_nodes_in_group("brocken"):
+		var wach := b.was_es_tut() not in ["Liegt", "Schaut", "LegtSich"]
+		if absf(b.global_position.x - ort.x) < 260.0 and (wach or b.wie_unruhig() > 0.5):
+			ruhig = false
+	_drueck(0, false, false, ruhig and floss.tempo < 40.0 and _takt % 8 < 4)
+	return true
+
+
+## Über jede Lücke legt er die Planke, und von drüben holt er sie nach.
+func _mit_der_planke(gebiet: Gebiet, er: Hauptperson) -> bool:
+	var planke := gebiet.get_node("Welt/Planke1") as Planke
+	var ort := er.global_position
+	var lueckenrand := 0.0
+	for l: Luecke in get_tree().get_nodes_in_group("luecke"):
+		var rand := l.global_position.x - l.breite / 2.0
+		if rand > ort.x - 4.0 and rand < ort.x + 200.0 and absf(l.global_position.x - planke.global_position.x) > 4.0:
+			lueckenrand = rand
+	if lueckenrand == 0.0 or ort.y > 190.0:
+		return false
+	if planke.getragen:
+		var da := lueckenrand - ort.x < 12.0
+		_drueck(0 if da else 1, false, false, da and _takt % 30 < 3)
+		return true
+	var weg := planke.global_position.x + 66.0 - ort.x
+	if absf(weg) > 190.0:
+		return false
+	var dran := absf(weg) < 5.0
+	_drueck(0 if dran else int(signf(weg)), false, false, dran and _takt % 30 < 3)
+	return true
+
+
+## Er bläst den Fröschen nach, was sie rufen, bis alle vier Runden geschafft sind.
+func _an_den_rohren(gebiet: Gebiet, er: Hauptperson) -> bool:
+	var rohre := gebiet.get_node("Welt/Rohre") as Rohrspiel
+	var weg := rohre.global_position - er.global_position
+	if rohre.runde >= 4 or absf(weg.y) > 14.0 or absf(weg.x) > 60.0 or weg.x < -30.0:
+		return false
+	var dran := absf(weg.x) < 30.0
+	_drueck(0 if dran else 1, false, false, dran and _takt % 30 < 3)
+	return true
+
+
+func _blasen(rohre: Rohrspiel) -> void:
+	if rohre.runde >= 4:
+		_gewartet += 1
+		_drueck(0, false, _gewartet > 500 and _takt % 30 < 3)
+		return
+	_gewartet = 0
+	var hin := signi(rohre.dran() - rohre.wahl) if rohre.dran() >= 0 else 0
+	var jetzt := _takt % 24 < 3
+	_drueck(hin if jetzt else 0, false, false, rohre.dran() >= 0 and hin == 0 and jetzt)
+
+
+## Im Dunkeln wartet er, bis alle zusammen blinken und weiterziehen.
+func _bei_den_wuermchen(gebiet: Gebiet, er: Hauptperson) -> bool:
+	var tiere := gebiet.get_node("Welt/Wuermchen") as Gluehwuermchen
+	if tiere.platz + 1 >= tiere.plaetze.size() or absf(tiere.plaetze[tiere.platz].x - er.global_position.x) > 30.0:
+		_gewartet = 0
+		return false
+	_gewartet += 1
+	_drueck(0)
+	return _gewartet < 1500
+
+
+func _nass(er: Hauptperson) -> bool:
+	for w: Wasser in get_tree().get_nodes_in_group("wasser"):
+		if Rect2(w.global_position, w.groesse).has_point(er.global_position + Vector2(0, -1)):
+			return true
+	return false
 
 
 ## Dreht um, bleibt stehen, springt, duckt sich, greift nach allem und läuft auch aus Gesprächen weg.

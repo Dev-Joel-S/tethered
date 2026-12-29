@@ -78,6 +78,8 @@ pub struct Land {
     blitz_pause: f32,
     donner: Option<f32>,
     still: f32,
+    /// So lange ist es schon wieder hell.
+    hell_seit: f32,
     sitzt: Option<f32>,
     unterwegs: bool,
     ton: String,
@@ -286,6 +288,9 @@ impl Land {
         if let Some(seit) = &mut self.sitzt {
             *seit += delta;
             let will = ["links", "rechts", "springen", "hochziehen"].iter().any(|a| input.is_action_just_pressed(*a));
+            // Ist es wieder hell, bleibt er noch eine Weile sitzen und steht dann von selbst auf.
+            self.hell_seit = if self.zeit >= NAECHSTER_MORGEN { self.hell_seit + delta } else { 0.0 };
+            let will = will || self.hell_seit > 9.0;
             if *seit > 1.0 && will && !self.gebiet.bind().verlassen {
                 self.sitzt = None;
                 self.unterwegs = true;
@@ -301,7 +306,7 @@ impl Land {
         let steht = hauptperson.get_velocity().length() < 4.0 && hauptperson.bind().zustand == Zustand::Frei;
         self.still = if steht && weg < 70.0 { self.still + delta } else { 0.0 };
         let greift = weg < 16.0 && input.is_action_just_pressed("hochziehen");
-        if steht && (greift || self.still > 7.0) {
+        if steht && (greift || (self.still > 7.0 && self.zeit < NAECHSTER_MORGEN)) {
             self.unterwegs = true;
             let _frei = self.base_mut();
             godot::task::spawn(async move {
@@ -359,6 +364,7 @@ impl Land {
         let mut land = ich.bind_mut();
         land.unterwegs = false;
         land.still = 0.0;
+        land.hell_seit = 0.0;
         Ok(())
     }
 

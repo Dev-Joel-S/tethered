@@ -44,22 +44,27 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/sumpf/seerose.png" id="42"]
 [ext_resource type="Texture2D" path="res://assets/grafik/sumpf/laterne.png" id="43"]
 [ext_resource type="Texture2D" path="res://assets/grafik/sumpf/dachfirst.png" id="44"]
-[ext_resource type="Texture2D" path="res://assets/grafik/land/schilf.png" id="45"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/schnecke.png" id="46"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/rose.png" id="47"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/pilze.png" id="48"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/laeufer.png" id="49"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/netz.png" id="50"]
-[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/molch.png" id="51"]
-[ext_resource type="Texture2D" path="res://assets/grafik/land/libelle.png" id="52"]
-[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="53"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/floss.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/querstamm1.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/querstamm2.png" id="47"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/unterstand.png" id="48"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/planke.png" id="49"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/schilf.png" id="50"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/schnecke.png" id="51"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/rose.png" id="52"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/pilze.png" id="53"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/laeufer.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/netz.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/molch.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/libelle.png" id="57"]
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="58"]
 
-[node name="Sumpf" instance=ExtResource("53")]
+[node name="Sumpf" instance=ExtResource("58")]
 musik = "musik_sumpf"
 musik_nach = 10
 raum = 0
 palette = ExtResource("1")
-breite = 7300
+breite = 9510
 umgebungston = "sumpf_schleife"
 umgebung_db = -6
 schritt_ton = "schritt_gras"
@@ -185,7 +190,7 @@ farbe = Color(0.902, 0.9412, 0.7529, 0.42)
 
 [node name="Boden" type="Boden" parent="Welt"]
 z_index = -6
-profil = PackedVector2Array(-120, 200, 214, 200, 226, 206, 236, 210, 318, 211, 330, 206, 342, 200, 770, 200, 850, 199, 900, 200, 912, 206, 926, 213, 1048, 213, 1057, 206, 1062, 199, 1122, 199, 1127, 206, 1136, 213, 1313, 213, 1322, 206, 1327, 199, 1377, 199, 1382, 206, 1391, 213, 1564, 213, 1573, 206, 1578, 199, 1642, 199, 1647, 206, 1656, 213, 1846, 213, 1858, 206, 1870, 200, 1958, 200, 1970, 206, 1982, 214, 2640, 214, 2652, 206, 2664, 200, 3130, 200, 3142, 206, 3156, 212, 3330, 212, 3342, 206, 3354, 200, 3530, 200, 3542, 206, 3556, 213, 3660, 213, 3669, 206, 3674, 199, 3726, 199, 3731, 206, 3740, 213, 3913, 213, 3922, 206, 3927, 199, 3973, 199, 3978, 206, 3987, 213, 4139, 213, 4148, 206, 4153, 199, 4207, 199, 4212, 206, 4221, 213, 4391, 213, 4400, 206, 4405, 199, 4455, 199, 4460, 206, 4469, 213, 4650, 213, 4662, 206, 4676, 200, 4900, 200, 4912, 206, 4930, 220, 4980, 226, 5050, 240, 6290, 240, 6350, 226, 6390, 220, 6406, 206, 6420, 200, 6830, 200, 6842, 206, 6854, 212, 7100, 212, 7112, 206, 7124, 200, 7500, 200)
+profil = PackedVector2Array(-120, 200, 214, 200, 226, 206, 236, 210, 318, 211, 330, 206, 342, 200, 770, 200, 850, 199, 900, 200, 912, 206, 926, 213, 1048, 213, 1057, 206, 1062, 199, 1122, 199, 1127, 206, 1136, 213, 1313, 213, 1322, 206, 1327, 199, 1377, 199, 1382, 206, 1391, 213, 1564, 213, 1573, 206, 1578, 199, 1642, 199, 1647, 206, 1656, 213, 1846, 213, 1858, 206, 1870, 200, 1958, 200, 1970, 206, 1982, 214, 2640, 214, 2652, 206, 2664, 200, 3130, 200, 3142, 206, 3156, 212, 3330, 212, 3342, 206, 3354, 200, 3486, 200, 3500, 209, 3544, 226, 3600, 244, 4440, 244, 4500, 226, 4548, 209, 4562, 200, 4730, 200, 4742, 206, 4756, 213, 4860, 213, 4869, 206, 4874, 199, 4926, 199, 4931, 206, 4940, 213, 5113, 213, 5122, 206, 5127, 199, 5173, 199, 5178, 206, 5187, 213, 5339, 213, 5348, 206, 5353, 199, 5407, 199, 5412, 206, 5421, 213, 5591, 213, 5600, 206, 5605, 199, 5655, 199, 5660, 206, 5669, 213, 5850, 213, 5862, 206, 5876, 200, 6056, 200, 6176, 200, 6188, 206, 6208, 228, 6240, 240, 7006, 240, 7036, 222, 7052, 206, 7064, 200, 7110, 200, 7122, 206, 7140, 220, 7190, 226, 7260, 240, 8500, 240, 8560, 226, 8600, 220, 8616, 206, 8630, 200, 9040, 200, 9052, 206, 9064, 212, 9310, 212, 9322, 206, 9334, 200, 9710, 200)
 tiefe = 300
 kante = 1
 saat = 61
@@ -237,7 +242,7 @@ ufer = 0.7
 watbar = true
 
 [node name="Dunkelwasser" type="Wasser" parent="Welt"]
-position = Vector2(3538, 202)
+position = Vector2(4738, 202)
 z_index = 13
 groesse = Vector2(1130, 14)
 farbe = Color(0.1216, 0.3373, 0.3137, 1)
@@ -248,7 +253,7 @@ ufer = 0.7
 watbar = true
 
 [node name="Tiefe" type="Wasser" parent="Welt"]
-position = Vector2(4906, 202)
+position = Vector2(7116, 202)
 z_index = 13
 groesse = Vector2(1506, 46)
 farbe = Color(0.1098, 0.3529, 0.3608, 1)
@@ -260,7 +265,7 @@ watbar = true
 tief = true
 
 [node name="Rand" type="Wasser" parent="Welt"]
-position = Vector2(6838, 202)
+position = Vector2(9048, 202)
 z_index = 13
 groesse = Vector2(278, 14)
 farbe = Color(0.1843, 0.4353, 0.4549, 1)
@@ -316,14 +321,14 @@ offset = Vector2(-95, -214)
 flip_h = true
 
 [node name="Baum7" type="Sprite2D" parent="Welt"]
-position = Vector2(3440, 204)
+position = Vector2(4640, 204)
 z_index = -7
 texture = ExtResource("10")
 centered = false
 offset = Vector2(-115, -236)
 
 [node name="Baum8" type="Sprite2D" parent="Welt"]
-position = Vector2(3620, 204)
+position = Vector2(4820, 204)
 z_index = -8
 texture = ExtResource("9")
 centered = false
@@ -331,7 +336,7 @@ offset = Vector2(-95, -214)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum9" type="Sprite2D" parent="Welt"]
-position = Vector2(3780, 204)
+position = Vector2(4980, 204)
 z_index = -8
 texture = ExtResource("10")
 centered = false
@@ -340,7 +345,7 @@ modulate = Color(0.7216, 0.7843, 0.7216, 1)
 flip_h = true
 
 [node name="Baum10" type="Sprite2D" parent="Welt"]
-position = Vector2(3870, 204)
+position = Vector2(5070, 204)
 z_index = -8
 texture = ExtResource("11")
 centered = false
@@ -348,7 +353,7 @@ offset = Vector2(-75, -178)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum11" type="Sprite2D" parent="Welt"]
-position = Vector2(4040, 204)
+position = Vector2(5240, 204)
 z_index = -8
 texture = ExtResource("9")
 centered = false
@@ -357,7 +362,7 @@ modulate = Color(0.7216, 0.7843, 0.7216, 1)
 flip_h = true
 
 [node name="Baum12" type="Sprite2D" parent="Welt"]
-position = Vector2(4110, 204)
+position = Vector2(5310, 204)
 z_index = -8
 texture = ExtResource("10")
 centered = false
@@ -365,7 +370,7 @@ offset = Vector2(-115, -236)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum13" type="Sprite2D" parent="Welt"]
-position = Vector2(4300, 204)
+position = Vector2(5500, 204)
 z_index = -8
 texture = ExtResource("9")
 centered = false
@@ -373,7 +378,7 @@ offset = Vector2(-95, -214)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum14" type="Sprite2D" parent="Welt"]
-position = Vector2(4350, 204)
+position = Vector2(5550, 204)
 z_index = -8
 texture = ExtResource("10")
 centered = false
@@ -382,7 +387,7 @@ modulate = Color(0.7216, 0.7843, 0.7216, 1)
 flip_h = true
 
 [node name="Baum15" type="Sprite2D" parent="Welt"]
-position = Vector2(4520, 204)
+position = Vector2(5720, 204)
 z_index = -8
 texture = ExtResource("9")
 centered = false
@@ -390,7 +395,7 @@ offset = Vector2(-95, -214)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum16" type="Sprite2D" parent="Welt"]
-position = Vector2(4600, 204)
+position = Vector2(5800, 204)
 z_index = -8
 texture = ExtResource("10")
 centered = false
@@ -398,7 +403,7 @@ offset = Vector2(-115, -236)
 modulate = Color(0.7216, 0.7843, 0.7216, 1)
 
 [node name="Baum17" type="Sprite2D" parent="Welt"]
-position = Vector2(4740, 204)
+position = Vector2(5940, 204)
 z_index = -7
 texture = ExtResource("9")
 centered = false
@@ -406,14 +411,14 @@ offset = Vector2(-95, -214)
 flip_h = true
 
 [node name="Baum18" type="Sprite2D" parent="Welt"]
-position = Vector2(4860, 204)
+position = Vector2(7070, 204)
 z_index = -7
 texture = ExtResource("11")
 centered = false
 offset = Vector2(-75, -178)
 
 [node name="Baum19" type="Sprite2D" parent="Welt"]
-position = Vector2(6510, 204)
+position = Vector2(8720, 204)
 z_index = -7
 texture = ExtResource("10")
 centered = false
@@ -421,7 +426,7 @@ offset = Vector2(-115, -236)
 flip_h = true
 
 [node name="Baum20" type="Sprite2D" parent="Welt"]
-position = Vector2(6790, 204)
+position = Vector2(9000, 204)
 z_index = -7
 texture = ExtResource("11")
 centered = false
@@ -456,7 +461,7 @@ centered = false
 offset = Vector2(-22, -18)
 
 [node name="Stein5" type="Sprite2D" parent="Welt"]
-position = Vector2(3480, 203)
+position = Vector2(4680, 203)
 z_index = -5
 texture = ExtResource("12")
 centered = false
@@ -464,7 +469,7 @@ offset = Vector2(-17, -15)
 flip_h = true
 
 [node name="Stein6" type="Sprite2D" parent="Welt"]
-position = Vector2(4800, 203)
+position = Vector2(6000, 203)
 z_index = -5
 texture = ExtResource("14")
 centered = false
@@ -472,14 +477,14 @@ offset = Vector2(-29, -21)
 flip_h = true
 
 [node name="Stein7" type="Sprite2D" parent="Welt"]
-position = Vector2(6490, 203)
+position = Vector2(8700, 203)
 z_index = -5
 texture = ExtResource("15")
 centered = false
 offset = Vector2(-35, -24)
 
 [node name="Stein8" type="Sprite2D" parent="Welt"]
-position = Vector2(6670, 203)
+position = Vector2(8880, 203)
 z_index = -5
 texture = ExtResource("12")
 centered = false
@@ -507,14 +512,14 @@ formen = Array[Rect2]([Rect2(-26, -18, 52, 5)])
 einweg = true
 
 [node name="Fels4" type="Hindernis" parent="Welt"]
-position = Vector2(4060, 214)
+position = Vector2(5260, 214)
 z_index = 1
 textur = ExtResource("15")
 formen = Array[Rect2]([Rect2(-32, -21, 64, 5)])
 einweg = true
 
 [node name="Fels5" type="Hindernis" parent="Welt"]
-position = Vector2(4545, 214)
+position = Vector2(5745, 214)
 z_index = 1
 textur = ExtResource("14")
 formen = Array[Rect2]([Rect2(-26, -18, 52, 5)])
@@ -542,35 +547,35 @@ centered = false
 offset = Vector2(-31, -34)
 
 [node name="Bult4" type="Sprite2D" parent="Welt"]
-position = Vector2(3700, 214)
+position = Vector2(4900, 214)
 z_index = -2
 texture = ExtResource("16")
 centered = false
 offset = Vector2(-31, -34)
 
 [node name="Bult5" type="Sprite2D" parent="Welt"]
-position = Vector2(3950, 214)
+position = Vector2(5150, 214)
 z_index = -2
 texture = ExtResource("17")
 centered = false
 offset = Vector2(-23, -31)
 
 [node name="Bult6" type="Sprite2D" parent="Welt"]
-position = Vector2(4180, 214)
+position = Vector2(5380, 214)
 z_index = -2
 texture = ExtResource("16")
 centered = false
 offset = Vector2(-31, -34)
 
 [node name="Bult7" type="Sprite2D" parent="Welt"]
-position = Vector2(4430, 214)
+position = Vector2(5630, 214)
 z_index = -2
 texture = ExtResource("17")
 centered = false
 offset = Vector2(-23, -31)
 
 [node name="Stamm" type="Hindernis" parent="Welt"]
-position = Vector2(4744, 216)
+position = Vector2(5944, 216)
 z_index = 1
 textur = ExtResource("18")
 formen = Array[Rect2]([Rect2(-88, -38, 214, 14)])
@@ -590,30 +595,30 @@ wo = Vector2(2020, 2600)
 spiegeln = true
 
 [node name="Brocken4" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(3830, 213)
-wo = Vector2(3760, 3895)
+position = Vector2(5030, 213)
+wo = Vector2(4960, 5095)
 
 [node name="Brocken5" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(4305, 213)
-wo = Vector2(4240, 4375)
+position = Vector2(5505, 213)
+wo = Vector2(5440, 5575)
 spiegeln = true
 
 [node name="Brocken6" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(5310, 240)
-wo = Vector2(5130, 5500)
+position = Vector2(7520, 240)
+wo = Vector2(7340, 7710)
 
 [node name="Brocken7" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(5700, 240)
-wo = Vector2(5510, 5880)
+position = Vector2(7910, 240)
+wo = Vector2(7720, 8090)
 spiegeln = true
 
 [node name="Brocken8" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(6080, 240)
-wo = Vector2(5890, 6270)
+position = Vector2(8290, 240)
+wo = Vector2(8100, 8480)
 
 [node name="Alter" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(4956, 223)
-wo = Vector2(4956, 6368)
+position = Vector2(7166, 223)
+wo = Vector2(7166, 8578)
 traegt = true
 
 [node name="Ente1" parent="Figuren" instance=ExtResource("20")]
@@ -625,12 +630,12 @@ position = Vector2(1286, 206)
 wo = Vector2(1250, 1312)
 
 [node name="Ente3" parent="Figuren" instance=ExtResource("20")]
-position = Vector2(5560, 206)
-wo = Vector2(5500, 5760)
+position = Vector2(7770, 206)
+wo = Vector2(7710, 7970)
 
 [node name="Ente4" parent="Figuren" instance=ExtResource("20")]
-position = Vector2(6980, 206)
-wo = Vector2(6900, 7060)
+position = Vector2(9190, 206)
+wo = Vector2(9110, 9270)
 
 [node name="Reiher1" parent="Figuren" instance=ExtResource("21")]
 position = Vector2(284, 212)
@@ -669,7 +674,7 @@ flugtempo = 64
 kehrt_wieder = true
 
 [node name="Reiher5" parent="Figuren" instance=ExtResource("21")]
-position = Vector2(7020, 213)
+position = Vector2(9230, 213)
 blattname = "reiher"
 scheu = 64
 spiegeln = true
@@ -1169,39 +1174,526 @@ offset = Vector2(-13, -5)
 
 [node name="Wuermchen" type="Gluehwuermchen" parent="Welt"]
 z_index = 20
-plaetze = PackedVector2Array(3500, 150, 3700, 146, 3950, 144, 4180, 146, 4430, 144, 4720, 140)
+plaetze = PackedVector2Array(4700, 150, 4900, 146, 5150, 144, 5380, 146, 5630, 144, 5920, 140)
 
 [node name="Laterne1" type="Sprite2D" parent="Welt"]
-position = Vector2(6900, 214)
+position = Vector2(9110, 214)
 z_index = -3
 texture = ExtResource("43")
 centered = false
 offset = Vector2(-13, -96)
 
 [node name="Laterne2" type="Sprite2D" parent="Welt"]
-position = Vector2(7060, 218)
+position = Vector2(9270, 218)
 z_index = -3
 texture = ExtResource("43")
 centered = false
 offset = Vector2(-13, -96)
 
 [node name="First" type="Sprite2D" parent="Welt"]
-position = Vector2(6980, 222)
+position = Vector2(9190, 222)
 z_index = -4
 texture = ExtResource("44")
 centered = false
 offset = Vector2(-75, -34)
 
 [node name="Laterne3" type="Sprite2D" parent="Welt"]
-position = Vector2(7240, 202)
+position = Vector2(9450, 202)
 z_index = -3
 texture = ExtResource("43")
 centered = false
 offset = Vector2(-13, -96)
 
+[node name="Kanal" type="Wasser" parent="Welt"]
+position = Vector2(3476, 202)
+z_index = 13
+groesse = Vector2(1090, 46)
+farbe = Color(0.1216, 0.3725, 0.3451, 1)
+spiegelung = 0.46
+klar = 0.5
+unruhe = 0.8
+ufer = 0.5
+watbar = true
+tief = true
+
+[node name="Floss1" type="Floss" parent="Welt"]
+position = Vector2(3535, 200)
+z_index = 4
+textur = ExtResource("45")
+wo = Vector2(3535, 4515)
+
+[node name="Pfahl14" type="Sprite2D" parent="Welt"]
+position = Vector2(3492, 246)
+z_index = -1
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl15" type="Sprite2D" parent="Welt"]
+position = Vector2(4560, 246)
+z_index = -1
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Baum21" type="Sprite2D" parent="Welt"]
+position = Vector2(3400, 204)
+z_index = -7
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-75, -178)
+
+[node name="Baum22" type="Sprite2D" parent="Welt"]
+position = Vector2(3640, 212)
+z_index = -7
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-115, -236)
+flip_h = true
+
+[node name="Baum23" type="Sprite2D" parent="Welt"]
+position = Vector2(3790, 212)
+z_index = -7
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-95, -214)
+
+[node name="Baum24" type="Sprite2D" parent="Welt"]
+position = Vector2(3985, 212)
+z_index = -7
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-75, -178)
+flip_h = true
+
+[node name="Baum25" type="Sprite2D" parent="Welt"]
+position = Vector2(4120, 212)
+z_index = -7
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-115, -236)
+
+[node name="Baum26" type="Sprite2D" parent="Welt"]
+position = Vector2(4290, 212)
+z_index = -7
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-95, -214)
+flip_h = true
+
+[node name="Baum27" type="Sprite2D" parent="Welt"]
+position = Vector2(4470, 212)
+z_index = -7
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-75, -178)
+
+[node name="Baum28" type="Sprite2D" parent="Welt"]
+position = Vector2(4600, 204)
+z_index = -7
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-115, -236)
+flip_h = true
+
+[node name="Quer1" type="Hindernis" parent="Welt"]
+position = Vector2(3716, 242)
+z_index = 12
+textur = ExtResource("46")
+formen = Array[Rect2]([Rect2(-70, -80, 140, 16)])
+
+[node name="Quer2" type="Hindernis" parent="Welt"]
+position = Vector2(4204, 242)
+z_index = 12
+textur = ExtResource("47")
+formen = Array[Rect2]([Rect2(-70, -80, 140, 16)])
+
+[node name="Quer3" type="Hindernis" parent="Welt"]
+position = Vector2(4402, 242)
+z_index = 12
+textur = ExtResource("46")
+formen = Array[Rect2]([Rect2(-70, -80, 140, 16)])
+
+[node name="Kanaltier1" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(3950, 244)
+wo = Vector2(3800, 4110)
+
+[node name="Kanaltier2" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(4330, 244)
+wo = Vector2(4200, 4500)
+spiegeln = true
+
+[node name="Ente5" parent="Figuren" instance=ExtResource("20")]
+position = Vector2(3700, 206)
+wo = Vector2(3650, 3790)
+
+[node name="Ente6" parent="Figuren" instance=ExtResource("20")]
+position = Vector2(3724, 206)
+wo = Vector2(3670, 3800)
+
+[node name="Rosenblatt6" type="Sprite2D" parent="Welt"]
+position = Vector2(3580, 206)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt7" type="Sprite2D" parent="Welt"]
+position = Vector2(3606, 208)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt8" type="Sprite2D" parent="Welt"]
+position = Vector2(3648, 206)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt9" type="Sprite2D" parent="Welt"]
+position = Vector2(3830, 207)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt10" type="Sprite2D" parent="Welt"]
+position = Vector2(3860, 209)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt11" type="Sprite2D" parent="Welt"]
+position = Vector2(4060, 206)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt12" type="Sprite2D" parent="Welt"]
+position = Vector2(4140, 208)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt13" type="Sprite2D" parent="Welt"]
+position = Vector2(4260, 206)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt14" type="Sprite2D" parent="Welt"]
+position = Vector2(4436, 208)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Rosenblatt15" type="Sprite2D" parent="Welt"]
+position = Vector2(4462, 206)
+z_index = 14
+texture = ExtResource("42")
+centered = false
+offset = Vector2(-13, -5)
+
+[node name="Unterstand" type="Sprite2D" parent="Welt"]
+position = Vector2(6122, 202)
+z_index = 2
+texture = ExtResource("48")
+centered = false
+offset = Vector2(-52, -46)
+
+[node name="Bett3" type="Schlafplatz" parent="Welt"]
+position = Vector2(6122, 200)
+polster = 5
+breite = 30
+tuer_offen = 44
+tuer_zu = 2
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett3"]
+position = Vector2(44, 1)
+z_index = -3
+texture = ExtResource("23")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager3" type="Sprite2D" parent="Welt"]
+position = Vector2(6122, 201)
+z_index = -1
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-32, -9)
+
+[node name="Unterstegen" type="Wasser" parent="Welt"]
+position = Vector2(6182, 202)
+z_index = 13
+groesse = Vector2(878, 46)
+farbe = Color(0.1098, 0.3529, 0.3608, 1)
+spiegelung = 0.46
+klar = 0.5
+unruhe = 0.8
+ufer = 0.5
+watbar = true
+tief = true
+
+[node name="Stegstufe2" type="Hindernis" parent="Welt"]
+position = Vector2(6178, 201)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -8, 64, 8)])
+
+[node name="Steg7" type="Hindernis" parent="Welt"]
+position = Vector2(6226, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl16" type="Sprite2D" parent="Welt"]
+position = Vector2(6198, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl17" type="Sprite2D" parent="Welt"]
+position = Vector2(6254, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg8" type="Hindernis" parent="Welt"]
+position = Vector2(6290, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl18" type="Sprite2D" parent="Welt"]
+position = Vector2(6262, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl19" type="Sprite2D" parent="Welt"]
+position = Vector2(6318, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg9" type="Hindernis" parent="Welt"]
+position = Vector2(6470, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl20" type="Sprite2D" parent="Welt"]
+position = Vector2(6442, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl21" type="Sprite2D" parent="Welt"]
+position = Vector2(6498, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg10" type="Hindernis" parent="Welt"]
+position = Vector2(6534, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl22" type="Sprite2D" parent="Welt"]
+position = Vector2(6506, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl23" type="Sprite2D" parent="Welt"]
+position = Vector2(6562, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg11" type="Hindernis" parent="Welt"]
+position = Vector2(6714, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl24" type="Sprite2D" parent="Welt"]
+position = Vector2(6686, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl25" type="Sprite2D" parent="Welt"]
+position = Vector2(6742, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg12" type="Hindernis" parent="Welt"]
+position = Vector2(6830, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl26" type="Sprite2D" parent="Welt"]
+position = Vector2(6802, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl27" type="Sprite2D" parent="Welt"]
+position = Vector2(6858, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Steg13" type="Hindernis" parent="Welt"]
+position = Vector2(7010, 198)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -11, 64, 9)])
+
+[node name="Pfahl28" type="Sprite2D" parent="Welt"]
+position = Vector2(6982, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Pfahl29" type="Sprite2D" parent="Welt"]
+position = Vector2(7038, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Morsch7" type="Bruch" parent="Welt"]
+position = Vector2(6772, 187)
+z_index = 2
+textur = ExtResource("30")
+breite = 52
+tiefe = 22
+haelt = 1.9
+ueberstand = 1
+ton = "holz_splittern"
+
+[node name="Pfahl30" type="Sprite2D" parent="Welt"]
+position = Vector2(6796, 241)
+z_index = 0
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-4, -58)
+
+[node name="Luecke1" type="Luecke" parent="Welt"]
+position = Vector2(6380, 187)
+breite = 116
+
+[node name="Luecke2" type="Luecke" parent="Welt"]
+position = Vector2(6624, 187)
+breite = 116
+
+[node name="Luecke3" type="Luecke" parent="Welt"]
+position = Vector2(6920, 187)
+breite = 116
+
+[node name="Planke1" type="Planke" parent="Welt"]
+position = Vector2(6380, 187)
+z_index = 3
+textur = ExtResource("49")
+
+[node name="Stegstufe3" type="Hindernis" parent="Welt"]
+position = Vector2(7056, 201)
+z_index = 2
+textur = ExtResource("27")
+formen = Array[Rect2]([Rect2(-32, -8, 64, 8)])
+
+[node name="Stegtier" parent="Figuren" instance=ExtResource("19")]
+position = Vector2(6710, 240)
+wo = Vector2(6410, 6990)
+
+[node name="Reiher6" parent="Figuren" instance=ExtResource("21")]
+position = Vector2(6530, 185)
+blattname = "reiher"
+scheu = 70
+spiegeln = true
+ruft = true
+flugtempo = 64
+kehrt_wieder = true
+
+[node name="Baum29" type="Sprite2D" parent="Welt"]
+position = Vector2(6350, 214)
+z_index = -8
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-115, -236)
+
+[node name="Baum30" type="Sprite2D" parent="Welt"]
+position = Vector2(6610, 214)
+z_index = -8
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-95, -214)
+flip_h = true
+
+[node name="Baum31" type="Sprite2D" parent="Welt"]
+position = Vector2(6870, 214)
+z_index = -8
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-75, -178)
+
+[node name="Boot2" type="Sprite2D" parent="Welt"]
+position = Vector2(8850, 202)
+z_index = 2
+texture = ExtResource("22")
+centered = false
+offset = Vector2(-48, -40)
+flip_h = true
+
+[node name="Bett4" type="Schlafplatz" parent="Welt"]
+position = Vector2(8850, 200)
+polster = 5
+breite = 30
+tuer_offen = 52
+tuer_zu = -2
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett4"]
+position = Vector2(52, 1)
+z_index = -3
+texture = ExtResource("23")
+centered = false
+offset = Vector2(-17, -30)
+
+[node name="Lager4" type="Sprite2D" parent="Welt"]
+position = Vector2(8850, 201)
+z_index = -1
+texture = ExtResource("24")
+centered = false
+offset = Vector2(-32, -9)
+
 [node name="Schilf1" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 190
 bis = 232
 tiefer = 2
@@ -1209,7 +1701,7 @@ weicht = false
 
 [node name="Schilf2" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 326
 bis = 372
 tiefer = 2
@@ -1217,7 +1709,7 @@ weicht = false
 
 [node name="Schilf3" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 868
 bis = 920
 tiefer = 2
@@ -1225,7 +1717,7 @@ weicht = false
 
 [node name="Schilf4" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1046
 bis = 1066
 tiefer = 2
@@ -1233,7 +1725,7 @@ weicht = false
 
 [node name="Schilf5" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1118
 bis = 1140
 tiefer = 2
@@ -1241,7 +1733,7 @@ weicht = false
 
 [node name="Schilf6" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1376
 bis = 1392
 tiefer = 2
@@ -1249,7 +1741,7 @@ weicht = false
 
 [node name="Schilf7" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1838
 bis = 1890
 tiefer = 2
@@ -1257,7 +1749,7 @@ weicht = false
 
 [node name="Schilf8" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1936
 bis = 1976
 tiefer = 2
@@ -1265,7 +1757,7 @@ weicht = false
 
 [node name="Schilf9" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 2636
 bis = 2690
 tiefer = 2
@@ -1273,7 +1765,7 @@ weicht = false
 
 [node name="Schilf10" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 3108
 bis = 3146
 tiefer = 2
@@ -1281,7 +1773,7 @@ weicht = false
 
 [node name="Schilf11" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 3336
 bis = 3380
 tiefer = 2
@@ -1289,63 +1781,63 @@ weicht = false
 
 [node name="Schilf12" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 3506
-bis = 3546
+textur = ExtResource("50")
+von = 4706
+bis = 4746
 tiefer = 2
 weicht = false
 
 [node name="Schilf13" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 3672
-bis = 3684
+textur = ExtResource("50")
+von = 4872
+bis = 4884
 tiefer = 2
 weicht = false
 
 [node name="Schilf14" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 4640
-bis = 4690
+textur = ExtResource("50")
+von = 5840
+bis = 5890
 tiefer = 2
 weicht = false
 
 [node name="Schilf15" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 4876
-bis = 4920
+textur = ExtResource("50")
+von = 7086
+bis = 7130
 tiefer = 2
 weicht = false
 
 [node name="Schilf16" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 6396
-bis = 6450
+textur = ExtResource("50")
+von = 8606
+bis = 8660
 tiefer = 2
 weicht = false
 
 [node name="Schilf17" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 6812
-bis = 6846
+textur = ExtResource("50")
+von = 9022
+bis = 9056
 tiefer = 2
 weicht = false
 
 [node name="Schilf18" type="Gras" parent="Welt"]
 z_index = -2
-textur = ExtResource("45")
-von = 7104
-bis = 7150
+textur = ExtResource("50")
+von = 9314
+bis = 9360
 tiefer = 2
 weicht = false
 
 [node name="Schilf19" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 206
 bis = 226
 tiefer = 2
@@ -1353,7 +1845,7 @@ weicht = true
 
 [node name="Schilf20" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 334
 bis = 352
 tiefer = 2
@@ -1361,7 +1853,7 @@ weicht = true
 
 [node name="Schilf21" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 886
 bis = 908
 tiefer = 2
@@ -1369,7 +1861,7 @@ weicht = true
 
 [node name="Schilf22" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 1856
 bis = 1876
 tiefer = 2
@@ -1377,7 +1869,7 @@ weicht = true
 
 [node name="Schilf23" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
+textur = ExtResource("50")
 von = 2648
 bis = 2668
 tiefer = 2
@@ -1385,32 +1877,32 @@ weicht = true
 
 [node name="Schilf24" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
-von = 4664
-bis = 4680
+textur = ExtResource("50")
+von = 5864
+bis = 5880
 tiefer = 2
 weicht = true
 
 [node name="Schilf25" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
-von = 6410
-bis = 6426
+textur = ExtResource("50")
+von = 8620
+bis = 8636
 tiefer = 2
 weicht = true
 
 [node name="Schilf26" type="Gras" parent="Welt"]
 z_index = 14
-textur = ExtResource("45")
-von = 6822
-bis = 6840
+textur = ExtResource("50")
+von = 9032
+bis = 9050
 tiefer = 2
 weicht = true
 
 [node name="Schnecke" type="Kleinigkeit" parent="Welt"]
 position = Vector2(420, 201)
 z_index = 4
-texture = ExtResource("46")
+texture = ExtResource("51")
 centered = false
 offset = Vector2(-8, -8)
 hframes = 10
@@ -1421,7 +1913,7 @@ bleibt = true
 [node name="Rose1" type="Kleinigkeit" parent="Welt"]
 position = Vector2(276, 204)
 z_index = 14
-texture = ExtResource("47")
+texture = ExtResource("52")
 centered = false
 offset = Vector2(-11, -16)
 hframes = 8
@@ -1435,7 +1927,7 @@ stelle = Vector2(0, -4)
 [node name="Pilze1" type="Kleinigkeit" parent="Welt"]
 position = Vector2(772, 201)
 z_index = 3
-texture = ExtResource("48")
+texture = ExtResource("53")
 centered = false
 offset = Vector2(-13, -26)
 hframes = 10
@@ -1447,7 +1939,7 @@ ton_db = -34
 [node name="Laeufer1" type="Kleinigkeit" parent="Welt"]
 position = Vector2(962, 204)
 z_index = 14
-texture = ExtResource("49")
+texture = ExtResource("54")
 centered = false
 offset = Vector2(-23, -6)
 hframes = 10
@@ -1459,7 +1951,7 @@ mit_ihm = true
 [node name="Netz1" type="Kleinigkeit" parent="Welt"]
 position = Vector2(1934, 182)
 z_index = 12
-texture = ExtResource("50")
+texture = ExtResource("55")
 centered = false
 offset = Vector2(-15, -30)
 hframes = 7
@@ -1472,7 +1964,7 @@ ton_db = -26
 [node name="Molch" type="Kleinigkeit" parent="Welt"]
 position = Vector2(2756, 201)
 z_index = 4
-texture = ExtResource("51")
+texture = ExtResource("56")
 centered = false
 offset = Vector2(-19, -11)
 hframes = 9
@@ -1486,7 +1978,7 @@ ton_hoehe = 1.7
 [node name="Rose2" type="Kleinigkeit" parent="Welt"]
 position = Vector2(3178, 204)
 z_index = 14
-texture = ExtResource("47")
+texture = ExtResource("52")
 centered = false
 offset = Vector2(-11, -16)
 hframes = 8
@@ -1499,7 +1991,7 @@ stelle = Vector2(0, -54)
 [node name="Libelle" type="Kleinigkeit" parent="Welt"]
 position = Vector2(836, 186)
 z_index = 14
-texture = ExtResource("52")
+texture = ExtResource("57")
 centered = false
 offset = Vector2(-4, -4)
 hframes = 16
@@ -1509,9 +2001,9 @@ tempo = 12
 stelle = Vector2(0, 14)
 
 [node name="Pilze2" type="Kleinigkeit" parent="Welt"]
-position = Vector2(4820, 201)
+position = Vector2(6020, 201)
 z_index = 3
-texture = ExtResource("48")
+texture = ExtResource("53")
 centered = false
 offset = Vector2(-13, -26)
 hframes = 10
@@ -1521,9 +2013,9 @@ ton = "sprung"
 ton_db = -34
 
 [node name="Schnecke2" type="Kleinigkeit" parent="Welt"]
-position = Vector2(6580, 201)
+position = Vector2(8790, 201)
 z_index = 4
-texture = ExtResource("46")
+texture = ExtResource("51")
 centered = false
 offset = Vector2(-8, -8)
 hframes = 10
@@ -1532,9 +2024,9 @@ tempo = 7
 bleibt = true
 
 [node name="Netz2" type="Kleinigkeit" parent="Welt"]
-position = Vector2(6750, 180)
+position = Vector2(8960, 180)
 z_index = 12
-texture = ExtResource("50")
+texture = ExtResource("55")
 centered = false
 offset = Vector2(-15, -30)
 hframes = 7
@@ -1554,4 +2046,4 @@ szenenname = "sumpf"
 [node name="AufDemSee" type="AufDemSee" parent="."]
 
 [node name="Ablauf" type="Sumpf" parent="."]
-dunkel = Vector4(3440, 3570, 4620, 4800)
+dunkel = Vector4(4640, 4770, 5820, 6000)

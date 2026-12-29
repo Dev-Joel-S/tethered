@@ -208,7 +208,7 @@ impl Tageslauf {
         let abends = Color::from_rgb(1.0, 0.95, 0.86);
         let nachts = Color::from_rgb(0.54, 0.62, 0.84);
         s.ton = Color::WHITE.lerp(abends, warm as f64).lerp(nachts, dunkel as f64);
-        s.ton = s.ton.lerp(Color::from_rgb(0.14, 0.2, 0.22), 0.94 * self.schatten as f64);
+        s.ton = s.ton.lerp(Color::from_rgb(0.14, 0.2, 0.22), 0.8 * self.schatten as f64);
         s.sterne = lerp(0.0, 0.7, dunkel) * (1.0 - self.schatten);
         self.gebiet.bind_mut().stimme(&s, Vector3::ZERO);
     }
@@ -421,7 +421,7 @@ impl Tageslauf {
         ich.bind_mut().erkalten();
         let mut baum = ich.get_tree();
         baum.call_group("merkt", "merken", &[]);
-        for gruppe in ["vogel", "jaeger", "stock", "jagt"] {
+        for gruppe in ["vogel", "jaeger", "stock", "jagt", "floss"] {
             baum.call_group(gruppe, "neuer_tag", &[]);
         }
         spielstand::spielstand().bind_mut().speichern();
@@ -439,6 +439,7 @@ impl Tageslauf {
             let mut er = er.bind_mut();
             er.haende_voll = false;
             er.traegt_schwer = false;
+            er.traegt_lang = false;
             er.fuehren();
             er.blick = 1.0;
             er.koerper.bind_mut().zeige("liegen", 1.0);

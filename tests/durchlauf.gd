@@ -86,9 +86,9 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse"]:
+	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse", "sumpf"]:
 		Spielstand.frei = true
-		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
+		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0, "sumpf": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
 	_bot.antwortart = _antwort
 	_bot.geraet = _geraet
@@ -164,15 +164,19 @@ func _process(delta: float) -> void:
 			print("FEHLER: Neubau, Auftritte: %d, nicht entdeckt: %s" % [_auftritte_neubau, _uebrig])
 			_ende(1)
 			return
-		if _letzte_szene == "land" and _haupt.aktueller_name == "ende" and not _hier_gebummelt and not (_vertraut and _uebrig.is_empty()):
+		if _letzte_szene == "land" and _haupt.aktueller_name == "sumpf" and not _hier_gebummelt and not (_vertraut and _uebrig.is_empty()):
 			print("FEHLER: Land, ein Pferd kam: %s, nicht entdeckt: %s" % [_vertraut, _uebrig])
+			_ende(1)
+			return
+		if _letzte_szene == "sumpf" and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
+			print("FEHLER: Sumpf, nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
 		_auftritte_neubau = 0
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
-		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land"]:
+		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land", "sumpf"]:
 			_uebrig.clear()
 			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):

@@ -80,6 +80,17 @@
    {"x": 1300, "text": "ich kann ja … überallhin"},
    {"x": 2250, "text": "und wenn keiner … dann ich"},
    {"x": 3250, "text": "ruhig hier"}
+  ],
+  "sumpf": [
+   {"x": 760, "text": "kein Wind. kein … nichts"},
+   {"x": 1290, "text": "war der Stein … vorhin schon"},
+   {"x": 2120, "text": "hält … hält noch"},
+   {"x": 3090, "text": "wer wohnt denn … hier"},
+   {"x": 4640, "text": "zu dunkel. oder"},
+   {"x": 6180, "text": "eine Planke für … drei"},
+   {"x": 8560, "text": "das glaubt mir … keiner"},
+   {"folgt": true, "text": "wem auch"},
+   {"x": 9120, "text": "da sind … Dächer"}
   ]
  },
  "stehen": ["was", "war da … was", "Moment", "wie lange … steh ich", "ich wollte … irgendwas", "hm", "weiter. oder", "wenn … dann jetzt"],

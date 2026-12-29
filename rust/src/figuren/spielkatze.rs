@@ -243,6 +243,13 @@ impl Spielkatze {
 
         // Wasser und Wind halten auch sie auf, den Wind spürt sie so weit unten weniger.
         let nass = self.im_wasser(ort);
+        // Schwimmen will sie nicht. Wird es tief, springt sie ihm auf die Schulter.
+        let knoten: Gd<Node> = self.to_gd().upcast();
+        let tief = nass && crate::figuren::schwimmen::oberflaeche(&knoten, ort).is_some_and(|o| ort.y > o + 5.0);
+        if tief && self.kann_tragen() {
+            self.auf_die_schulter();
+            return;
+        }
         let wind = crate::gebiete::wind::wind().boe_bei(ort.x) * 0.45;
         let mut ziel = x * TEMPO * if duckt && am_boden { SCHLEICHEN } else { 1.0 } * if nass { 0.6 } else { 1.0 };
         if ziel > 0.0 {

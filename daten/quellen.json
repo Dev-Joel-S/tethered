@@ -8,7 +8,7 @@
 	"hinten": {
 		"titel": "Womit es gemacht ist",
 		"links": "Godot Engine |© Juan Linietsky, Ariel Manzur und die Leute, die daran mitbauen. MIT-Lizenz. |Rust |MIT und Apache 2.0 |godot-rust |MPL 2.0",
-		"rechts": "Bilder, Schrift, Musik und Geräusche sind für dieses Spiel gemacht. |Danke an alle, die ihre Aufsätze frei lesbar ins Netz stellen. Ohne sie gäbe es dieses Buch nicht."
+		"rechts": "Bilder, Schrift, Musik und Geräusche sind für dieses Spiel gemacht. Nur das Stück mitten auf dem See gab es schon vorher. |Danke an alle, die ihre Aufsätze frei lesbar ins Netz stellen. Ohne sie gäbe es dieses Buch nicht."
 	},
 	"seiten": [
 		{
@@ -335,6 +335,84 @@
 				"was": "Vielleicht ist das nur Rauschen, das ab und zu hoch genug steigt. Entschieden wäre dann noch gar nichts."
 			},
 			"spiel": "So steht es in seinem Heft: „Ich glaub, ich war schon drüben, als ich es beschlossen hab.“"
+		},
+		{
+			"bild": "steine",
+			"ort": "Die Steine im Wasser",
+			"links": {
+				"wer": "Jakob von Uexküll, 1934",
+				"was": "Jedes Tier lebt in seiner eigenen Welt. Für die Zecke gibt es nur Wärme, einen Geruch und oben und unten. Alles andere ist nicht da."
+			},
+			"rechts": {
+				"wer": "Daphne Soares, 2002",
+				"was": "Im Stockdunkeln findet ein Alligator einen einzelnen Wassertropfen. Die Haut an seinem Maul spürt die Wellen."
+			},
+			"spiel": "Stehst du still, gibt es dich für die großen Tiere nicht. Erst wenn du Wellen machst."
+		},
+		{
+			"bild": "rohre",
+			"ort": "Die Rohre an der Hütte",
+			"links": {
+				"wer": "Johan Huizinga, 1938",
+				"was": "Spiel ist älter als Kultur. Die Tiere haben nicht darauf gewartet, dass ihnen ein Mensch das Spielen beibringt."
+			},
+			"rechts": {
+				"wer": "Ikkyu Aihara u. a., 2014",
+				"was": "Laubfrösche, die im Reisfeld nebeneinandersitzen, rufen meistens abwechselnd. So ist jeder zu hören."
+			},
+			"spiel": "Machst du ihnen alles richtig nach, rufen sie am Ende schön der Reihe nach."
+		},
+		{
+			"bild": "wuermchen",
+			"ort": "Im Dunkeln unter den Bäumen",
+			"links": {
+				"wer": "Renato Mirollo und Steven Strogatz, 1990",
+				"was": "Jedes blinkt für sich und rückt nur ein Stück vor, wenn es ein anderes sieht. Rechnet man das durch, blinken am Ende alle zusammen."
+			},
+			"rechts": {
+				"wer": "Raphaël Sarfati u. a., 2021",
+				"was": "In den Smoky Mountains gefilmt: Sind es wenige, blinkt jedes irgendwann. Sind es viele, blinken alle auf einmal."
+			},
+			"spiel": "Einen, der den Takt vorgibt, gibt es auch hier nicht. Du musst nur stehen bleiben."
+		},
+		{
+			"bild": "planke",
+			"ort": "Floß und Planke",
+			"links": {
+				"wer": "Buddha, Gleichnis vom Floß",
+				"was": "Einer kommt mit einem Floß über das Wasser. Soll er es danach mit sich herumtragen, weil es ihm so geholfen hat? Nein."
+			},
+			"rechts": {
+				"wer": "Gabrielle Adams u. a., 2021",
+				"was": "Ein Dach aus Legosteinen wackelt. Einen Stein wegzunehmen würde reichen, aber nur 40 von 98 Leuten kamen darauf."
+			},
+			"spiel": "Das Floß lässt er liegen. Die Planke muss er hinter sich wegnehmen, sonst fehlt sie ihm vorn."
+		},
+		{
+			"bild": "ruecken",
+			"ort": "Auf dem Rücken",
+			"links": {
+				"wer": "Donald Winnicott, 1960",
+				"was": "Gehalten wird man nicht nur mit den Armen. Es gehört dazu, dass jemand merkt, was man gerade braucht."
+			},
+			"rechts": {
+				"wer": "Gianluca Esposito u. a., 2013",
+				"was": "Trägt die Mutter ihr Baby herum, schlägt sein Herz langsamer, und es wird ruhig. Bei Mäusen ist es genauso."
+			},
+			"spiel": "Solange du stillhältst, bringt dich das alte Tier hinüber. Sonst musst du nichts tun."
+		},
+		{
+			"bild": "see",
+			"ort": "Mitten auf dem See",
+			"links": {
+				"wer": "Dacher Keltner und Jonathan Haidt, 2003",
+				"was": "Ehrfurcht kommt, wenn etwas so groß ist, dass es in nichts hineinpasst, was man bis dahin kannte."
+			},
+			"rechts": {
+				"wer": "Anne Blood und Robert Zatorre, 2001",
+				"was": "Zehn Leute hörten ihr Lieblingsstück. Gänsehaut kam in gut drei von vier Durchgängen, und das Herz schlug schneller."
+			},
+			"spiel": "Erst wird es ganz still. Dann siehst du, wie groß manche von ihnen werden."
 		}
 	]
 }

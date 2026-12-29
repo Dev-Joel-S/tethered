@@ -566,6 +566,19 @@ def boot():
         bl.kasten(int(x), int(y), z.randint(1, 3), 1, c(f, z.choice((.8, 1.18, .72))))
     bl.kasten(1, 21, 94, 2, c(HOLZ))
     lege(bl, "boot")
+
+    z = random.Random(21)                                            # Bretter und eine Tür, an einen Stein gelehnt
+    e = Ebene(104, 46)
+    for i, (x0, f) in enumerate(((10, "#8c8060"), (22, "#7b7258"), (34, "#968a66"), (46, "#6f6a52"), (58, "#8c8060"))):
+        e.linie([(x0, 42), (x0 + 34, 4 + i % 2)], c(f), 9)
+        e.linie([(x0 - 3, 40), (x0 + 30, 3 + i % 2)], c(f, 1.18), 1)
+    e.linie([(70, 40), (88, 5)], c("#4f8a92"), 12)                   # die Tür ist blau
+    e.linie([(66, 38), (83, 5)], c("#6aa7ab"), 1)
+    e.oval(82, 24, 1.6, 1.6, c("#d8c98a"))
+    for _ in range(18):
+        x = z.uniform(30, 92)
+        moosbart(e, z, x, 5 + z.uniform(0, 3), z.uniform(4, 9), c(MOOS[z.randrange(4)]), 4)
+    lege(e.fertig(), "unterstand")
     bl = Blatt(64, 9)
     for _ in range(150):
         x = z.uniform(0, 62)
@@ -797,6 +810,46 @@ def kleines():
     bl.oval(3, 2.6, 3.2, 2.2, c("#5d6a63"))
     bl.oval(2.6, 1.9, 1.8, 1, c("#8b988c"))
     lege(bl, "wurfstein")
+
+    z = random.Random(8)                                             # eine lange Planke, von der Seite
+    bl = Blatt(126, 6)
+    for x in range(126):
+        w = 1.0 + .06 * math.sin(x * .5) + .05 * math.sin(x * 1.7)
+        bl.kasten(x, 0, 1, 1, c("#b3a37c", w))
+        bl.kasten(x, 1, 1, 3, c("#8d7f5e", w))
+        bl.kasten(x, 4, 1, 1, c("#5e553f", w))
+    for x in (4, 5, 62, 120, 121):
+        bl.kasten(x, 1, 1, 2, c("#4b4636"))
+    for _ in range(16):
+        bl.kasten(z.randint(2, 116), z.randint(1, 3), z.randint(3, 9), 1, c("#746849"))
+    lege(bl, "planke")
+
+    bl = Blatt(92, 13)                                               # das Floß: Stämme, von vorn sieht man die runden Enden
+    bl.kasten(0, 1, 92, 3, c("#8c8060"))
+    bl.kasten(0, 1, 92, 1, c("#b0a27a"))
+    for i in range(11):
+        x = 1 + i * 8.2
+        bl.oval(x + 4, 7.5, 4.2, 4.2, c("#5f553d"))
+        bl.oval(x + 3.7, 7, 3, 3, c("#a3946c", .92 + .06 * (i % 3)))
+        bl.oval(x + 3.7, 7, 1.4, 1.4, c("#7d7050"))
+    for x in (12, 13, 46, 47, 78, 79):                               # Seil
+        bl.kasten(x, 0, 1, 5, c("#c9bb8c" if x % 2 else "#93875f"))
+    lege(bl, "floss")
+
+    for n in (1, 2):                                                 # ein umgestürzter Baum, der quer über dem Wasser hängt
+        z = random.Random(40 + n)
+        b, h = 150, 96
+        e = Ebene(b, h)
+        for i in range(4):
+            y = 16 + i * 3.4
+            e.linie([(-6, y + 6), (48, y + 1), (104, y - 2), (b + 6, y - 7)], [c("#5f6a4e"), c("#50583f"), c("#434a36"), c("#363d2e")][i], 5)
+        for _ in range(26):
+            x = z.uniform(4, b - 4)
+            moosbart(e, z, x, 26 - x * .06, z.uniform(5, 15), c(MOOS[z.randrange(4)]), z.randint(3, 6))
+        for _ in range(44):
+            x = z.uniform(2, b - 2)
+            e.oval(x, 15 - x * .07 + z.uniform(-2, 1), z.uniform(2, 5), z.uniform(1, 2.6), c(MOOS[z.randrange(4)], 1.1))
+        lege(e.fertig(), f"querstamm{n}")
     bl = Blatt(16, 12)                                               # ein Stiefel, der im Schlamm steckt
     bl.flaeche([(3, 0), (9, 0), (9, 7), (15, 9), (15, 12), (3, 12)], c("#6c6a55"))
     bl.kasten(3, 0, 6, 1, c("#8d8a70"))

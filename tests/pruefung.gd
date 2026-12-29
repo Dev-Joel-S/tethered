@@ -7,6 +7,7 @@ extends Node
 var _fehler := 0
 var _anzahl := 0
 var _grundsaat := 0
+var _sumpf: PruefungSumpf
 
 
 func _ready() -> void:
@@ -28,6 +29,8 @@ func _ready() -> void:
 		"traeume": _traeume, "traeume_faul": _traeume_faul, "traumregeln": _traumregeln, "traumort": _traumort, "buch": _buch,
 		"menuebuch": _menuebuch, "automat": _automat, "schlange": _schlange, "rauch": _rauch, "raten": _raten,
 	}
+	_sumpf = PruefungSumpf.new(self)
+	teile.merge(_sumpf.teile())
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="):
@@ -1790,11 +1793,21 @@ func _see() -> void:
 	# Bleibt er in der Nähe, setzt er sich von selbst wieder.
 	await _bilder(600)
 	pruefe(ablauf.sitzt(), "er setzt sich nicht von selbst")
-	for i in 3600:
+	# Wird es wieder hell, steht er irgendwann von selbst auf und kann weiter um den See herum.
+	for i in 4800:
+		await get_tree().physics_frame
+		if ablauf.tageszeit() > 1.77 and not ablauf.sitzt() and hauptperson.zustand == Hauptperson.FREI:
+			break
+	pruefe(ablauf.tageszeit() > 1.77 and not ablauf.sitzt() and wohin.is_empty(), "am Morgen sitzt er immer noch: %.2f, %s" % [ablauf.tageszeit(), wohin])
+	await _bilder(600)
+	pruefe(not ablauf.sitzt(), "am Morgen setzt er sich gleich wieder hin")
+	Input.action_press("rechts")
+	for i in 1200:
 		await get_tree().physics_frame
 		if not wohin.is_empty():
 			break
-	pruefe(ablauf.tageszeit() > 1.77 and wohin == (["ende"] as Array[String]), "nach der Nacht kommt kein Ende: %.2f, %s" % [ablauf.tageszeit(), wohin])
+	Input.action_release("rechts")
+	pruefe(wohin == (["sumpf"] as Array[String]), "hinter dem See geht es nicht in den Sumpf: %s" % [wohin])
 	await _zu(gebiet)
 
 
@@ -2877,7 +2890,7 @@ func _klang() -> void:
 	var hall: AudioEffectReverb = AudioServer.get_bus_effect(AudioServer.get_bus_index("Effekte"), 0)
 	var wand: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Umgebung"), 0)
 	pruefe(AudioServer.get_bus_effect_count(0) == 1, "am Ausgang fehlt der Begrenzer")
-	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land"]:
+	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf"]:
 		pruefe(ResourceLoader.exists("res://assets/sounds/musik_%s.ogg" % name), "kein Stück für %s" % name)
 	var gebiet := await _oeffne("aufbruch")
 	await _bilder(40)

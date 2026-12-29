@@ -408,6 +408,17 @@ def hauptperson_bewegungen():
         "tauchen": (tauchen, 14, True),
         "wasser_treten": (treten, 9, True),
         "treiben": (treiben, 7, True),
+        # Eine Planke auf der Schulter: Beide Hände halten sie fest, die Beine gehen darunter weiter.
+        "tragen": ([dict(p, av=118, ev=78, ah=104, eh=92, lean=5) for p in gang(60, .66, .36, hub=3.4, huefte=11.8, wippen=.5, lean=5, arme=0, armknick=0, kopf=4)],
+                   24 / .66, True),
+        "tragen_stehen": ([dict(STEH, av=118, ev=78, ah=104, eh=92, lean=3 + .5 * math.sin(2 * math.pi * i / 6), kopf=4) for i in range(6)], 4, True),
+        # Eine Stange bis auf den Grund: vorn einstechen, sich daran nach hinten drücken, herausziehen.
+        "staken": (folge([pose(lean=2, kopf=4, tv=14, th=-12, kv=8, kh=8, av=112, ev=30, ah=62, eh=54),
+                          pose(lean=10, kopf=6, tv=20, th=-16, kv=16, kh=10, av=92, ev=26, ah=44, eh=60),
+                          pose(lean=24, kopf=-6, tv=30, th=-24, kv=34, kh=12, av=46, ev=34, ah=-6, eh=62),
+                          pose(lean=30, kopf=-10, tv=34, th=-28, kv=42, kh=14, av=14, ev=40, ah=-34, eh=58),
+                          pose(lean=12, kopf=0, tv=18, th=-14, kv=18, kh=8, av=64, ev=52, ah=24, eh=70),
+                          pose(lean=2, kopf=4, tv=14, th=-12, kv=8, kh=8, av=112, ev=30, ah=62, eh=54)], 14), 14 / 1.15, False),
         "lehnen": ([dict(lehnt, lean=22 + .8 * math.sin(2 * math.pi * i / 6)) for i in range(6)], 5, True),
         "blasen": ([dict(lehnt, lean=22 + 8 * t, kopf=10 + 12 * t) for t in (.5, 1, 1, .9, .6, .2)], 10, False),
         # Das Tempo hier muss zu figuren/hauptperson.rs passen, siehe dort bild_waehlen.
