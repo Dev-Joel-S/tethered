@@ -11,7 +11,8 @@ func _init(pruefung: Node) -> void:
 
 func teile() -> Dictionary:
 	return {
-		"wellen": _wellen, "floss": _floss, "planke": _planke, "auf_dem_see": _auf_dem_see, "schwimmen": _schwimmen,
+		"wellen": _wellen, "floss": _floss, "planke": _planke, "auf_dem_see": _auf_dem_see, "mitfahren": _mitfahren,
+		"schwimmen": _schwimmen,
 		"wuermchen": _wuermchen, "rohre": _rohre, "sumpfnacht": _sumpfnacht,
 	}
 
@@ -148,14 +149,36 @@ func _auf_dem_see() -> void:
 	_p.pruefe(alt.auf_dem_ruecken(), "er steht nicht auf dem Rücken")
 	var kam := false
 	var still := false
+	var haltung := {}
+	var spuren := {}
+	var eng := ""
+	var leer := ""
 	for i in 9000:
 		await _p.get_tree().physics_frame
+		haltung[er.koerper.animation] = see.seit
+		for b: Brocken in _p.get_tree().get_nodes_in_group("brocken"):
+			if b.traegt or b.spur == 0:
+				continue
+			var weg := absf(b.global_position.x - alt.global_position.x)
+			var tut := String(b.weicht_aus())
+			if tut == "Daneben":
+				spuren[b.name] = b.z_index > alt.z_index
+			# Auf gleicher Höhe schwimmt es davor oder dahinter, oder es ist noch unter Wasser.
+			if weg < 100.0 and alt.unterwegs() and not see.alles_still() and tut in ["", "Kommt", "WiederAuf"] and b.was_es_tut() != "Liegt":
+				eng = "%s %s bei %d" % [b.name, tut, weg]
+			if see.seit > 14.0 and see.seit < 23.0 and tut != "" and weg < 300.0:
+				leer = "%s %s" % [b.name, tut]
 		kam = kam or see.im_gange()
 		still = still or see.alles_still()
 		if alt.global_position.x > alt.wo.y - 4.0:
 			break
 	_p.pruefe(alt.global_position.x > alt.wo.y - 4.0 and alt.auf_dem_ruecken(), "es bringt ihn nicht hinüber: %d von %d" % [alt.global_position.x, alt.wo.y])
 	_p.pruefe(kam and still and Spielstand.welt.has("auf_dem_see"), "auf dem See passiert nichts: %s %s" % [kam, still])
+	_p.pruefe(haltung.has("schwanken") and haltung.has("sitzfahrt") and haltung.has("hochsehen"), "er schwankt nicht mit, sitzt nicht oder sieht nicht hoch: %s" % [haltung])
+	_p.pruefe(haltung.get("schwanken", 99.0) < 9.0 and haltung.get("hochsehen", 0.0) > 40.0, "er setzt sich zu spät oder schaut zu früh wieder weg: %s" % [haltung])
+	_p.pruefe(spuren.size() == 3 and true in spuren.values() and false in spuren.values(), "die anderen ziehen nicht davor und dahinter vorbei: %s" % [spuren])
+	_p.pruefe(eng == "", "eins ist mitten im alten Tier: %s" % eng)
+	_p.pruefe(leer == "", "in der leeren Stelle schwimmt etwas vorbei: %s" % leer)
 	await _p._bilder(3000)
 	_p.pruefe(not see.im_gange() and not see.alles_still(), "der See bleibt danach still")
 	_p.pruefe((gebiet.get_node("Hintergrund/Mitte") as CanvasItem).is_visible_in_tree(), "die Bäume kommen nicht zurück")
@@ -169,6 +192,38 @@ func _auf_dem_see() -> void:
 	await _stelle(gebiet, alt.global_position.x - 4.0, 180.0, 900)
 	_p.pruefe(alt.unterwegs() and not see.im_gange(), "beim zweiten Mal fängt es wieder an")
 	await _p._zu(gebiet)
+
+
+## Auf dem Rücken hat er seine eigene Haltung, aber was der Spieler drückt, gilt sofort.
+func _mitfahren() -> void:
+	for taste: String in ["rechts", "springen", "ducken", "links"]:
+		var gebiet: Gebiet = await _p._oeffne("sumpf")
+		Spielstand.welt["auf_dem_see"] = true
+		var er := gebiet.hauptperson
+		var alt := gebiet.get_node("Figuren/Alter") as Brocken
+		await _stelle(gebiet, alt.global_position.x - 6.0, 180.0, 60)
+		await _p._bilder(300)
+		_p.pruefe(alt.unterwegs() and er.koerper.animation == "schwanken", "er schwankt nicht mit: %s" % er.koerper.animation)
+		await _p._bilder(480)
+		_p.pruefe(er.koerper.animation == "sitzfahrt", "er setzt sich nicht hin: %s" % er.koerper.animation)
+		var vorher := er.global_position - alt.global_position
+		Input.action_press(taste)
+		await _p._bilder(4)
+		var weg := (er.global_position - alt.global_position - vorher).length()
+		await _p._bilder(8)
+		var danach := String(er.koerper.animation)
+		Input.action_release(taste)
+		_p.pruefe(weg > 0.6 or taste == "ducken", "%s wirkt nicht sofort: %.1f" % [taste, weg])
+		_p.pruefe(danach not in ["sitzfahrt", "hinhocken", "schwanken"], "%s, und er sitzt noch: %s" % [taste, danach])
+		await _p._bilder(90)
+		_p.pruefe(alt.auf_dem_ruecken(), "nach %s ist er nicht mehr auf dem Rücken" % taste)
+		# Danach steht er wieder und setzt sich nach einer Weile noch einmal.
+		for i in 1500:
+			if er.koerper.animation == "sitzfahrt":
+				break
+			await _p.get_tree().physics_frame
+		_p.pruefe(er.koerper.animation == "sitzfahrt", "nach %s setzt er sich nicht wieder: %s, %s" % [taste, er.koerper.animation, alt.was_es_tut()])
+		await _p._zu(gebiet)
 
 
 ## Im tiefen Wasser schwimmt er. Unten geht ihm die Luft aus, und ans Ufer kommt er immer.

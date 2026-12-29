@@ -12,6 +12,7 @@ use godot::prelude::*;
 
 use crate::faden::Faden;
 use crate::figuren::koerper::Koerper;
+use crate::figuren::mitfahren::Mitfahrt;
 use crate::figuren::schwimmen;
 use crate::gebiete::leiter::Leiter;
 use crate::gebiete::schiebbar::Schiebbar;
@@ -207,6 +208,8 @@ pub struct Hauptperson {
     pub(super) gemeldet: bool,
     pub(super) wiegt: f32,
     pub(super) blasen: Option<Gd<CpuParticles2D>>,
+    /// Etwas trägt ihn. Siehe mitfahren.rs.
+    pub(super) mitfahrt: Mitfahrt,
     /// Drei Staubwolken im Wechsel, damit die nächste die letzte nicht verschluckt.
     staub: Vec<Gd<CpuParticles2D>>,
 
@@ -536,7 +539,10 @@ impl Hauptperson {
         }
         if self.zustand == Zustand::Frei {
             self.gesten(x, v, verletzung, delta);
-            self.bild_waehlen(v, verletzung);
+            let ruhig = x == 0.0 && v.length() < 7.0 && self.faehrt_ruhig();
+            if !self.haltung(ruhig, delta) {
+                self.bild_waehlen(v, verletzung);
+            }
         }
     }
 
@@ -582,6 +588,7 @@ impl Hauptperson {
             && !self.geduckt
             && !self.haende_voll
             && self.greift == 0.0
+            && !self.mitfahrt.laeuft()
             && verletzung <= 0.3;
         if !ruht {
             (self.stillstand, self.geste) = (0.0, false);
@@ -637,6 +644,22 @@ impl Hauptperson {
             s.set_color(farbe);
             s.restart();
         }
+    }
+
+    pub(super) fn steht_auf_boden(&self) -> bool {
+        self.base().is_on_floor()
+    }
+
+    /// Er tut gerade nichts, was eine eigene Haltung hat.
+    fn faehrt_ruhig(&self) -> bool {
+        self.steht_auf_boden()
+            && self.steuerbar
+            && !self.geduckt
+            && !self.haende_voll
+            && !self.traegt_lang
+            && !self.schiebt
+            && self.greift <= 0.0
+            && self.landepause <= 0.0
     }
 
     fn bild_waehlen(&mut self, tempo: Vector2, verletzung: f32) {

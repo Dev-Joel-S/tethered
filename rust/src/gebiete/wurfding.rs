@@ -19,6 +19,9 @@ enum Wo {
     Liegt,
     Getragen,
     Fliegt,
+    Treibt,
+    /// Weg, bis er nicht mehr hinschaut.
+    Fehlt,
     /// Jemand anders hat es in der Hand, siehe figuren/npc.rs.
     Vergeben,
 }
@@ -42,6 +45,12 @@ pub struct Wurfding {
     /// Hunde fressen es.
     #[export]
     pub futter: bool,
+    /// Es geht nicht unter. Hat es jemand gefressen, liegt später wieder eins an derselben Stelle.
+    #[export]
+    pub schwimmt: bool,
+    nass: f32,
+    heim: Vector2,
+    fehlt: f32,
     /// So viele Sekunden haben sie daran zu fressen.
     #[init(val = 7.0)]
     rest: f32,
@@ -74,6 +83,7 @@ impl INode2D for Wurfding {
         self.hauptperson.init(hauptperson);
         let textur = self.textur.clone().expect("Wurfding braucht eine Textur.");
         self.halb = textur.get_height() as f32 / 2.0;
+        self.heim = self.base().get_global_position();
         let mut bild = Sprite2D::new_alloc();
         bild.set_texture(&textur);
         self.base_mut().add_to_group("wurfding");
@@ -94,6 +104,8 @@ impl INode2D for Wurfding {
             Wo::Liegt => self.liegen(),
             Wo::Getragen => self.tragen(),
             Wo::Fliegt => self.fliegen(delta),
+            Wo::Treibt => self.treiben(delta),
+            Wo::Fehlt => self.fehlen(delta),
             Wo::Vergeben => {}
         }
     }
@@ -150,6 +162,47 @@ impl Wurfding {
     #[func]
     pub fn fliegt(&self) -> bool {
         self.wo == Wo::Fliegt
+    }
+
+    /// So lange liegt es schon im Wasser.
+    #[func]
+    pub fn wie_nass(&self) -> f32 {
+        if self.wo == Wo::Treibt { self.nass } else { 0.0 }
+    }
+
+    #[func]
+    pub fn verschluckt(&mut self) {
+        let ich = self.to_gd().upcast();
+        klang::spiele_bei(&ich, "platsch", -4.0, 640.0, 0.08);
+        self.wo = Wo::Fehlt;
+        self.fehlt = 12.0;
+        self.base_mut().remove_from_group("treibt");
+        self.base_mut().set_visible(false);
+    }
+
+    fn fehlen(&mut self, delta: f32) {
+        self.fehlt -= delta;
+        let weit = (self.hauptperson.get_global_position().x - self.heim.x).abs();
+        if self.fehlt < 0.0 && (weit > 300.0 || self.fehlt < -8.0) {
+            let heim = self.heim;
+            self.wo = Wo::Liegt;
+            let mut ich = self.base_mut();
+            ich.set_global_position(heim);
+            ich.set_visible(true);
+        }
+    }
+
+    fn treiben(&mut self, delta: f32) {
+        self.nass += delta;
+        self.v.x *= 1.0 - 1.1 * delta;
+        let mut ort = self.base().get_global_position();
+        let spiegel = self.v.y;
+        ort.x += self.v.x * delta;
+        ort.y = spiegel + (self.nass * 2.1).sin() * 1.1;
+        self.base_mut().set_global_position(ort);
+        if let Some(b) = &mut self.bild {
+            b.set_rotation((self.nass * 1.6).sin() * 0.12);
+        }
     }
 
     pub fn geworfen(&self) -> bool {
@@ -242,6 +295,16 @@ impl Wurfding {
                 && w.bind_mut().platschen(von, nach, 3.6)
             {
                 self.v *= 0.45;
+                let w = w.bind();
+                if self.schwimmt && w.tief {
+                    // Ab hier ist v.y die Höhe, auf der es liegt.
+                    self.v.y = w.base().get_global_position().y;
+                    self.nass = 0.0;
+                    self.wo = Wo::Treibt;
+                    drop(w);
+                    self.base_mut().add_to_group("treibt");
+                    return;
+                }
             }
         }
         for z in self.base().get_tree().get_nodes_in_group("wurfziel").iter_shared() {

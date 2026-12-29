@@ -7,9 +7,10 @@
 //!
 //! Man kann sich daraufstellen. Dann trägt es einen mit, wohin es gerade will. Das alte will nur ans andere Ufer.
 
-use godot::classes::{AnimatableBody2D, CollisionShape2D, RectangleShape2D};
+use godot::classes::{AnimatableBody2D, CollisionShape2D, RectangleShape2D, ShaderMaterial};
 use godot::prelude::*;
 
+use crate::figuren::ausweichen::Ausweichen;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::koerper::Koerper;
 use crate::gebiete::boden::Boden;
@@ -62,12 +63,18 @@ pub struct Brocken {
     pub traegt: bool,
     #[export]
     pub spiegeln: bool,
+    /// Kommt das alte mit ihm vorbei, weicht es aus: 1 nach vorn, -1 nach hinten, 0 gar nicht. Siehe ausweichen.rs.
+    #[export]
+    pub spur: i32,
     /// Es ist schwarz. Bis dahin spürt es nichts.
     #[var]
     pub pause: bool,
     /// Das alte bleibt stehen, auch wenn er oben sitzt.
     #[var]
     pub haelt: bool,
+    /// Auf dem See läuft das Stück. Dann macht es keinen Laut, und in der leeren Stelle rührt es sich nicht.
+    pub see_still: bool,
+    pub see_leer: bool,
     /// So lange schaut es noch.
     staunt: f32,
 
@@ -85,6 +92,7 @@ pub struct Brocken {
     /// So lange steht er schon still auf seinem Rücken.
     reitet: f32,
     gebissen: bool,
+    pub(super) platz: Ausweichen,
     ton_pause: f32,
     takt: i32,
     boden: Option<Gd<Boden>>,
@@ -152,6 +160,8 @@ impl INode2D for Brocken {
         }
         if self.traegt {
             self.tragen(delta);
+        } else if self.platz_machen(delta) {
+            self.staunt = (self.staunt - delta).max(0.0);
         } else if self.staunt > 0.0 {
             self.staunen(delta);
         } else {
@@ -201,7 +211,12 @@ impl Brocken {
     /// Eine Welle kommt an.
     #[func]
     pub fn welle(&mut self, x: f32, staerke: f32) {
-        if self.pause || self.staunt > 0.0 || !(self.wo.x..self.wo.y).contains(&x) {
+        if self.pause
+            || self.see_leer
+            || self.staunt > 0.0
+            || self.platz.laeuft()
+            || !(self.wo.x..self.wo.y).contains(&x)
+        {
             return;
         }
         let weg = (x - self.x()).abs();
@@ -224,7 +239,7 @@ impl Brocken {
     /// 0, wenn es schläft, 1, kurz bevor es zuschnappt.
     #[func]
     pub fn gefahr(&self) -> f32 {
-        if self.traegt || self.pause || self.staunt > 0.0 {
+        if self.traegt || self.pause || self.staunt > 0.0 || self.platz.laeuft() {
             return 0.0;
         }
         let weg = (self.hauptperson.get_global_position().x - self.x()).abs();
@@ -242,6 +257,49 @@ impl Brocken {
     #[func]
     pub fn wie_unruhig(&self) -> f32 {
         self.unruhe
+    }
+
+    /// Weicht es gerade aus? Leer heißt nein.
+    #[func]
+    pub fn weicht_aus(&self) -> GString {
+        if self.platz.laeuft() { self.platz.wie().as_str().into() } else { GString::new() }
+    }
+
+    pub(super) fn schaut_nach(&self) -> f32 {
+        self.blick
+    }
+
+    pub(super) fn schaue_nach(&mut self, richtung: f32) {
+        self.blick = richtung;
+    }
+
+    /// Es liegt am Grund, wo man es nicht sieht.
+    pub(super) fn liegt_unten(&self) -> bool {
+        matches!(self.tut, Tut::Liegt | Tut::Schaut) && self.staunt <= 0.0
+    }
+
+    pub(super) fn koerper_zeigt(&mut self, bild: &str) {
+        self.koerper.bind_mut().spiele_neu(bild, 1.0);
+    }
+
+    pub(super) fn koerper_malt(&mut self, material: &Gd<ShaderMaterial>) {
+        self.koerper.set_material(material);
+    }
+
+    pub(super) fn koerper_nackt(&mut self) {
+        self.koerper.set_material(Gd::null_arg());
+    }
+
+    pub(super) fn koerper_tiefer(&mut self, y: f32) {
+        self.koerper.set_position(Vector2::new(0.0, y));
+    }
+
+    /// Es liegt wieder da und hat alles vergessen.
+    pub(super) fn beruhigt(&mut self) {
+        (self.unruhe, self.welle_seit, self.staunt) = (0.0, 99.0, 0.0);
+        self.hoch = RUECKEN_LIEGT;
+        self.fest(true);
+        self.tue(Tut::Liegt);
     }
 
     #[func]
@@ -347,6 +405,9 @@ impl Brocken {
             return;
         }
         self.staunt = dauer;
+        if self.woanders_auftauchen() {
+            return;
+        }
         self.fest(false);
         if matches!(self.tut, Tut::Liegt | Tut::Schaut | Tut::LegtSich) {
             self.ton("brocken_hebt", -14.0, 460.0);
@@ -369,7 +430,7 @@ impl Brocken {
     }
 
     /// Solange es nur schaut, steht es weiter hinten und niemandem im Weg.
-    fn fest(&mut self, an: bool) {
+    pub(super) fn fest(&mut self, an: bool) {
         self.base_mut().set_z_index(if an { 8 } else { 5 });
         if let Some(r) = &mut self.ruecken {
             r.set_collision_layer(an as u32);
@@ -468,6 +529,10 @@ impl Brocken {
         let will = self.hauptperson.bind().eingabe_x();
         self.reitet = if drauf && still && will.abs() < 0.1 { self.reitet + delta } else { 0.0 };
         let mitte = (self.wo.x + self.wo.y) / 2.0;
+        if drauf && self.tut == Tut::Heim {
+            let bild = (!self.haelt).then(|| self.koerper.get_frame());
+            self.hauptperson.bind_mut().mitfahren(bild);
+        }
         match self.tut {
             Tut::Liegt | Tut::Schaut => {
                 if drauf && self.tut == Tut::Liegt {
@@ -583,6 +648,7 @@ impl Brocken {
     /// Eine Nacht ist vergangen, es liegt wieder da wie ein Stein.
     #[func]
     pub fn neuer_tag(&mut self) {
+        self.ausweichen_fertig();
         if !self.traegt {
             let mut ort = self.base().get_global_position();
             ort.x = self.lager;

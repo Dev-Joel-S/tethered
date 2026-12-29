@@ -7,6 +7,7 @@ use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::spielkatze;
+use crate::gebiete::luftblase::{self, Luftblase};
 use crate::hilfe::{self, mit_alpha};
 use crate::spiel::klang;
 
@@ -48,7 +49,16 @@ pub struct Wasser {
     /// Hier ist es tiefer, als er groß ist. Er muss schwimmen.
     #[export]
     pub tief: bool,
+    /// Man schaut hinein, statt dass es spiegelt: klares, helles Blau.
+    #[export]
+    pub blau: bool,
+    /// So viel schmaler ist das Bild links und rechts. Dort steht eine Wand davor.
+    #[export]
+    pub einzug: Vector2,
 
+    flaeche: Option<Gd<ColorRect>>,
+    /// Wo Luft steht, weiß man erst, wenn alle da sind.
+    luft_geholt: bool,
     drin: bool,
     ton_vorher: GString,
     letzter_ring: f32,
@@ -66,6 +76,14 @@ impl INode2D for Wasser {
     fn ready(&mut self) {
         let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
         self.hauptperson.init(hauptperson);
+        self.base_mut().add_to_group("wasser");
+        if self.tief {
+            self.base_mut().add_to_group("tief");
+        }
+        if self.blau {
+            self.blau_legen();
+            return;
+        }
         let mut material = ShaderMaterial::new_gd();
         material.set_shader(&load::<Shader>("res://gebiete/shader/wasser.gdshader"));
         for (name, wert) in [
@@ -79,10 +97,6 @@ impl INode2D for Wasser {
             ("ufer", self.ufer.to_variant()),
         ] {
             material.set_shader_parameter(name, &wert);
-        }
-        self.base_mut().add_to_group("wasser");
-        if self.tief {
-            self.base_mut().add_to_group("tief");
         }
         // Erst das Bild festhalten, wie es bis hierher gezeichnet ist, dann spiegeln. Die Ringe liegen obenauf.
         let mut kopie = BackBufferCopy::new_alloc();
@@ -98,6 +112,9 @@ impl INode2D for Wasser {
     }
 
     fn physics_process(&mut self, delta: f64) {
+        if self.blau && !self.luft_geholt {
+            self.luft_holen();
+        }
         if !self.watbar {
             return;
         }
@@ -123,7 +140,7 @@ impl INode2D for Wasser {
                 self.wellen(ort.x, if fiel { 3.2 } else { 0.7 });
             }
         }
-        if drin && (ort.x - self.letzter_ring).abs() > 11.0 {
+        if drin && (ort.x - self.letzter_ring).abs() > 11.0 && !(self.blau && ort.y > 34.0) {
             self.ring(ort.x);
             let wie = self.wie_laut_er_geht();
             self.wellen(ort.x, wie);
@@ -163,6 +180,60 @@ impl INode2D for Wasser {
 
 #[godot_api]
 impl Wasser {
+    fn blau_legen(&mut self) {
+        let mut material = ShaderMaterial::new_gd();
+        material.set_shader(&load::<Shader>("res://gebiete/shader/tief.gdshader"));
+        material.set_shader_parameter("farbe", &self.farbe.to_variant());
+        material.set_shader_parameter("unruhe", &self.unruhe.to_variant());
+        material.set_shader_parameter("dicht", &self.klar.to_variant());
+        let mut flaeche = ColorRect::new_alloc();
+        flaeche.set_material(&material);
+        flaeche.set_mouse_filter(MouseFilter::IGNORE);
+        flaeche.set_draw_behind_parent(true);
+        self.base_mut().add_child(&flaeche);
+        self.flaeche = Some(flaeche);
+        self.flaeche_anpassen();
+    }
+
+    fn flaeche_anpassen(&mut self) {
+        let (g, e) = (self.groesse, self.einzug);
+        if let Some(f) = &mut self.flaeche {
+            f.set_position(Vector2::new(e.x, 0.0));
+            f.set_size(Vector2::new(g.x - e.x - e.y, g.y));
+            if let Some(mut m) = f.get_material().and_then(|m| m.try_cast::<ShaderMaterial>().ok()) {
+                m.set_shader_parameter("hoch", &g.y.to_variant());
+            }
+        }
+    }
+
+    fn luft_holen(&mut self) {
+        self.luft_geholt = true;
+        let baum = self.base().get_tree();
+        let ich = Rect2::new(self.base().get_global_position(), self.groesse);
+        let luft: PackedVector4Array = baum
+            .get_nodes_in_group("luftblase")
+            .iter_shared()
+            .filter_map(|l| l.try_cast::<Luftblase>().ok().map(|l| l.bind().raum()))
+            .filter(|r| r.intersects(ich))
+            .take(8)
+            .map(|r| Vector4::new(r.position.x, r.position.y, r.end().x, r.end().y))
+            .collect();
+        let material = self.flaeche.as_ref().and_then(|f| f.get_material());
+        if let Some(mut m) = material.and_then(|m| m.try_cast::<ShaderMaterial>().ok()) {
+            m.set_shader_parameter("luft_zahl", &(luft.len() as i32).to_variant());
+            m.set_shader_parameter("luft", &luft.to_variant());
+        }
+    }
+
+    /// Der Wasserspiegel steigt oder sinkt auf diese Höhe (Welt). Der Grund bleibt, wo er ist.
+    pub fn stelle(&mut self, y: f32) {
+        let ort = self.base().get_global_position();
+        let grund = ort.y + self.groesse.y;
+        self.groesse.y = grund - y;
+        self.base_mut().set_global_position(Vector2::new(ort.x, y));
+        self.flaeche_anpassen();
+    }
+
     fn katze_platscht(&mut self, hier: Vector2) {
         let sie = spielkatze::sie().filter(|s| self.drin(s.ort)).map(|s| s.ort.x - hier.x);
         if let Some(x) = sie {
@@ -210,6 +281,14 @@ impl Wasser {
         }
     }
 
+    /// Ringe auf dem Wasser, die niemanden kümmern.
+    pub fn kraeuseln_leise(&mut self, x: f32, alter: f32) {
+        let hier = x - self.base().get_global_position().x;
+        if (0.0..self.groesse.x).contains(&hier) {
+            self.ringe.push(Ring { x: hier, alter });
+        }
+    }
+
     /// Etwas ist ins Wasser gefallen (Weltkoordinaten). Stimmt das, wird es hier still und dort laut.
     pub fn platschen(&mut self, von: Vector2, nach: Vector2, staerke: f32) -> bool {
         let hier = self.base().get_global_position();
@@ -234,7 +313,11 @@ impl Wasser {
     /// Steht jemand mit diesen Füßen im Wasser?
     pub fn drin(&self, fuesse: Vector2) -> bool {
         let ort = fuesse - self.base().get_global_position();
-        self.watbar && (0.0..self.groesse.x).contains(&ort.x) && ort.y > 3.0 && ort.y < self.groesse.y + 6.0
+        self.watbar
+            && (0.0..self.groesse.x).contains(&ort.x)
+            && ort.y > 3.0
+            && ort.y < self.groesse.y + 6.0
+            && !(self.tief && luftblase::trocken(&self.to_gd().upcast(), fuesse))
     }
 
     #[func]

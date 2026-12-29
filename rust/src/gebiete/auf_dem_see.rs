@@ -42,6 +42,8 @@ pub struct AufDemSee {
     weg: f32,
     mitte: f32,
     geschaut: usize,
+    /// Der Größte ist über ihm.
+    darunter: bool,
     riesen: Vec<Riese>,
     spieler: Option<Gd<AudioStreamPlayer>>,
 
@@ -113,6 +115,11 @@ impl AufDemSee {
         self.laeuft && self.seit > 13.0 && self.seit < 40.0
     }
 
+    /// Von hier bis dort ist nichts zu sehen als er und das Tier. Bis dahin rührt sich ringsum auch nichts.
+    fn alles_leer(&self) -> bool {
+        self.laeuft && self.seit > 12.0 && self.seit < AKKORD + 1.1
+    }
+
     #[func]
     pub fn im_gange(&self) -> bool {
         self.laeuft
@@ -125,6 +132,16 @@ impl AufDemSee {
 
     fn traeger(&self) -> Option<Gd<Brocken>> {
         self.alle().into_iter().find(|b| b.bind().traegt)
+    }
+
+    /// Solange das Stück läuft, sind die anderen Tiere leise, und in der leeren Stelle liegen sie still.
+    fn ringsum(&self, still: bool, leer: bool) {
+        for mut b in self.alle() {
+            if !b.bind().traegt {
+                let mut b = b.bind_mut();
+                (b.see_still, b.see_leer) = (still, leer);
+            }
+        }
     }
 
     fn anfangen(&mut self) {
@@ -144,6 +161,8 @@ impl AufDemSee {
         }
         self.verdichten(0.0);
         self.baeume(true);
+        self.darunter = false;
+        self.ringsum(false, false);
         if let Some(mut t) = self.traeger() {
             t.bind_mut().haelt = false;
         }
@@ -177,6 +196,7 @@ impl AufDemSee {
         let auf = sanft(1.0, STILLE - 1.0, t) * (1.0 - sanft(AKKORD, AKKORD + 6.5, t));
         let wieder = sanft(ZU, ZU + 6.0, t) * (1.0 - sanft(ZU + 7.0, VORBEI, t));
         self.verdichten(auf.max(wieder));
+        self.ringsum(true, self.alles_leer());
         self.baeume(!(STILLE..ZU + 6.0).contains(&t));
 
         if let Some(mut b) = self.traeger() {
@@ -229,6 +249,8 @@ impl AufDemSee {
         let seit = t - AKKORD;
         let mut tritt = false;
         let alle = self.riesen.len();
+        let er = self.gebiet.bind().hauptperson.clone();
+        self.darunter = false;
         for (i, r) in self.riesen.iter_mut().enumerate() {
             r.bild.set_visible(da);
             if !da {
@@ -240,10 +262,17 @@ impl AufDemSee {
             r.bild.set_position(Vector2::new(x.round(), y));
             let bilder = r.bild.get_hframes();
             let bild = ((seit * lerp(4.4, 3.2, r.fern)) as i32 + r.schritt) % bilder;
+            // Der nächste ist so groß, dass er ganz über ihm steht. Sobald man ihn im Nebel sieht, schaut er hoch.
+            if i + 1 == alle && seit > 1.6 && t < ZU + 3.0 {
+                let halb = 0.36 * r.bild.get_texture().map_or(0.0, |b| b.get_width() as f32) / bilder.max(1) as f32;
+                let weg = r.bild.get_global_position().x - er.get_global_position().x;
+                self.darunter = weg.abs() < halb;
+            }
             // Beim nächsten hört man, wie er auftritt.
             tritt |= i + 1 == alle && bild % 5 == 0 && r.bild.get_frame() != bild;
             r.bild.set_frame(bild);
         }
+        er.clone().bind_mut().sieht_hoch(self.darunter);
         if tritt && seit > 1.0 {
             klang::spiele("brocken_schritt", -13.0, 0.45, 0.05);
             self.gebiet.bind().kamera.clone().bind_mut().wackeln(0.7, 0.5);

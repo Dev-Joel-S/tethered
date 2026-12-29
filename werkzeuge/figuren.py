@@ -685,6 +685,24 @@ def hauptperson():
     b = hauptperson_bewegungen()
     b["hinsetzen"] = ([von_hinten(f, t) for t in (0, 0, .3, .75, 1)], 6, False)
     b["sitzen"] = ([von_hinten(f, 1, w) for w in (0, .5, 1.1, .6)], 1.6, True)
+    # Auf dem Rücken des alten Tiers. Er geht mit jedem Schritt mit, im Stehen und im Sitzen, und kann nach oben sehen.
+    def steht_mit(w, hoch=0.0):
+        s = math.sin(w)
+        return dict(STEH, lean=5 + 2.8 * s - 7 * hoch, kopf=5 - 1.6 * s - 30 * hoch, tv=9 + 1.5 * s, th=-9 + 1.5 * s, kv=9 + 3 * math.cos(w),
+                    kh=8 - 3 * math.cos(w), av=12 + 6 * math.sin(w + .9), ah=-8 + 5 * math.sin(w + .9), ev=14, eh=16)
+
+    def sitzt_mit(w, hoch=0.0):
+        s = math.sin(w)
+        return pose(lean=14 + 2.8 * s - 24 * hoch, kopf=4 - 1.6 * s - 26 * hoch, tv=126, th=117, kv=80, kh=74, av=46 - 2 * hoch,
+                    ev=34 - 10 * hoch, ah=40 - 84 * hoch, eh=40 - 32 * hoch, saum=20, flug=-2)
+    kreis = [2 * math.pi * i / 12 for i in range(12)]
+    b["schwanken"] = ([steht_mit(w) for w in kreis], 7, True)
+    b["steh_aufblicken"] = ([steht_mit(0, t) for t in (.1, .35, .7, .92, 1)], 7, False)
+    b["steh_hochsehen"] = ([steht_mit(w, 1) for w in kreis], 7, True)
+    b["hinhocken"] = (folge([steht_mit(0), HOCKE, dict(HOCKE, lean=24, kopf=2, tv=104, th=84, kv=104, kh=96, ah=-20), sitzt_mit(0)], 9), 9, False)
+    b["sitzfahrt"] = ([sitzt_mit(w) for w in kreis], 7, True)
+    b["aufblicken"] = ([sitzt_mit(0, t) for t in (.08, .3, .62, .88, 1, 1)], 7, False)
+    b["hochsehen"] = ([sitzt_mit(w, 1) for w in kreis], 7, True)
     # Am Feuer und wenn er etwas in die Hand nimmt.
     hin = pose(lean=20, kopf=4, tv=10, th=-8, kv=10, kh=6, av=58, ah=-4, ev=14, eh=18)
     tief = dict(HOCKE, lean=50, kopf=-4, av=26, ev=8, ah=30, eh=30)

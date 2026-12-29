@@ -203,9 +203,39 @@ def steine():
 
 # ------------------------------------------------------------------ Das Tier. Groß wie eine Kuh, still wie ein Stein.
 
-B, H = 172, 72
-HAUT, HAUT_D, BAUCH = "#6f7f73", "#55645b", "#8b9a83"
+B, H = 192, 72
+HAUT, HAUT_D, BAUCH = "#6f7f73", "#55645b", "#667568"
 PANZER, _ = buckel(86, 30, 71)
+
+
+def hals(l, rumpf, ziel):
+    """Vorn unter dem Panzer kommt er heraus, schmaler als der Kopf, mit Falten, damit man ihn auch als Hals sieht."""
+    d = ziel
+    hoch = max(0, d[1] - rumpf - 9)
+    oben = min(1, hoch / 24)                                         # trägt es den Kopf hoch, bleibt er dicht am Panzer
+    a = (34 - oben, rumpf + 9 + 5 * oben)
+    weit = max(6, d[0] - a[0])
+    b = (a[0] + weit * (.62 - .16 * oben), a[1] + .3 * oben * hoch)
+    c_ = (d[0] - weit * (.3 + .26 * oben), d[1] - 1 - .1 * hoch)
+    pts = []
+    for i in range(15):
+        t = i / 14
+        u = 1 - t
+        pts.append(tuple(u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c_[k] + t ** 3 * d[k] for k in (0, 1)))
+    dick = [6.6 - 2.2 * math.sin(math.pi * min(1, .06 + .75 * i / 14)) for i in range(15)]
+    for i in range(4, 14):
+        l.linie([pts[i], pts[i + 1]], dick[i], HAUT_D)
+    for i in range(14):                                              # oben fällt Licht darauf
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        n = math.hypot(x1 - x0, y1 - y0) or 1
+        nx, ny = -(y1 - y0) / n, (x1 - x0) / n
+        l.linie([(x0 + nx * 1.1, y0 + ny * 1.1), (x1 + nx * 1.1, y1 + ny * 1.1)], dick[i] - 1.1, HAUT)
+    for i in (4, 7, 10):                                             # Falten
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        n = math.hypot(x1 - x0, y1 - y0) or 1
+        nx, ny = -(y1 - y0) / n, (x1 - x0) / n
+        w = dick[i] - 1.2
+        l.linie([(x0 + nx * w * .5, y0 + ny * w * .5), (x0 - nx * w, y0 - ny * w)], .45, HAUT_D)
 
 
 def tier(rumpf, beine, kopf, maul=0.0, auge=0.0, neig=0.0, schwanz=0.0):
@@ -221,8 +251,8 @@ def tier(rumpf, beine, kopf, maul=0.0, auge=0.0, neig=0.0, schwanz=0.0):
     l.oval(-2, rumpf + 7, 38, 8.5, BAUCH)
     l.oval(-2, rumpf + 10, 39, 8.5, HAUT)
     kx, ky = kopf
-    l.linie([(26, rumpf + 10), ((26 + kx) / 2, (rumpf + 11 + ky) / 2 + 1), (kx - 6, ky)], 5.6, HAUT)
     ca, sa = math.cos(neig), math.sin(neig)
+    hals(l, rumpf, (kx - 7 * ca - .5 * sa, ky - 7 * sa + .5 * ca))
 
     def k(x, y):
         return kx + x * ca - y * sa, ky + x * sa + y * ca
@@ -284,23 +314,25 @@ def tiere():
 
     def blinzeln(i, n):
         l = Leinwand(B, H)
-        l.oval(43, 1.5, 9, 3.6, HAUT)
-        l.oval(41, 4.6, 3.2, 2.2, HAUT)
+        l.linie([(38, -1), (48, 1)], 2.6, HAUT_D)
+        l.linie([(38, 0), (48, 1.6)], 2, HAUT)
+        l.oval(54, 1.5, 9, 3.6, HAUT)
+        l.oval(52, 4.6, 3.2, 2.2, HAUT)
         auf = (0, 0, 1, 1, 1, 1)[i]
         if auf:
-            l.pixel(42, 5, "#e3d77b")
-            l.pixel(43, 5, "#1d211c")
-        return MitPanzer(l, -8), (43, 8)
+            l.pixel(53, 5, "#e3d77b")
+            l.pixel(54, 5, "#1d211c")
+        return MitPanzer(l, -8), (54, 8)
 
     def heben(i, n):
         t = (i + 1) / n
         t = t * t * (3 - 2 * t)
         beine = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for a, b in zip(LIEGT, STEH)]
-        return bild(-8 + 22 * t, beine, (43, 2 + 20 * t), 0, 1)
+        return bild(-8 + 22 * t, beine, (54 + 4 * t, 2 + 23 * t), 0, 1)
 
     def stehen(i, n):
         a = math.sin(w(i, n))
-        return bild(14, STEH, (43, 22 + a * .8), 0, 1, .02 * a, .5 * a)
+        return bild(14, STEH, (58, 25 + a * .8), 0, 1, .02 * a, .5 * a)
 
     def gehen(i, n):
         def fuss(p, x):
@@ -311,37 +343,37 @@ def tiere():
             return x + 9 * (2 * u - 1), 6 * math.sin(math.pi * u)
         a = w(i, n)
         return bild(14 + .8 * math.sin(2 * a), [fuss(p, x) for p, (x, _) in zip((.0, .5, .75, .25), STEH)],
-                    (44 + 1.3 * math.sin(a), 20 + 1.2 * math.sin(2 * a + 1)), 0, 1, -.05, math.sin(a))
+                    (59 + 1.3 * math.sin(a), 22 + 1.2 * math.sin(2 * a + 1)), 0, 1, -.05, math.sin(a))
 
     def waten(i, n):
-        """Im tiefen Wasser hält es den Kopf hoch."""
+        """Im tiefen Wasser hält es den Kopf hoch, so hoch, dass zwischen Kinn und Wasser Luft bleibt."""
         def fuss(p, x):
             t = (i / n + p) % 1
             return (x + 8 * (1 - 2 * t / .66), 0) if t < .66 else (x + 8 * (2 * (t - .66) / .34 - 1), 7 * math.sin(math.pi * (t - .66) / .34))
         a = w(i, n)
         return bild(14 + .8 * math.sin(2 * a), [fuss(p, x) for p, (x, _) in zip((.0, .5, .75, .25), STEH)],
-                    (43 + 1.2 * math.sin(a), 43 + 1.1 * math.sin(2 * a + 1)), 0, 1, .04, math.sin(a))
+                    (59 + 1.2 * math.sin(a), 50 + 1.1 * math.sin(2 * a + 1)), 0, 1, -.04, math.sin(a))
 
     def schauen(i, n):
         a = math.sin(w(i, n))
-        return bild(14, STEH, (41, 46 + a * .8), 0, 1, .16 + .03 * a, .5 * a)
+        return bild(14, STEH, (58, 54 + a * .8), 0, 1, .22 + .03 * a, .5 * a)
 
     def horchen(i, n):
         """Mit dem Kinn auf dem Wasser. So spürt es, wo sich etwas bewegt."""
         a = math.sin(w(i, n))
-        return bild(13, STEH, (46, 8 + .4 * a), 0, 1, 0, .4 * a)
+        return bild(13, STEH, (56, 8 + .4 * a), 0, 1, 0, .4 * a)
 
     def aufreissen(i, n):
         t = (i + 1) / n
-        return bild(13 + 2 * t, STEH, (40 - 4 * t, 16 + 9 * t), t, 1, .28 * t, 1)
+        return bild(13 + 2 * t, STEH, (54 - 6 * t, 16 + 10 * t), t, 1, .28 * t, 1)
 
     def schnappen(i, n):
         m = (1, .45, 0, 0)[i]
-        return bild(12, [(-31, 0), (22, 0), (-22, 0), (30, 0)], ((49, 56, 56, 50)[i], (15, 8, 7, 11)[i]), m, 1, (-.05, -.2, -.2, -.1)[i], -1)
+        return bild(12, [(-31, 0), (22, 0), (-22, 0), (30, 0)], ((52, 60, 60, 54)[i], (15, 8, 7, 11)[i]), m, 1, (-.05, -.2, -.2, -.1)[i], -1)
 
     def weichen(i, n):
         a = math.sin(w(i, n))
-        return bild(15, [(-25, 0), (22, 0), (-16, 0), (30, 0)], (36 + a * .6, 30 + a), .12, 1, .35, .8)
+        return bild(15, [(-25, 0), (22, 0), (-16, 0), (30, 0)], (49 + a * .6, 34 + a), .12, 1, .35, .8)
     blatt("brocken", B, H, {
         "liegen": (nur_stein, 6, 1.6, True), "blinzeln": (blinzeln, 6, 6, False), "heben": (heben, 7, 8, False),
         "stehen": (stehen, 6, 3, True), "gehen": (gehen, 12, 9, True), "horchen": (horchen, 6, 2.5, True),

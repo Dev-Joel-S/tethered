@@ -32,6 +32,10 @@ pub struct Tageslauf {
     /// Nur zwischen diesen Stellen (x) vergeht die Zeit. Null heißt überall.
     #[export]
     pub wo: Vector2,
+    /// Wie schnell die Zeit hier vergeht.
+    #[export]
+    #[init(val = 1.0)]
+    pub tempo: f32,
 
     /// Es ist schwarz, oder gleich.
     #[var]
@@ -176,7 +180,7 @@ impl Tageslauf {
     // ------------------------------------------------------------ Die Zeit
 
     fn vergehen(&mut self, delta: f32) {
-        let mut zeit = uhr() + delta / TAG;
+        let mut zeit = uhr() + self.tempo * delta / TAG;
         if zeit >= 1.0 {
             zeit -= 1.0;
             self.glocke();

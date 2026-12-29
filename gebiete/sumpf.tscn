@@ -606,15 +606,18 @@ spiegeln = true
 [node name="Brocken6" parent="Figuren" instance=ExtResource("19")]
 position = Vector2(7520, 240)
 wo = Vector2(7340, 7710)
+spur = 1
 
 [node name="Brocken7" parent="Figuren" instance=ExtResource("19")]
-position = Vector2(7910, 240)
-wo = Vector2(7720, 8090)
+position = Vector2(7932, 240)
+wo = Vector2(7730, 8090)
 spiegeln = true
+spur = -1
 
 [node name="Brocken8" parent="Figuren" instance=ExtResource("19")]
 position = Vector2(8290, 240)
 wo = Vector2(8100, 8480)
+spur = 1
 
 [node name="Alter" parent="Figuren" instance=ExtResource("19")]
 position = Vector2(7166, 223)
