@@ -12,6 +12,7 @@ use crate::hilfe::{Weg, hin_zu, lerp, sanft, warte};
 use crate::kamera::Kamera;
 use crate::spiel::klang::Raum;
 use crate::spiel::{dialog, klang};
+use crate::ui::gedanken::Gedanken;
 
 /// So viele Laternen kennt der Shader der Nachbearbeitung.
 const LAMPEN: usize = 10;
@@ -126,6 +127,9 @@ impl INode2D for Gebiet {
         begleitung.set_name("Begleitung");
         self.base_mut().add_child(&begleitung);
         self.begleitung = Some(begleitung);
+        let mut gedanken = Gedanken::new_alloc();
+        gedanken.set_name("Gedanken");
+        self.base_mut().add_child(&gedanken);
         self.signals().bereit().emit();
     }
 

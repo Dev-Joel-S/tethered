@@ -134,6 +134,12 @@ Hauptperson lief es anders, mehr sagt das Spiel dazu nicht.
 **Warum er eine Bank hinstellt und nie darauf sitzt.** Wer nicht zur Ruhe kommt, kann trotzdem wissen, wie ein Platz
 dafür aussieht.
 
+**Warum im Spiegel noch ein Faden ist.** Seiner ist gerissen, das Bild ist von früher. Er merkt es selbst, versteht es
+aber nicht: „da hab ich … noch“.
+
+**Warum er so abgehackt denkt.** Nach einem Schock reißen Gedanken oft ab, und Wörter fehlen. Vor dem Sturz denkt er in
+ganzen Sätzen. Die Bruchstücke deuten nichts, er hat selbst keine Erklärung.
+
 **Warum das Spiegelbild hinterherhängt.** Am Faden folgt der Körper im Wald den Tasten etwas später. Im zweiten
 Spiegel hat das Bild dieselbe Verspätung, nur viel deutlicher. So hat er sich früher bewegt.
 

@@ -3,25 +3,21 @@
 
 use godot::classes::tween::TweenProcessMode;
 use godot::classes::tween::{EaseType, TransitionType};
-use godot::classes::{
-    CanvasLayer, ColorRect, FileAccess, ICanvasLayer, Input, Json, Label, Sprite2D, Texture2D, VBoxContainer,
-};
+use godot::classes::{CanvasLayer, ColorRect, ICanvasLayer, Input, Label, Sprite2D, VBoxContainer};
 use godot::prelude::*;
 
 use crate::faden::Faden;
-use crate::hilfe::{Weg, blende, lade_szene, warte, zahl};
+use crate::hilfe::{Weg, blende, warte};
 use crate::spiel::klang;
+use crate::ui::schriftzug;
 
-/// Oberkante und Höhe des Schriftzugs. Gezeichnet wird er von werkzeuge/schriftzug.py.
+/// Oberkante des Schriftzugs.
 const OBEN: f32 = 84.0;
-const HOCH: f32 = 33.0;
 const HELL: Color = Color::from_rgb(0.92, 0.94, 0.93);
 /// Am Schluss ist es Morgen, und die Schrift steht dunkel davor.
 const MORGEN: Color = Color::from_rgb(0.9, 0.88, 0.78);
 const DUNKEL: Color = Color::from_rgb(0.12, 0.16, 0.21);
 const MATT: Color = Color::from_rgb(0.56, 0.58, 0.56);
-/// Dieser Buchstabe hängt an nichts.
-const LOSE: usize = 4;
 
 #[derive(GodotClass)]
 #[class(init, base = CanvasLayer)]
@@ -100,44 +96,14 @@ impl Ende {
 
     fn titel_bauen(&mut self) {
         let mitte = self.mitte();
-        let blatt: Gd<Texture2D> = load("res://assets/grafik/titel.png");
-        let text = FileAccess::get_file_as_string("res://assets/grafik/titel.json");
-        let glyphen: Vec<Glyphe> =
-            Json::parse_string(&text).to::<VarArray>().iter_shared().map(|g| Glyphe::lies(&g)).collect();
-        let (schief, wort) = glyphen.split_last().expect("titel.json ist leer.");
-        let letzter = &wort[wort.len() - 1];
-        let links = (240.0 - (letzter.x + letzter.breite) / 2.0).round();
-        for (i, g) in wort.iter().enumerate() {
-            let liegt = i == LOSE && !mitte;
-            let mut b = Sprite2D::new_alloc();
-            b.set_centered(false);
-            b.set_texture(&blatt);
-            b.set_region_enabled(true);
-            b.set_region_rect(if liegt { schief.teil() } else { g.teil() });
-            b.set_self_modulate(if mitte { HELL } else { DUNKEL });
-            b.set_position(if liegt { Vector2::new(434.0, 224.0) } else { Vector2::new(links + g.x, OBEN + g.oben) });
-            self.titel.add_child(&b);
-            if liegt {
-                continue;
-            }
-            let mut f = lade_szene("res://faden/faden.tscn").cast::<Faden>();
-            {
-                let mut faden = f.bind_mut();
-                faden.set_laenge(160.0);
-                faden.spannung = 0.35 + 0.08 * (i % 3) as f32;
-                faden.verblassen_ab = 0.3;
-                faden.riss = 0.7;
-            }
-            f.set_z_index(1);
-            f.set_position(Vector2::new(g.haken + 0.5, 0.0));
-            b.add_child(&f);
-            if i == LOSE {
-                let ich = self.to_gd();
-                let teil = schief.teil();
-                godot::task::spawn(async move {
-                    let _ = Self::abreissen(ich, b, f, teil).await;
-                });
-            }
+        let lose = if mitte { None } else { Some(Vector2::new(434.0, 224.0)) };
+        let farbe = if mitte { HELL } else { DUNKEL };
+        let zug = schriftzug::baue(&self.titel, OBEN, farbe, lose);
+        if let Some((b, f)) = zug.lose {
+            let ich = self.to_gd();
+            godot::task::spawn(async move {
+                let _ = Self::abreissen(ich, b, f, zug.schief).await;
+            });
         }
     }
 
@@ -165,26 +131,5 @@ impl Ende {
                 zeile.set_modulate(if i == self.wahl { DUNKEL } else { MATT });
             }
         }
-    }
-}
-
-/// Wo ein Buchstabe im Schriftzug steht.
-struct Glyphe {
-    x: f32,
-    breite: f32,
-    oben: f32,
-    /// Dort sitzt der Faden, von der linken Kante gemessen.
-    haken: f32,
-}
-
-impl Glyphe {
-    fn lies(roh: &Variant) -> Glyphe {
-        let d: VarDictionary = roh.to();
-        let z = |name: &str| zahl(&d.at(name));
-        Glyphe { x: z("x"), breite: z("breite"), oben: z("oben"), haken: z("haken") }
-    }
-
-    fn teil(&self) -> Rect2 {
-        Rect2::from_components(self.x, self.oben, self.breite, HOCH - self.oben)
     }
 }

@@ -10,7 +10,7 @@ extends Node
 ## Mit --spur=2 schreibt er alle zwei Sekunden auf, wo er gerade ist.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
-var _start := ""
+var _start := "aufbruch"
 var _bis := ""
 var _bilder := ""
 var _abstand := 2.0

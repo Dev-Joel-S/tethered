@@ -23,7 +23,7 @@ func _ready() -> void:
 		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "nacht_draussen": _nacht_draussen,
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
-		"klang": _klang,
+		"klang": _klang, "menue": _menue, "gedanken": _gedanken,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -52,7 +52,7 @@ func _eingaben() -> void:
 	e_taste.physical_keycode = KEY_E
 	e_taste.pressed = true
 	pruefe(e_taste.is_action_pressed("hochziehen"), "E benutzt nichts")
-	for aktion: String in ["links", "rechts", "springen", "ducken", "hochziehen", "auswahl_hoch", "auswahl_runter", "bestaetigen", "pause", "menue_hoch", "menue_runter", "menue_ok"]:
+	for aktion: String in ["links", "rechts", "springen", "ducken", "hochziehen", "auswahl_hoch", "auswahl_runter", "bestaetigen", "pause", "menue_hoch", "menue_runter", "menue_links", "menue_rechts", "menue_ok"]:
 		var tasten := 0
 		var pad := 0
 		for e in InputMap.action_get_events(aktion):
@@ -2203,20 +2203,138 @@ func _weiterspielen() -> void:
 	Spielstand.neu_beginnen()
 	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	add_child(haupt)
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "titelbild", "am Anfang steht nicht das Titelbild, sondern: " + haupt.aktueller_name)
+	pruefe(_menuezeilen(haupt)[0] == "Weiter", "mit einem Stand fehlt „Weiter“ im Menü")
+	await _ereignis("menue_ok")
 	await _bilder(60 * 9)
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
 	pruefe(haupt.aktueller_name == "verfall" and absf(hauptperson.global_position.x - 3750.0) < 8.0, "es geht nicht am Schlafplatz weiter: %s, %s" % [haupt.aktueller_name, hauptperson.global_position])
 	await _ereignis("pause")
 	await _bilder(10)
 	pruefe(get_tree().paused, "die Pause geht nicht auf")
-	for i in 2:
-		await _ereignis("menue_runter")
-	await _ereignis("menue_ok")
+	await _waehle(haupt, "Von vorn")
 	await _bilder(60 * 5)
 	pruefe(haupt.aktueller_name == "aufbruch" and not get_tree().paused and Spielstand.tag == 1, "Von vorn führt nach %s" % haupt.aktueller_name)
 	Spielstand.vergessen()
 	Spielstand.datei = ""
 	haupt.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+func _menuezeilen(haupt: Haupt) -> PackedStringArray:
+	return (haupt.get_node("Menue") as Menue).zeilen()
+
+
+## Geht im Menü zu dieser Zeile und nimmt sie. Vorher muss die oberste gewählt sein.
+func _waehle(haupt: Haupt, zeile: String) -> void:
+	var wo := _menuezeilen(haupt).find(zeile)
+	pruefe(wo >= 0, "„%s“ fehlt im Menü: %s" % [zeile, _menuezeilen(haupt)])
+	for i in wo:
+		await _ereignis("menue_runter")
+	await _ereignis("menue_ok")
+
+
+## Ohne Stand gibt es kein „Weiter“. Steuerung und Einstellungen gehen auf und wieder zu, und alles passt ins Bild.
+func _menue() -> void:
+	Spielstand.neu_beginnen()
+	Spielstand.datei = ""
+	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
+	add_child(haupt)
+	await _bilder(60 * 4)
+	var menue := haupt.get_node("Menue") as Menue
+	pruefe(haupt.aktueller_name == "titelbild" and menue.visible, "am Anfang ist kein Menü da")
+	pruefe(not get_tree().paused, "am Anfang ist das Spiel angehalten")
+	pruefe(_menuezeilen(haupt) == PackedStringArray(["Neues Spiel", "Zu zweit", "Steuerung", "Einstellungen", "Beenden"]), "falsches Menü: %s" % _menuezeilen(haupt))
+	# Aus dem Titelbild kommt man mit Esc nicht hinaus.
+	await _ereignis("pause")
+	pruefe(menue.visible and not get_tree().paused, "Esc schließt das Menü am Anfang")
+
+	await _waehle(haupt, "Steuerung")
+	var felder := menue.get_node("Steuerung") as GridContainer
+	pruefe(felder.visible, "die Steuerung geht nicht auf")
+	await _bilder(3)
+	var schrift := (load("res://ui/thema.tres") as Theme).default_font
+	for feld: Label in felder.get_children():
+		pruefe(Rect2(0, 0, 480, 236).encloses(feld.get_global_rect()), "„%s“ ragt aus dem Bild: %s" % [feld.text, feld.get_global_rect()])
+		for i in feld.text.length():
+			pruefe(schrift.has_char(feld.text.unicode_at(i)), "Zeichen „%s“ fehlt in der Schrift" % feld.text[i])
+	await _ereignis("menue_ok")
+	pruefe(not felder.visible, "die Steuerung geht nicht zu")
+
+	# Man steht noch auf „Steuerung“, eins weiter kommen die Einstellungen.
+	await _ereignis("menue_runter")
+	await _ereignis("menue_ok")
+	await _ereignis("menue_runter")
+	var zeilen := _menuezeilen(haupt)
+	pruefe(zeilen.size() == 4 and zeilen[1].begins_with("Lautstärke"), "falsche Einstellungen: %s" % zeilen)
+	var master := AudioServer.get_bus_index("Master")
+	var vorher := AudioServer.get_bus_volume_db(master)
+	var stand := zeilen[1]
+	await _ereignis("menue_rechts")
+	pruefe(_menuezeilen(haupt)[1] != stand and AudioServer.get_bus_volume_db(master) != vorher or AudioServer.is_bus_mute(master), "die Lautstärke ändert sich nicht")
+	await _ereignis("menue_links")
+	pruefe(_menuezeilen(haupt)[1] == stand and AudioServer.get_bus_volume_db(master) == vorher, "die Lautstärke geht nicht zurück")
+	await _ereignis("pause")
+	pruefe(_menuezeilen(haupt).size() == 5, "Esc führt nicht zurück zur Liste")
+
+	for i in 3:
+		await _ereignis("menue_hoch")
+	await _ereignis("menue_ok")
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "aufbruch" and not menue.visible, "„Neues Spiel“ führt nach: " + haupt.aktueller_name)
+	await _ereignis("pause")
+	pruefe(menue.visible and get_tree().paused, "Esc hält das Spiel nicht an")
+	pruefe("Steuerung" in _menuezeilen(haupt), "in der Pause fehlt die Steuerung")
+	await _ereignis("pause")
+	pruefe(not menue.visible and not get_tree().paused, "Esc geht nicht weiter")
+	haupt.queue_free()
+	await _bilder(3)
+
+
+## Seine Gedanken erklären nichts, passen ins Bild und kommen mit Pausen. Der erste Mensch lässt ihn stutzen.
+func _gedanken() -> void:
+	var schrift := (load("res://ui/thema.tres") as Theme).default_font
+	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/gedanken.json"))
+	var texte: Array = (alle["stehen"] as Array) + (alle["sturz"] as Array)
+	for ort: String in alle["orte"]:
+		var zuerst := true
+		for s: Dictionary in alle["orte"][ort]:
+			texte.append(s["text"])
+			pruefe(int(s.has("x")) + int(s.has("bei")) + int(s.has("folgt")) == 1, "%s: „%s“ braucht x, bei oder folgt" % [ort, s["text"]])
+			pruefe(not (zuerst and s.has("folgt")), ort + ": der erste Gedanke folgt auf nichts")
+			zuerst = false
+	for t: String in texte:
+		pruefe(t.length() <= 40, "zu lang gedacht: " + t)
+		for wort in TABU:
+			pruefe(not t.to_lower().contains(wort), "„%s“ in: %s" % [wort, t])
+		for i in t.length():
+			pruefe(schrift.has_char(t.unicode_at(i)), "Zeichen „%s“ fehlt in der Schrift" % t[i])
+
+	Spielstand.neu_beginnen()
+	Spielstand.frei = true
+	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	add_child(stadt)
+	await _bilder(5)
+	var gedanken := stadt.get_node("Gedanken") as Gedanken
+	var hauptperson := stadt.hauptperson
+	var gesehen: Array[String] = []
+	var zuletzt := ""
+	Input.action_press("rechts")
+	for i in 60 * 32:
+		await get_tree().physics_frame
+		if hauptperson.global_position.x > 190.0:
+			Input.action_release("rechts")
+		if gedanken.jetzt != zuletzt:
+			zuletzt = gedanken.jetzt
+			if not zuletzt.is_empty():
+				gesehen.append(zuletzt)
+		if not zuletzt.is_empty() and Dialog.laeuft() and i % 30 == 0:
+			pruefe(gedanken.modulate.a < 1.0, "er denkt mitten im Gespräch")
+	Input.action_release("rechts")
+	pruefe(gesehen.size() >= 3 and gesehen[0] == "was hat … da oben" and gesehen[1] == "ich hatte doch … auch" and gesehen[2] == "aber der … der nicht. oder", "beim ersten Menschen denkt er: %s" % [gesehen])
+	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
 

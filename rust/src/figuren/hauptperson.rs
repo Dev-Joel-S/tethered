@@ -288,7 +288,8 @@ impl Hauptperson {
             t *= lerp(1.0, 0.56, v);
             // Das verletzte Bein trägt kaum: Der Schritt stockt.
             if self.base().is_on_floor() && self.koerper.bind().bewegung().starts_with("humpeln") {
-                let takt = (std::f32::consts::TAU * self.koerper.bind().fortschritt()).cos();
+                // Mitte des kurzen Schritts, siehe humpeln in werkzeuge/figuren.py.
+                let takt = -(std::f32::consts::TAU * (self.koerper.bind().fortschritt() - 0.29)).cos();
                 t *= 1.0 + 0.45 * v * takt;
             }
         }
@@ -573,12 +574,13 @@ impl Hauptperson {
             if verletzung > 0.55 {
                 self.zeige("humpeln", (v / 44.0).clamp(0.5, 1.3));
             } else if verletzung > 0.12 {
-                self.zeige("humpeln_leicht", (v / 58.0).clamp(0.5, 1.3));
+                self.zeige("humpeln_leicht", (v / 60.0).clamp(0.5, 1.3));
             } else if v > 92.0 {
                 self.zeige("rennen", (v / 117.0).clamp(0.7, 1.1));
             } else {
-                let gang = if self.zaehigkeit > 0.4 { "laufen_schwer" } else { "laufen" };
-                self.zeige(gang, (v / 72.0).clamp(0.35, 1.2));
+                // Geteilt wird durch das Tempo, für das die Bilder gezeichnet sind. So rutschen die Füße nicht.
+                let (gang, passt) = if self.zaehigkeit > 0.4 { ("laufen_schwer", 50.0) } else { ("laufen", TEMPO) };
+                self.zeige(gang, (v / passt).clamp(0.35, 1.3));
             }
         } else if verletzung > 0.3 {
             self.zeige("stehen_verletzt", 1.0);

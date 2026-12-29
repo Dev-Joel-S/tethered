@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 from gemeinsam import GRAFIK, darf, hexfarbe, speichern, speichern_json, verkleinern
 
 S = 8  # Überabtastung
+RASTER = (0, 0)  # Lage des Kopfes in seinem Pixel
 
 GRUND = dict(lean=0, kopf=0, tv=0, th=0, kv=0, kh=0, av=8, ah=-6, ev=12, eh=10,
              dx=0, dy=0, saum=0, boden=True,
@@ -119,6 +120,10 @@ class Puppe:
             tief = self.bein + r
         ox, oy = self.b / 2, self.h - 2 - tief - p["flug"]
         g = {k: (x + ox, y + oy) for k, (x, y) in g.items()}
+        # Kopf, Rumpf und Arme sitzen immer gleich im Pixelraster. Sonst sähen Haare und Mantel in jedem Bild anders
+        # aus, und in Bewegung verschmiert das. Verschoben wird höchstens um einen halben Pixel.
+        ruck = [round(w - z) + z - w for w, z in zip(g["kopf"], RASTER)]
+        g = {k: (x, y) if k.startswith(("knie", "fuss")) else (x + ruck[0], y + ruck[1]) for k, (x, y) in g.items()}
         im = Image.new("RGBA", (self.b * S, self.h * S), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
 
@@ -139,7 +144,7 @@ class Puppe:
         # hinterer Arm
         glied(g["achselh"], g["ellh"], 1.15 * self.dicke, F["stoff_dunkel"])
         glied(g["ellh"], g["handh"], 1.0 * self.dicke, F["stoff_dunkel"])
-        kreis(*g["handh"], 1.0, F["haut_dunkel"])
+        kreis(*(round(w) for w in g["handh"]), 1.0, F["haut_dunkel"])
         # Beine
         for s, hose, schuh in (("h", F["hose_dunkel"], F["schuh"]), ("v", F["hose"], F["schuh"])):
             glied(g["huefte"], g["knie" + s], r, hose)
@@ -183,6 +188,10 @@ class Puppe:
             tief = tuple(int(u * .62 + v * .38) for u, v in zip(F["stoff"], F["stoff_dunkel"]))
             unten = F["rock"] if self.kleid == "rock" and "rock" in F else tief
             flaeche(ecken, unten)
+            if self.kleid == "mantel":     # Der Mantel liegt über den Schenkeln, auch wenn ein Knie hochkommt.
+                for s in ("h", "v"):
+                    t = richtung(p["t" + s], self.bein / 2 * .82)
+                    glied((hx, hy), (hx + t[0], hy + t[1]), r * 1.1, unten)
             flaeche([ecken[0], ecken[1], (hx + qx * w * 1.05, hy + qy * w * 1.05),
                      (hx - qx * w * 0.95, hy - qy * w * 0.95)], F["stoff"])
         else:
@@ -196,7 +205,9 @@ class Puppe:
         kx, ky = g["kopf"]
         nx, ny = kx - sx, ky - sy
         n = math.hypot(nx, ny) or 1
-        nx, ny = nx / n, ny / n          # Richtung Scheitel
+        schief = math.degrees(math.atan2(nx, -ny))
+        schief = math.radians(0 if abs(schief) <= 12 else round(schief / 6) * 6)
+        nx, ny = math.sin(schief), -math.cos(schief)   # Richtung Scheitel, nur in groben Stufen
         wohin = 1 - 2 * p["dreh"]
         vx, vy = -ny * wohin, nx * wohin  # Richtung Gesicht
         def k(vor, hoch):
@@ -213,7 +224,7 @@ class Puppe:
         # vorderer Arm
         glied(g["achselv"], g["ellv"], 1.25 * self.dicke, F["arm"])
         glied(g["ellv"], g["handv"], 1.05 * self.dicke, F["arm"])
-        kreis(*g["handv"], 1.05, F["haut"])
+        kreis(*(round(w) for w in g["handv"]), 1.05, F["haut"])
         if zusatz:
             zusatz(d, g, glied, flaeche, kreis, F, "vorn")
         klein = schattiere(verkleinern(im, S), (F["haut"], F["haut_dunkel"]))
@@ -289,6 +300,48 @@ def gehzyklus(n=12, weite=27, knie=44, lean=5, arme=26, flug=0.0, beugen=9, armk
     return aus
 
 
+def gang(tempo, dauer, trag=.3, n=24, hub=5.0, huefte=11.6, wippen=.7, lean=6, arme=30, armknick=45, kopf=0,
+         bein=13.0, schwach=None, reich=7.6, **fest):
+    """Ein Doppelschritt, bei dem die Füße nicht rutschen: Solange einer den Boden berührt, wandert er genau so schnell
+    nach hinten, wie der Körper vorankommt. tempo in Pixeln je Sekunde, dauer in Sekunden, trag ist der Anteil, den ein
+    Fuß am Boden ist. Unter .5 sind dazwischen beide in der Luft.
+    schwach: (Beginn und Anteil des hinteren Beins, zusätzliche Neigung). Dann trägt das vordere nur kurz."""
+    o = bein / 2
+    vorlauf = .125
+    zweites, trag2, beugen = schwach or (.5, trag, 0)
+    aus = []
+
+    def fuss(f, d):
+        a = min(reich, tempo * d * dauer / 2)
+        if f < d:
+            return a - 2 * a * f / d, 0.0
+        t = (f - d) / (1 - d)
+        weich = t * t * (3 - 2 * t)
+        # Erst schwingt die Ferse hinten hoch, dann kommt das Bein flach nach vorn.
+        return -a + 2 * a * (weich * .75 + t * .25), hub * math.sin(math.pi * t ** .75)
+
+    def beinwinkel(x, y):
+        weit = min(math.hypot(x, y), bein - .05)
+        k = 2 * math.acos(weit / bein)
+        return math.degrees(math.atan2(x, y) + k / 2), math.degrees(k)
+
+    for i in range(n):
+        f = (i / n - vorlauf) % 1
+        g = (f - zweites) % 1
+        hoch = huefte - wippen * math.cos(4 * math.pi * (f - trag / 2))
+        last = max(0, math.sin(math.pi * f / trag)) if schwach and f < trag else 0
+        hoch -= last * beugen * .06
+        (xv, yv), (xh, yh) = fuss(f, trag), fuss(g, trag2)
+        tv, kv = beinwinkel(xv, hoch - yv)
+        th, kh = beinwinkel(xh, hoch - yh)
+        w = math.cos(2 * math.pi * f)
+        p = pose(boden=False, dy=bein - hoch, tv=tv, kv=kv, th=th, kh=kh, av=-arme * w, ah=arme * w, ev=armknick, eh=armknick,
+                 lean=lean + beugen * last, kopf=kopf, saum=-5, tritt=i in (round(vorlauf * n), round((vorlauf + zweites) * n)))
+        p.update(fest)
+        aus.append(p)
+    return aus
+
+
 def stehen(n=6, **fest):
     aus = []
     for i in range(n):
@@ -296,24 +349,6 @@ def stehen(n=6, **fest):
         p = pose(lean=1 + 0.8 * a, tv=4, th=-5, kv=2, kh=1, av=4 + 2 * a, ah=-5 - 2 * a, ev=10 + 3 * a, eh=10,
                  saum=2 * math.sin(2 * math.pi * i / n + 1))
         p.update(fest)
-        aus.append(p)
-    return aus
-
-
-def humpeln(n=12, st=1.0):
-    """Das vordere Bein bleibt steif; beim Auftreten knickt der Körper ein."""
-    aus = []
-    for i, p in enumerate(gehzyklus(n, weite=27 - 9 * st, knie=44 - 10 * st, lean=5 + 7 * st, arme=26 - 14 * st)):
-        f = 2 * math.pi * i / n
-        s, c = math.sin(f), math.cos(f)
-        last = max(0, -c)           # Zeit, in der das verletzte Bein trägt
-        p["kv"] = p["kv"] * (1 - 0.8 * st) + 3 * st
-        p["tv"] = p["tv"] * (1 - 0.35 * st)
-        p["lean"] += 9 * st * last
-        p["kopf"] = 6 * st
-        p["kh"] += 14 * st * last
-        p["av"] = p["av"] * (1 - st) + (16 + 5 * s) * st
-        p["ev"] = p["ev"] * (1 - st) + 6 * st
         aus.append(p)
     return aus
 
@@ -352,11 +387,14 @@ def hauptperson_bewegungen():
               pose(lean=-34, kopf=20, tv=62, th=42, kv=20, kh=40, av=-74, ah=116, ev=12, eh=26)]
     return {
         "stehen": (stehen(), 5, True),
-        "laufen": (gehzyklus(), 16.5, True),
-        "rennen": (gehzyklus(weite=40, knie=78, lean=15, arme=48, armknick=74, kopf=-6, flug=1.8, beugen=20), 22, True),
-        "laufen_schwer": (gehzyklus(weite=22, knie=34, lean=17, arme=17, kopf=10, beugen=14), 16.5, True),
-        "humpeln": (humpeln(st=1.0), 13.5, True),
-        "humpeln_leicht": (humpeln(st=.45), 15, True),
+        # Das Tempo hier muss zu figuren/hauptperson.rs passen, siehe dort bild_waehlen.
+        "laufen": (gang(78, .60, .30, hub=4.2), 24 / .60, True),
+        "rennen": (gang(117, .52, .25, hub=8, huefte=11.8, wippen=1.1, lean=15, arme=48, armknick=74, kopf=-6), 24 / .52, True),
+        "laufen_schwer": (gang(50, .70, .45, hub=3, huefte=11.8, wippen=.4, lean=17, arme=17, armknick=22, kopf=10), 24 / .70, True),
+        "humpeln": (gang(44, .72, .33, hub=2.6, huefte=11.7, wippen=.3, lean=12, arme=8, armknick=10, kopf=6,
+                         schwach=(.36, .60, 9)), 24 / .72, True),
+        "humpeln_leicht": (gang(60, .64, .32, hub=3.6, huefte=11.7, wippen=.5, lean=8, arme=20, armknick=24, kopf=3,
+                                schwach=(.44, .44, 4)), 24 / .64, True),
         "stehen_verletzt": (stehen(lean=11, kopf=12, tv=9, kv=3, th=-6, kh=14, av=20, ev=4), 3, True),
         "sprung": (folge([pose(lean=13, kopf=-8, tv=34, th=-34, kv=40, kh=10, av=88, ah=-52, ev=26, eh=16, saum=-10),
                           pose(lean=8, kopf=-4, tv=42, th=-20, kv=58, kh=34, av=64, ah=-44, ev=34, eh=22, saum=-4),
@@ -391,7 +429,7 @@ def hauptperson_bewegungen():
         "hochkommen": (folge([pose(lean=-76, kopf=30, tv=84, th=74, kv=42, kh=70, av=-24, ah=-16, ev=10, eh=12),
                               pose(lean=-30, kopf=20, tv=96, th=84, kv=96, kh=110, av=-40, ah=-20, ev=6, eh=16),
                               HOCKE, STEH], 8), 9, False),
-        "schieben": (gehzyklus(weite=24, knie=36, lean=27, kopf=-10, av=62, ah=56, ev=12, eh=16, beugen=14), 12, True),
+        "schieben": (gang(30, .84, .55, hub=2.6, huefte=11.2, wippen=-.2, lean=27, kopf=-10, av=62, ah=56, ev=12, eh=16), 24 / .84, True),
     }
 
 

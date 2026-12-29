@@ -63,7 +63,7 @@ pub struct Einstellung {
     #[init(val = 0.2)]
     pub faden_spannung_bis: f32,
     #[export]
-    #[init(val = 1.25)]
+    #[init(val = crate::faden::FEIN)]
     pub faden_dicke: f32,
     /// Zeigt den Faden formatfüllend aus der Nähe.
     #[export]

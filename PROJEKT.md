@@ -70,6 +70,13 @@ Im Wald macht die Katze alles vor: über eine Wurzel springen, unter einem Stamm
 durchschlüpfen, sich an einer Kante hochziehen. Solange Antworten offen sind, springt und
 duckt sich die Hauptperson nicht. Laufen kann sie weiter.
 
+## Menü
+
+Am Anfang steht das Titelbild mit „Weiter“ (wenn es einen Stand gibt), „Neues Spiel“, „Zu zweit“, „Steuerung“,
+„Einstellungen“ und „Beenden“. Esc öffnet im Spiel dasselbe Menü als Pause. Es geht mit Tastatur, Controller und Maus.
+Vollbild und Lautstärke merkt sich das Spiel in `user://einstellungen.cfg`. Die Steuerung steht nur hier, im Spiel
+selbst erklärt kein Text etwas.
+
 ## Controller
 
 `rust/src/spiel/eingabe.rs` (Autoload `Eingabe`) verteilt alle Geräte. Erkannt werden Pro Controller, ein
@@ -80,7 +87,7 @@ Fällt ein Controller aus, geht das Spiel in die Pause.
 
 ## Zu zweit
 
-In der Pause „Zu zweit“ wählen, dann auf dem zweiten Gerät einen Knopf drücken. Bei einem Joy-Con-Paar geht auch
+Im Menü „Zu zweit“ wählen, dann auf dem zweiten Gerät einen Knopf drücken. Bei einem Joy-Con-Paar geht auch
 eine Hälfte, dort SL oder SR drücken. Ab da spielt die zweite Person die Katze (`Spielkatze`), mit einem Controller
 oder den Pfeiltasten und Enter. Die Kamera folgt weiter der Hauptperson und rückt nur ein kleines Stück zur Katze.
 
@@ -284,15 +291,32 @@ Faden der Figur straff, danach kehrt sie zu ihrer Haltung zurück.
 Ein Prüfskript kontrolliert: Alle Sprünge existieren, jede Frage bietet Schweigen an, und
 Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 
+## Gedanken
+
+Manchmal geht ihm etwas durch den Kopf (`rust/src/ui/gedanken.rs`, Texte in `daten/gedanken.json`). Es steht klein
+neben ihm, kommt stockend, bricht ab, und nach ein paar Sekunden fallen die Buchstaben weg. Bis zum Riss denkt er in
+kurzen ganzen Sätzen, danach nur noch in Bruchstücken, und einzelne Buchstaben sind kaum zu lesen.
+
+- Jede Stelle hat eins davon: `x` (dort geht er vorbei), `bei` (jemand aus dieser Gruppe ist in der Nähe) oder `folgt`
+  (kommt gleich nach dem vorigen).
+- Dazu kommen Gedanken, wenn er lange dasteht oder umgeworfen wurde.
+- Beim ersten Menschen in der Stadt stutzt er: „ich hatte doch … auch“. Vor dem Spiegel auch.
+- Mitten im Gespräch und wenn es gefährlich ist, denkt er nichts. Es gelten dieselben verbotenen Wörter wie in den
+  Dialogen.
+
 ## Technik
 
 - Godot 4.7.2, Standard-Version (ohne .NET)
 - Der Spielcode ist Rust und läuft als GDExtension ([godot-rust](https://godot-rust.github.io)).
   GDScript gibt es nur noch in den Prüfungen (`tests/`) und in `werkzeuge/pruefe_farben.gd`.
 - Spielraster 480×270, Nearest-Neighbour, ganzzahlige Skalierung, Fenster startet in 3×
-- Bewegt wird feiner als im Spielraster: `rust/src/spiel/bild.rs` zeichnet das Bild bis zu viermal so fein, die
+- Bewegt wird feiner als im Spielraster: `rust/src/spiel/bild.rs` zeichnet das Bild bis zu sechsmal so fein, die
   Physik-Interpolation gleitet zwischen zwei Rechenschritten. So laufen Kamera, Ebenen und Figuren zusammen weich.
   Deshalb bleibt `snap_2d_transforms_to_pixel` aus, und was sich bewegt, tut das im Physiktakt.
+- Unter Linux läuft das Spiel direkt über Wayland, sonst über X11. Über XWayland würde das Bild auf einem skalierten
+  Bildschirm noch einmal vergrößert und dabei unscharf.
+- Die Schritte sind so gezeichnet, dass der Fuß am Boden stehen bleibt (`gang` in `werkzeuge/figuren.py`). Das Tempo
+  dort und in `figuren/hauptperson.rs` muss zusammenpassen.
 - Compatibility-Renderer, Ziel: 60 Bilder pro Sekunde
 - Testgerät: Laptop mit Intel Core Ultra 7 (Lunar Lake) und NixOS
 - Fäden außerhalb des Bildes werden nicht berechnet.
@@ -313,8 +337,8 @@ figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, rudelhund, 
 kamera/      kamera.tscn
 gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
-ui/          pause, ende, thema.tres
-daten/       dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
+ui/          menue (Start und Pause), titelbild, ende, thema.tres
+daten/       gedanken.json, dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
 logo/        der Schriftzug als SVG
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
 werkzeuge/   bauen.sh, Farbprüfung, Skripte für Platzhalter-Grafik und -Sounds
@@ -358,15 +382,17 @@ verblasst.
 | `spannung` | 0 hängt locker, 1 ist straff |
 | `sichtbarkeit` | 0 unsichtbar, 1 voll sichtbar |
 | `riss` | Stelle, an der er reißt (0 bis 1) |
-| `hauchduenn` | schmaler als ein Spielpixel, für alle außer der Hauptperson |
-| `schein` | weicher Rand, 0 ist nur die feine Linie |
+| `dicke` | Breite in Spielpixeln |
+| `hauchduenn` | noch schmaler, für alle außer der Hauptperson |
 | `mitgehen` | 0 schleppt beim Gehen nach, 1 bleibt senkrecht |
 
 Den eigenen Faden sieht man vom ersten Bild an. Im Wald bestimmt seine Spannung, wie zäh sich die Hauptperson bewegt. Dreht er um, wird der
 Faden locker, und er geht leichter. Solange er am Faden hängt, folgt der Körper den Tasten 67 Millisekunden
 später. Nach dem Riss ist diese Verzögerung weg.
-Tiere haben keinen Faden. Der Faden der Hauptperson ist zwei Spielpixel breit, die der anderen sind
-schmaler (`hauchduenn`). Das geht, weil das Bild feiner gezeichnet wird als das Spielraster.
+Tiere haben keinen Faden. Der Faden der Hauptperson ist gut einen halben Spielpixel breit, die der anderen sind
+noch schmaler (`hauchduenn`). Das geht, weil das Bild feiner gezeichnet wird als das Spielraster. Gerechnet wird die
+Kette 60-mal in der Sekunde, gezeichnet in jedem Bild. Was nur der Kopf macht, das Wippen beim Gehen, kommt gedämpft in
+der Kette an, und benachbarte Glieder gleichen sich an. So bleibt ein ruhiger Bogen.
 
 Dieselbe Szene nutzen NPCs, die Cutscene und das abgerissene Stück in der Hand.
 
@@ -396,7 +422,7 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
   gleich etwas besser. Ganz gut wird es erst, wenn er einmal an einem Schlafplatz geschlafen hat.
 - Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es bisher nur im Verfallsviertel.
-  Pausemenü mit „Weiter“, „Zu zweit“, „Von vorn“ und „Beenden“.
+  Startmenü und Pause mit „Zu zweit“, „Steuerung“ und „Einstellungen“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.

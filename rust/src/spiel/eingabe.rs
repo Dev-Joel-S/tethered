@@ -72,8 +72,13 @@ const KATZE: [Zeile; 5] = [
     ("katze_machen", &[KnopfLinks], &[KnopfOben]),
 ];
 /// Im Menü dürfen immer beide.
-const MENUE: [Zeile; 3] =
-    [("menue_hoch", &[Hoch], &[]), ("menue_runter", &[Runter], &[]), ("menue_ok", &[KnopfUnten], &[KnopfRechts])];
+const MENUE: [Zeile; 5] = [
+    ("menue_hoch", &[Hoch], &[]),
+    ("menue_runter", &[Runter], &[]),
+    ("menue_links", &[Links], &[]),
+    ("menue_rechts", &[Rechts], &[]),
+    ("menue_ok", &[KnopfUnten], &[KnopfRechts]),
+];
 const TASTEN_KATZE: [(&str, &[Key]); 5] = [
     ("katze_links", &[Key::LEFT]),
     ("katze_rechts", &[Key::RIGHT]),
@@ -107,7 +112,9 @@ impl INode for EingabeKnoten {
             karte.add_action_ex(*aktion).deadzone(if matches!(griffe[0], Hoch | Runter) { 0.6 } else { 0.4 }).done();
         }
         // Im Menü gilt die ganze Tastatur, auch wenn sie gerade geteilt ist.
-        for (aktion, von) in [("menue_hoch", 5), ("menue_runter", 6), ("menue_ok", 7)] {
+        for (aktion, von) in
+            [("menue_links", 0), ("menue_rechts", 1), ("menue_hoch", 5), ("menue_runter", 6), ("menue_ok", 7)]
+        {
             for taste in &self.tasten[von].1 {
                 karte.action_add_event(aktion, taste);
             }

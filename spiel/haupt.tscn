@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://ui/pause.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/menue.tscn" id="2"]
 
 [node name="Haupt" type="Haupt"]
 
@@ -18,4 +18,4 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Pause" parent="." instance=ExtResource("2")]
+[node name="Menue" parent="." instance=ExtResource("2")]

@@ -8,6 +8,8 @@
 Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand geht an einem hellen Morgen seiner Katze nach, und
 der Heimweg wird länger als gedacht.
 
+![Startmenü: ein Wald im Nebel, der Schriftzug Tethered an roten Fäden, unten steht jemand mit dem Rücken zu uns](doku/menue.png)
+
 | | |
 |---|---|
 | ![Heller Morgen hinter den Häusern, jemand geht an ihnen vorbei, von seinem Kopf führt ein roter Faden nach oben](doku/anfang.png) | ![Regen im Wald, jemand sitzt unter einer Plane an einem Feuer mit Kochtopf](doku/lager.png) |
@@ -53,6 +55,9 @@ Einstellungen für beide Systeme.
 
 ## Steuerung
 
+Die Tabelle steht auch im Spiel, im Startmenü und in der Pause unter „Steuerung“. Dort lassen sich auch Vollbild und
+Lautstärke einstellen.
+
 | | Tastatur | Xbox und andere | Nintendo Switch |
 |---|---|---|---|
 | Laufen | A und D oder ← und → | linker Stick, Steuerkreuz | linker Stick, Steuerkreuz |
@@ -70,15 +75,15 @@ Schalter, eine Leiter. Kein Text sagt, wo das geht. Es glimmt, dampft, klappert 
 Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin. In dunklen Türen kann er
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
-Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und beim nächsten Start geht
-es dort weiter. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
+Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
+Startmenü geht es dort weiter. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
 verlassenen Häusern.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 
 ### Zu zweit
 
-Eine zweite Person kann die Katze spielen, am selben Gerät und jederzeit. In der Pause „Zu zweit“ wählen und auf dem
+Eine zweite Person kann die Katze spielen, am selben Gerät und jederzeit. Im Menü „Zu zweit“ wählen und auf dem
 Gerät, mit dem die Katze gespielt werden soll, irgendeinen Knopf drücken. Mit „Allein“ geht sie wieder.
 
 | Katze | Pfeiltasten | Controller |
@@ -95,14 +100,14 @@ holt sie von selbst wieder auf.
 
 Pro Controller, ein Paar Joy-Cons und einzelne Joy-Cons gehen. Unter Linux verbindest du sie über Bluetooth, ein
 Joy-Con-Paar fasst das System selbst zusammen. Einen einzelnen Joy-Con hält man quer. Zu zweit kann sich jeder eine
-Hälfte vom selben Paar nehmen, dann meldet sich die Katze in der Pause mit SL oder SR auf ihrer Hälfte.
+Hälfte vom selben Paar nehmen, dann meldet sich die Katze im Menü mit SL oder SR auf ihrer Hälfte.
 
 In Gesprächen gibt es kein Zeitlimit. Man kann dabei weiterlaufen, und Schweigen ist auch eine
 Antwort.
 
 ## Mitbauen
 
-- Alle Texte liegen als JSON in `daten/dialoge/`, die Farben jedes Gebiets in `daten/farben/`.
+- Die Gespräche liegen als JSON in `daten/dialoge/`, seine Gedanken in `daten/gedanken.json`, die Farben jedes Gebiets in `daten/farben/`.
 - Eine neue Grafik oder ein neuer Sound kommt unter gleichem Namen in `assets/`.
 - Startet man aus Godot, springen die Tasten 1 bis 9, 0, ß und ´ direkt zu den einzelnen Stellen.
 - Der Code steckt in `rust/src/`. `werkzeuge/bauen.sh` baut ihn neu, was dafür installiert sein

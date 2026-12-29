@@ -9,12 +9,12 @@ var _vorher := ""
 
 
 func _ready() -> void:
-	var pause: Pause = (load("res://ui/pause.tscn") as PackedScene).instantiate()
-	add_child(pause)
+	var menue: Menue = (load("res://ui/menue.tscn") as PackedScene).instantiate()
+	add_child(menue)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for a in OS.get_cmdline_user_args():
 		if a == "--fragen":
-			pause.oeffnen()
+			menue.oeffnen()
 			for aktion: String in ["menue_runter", "menue_ok"]:
 				for an: bool in [true, false]:
 					var e := InputEventAction.new()
@@ -23,8 +23,8 @@ func _ready() -> void:
 					Input.parse_input_event(e)
 				await get_tree().process_frame
 			await get_tree().process_frame
-			print("FRAGT ", pause.fragt)
-	Eingabe.geaendert.connect(func() -> void: print("ZUZWEIT ", Eingabe.zu_zweit(), " offen ", pause.visible))
+			print("FRAGT ", (menue.get_node("Frage") as Control).visible)
+	Eingabe.geaendert.connect(func() -> void: print("ZUZWEIT ", Eingabe.zu_zweit(), " offen ", menue.visible))
 	for p in Input.get_connected_joypads():
 		print("PAD ", Input.get_joy_name(p))
 	print("BEREIT")

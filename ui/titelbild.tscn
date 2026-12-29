@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/fern.png" id="fern"]
+[ext_resource type="Texture2D" path="res://assets/grafik/wald/mitte.png" id="mitte"]
+
+[sub_resource type="Gradient" id="verlauf"]
+colors = PackedColorArray(0.1, 0.13, 0.17, 1, 0.42, 0.48, 0.52, 1)
+
+[sub_resource type="GradientTexture2D" id="himmel"]
+gradient = SubResource("verlauf")
+width = 4
+height = 270
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="dunst"]
+colors = PackedColorArray(0.42, 0.48, 0.52, 0, 0.42, 0.48, 0.52, 0.9)
+
+[sub_resource type="GradientTexture2D" id="nebel"]
+gradient = SubResource("dunst")
+width = 4
+height = 130
+fill_to = Vector2(0, 1)
+
+[node name="Titelbild" type="Titelbild"]
+layer = 20
+
+[node name="Himmel" type="TextureRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = SubResource("himmel")
+
+[node name="Fern" type="Sprite2D" parent="."]
+modulate = Color(0.24, 0.29, 0.34, 1)
+texture_repeat = 2
+position = Vector2(0, -150)
+texture = ExtResource("fern")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 482, 400)
+
+[node name="DunstFern" type="TextureRect" parent="."]
+offset_top = 110.0
+offset_right = 480.0
+offset_bottom = 240.0
+mouse_filter = 2
+texture = SubResource("nebel")
+
+[node name="Mitte" type="Sprite2D" parent="."]
+modulate = Color(0.13, 0.165, 0.2, 1)
+texture_repeat = 2
+position = Vector2(0, -150)
+texture = ExtResource("mitte")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 482, 400)
+
+[node name="DunstMitte" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+offset_top = 110.0
+offset_right = 480.0
+offset_bottom = 240.0
+mouse_filter = 2
+texture = SubResource("nebel")
+
+[node name="Boden" type="ColorRect" parent="."]
+offset_top = 240.0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.05, 0.063, 0.08, 1)
+
+[node name="Titel" type="Node2D" parent="."]
+
+[node name="Er" type="Koerper" parent="."]
+z_index = 2
+position = Vector2(384, 241)
+blattname = "hauptperson"

@@ -1,0 +1,75 @@
+{
+ "orte": {
+  "aufbruch": [
+   {"x": 430, "text": "Wo läuft sie denn hin."},
+   {"x": 1250, "text": "Schön heute."},
+   {"x": 1900, "text": "Nur kurz. Dann nach Hause."}
+  ],
+  "wald": [
+   {"x": 700, "text": "Noch ein Stück."},
+   {"x": 1650, "text": "So weit wollte ich gar nicht."},
+   {"x": 2500, "text": "Warum ist das so … schwer."},
+   {"x": 3150, "text": "Zurück. Ich muss … zurück."}
+  ],
+  "leere": [
+   {"x": 420, "text": "was"},
+   {"x": 760, "text": "so … leicht"},
+   {"x": 1120, "text": "wo ist … oben"},
+   {"x": 1460, "text": "still. so sti"}
+  ],
+  "forst": [
+   {"x": 320, "text": "wo … was"},
+   {"x": 900, "text": "wenn es … ruhig bleibt"},
+   {"x": 1500, "text": "hab ich das … gedacht"},
+   {"x": 2250, "text": "da war doch … nein"},
+   {"x": 3050, "text": "nach Hause. nach"}
+  ],
+  "verfall": [
+   {"x": 330, "text": "ruhig hier"},
+   {"x": 900, "text": "wo sind die … alle"},
+   {"x": 1560, "text": "wenn sie … dann leise"},
+   {"x": 3740, "text": "hier hat doch … wer"},
+   {"x": 4500, "text": "Licht. da"}
+  ],
+  "haeuser": [
+   {"x": 420, "text": "leise"},
+   {"x": 1450, "text": "wenn einer … dann nicht hier"},
+   {"x": 4950, "text": "nicht um … nicht umdrehen"},
+   {"x": 5390, "text": "da hab ich … noch"},
+   {"folgt": true, "text": "das ist … war ich"},
+   {"x": 5950, "text": "schon wieder. oder … noch"},
+   {"x": 6510, "text": "geh. geh doch mit"},
+   {"x": 6950, "text": "gleich. gleich zu"}
+  ],
+  "stadt": [
+   {"x": -760, "text": "das Wasser war … da"},
+   {"x": -300, "text": "alles wie … wie"},
+   {"bei": "bewohner", "text": "was hat … da oben"},
+   {"folgt": true, "text": "ich hatte doch … auch"},
+   {"folgt": true, "text": "aber der … der nicht. oder"},
+   {"x": 1500, "text": "hört mich … einer"},
+   {"x": 2250, "text": "ich wohn doch … hier"}
+  ],
+  "wieder": [
+   {"x": -400, "text": "das hatten wir … schon"},
+   {"x": 700, "text": "heute. gestern … heute"},
+   {"x": 1500, "text": "gleich sagt er … gleich"},
+   {"x": 2300, "text": "wenn ich nicht … geht es trotzdem"}
+  ],
+  "neubau": [
+   {"x": 380, "text": "riecht nach … nichts"},
+   {"bei": "verrueckter", "text": "der auch … nicht. wie ich"},
+   {"x": 1000, "text": "wohnt hier … noch wer"},
+   {"x": 1950, "text": "nicht runter … schauen"},
+   {"x": 2800, "text": "wird das … hell"}
+  ],
+  "land": [
+   {"x": 420, "text": "so … weit"},
+   {"x": 1300, "text": "ich kann ja … überallhin"},
+   {"x": 2250, "text": "und wenn keiner … dann ich"},
+   {"x": 3250, "text": "ruhig hier"}
+  ]
+ },
+ "stehen": ["was", "war da … was", "Moment", "wie lange … steh ich", "ich wollte … irgendwas", "hm", "weiter. oder", "wenn … dann jetzt"],
+ "sturz": ["was … war", "au. ja", "geht … geht schon", "steh auf. steh"]
+}

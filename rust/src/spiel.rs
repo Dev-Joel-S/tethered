@@ -3,6 +3,7 @@
 pub mod bild;
 pub mod dialog;
 pub mod eingabe;
+pub mod einstellungen;
 pub mod haupt;
 pub mod klang;
 pub mod spielstand;

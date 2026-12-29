@@ -10,7 +10,7 @@ use godot::prelude::*;
 
 const GRUND: Vector2i = Vector2i::new(480, 270);
 /// Feiner als so wird es nicht. Das reicht für weiche Bewegung, auch wenn der Bildschirm noch mehr könnte.
-const FEINSTENS: i32 = 4;
+const FEINSTENS: i32 = 6;
 
 static FEINHEIT: AtomicI32 = AtomicI32::new(1);
 
@@ -63,8 +63,8 @@ impl BildKnoten {
     }
 }
 
-/// Der größte Teiler der Vergrößerung bis vier, sonst die Vergrößerung selbst. So bleibt sie ganzzahlig: Bei
-/// 1920x1080 ist das Bild so fein wie der Bildschirm, bei 2880x1620 halb so fein.
+/// Der größte Teiler der Vergrößerung bis sechs, sonst die Vergrößerung selbst. So bleibt sie ganzzahlig: Bis
+/// 2880x1620 ist das Bild so fein wie der Bildschirm, bei 3840x2160 halb so fein.
 fn teiler() -> i32 {
     let fenster = DisplayServer::singleton().window_get_size();
     let stufe = (fenster.x / GRUND.x).min(fenster.y / GRUND.y).max(1);

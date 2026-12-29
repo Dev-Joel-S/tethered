@@ -3,7 +3,7 @@
 //! An einen Kopf hängen: `faden/faden.tscn` als Kind des Kopf-Markers einsetzen, fertig.
 //! Loses Stück: `oben_frei` einschalten, zum Fallenlassen `loslassen()` aufrufen.
 
-use godot::classes::{INode2D, Node2D};
+use godot::classes::{Engine, INode2D, Node2D, RenderingServer};
 use godot::prelude::*;
 
 use crate::hilfe::{lerp, mit_alpha, sanft, wurf, zufall};
@@ -11,9 +11,19 @@ use crate::spiel::bild;
 
 /// Das Rot, das im ganzen Spiel nur die Fäden haben.
 pub const FARBE: Color = Color::from_rgb(0.8, 0.06, 0.1);
-/// Breite bei allen anderen, in Spielpixeln.
-pub const HAUCHDUENN: f32 = 0.5;
+/// Breite bei der Hauptperson, in Spielpixeln.
+pub const FEIN: f32 = 0.55;
+/// Breite bei allen anderen.
+pub const HAUCHDUENN: f32 = 0.3;
 const DURCHGAENGE: usize = 7;
+/// Zwischen zwei Gliedern der Kette liegen so viele gezeichnete Punkte. So hat der Faden keine Knicke.
+const FEINER: usize = 3;
+/// So oft wird je Rechenschritt geglättet.
+const GLAETTEN: usize = 3;
+/// So schnell folgt die Kette dem Kopf, wenn er beim Gehen wippt. Den Faden schüttelt dann nicht jeder Schritt.
+const RUHIG: f32 = 9.0;
+/// Auf so vielen Gliedern gleicht sich das zum Kopf hin aus.
+const AUSGLEICH: f32 = 4.0;
 const RAND: f32 = 60.0;
 
 #[derive(GodotClass)]
@@ -49,14 +59,11 @@ pub struct Faden {
     #[init(val = FARBE)]
     pub farbe: Color,
     #[export]
-    #[init(val = 1.0)]
+    #[init(val = FEIN)]
     pub dicke: f32,
-    /// Nur halb so breit wie ein Spielpixel, wie bei allen anderen Menschen.
+    /// Noch feiner, wie bei allen anderen Menschen.
     #[export]
     pub hauchduenn: bool,
-    /// Weicher Schein um den Faden. 0 lässt nur die feine Linie übrig.
-    #[export(range = (0.0, 1.0))]
-    pub schein: f32,
     #[export]
     #[init(val = 1.0)]
     pub wind: f32,
@@ -83,6 +90,12 @@ pub struct Faden {
 
     p: Vec<Vector2>,
     alt: Vec<Vector2>,
+    /// Wo alles beim letzten Rechenschritt war. Gezeichnet wird dazwischen, so weich wie der Rest des Bildes.
+    vorher: Vec<Vector2>,
+    hier: [Vector2; 2],
+    /// Das Wippen des Kopfes, das noch nicht in der Kette angekommen ist, jetzt und beim letzten Schritt.
+    wippen: [Vector2; 2],
+    letzter_koerper: Vector2,
     schnitt: Option<usize>,
     oben_rest: f32,
     unten_los: bool,
@@ -108,6 +121,13 @@ impl INode2D for Faden {
         }
     }
 
+    /// Gezeichnet wird in jedem Bild neu, gerechnet nur im Physiktakt.
+    fn process(&mut self, _delta: f64) {
+        if !self.schlaeft && self.ruhe <= 1.5 {
+            self.base_mut().queue_redraw();
+        }
+    }
+
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         // Unsichtbar oder außerhalb des Bildes wird nicht gerechnet.
@@ -125,24 +145,42 @@ impl INode2D for Faden {
             }
         }
         self.zeit += delta;
+        self.vorher.clone_from(&self.p);
+        self.hier[0] = self.hier[1];
+        self.wippen[0] = self.wippen[1];
         let kopf = self.base().get_global_position();
         let sprung = kopf - self.letzter_kopf;
+        self.letzter_kopf = kopf;
+        self.hier[1] = kopf;
         if sprung.length() > 60.0 && !self.unten_los {
             self.verschieben(sprung);
-        } else if self.mitgehen > 0.0 && !self.gerissen && !self.oben_frei && !self.anker_fest {
-            self.verschieben(Vector2::new(sprung.x * self.mitgehen, 0.0));
+            self.vorher.clone_from(&self.p);
+            self.hier[0] = kopf;
+            self.wippen = [Vector2::ZERO; 2];
+            self.letzter_koerper = self.koerper(kopf);
         }
-        self.letzter_kopf = kopf;
-        if !self.anker_fest && !self.gerissen {
-            let traegheit = lerp(1.1, 7.0, self.spannung);
-            self.anker.x = lerp(self.anker.x, kopf.x, 1.0 - (-traegheit * delta).exp());
-            self.anker.y = kopf.y - self.laenge;
+        // Was der Körper zurücklegt, geht gleich in die Kette. Was nur der Kopf macht, kommt weich nach.
+        let koerper = self.koerper(kopf);
+        let weg = koerper - self.letzter_koerper;
+        self.letzter_koerper = koerper;
+        if sprung.length() <= 60.0 {
+            self.wippen[1] = (self.wippen[1] + sprung - weg) * (-RUHIG * delta).exp();
+        }
+        let haengt = !self.gerissen && !self.oben_frei && !self.anker_fest;
+        if haengt && sprung.length() <= 60.0 {
+            // Springt er, hebt sich der ganze Faden mit. Sonst staucht er sich über dem Kopf.
+            self.verschieben(Vector2::new(weg.x * self.mitgehen, weg.y));
+        }
+        if haengt {
+            let traegheit = lerp(1.6, 7.0, self.spannung);
+            let unten = kopf - self.wippen[1];
+            self.anker.x = lerp(self.anker.x, unten.x, 1.0 - (-traegheit * delta).exp());
+            self.anker.y = unten.y - self.laenge;
         }
         if self.ruhe > 1.5 {
             return;
         }
         self.schritt(delta);
-        self.base_mut().queue_redraw();
     }
 
     fn draw(&mut self) {
@@ -256,6 +294,15 @@ impl Faden {
         self.ruhe = 0.0;
     }
 
+    /// Hängt er an einer Figur, ist das ihr Ort, sonst der eigene.
+    fn koerper(&self, kopf: Vector2) -> Vector2 {
+        let figur = self.base().get_parent().and_then(|k| k.get_parent()).and_then(|f| f.try_cast::<Node2D>().ok());
+        match figur {
+            Some(f) if (f.get_global_position() - kopf).length() < 60.0 => f.get_global_position(),
+            _ => kopf,
+        }
+    }
+
     /// Aktuelle Punkte in Weltkoordinaten, zum Beispiel für Cutscenes und Prüfungen.
     #[func]
     pub fn punkte(&self) -> PackedVector2Array {
@@ -266,9 +313,9 @@ impl Faden {
     #[func]
     pub fn schritt(&mut self, delta: f32) {
         let n = self.p.len() - 1;
-        let kopf = self.base().get_global_position();
+        let kopf = self.base().get_global_position() - self.wippen[1];
         let lose = self.oben_frei || self.gerissen;
-        let daempfung = lerp(0.985, 0.95, self.spannung);
+        let daempfung = lerp(0.975, 0.95, self.spannung);
         if self.gerissen && self.oben_rest > 0.0 {
             self.oben_rest = (self.oben_rest - delta * 0.55).max(0.0);
             self.anker.y -= (260.0 + (1.0 - self.oben_rest) * 900.0) * delta;
@@ -302,8 +349,17 @@ impl Faden {
         let ganz = if lose {
             self.laenge
         } else {
-            self.laenge.max((self.anker - kopf).length()) * lerp(1.05, 0.985, self.spannung)
+            self.laenge.max((self.anker - kopf).length()) * lerp(1.025, 0.985, self.spannung)
         };
+        // Ein Faden macht keine engen Wellen. Jedes Glied rückt ein Stück zwischen seine Nachbarn, so bleibt ein Bogen.
+        if !lose {
+            for _ in 0..GLAETTEN {
+                for i in 1..n {
+                    let mitte = (self.p[i - 1] + self.p[i + 1]) / 2.0;
+                    self.p[i] = self.p[i].lerp(mitte, 0.35);
+                }
+            }
+        }
         let stueck = ganz / n as f32;
         for _ in 0..DURCHGAENGE {
             if !self.unten_los {
@@ -352,6 +408,10 @@ impl Faden {
         let n = self.abschnitte.max(2);
         self.p = (0..=n).map(|i| kopf.lerp(ende, i as f32 / n as f32)).collect();
         self.alt = self.p.clone();
+        self.vorher = self.p.clone();
+        self.hier = [kopf; 2];
+        self.wippen = [Vector2::ZERO; 2];
+        self.letzter_koerper = self.koerper(kopf);
     }
 
     fn verschieben(&mut self, weg: Vector2) {
@@ -373,27 +433,68 @@ impl Faden {
         (hier.x - mitte.x).abs() < halb.x + RAND && hier.y > mitte.y - halb.y - 20.0
     }
 
+    /// Ein weiches Band von Rand zu Rand. In der Mitte ist es deckend, außen läuft es auf einem Bildpunkt aus. So
+    /// gleitet er, statt in Treppen zu wandern.
     fn zeichne(&mut self, von: usize, bis: usize, staerke: f32) {
         if bis <= von {
             return;
         }
-        let hier = self.base().get_global_position();
-        let ganz = (self.p.len() - 1) as f32;
-        let linie: PackedVector2Array = self.p[von..=bis].iter().map(|q| *q - hier).collect();
-        let deckung = |i: usize| {
-            let a = self.sichtbarkeit * staerke;
-            if self.oben_frei { a } else { a * (1.0 - sanft(self.verblassen_ab, 1.0, i as f32 / ganz)) }
+        let zwischen = if self.base().is_physics_interpolated_and_enabled() {
+            Engine::singleton().get_physics_interpolation_fraction() as f32
+        } else {
+            1.0
         };
-        let farben: PackedColorArray = (von..=bis).map(|i| mit_alpha(self.farbe, deckung(i))).collect();
-        // Feiner als ein Bildpunkt geht nicht. Auch wenn die Kamera heranfährt, bleibt er gleich breit.
-        let dicke = if self.hauchduenn { HAUCHDUENN } else { self.dicke };
-        let dicke = dicke.max(1.0 / bild::feinheit() as f32);
-        let breite = dicke / self.base().get_canvas_transform().scale().x;
-        if self.schein > 0.0 {
-            let rand: PackedColorArray = (von..=bis).map(|i| mit_alpha(self.farbe, deckung(i) * self.schein)).collect();
-            let weit = self.dicke + 2.0;
-            self.base_mut().draw_polyline_colors_ex(&linie, &rand).width(weit).done();
+        let hier = self.hier[0].lerp(self.hier[1], zwischen);
+        let wippen = self.wippen[0].lerp(self.wippen[1], zwischen);
+        let am_kopf = |i: f32| if self.unten_los { 0.0 } else { (1.0 - i / AUSGLEICH).max(0.0).powi(2) };
+        let punkt = |i: usize| {
+            let i = i.clamp(von, bis);
+            self.vorher[i].lerp(self.p[i], zwischen) - hier + wippen * am_kopf(i as f32)
+        };
+        let ganz = (self.p.len() - 1) as f32;
+        let deckung = |i: f32| {
+            let a = self.sichtbarkeit * staerke;
+            if self.oben_frei { a } else { a * (1.0 - sanft(self.verblassen_ab, 1.0, i / ganz)) }
+        };
+        // Ein Bildpunkt in Spielpixeln. Auch wenn die Kamera heranfährt, bleibt der Faden gleich breit.
+        let zoom = self.base().get_canvas_transform().scale().x;
+        let bildpunkt = 1.0 / (bild::feinheit() as f32 * zoom);
+        let halb = if self.hauchduenn { HAUCHDUENN } else { self.dicke } / zoom / 2.0;
+        // Schmaler als ein Bildpunkt geht nicht, dann wird er stattdessen blasser.
+        let kern = (halb - bildpunkt / 2.0).max(0.0);
+        let rand = kern + bildpunkt;
+        let kraft = (halb * 2.0 / bildpunkt).min(1.0);
+
+        let mitte: Vec<(Vector2, f32)> = (0..=(bis - von) * FEINER)
+            .map(|k| {
+                let (i, t) = (von + k / FEINER, (k % FEINER) as f32 / FEINER as f32);
+                let ort = if k % FEINER == 0 {
+                    punkt(i)
+                } else {
+                    let vor = if i > von { punkt(i - 1) } else { punkt(i) * 2.0 - punkt(i + 1) };
+                    punkt(i).cubic_interpolate(punkt(i + 1), vor, punkt(i + 2), t)
+                };
+                (ort, deckung(i as f32 + t) * kraft)
+            })
+            .collect();
+        let mut punkte = PackedVector2Array::new();
+        let mut farben = PackedColorArray::new();
+        let mut ecken = PackedInt32Array::new();
+        for (k, (ort, a)) in mitte.iter().enumerate() {
+            let entlang = mitte[(k + 1).min(mitte.len() - 1)].0 - mitte[k.saturating_sub(1)].0;
+            let quer = entlang.normalized_or_zero().orthogonal();
+            for (weit, a) in [(-rand, 0.0), (-kern, *a), (kern, *a), (rand, 0.0)] {
+                punkte.push(*ort + quer * weit);
+                farben.push(mit_alpha(self.farbe, a));
+            }
+            if k > 0 {
+                let e = k as i32 * 4;
+                for s in 0..3 {
+                    ecken.extend([e - 4 + s, e - 3 + s, e + s, e - 3 + s, e + 1 + s, e + s]);
+                }
+            }
         }
-        self.base_mut().draw_polyline_colors_ex(&linie, &farben).width(breite).done();
+        let flaeche = self.base().get_canvas_item();
+        RenderingServer::singleton().canvas_item_add_triangle_array(flaeche, &ecken, &punkte, &farben);
     }
 }

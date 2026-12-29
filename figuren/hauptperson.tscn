@@ -23,6 +23,6 @@ blattname = "hauptperson"
 position = Vector2(0, -32)
 
 [node name="Faden" parent="Kopf" instance=ExtResource("3")]
-dicke = 1.25
+mitgehen = 0.5
 spannung = 0.12
 verblassen_ab = 0.8

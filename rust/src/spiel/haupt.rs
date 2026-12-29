@@ -1,14 +1,13 @@
-//! Einstieg. Lädt Gebiete und Cutscenes, blendet dazwischen, kümmert sich um Fenster und Pause.
+//! Einstieg. Lädt Gebiete und Cutscenes, blendet dazwischen, kümmert sich um Fenster und Menü.
 
-use godot::classes::display_server::WindowMode;
 use godot::classes::input::MouseMode;
-use godot::classes::{ColorRect, DisplayServer, INode, Input, InputEvent, InputEventKey, Node, Os};
+use godot::classes::{ColorRect, INode, Input, InputEvent, InputEventKey, Node, Os};
 use godot::global::Key;
 use godot::prelude::*;
 
 use crate::hilfe::{self, Weg, blende, lade_szene, mit_alpha};
-use crate::spiel::{eingabe, klang, spielstand};
-use crate::ui::pause::Pause;
+use crate::spiel::{eingabe, einstellungen, klang, spielstand};
+use crate::ui::menue::Menue;
 
 struct Eintrag {
     name: &'static str,
@@ -22,7 +21,7 @@ const fn eintrag(name: &'static str, pfad: &'static str, einstieg: &'static str)
 }
 
 /// Reihenfolge des Abschnitts. In Testversionen springen die Zifferntasten hierher.
-const SZENEN: [Eintrag; 18] = [
+const SZENEN: [Eintrag; 19] = [
     eintrag("aufbruch", "res://gebiete/aufbruch.tscn", ""),
     eintrag("wald", "res://gebiete/wald.tscn", ""),
     eintrag("klippe", "res://gebiete/wald.tscn", "klippe"),
@@ -41,7 +40,10 @@ const SZENEN: [Eintrag; 18] = [
     eintrag("ende", "res://ui/ende.tscn", ""),
     eintrag("terrasse", "res://gebiete/stadt.tscn", "terrasse"),
     eintrag("zurueck", "res://gebiete/neubau.tscn", "zurueck"),
+    eintrag(TITELBILD, "res://ui/titelbild.tscn", ""),
 ];
+/// Davor liegt das Menü.
+const TITELBILD: &str = "titelbild";
 
 /// Ab hier ist die Hauptperson frei und verletzt.
 const NACH_DEM_STURZ: usize = 4;
@@ -51,7 +53,7 @@ const NACH_DEM_STURZ: usize = 4;
 pub struct Haupt {
     /// Szene, mit der es losgeht.
     #[export]
-    #[init(val = "aufbruch".into())]
+    #[init(val = TITELBILD.into())]
     pub start: GString,
 
     #[var]
@@ -64,8 +66,8 @@ pub struct Haupt {
     buehne: OnReady<Gd<Node>>,
     #[init(node = "Blende/Flaeche")]
     blende: OnReady<Gd<ColorRect>>,
-    #[init(node = "Pause")]
-    pause: OnReady<Gd<Pause>>,
+    #[init(node = "Menue")]
+    menue: OnReady<Gd<Menue>>,
 
     base: Base<Node>,
 }
@@ -79,40 +81,27 @@ impl INode for Haupt {
         // eigenen Funktionen an, und Rust erlaubt keinen doppelten Zugriff.
         let fenster = baum.get_root();
         fenster.signals().close_requested().connect_other(&*self, |ich: &mut Self| ich.beenden());
-        self.pause.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
-        self.pause.signals().von_vorn_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.von_vorn());
+        self.menue.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
+        self.menue.signals().weiter_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.weiterspielen());
+        self.menue.signals().von_vorn_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.von_vorn());
         // Ist der Controller der Katze weg, wartet das Spiel.
         eingabe::eingabe().signals().verloren().connect_other(&*self, |ich: &mut Self| {
-            if !ich.wechselt && !ich.pause.is_visible() {
-                ich.pause.bind_mut().oeffnen();
+            if !ich.wechselt && !ich.menue.is_visible() {
+                ich.menue.bind_mut().oeffnen();
             }
         });
-        fenster_anpassen();
-        // Gespielt wird mit Tasten oder Gamepad, der Zeiger stünde nur im Bild.
+        einstellungen::laden();
+        // Gespielt wird mit Tasten oder Gamepad, der Zeiger stünde nur im Bild. Im Menü ist er da.
         Input::singleton().set_mouse_mode(MouseMode::HIDDEN);
         self.blende.set_color(Color::BLACK);
-        let mut stand = spielstand::spielstand();
-        if self.start == SZENEN[0].name && stand.bind_mut().laden() {
-            let szene = stand.bind().schlaf_szene.to_string();
-            if SZENEN.iter().any(|s| s.name == szene) {
-                self.wechseln(szene, Color::BLACK, 0.0, 0.1);
-                return;
-            }
-            stand.bind_mut().neu_beginnen();
-        }
         self.wechseln(self.start.to_string(), Color::BLACK, 0.0, 2.5);
     }
 
     fn unhandled_input(&mut self, event: Gd<InputEvent>) {
         if event.is_action_pressed("vollbild") {
-            let mut schirm = DisplayServer::singleton();
-            let voll = schirm.window_get_mode() == WindowMode::FULLSCREEN;
-            schirm.window_set_mode(if voll { WindowMode::WINDOWED } else { WindowMode::FULLSCREEN });
-            if voll {
-                fenster_anpassen();
-            }
+            einstellungen::aendern(|w| w.vollbild = !w.vollbild);
         } else if event.is_action_pressed("pause") && !self.wechselt {
-            self.pause.bind_mut().oeffnen();
+            self.menue.bind_mut().oeffnen();
         } else if Os::singleton().is_debug_build()
             && event.is_pressed()
             && !event.is_echo()
@@ -147,6 +136,21 @@ impl Haupt {
                 baum.quit();
             }
         });
+    }
+
+    /// Dort weiter, wo er zuletzt geschlafen hat.
+    fn weiterspielen(&mut self) {
+        if self.wechselt {
+            return;
+        }
+        let mut stand = spielstand::spielstand();
+        let da = stand.bind_mut().laden();
+        let szene = stand.bind().schlaf_szene.to_string();
+        if da && SZENEN.iter().any(|s| s.name == szene) {
+            self.wechseln(szene, Color::BLACK, 0.6, 0.1);
+        } else {
+            self.von_vorn();
+        }
     }
 
     /// Der gespeicherte Stand bleibt liegen, bis er das nächste Mal schläft.
@@ -220,6 +224,13 @@ impl Haupt {
         };
         buehne.add_child(&szene);
         ich.bind_mut().wechselt = false;
+        if neu.name == TITELBILD {
+            let mut stand = spielstand::spielstand();
+            let kann_weiter = stand.bind_mut().laden();
+            stand.bind_mut().neu_beginnen();
+            let mut menue = ich.bind().menue.clone();
+            menue.bind_mut().oeffnen_am_anfang(kann_weiter);
+        }
         blende(&ich, &flaeche, "color:a", 0.0.to_variant(), rein as f64).await
     }
 
@@ -240,17 +251,4 @@ impl Haupt {
             _ => self.wechseln(name, farbe, raus, rein),
         }
     }
-}
-
-/// Das Fenster startet dreifach, auf kleinen Bildschirmen entsprechend kleiner.
-fn fenster_anpassen() {
-    let mut schirm = DisplayServer::singleton();
-    if schirm.get_name() == "headless" {
-        return;
-    }
-    let platz = schirm.screen_get_usable_rect();
-    let grund = Vector2i::new(480, 270);
-    let stufe = (platz.size.x / grund.x).min((platz.size.y - 30) / grund.y).clamp(1, 3);
-    schirm.window_set_size(grund * stufe);
-    schirm.window_set_position(platz.position + (platz.size - grund * stufe) / 2);
 }

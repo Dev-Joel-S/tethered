@@ -1,9 +1,12 @@
-//! Sprechblasen, Antworten, Pause und das Ende.
+//! Sprechblasen, Antworten, Gedanken, das Menü und der Titel.
 
 pub mod antworten;
 pub mod ende;
-pub mod pause;
+pub mod gedanken;
+pub mod menue;
+pub mod schriftzug;
 pub mod sprechblase;
+pub mod titelbild;
 
 use godot::classes::{Font, Theme};
 use godot::prelude::*;
