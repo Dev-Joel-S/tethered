@@ -6,6 +6,7 @@ Aufruf:  python3 klangwelt.py  oder  python3 klangwelt.py --neu wald_schleife
 """
 from concurrent.futures import ProcessPoolExecutor
 
+from klang_tiere import kauz, kraehe
 from klangbau import *
 
 # ---------------------------------------------------------------- Ereignisse
@@ -62,29 +63,9 @@ def spatz(z):
     return x
 
 
-def kraehe_fern(z):
-    x = np.zeros(int(R * 2.2))
-    for k in range(int(z(2, 5))):
-        d = z(.18, .3)
-        t = zeit(d)
-        f = z(470, 560) * (1 - .22 * t / d)
-        ph = np.cumsum(f) / R
-        y = band(2 * (ph % 1) - 1, 600, 2300) * (1 + .9 * np.sign(np.sin(2 * np.pi * 71 * t))) * np.sin(np.pi * t / d) ** .7
-        i = int(k * z(.36, .46) * R)
-        m = min(len(y), len(x) - i)
-        x[i:i + m] += y[:m]
+def weit_weg(x):
+    """Die Luft dazwischen schluckt das Helle."""
     return norm(band(x, 300, 1900, .5))
-
-
-def kauz(z):
-    """Hu, und nach einer Pause hu-hu-huuu."""
-    x = np.zeros(int(R * 4.2))
-    for wann, d in ((0, .55), (1.9, .12), (2.1, .14), (2.34, 1.3)):
-        t = zeit(d)
-        f = 760 * (1 + .05 * np.sin(np.pi * t / d)) * (1 + (.012 * np.sin(2 * np.pi * 9 * t) if d > 1 else 0))
-        y = np.sin(2 * np.pi * np.cumsum(f) / R) * np.sin(np.pi * t / d) ** .6
-        x[int(wann * R):int(wann * R) + len(y)] += y
-    return x
 
 
 def tropfen(z, tief=700, hoch=2100):
@@ -116,11 +97,6 @@ def metall(z, s, f, scharf=1.0):
     t = zeit(s)
     return norm(sum(a * np.sin(2 * np.pi * f * m * t + z() * 6) * np.exp(-t * (1.6 + m * .9) * scharf)
                     for m, a in ((1, 1), (1.503, .8), (2.09, .7), (2.561, .55), (3.42, .4), (4.83, .3), (6.32, .2))))
-
-
-def bach_glocke(z, f, s):
-    t = zeit(s)
-    return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * d) for m, a, d in ((.5, .5, .5), (1, 1, .8), (1.19, .5, 1.1), (1.5, .3, 1.5), (2, .5, 1.8), (2.74, .2, 3)))
 
 
 FORMANTEN = {"a": (760, 1250, 2500), "e": (460, 1900, 2600), "o": (440, 850, 2450), "u": (320, 760, 2300), "m": (240, 1000, 2200), "ö": (420, 1500, 2300)}
@@ -192,7 +168,7 @@ def wald_schleife(z):
     for _ in range(2):
         streuen(fern, kauz(z), z(0, s), .09, z(-.8, .8))
     for _ in range(3):
-        streuen(fern, kraehe_fern(z), z(0, s), .07, z(-.9, .9))
+        streuen(fern, weit_weg(kraehe(z)), z(0, s), .07, z(-.9, .9))
     for _ in range(18):                                              # etwas knackt im Unterholz
         n = int(R * .05)
         streuen(fern, norm(band(z.z.standard_normal(n), 700, 4200) * huelle(n, .0008, .006)), z(0, s), z(.03, .12), z(-1, 1))
@@ -207,7 +183,7 @@ def klippe_schleife(z):
         x[k] += norm(band(z.rausch(s), f * .97, f * 1.03, .05)) * np.roll(b, int(R * k)) * .16
     fern = leer(s)
     for _ in range(3):
-        streuen(fern, kraehe_fern(z), z(0, s), .06, z(-.9, .9))
+        streuen(fern, weit_weg(kraehe(z)), z(0, s), .06, z(-.9, .9))
     return x + raum(fern, z, 3.5, .9), -26
 
 
@@ -245,7 +221,7 @@ def verfall_schleife(z):
     for _ in range(26):
         streuen(fern, tropfen(z, 800, 2400), z(0, s), z(.03, .12), z(-1, 1))
     for _ in range(3):
-        streuen(fern, kraehe_fern(z), z(0, s), .08, z(-.9, .9))
+        streuen(fern, weit_weg(kraehe(z)), z(0, s), .08, z(-.9, .9))
     for _ in range(2):                                               # ein Tor, das keiner mehr zumacht
         d = 1.8
         tt = zeit(d)
@@ -603,12 +579,6 @@ def holz_splittern(z):
     return x + np.pad(holz(z, .5, 250, 36), (0, n - int(R * .5))) * .35
 
 
-def blech(z):
-    s = 1.4
-    n = int(R * s)
-    return metall(z, s, z(185, 240), 1.3) + norm(band(z.rausch(s), 500, 6500) * huelle(n, .0008, .02)) * .5
-
-
 def stein(z):
     n = int(R * .4)
     x = norm(band(z.z.standard_normal(n), 220, 1000) * huelle(n, .0015, .022)) + .5 * norm(band(z.z.standard_normal(n), 1700, 5200) * huelle(n, .0008, .01))
@@ -651,20 +621,6 @@ def fluegel(z):
     return x
 
 
-def kraehe(z):
-    x = np.zeros(int(R * .85))
-    for k in range(2 if z() < .7 else 1):
-        d = z(.2, .28)
-        t = zeit(d)
-        f = z(500, 560) * (1 + .1 * np.sin(np.pi * t / d) - .2 * t / d)
-        ph = np.cumsum(f * (1 + .03 * z.z.standard_normal(len(t)))) / R % 1
-        roh = (2 * ph - 1) * (1 + .7 * np.sin(2 * np.pi * z(66, 80) * t)) + .3 * z.z.standard_normal(len(t))
-        y = band(roh, 850, 1500, .3) + .7 * band(roh, 1900, 2900, .3) + .3 * band(roh, 400, 800)
-        i = int(k * z(.3, .36) * R)
-        x[i:i + len(y)] += norm(y) * np.sin(np.pi * np.clip(t / d, 0, 1) ** .6) ** .6
-    return x
-
-
 def huf(z):
     n = int(R * .22)
     return norm(band(z.z.standard_normal(n), 50, 240) * huelle(n, .002, .032)) + .3 * norm(band(z.z.standard_normal(n), 380, 1500) * huelle(n, .001, .012))
@@ -689,71 +645,6 @@ def tuer_zu(z):
     return x
 
 
-def bell(z, s, tief, hoch, rau, laut):
-    """Bellen und Winseln laufen durch denselben Hals."""
-    t = zeit(s)
-    u = t / s
-    f = (tief + (hoch - tief) * np.sin(np.pi * np.clip(u * 1.5, 0, 1)) ** .7) * (1 + .02 * band(z.rausch(s), 15, 80) / .05)
-    ph = np.cumsum(f) / R % 1
-    roh = (2 * ph - 1) * (1 + rau * norm(band(z.rausch(s), 30, 160))) + .35 * rau * z.z.standard_normal(len(t))
-    f1, f2 = laut
-    offen = .7 + .3 * np.sin(np.pi * u)
-    y = band(roh, f1 * .7, f1 * 1.3, .4) * offen + .55 * band(roh, f2 * .8, f2 * 1.2, .3) + .25 * band(roh, tief * .8, tief * 2, .4)
-    return norm(y) * np.minimum(1, t / .008) * np.minimum(1, (s - t) / (s * .6)) ** 1.6
-
-
-def bellen_tief(z):
-    return np.pad(bell(z, z(.24, .32), z(120, 145), z(240, 290), .9, (560, 1200)), (0, 2000))
-
-
-def bellen_hell(z):
-    return np.pad(bell(z, z(.16, .22), z(240, 290), z(470, 560), .6, (900, 1900)), (0, 2000))
-
-
-def bellen_jung(z):
-    return np.pad(bell(z, z(.11, .16), z(390, 450), z(720, 860), .35, (1300, 2700)), (0, 2000))
-
-
-def knurren(z):
-    s = z(1.4, 2.0)
-    t = zeit(s)
-    f = z(62, 78) * (1 + .1 * np.sin(np.pi * t / s))
-    ph = np.cumsum(f * (1 + .05 * norm(band(z.rausch(s), 8, 60)))) / R % 1
-    zug = np.exp(-ph * 7)
-    roh = (zug - zug.mean()) * (1 + .5 * z.z.standard_normal(len(t)))
-    x = band(roh, 90, 420, .5) + .5 * band(roh, 420, 1100, .4) + .12 * band(roh, 1500, 3600, .4)
-    return norm(x) * np.sin(np.pi * t / s) ** .6 * (.75 + .25 * np.sin(2 * np.pi * 2.3 * t))
-
-
-def winseln(z):
-    s = z(.55, .9)
-    t = zeit(s)
-    u = t / s
-    f = z(1050, 1350) * (1 - .32 * u ** 1.4 + .05 * np.sin(2 * np.pi * z(6, 9) * t))
-    ph = 2 * np.pi * np.cumsum(f) / R
-    return (np.sin(ph) + .35 * np.sin(2 * ph) + .1 * np.sin(3 * ph)) * np.sin(np.pi * u) ** 1.1 + .03 * band(z.rausch(s), 1500, 6000)
-
-
-def stimme(f0):
-    def eine(z):
-        d = z(.08, .13)
-        return np.pad(silbe(z, f0 * z(.95, 1.06), z.wahl("aeouömaeo"), d, .05), (0, 600))
-    return eine
-
-
-def verrueckter_schrei(z):
-    s = z(.9, 1.3)
-    t = zeit(s)
-    u = t / s
-    f = z(190, 230) * (1 + .65 * np.sin(np.pi * u ** .7) + .04 * np.sin(2 * np.pi * z(8, 11) * t))
-    f = f * (1 + .02 * norm(band(z.rausch(s), 10, 70)))
-    ph = np.cumsum(f) / R % 1
-    bruch = 1 + .8 * (np.sin(2 * np.pi * np.cumsum(f / 2) / R) > 0) * np.clip(np.sin(np.pi * u) * 1.6 - .8, 0, 1)
-    roh = (2 * ph - 1) * bruch + .4 * z.z.standard_normal(len(t))
-    x = band(roh, 620, 1050, .3) + .7 * band(roh, 1150, 1700, .3) + .3 * band(roh, 2400, 3400, .3) + .2 * band(roh, 180, 480)
-    return norm(x) * np.minimum(1, t / .05) * np.minimum(1, (s - t) / .3) ** 1.3
-
-
 def verrueckter_atem(z):
     s = z(1.3, 1.7)
     x = np.zeros(int(R * s))
@@ -765,19 +656,6 @@ def verrueckter_atem(z):
                 break
             x[i:i + m] += norm(band(z.z.standard_normal(m), tief, hoch, .6)) * np.sin(np.pi * np.arange(m) / m) ** 1.5 * laut
             i += int(m * 1.05)
-    return x
-
-
-def verrueckter_lachen(z):
-    x = np.zeros(int(R * 1.25))
-    t = 0.0
-    f = z(150, 185)
-    for k in range(int(z(4, 7))):
-        d = z(.09, .14)
-        y = silbe(z, f * (1.25 - .06 * k), "a" if k % 3 else "e", d, .35, .3)
-        i = int(t * R)
-        x[i:i + len(y)] += y[:len(x) - i] * (1 - .1 * k)
-        t += d + z(.03, .08)
     return x
 
 
@@ -831,53 +709,6 @@ def zischen(z):
     return norm(band(z.rausch(s), 1800, 8500, .6)) * np.minimum(1, t / .015) * np.exp(-t * 2.6) + koerner(z, s, 60, 1500, 7000, lambda u: np.exp(-u * 4)) * .5
 
 
-def stadt_glocke(z):
-    """Dieselbe Glocke überall. Hier steht man fast darunter."""
-    x = bach_glocke(z, 174.6, 6.5)
-    n = int(R * .05)
-    x[:n] += norm(band(z.z.standard_normal(n), 500, 3200) * huelle(n, .0008, .01)) * .35
-    return x * np.minimum(1, (6.5 - zeit(6.5)) / 2)
-
-
-def glocke_fern(z):
-    """Und hier kommt sie über die Dächer, mit allem, was dazwischen steht."""
-    x = np.zeros((2, int(R * 9)))
-    y = bach_glocke(z, 174.6, 6.5)
-    x[:, :len(y)] = band(y, 90, 1100, .6) * bogen(len(y), .03, 3.5)
-    x = raum(x, z, 4.5, .85, hoch=1600).mean(axis=0)
-    return x * np.minimum(1, (9 - zeit(9)) / 3)
-
-
-def auswahl(z):
-    t = zeit(.09)
-    return (np.sin(2 * np.pi * 392 * t) + .25 * np.sin(2 * np.pi * 1176 * t)) * huelle(len(t), .003, .016)
-
-
-def gewaehlt(z):
-    t = zeit(.32)
-    return (np.sin(2 * np.pi * 294 * t) + .5 * np.sin(2 * np.pi * 440 * t) + .12 * np.sin(2 * np.pi * 882 * t)) * huelle(len(t), .004, .055)
-
-
-def schluessel(z):
-    """Ein kleiner Bund in der Hand."""
-    x = np.zeros(int(R * .75))
-    for k in range(9):
-        ab, t = int(R * (.02 + .05 * k + z(0, .03))), zeit(.16)
-        grund = z(2900, 4600)
-        y = sum(a * np.sin(2 * np.pi * grund * f * t + z(0, 6)) for f, a in ((1, 1), (1.52, .6), (2.31, .35)))
-        y *= huelle(len(t), .0008, z(.012, .04)) * z(.35, 1)
-        x[ab:ab + len(y)] += y[:len(x) - ab]
-    return band(x + .15 * z.rausch(.75) * huelle(len(x), .05, .12), 900, 9000)
-
-
-def uhr(z):
-    """Ein Tick vom Wecker."""
-    t = zeit(.07)
-    y = np.sin(2 * np.pi * z(2300, 2500) * t) * huelle(len(t), .0006, .006) + .5 * z.rausch(.07) * huelle(len(t), .0006, .004)
-    y[int(R * .018):] += .3 * y[:len(y) - int(R * .018)]
-    return band(y, 700, 6500)
-
-
 def blaettern(z):
     """Eine alte Seite wird umgeschlagen."""
     t = zeit(.34)
@@ -893,14 +724,12 @@ KURZ = {
     "schritt_stein": (schritt_stein, 5, .45), "schritt_erde": (schritt_erde, 5, .5), "schritt_gras": (schritt_gras, 5, .42), "schritt_kies": (schritt_kies, 5, .5),
     "schritt_laub": (schritt_laub, 5, .5), "schritt_holz": (schritt_holz, 6, .5), "schritt_oben": (schritt_oben, 3, .6), "waten": (waten, 4, .5),
     "knarren_brett": (knarren_brett, 4, .55), "scherben": (scherben, 5, .5), "sprung": (sprung, 3, .32), "landung": (landung, 4, .6), "greifen": (greifen, 3, .45),
-    "ast_knarren": (ast_knarren, 4, .55), "ast_bruch": (ast_bruch, 2, .85), "holz_splittern": (holz_splittern, 3, .7), "blech": (blech, 3, .7), "stein": (stein, 4, .65),
-    "glas": (glas, 2, .45), "platsch": (platsch, 3, .48), "fluegel": (fluegel, 3, .36), "kraehe": (kraehe, 4, .32), "kauz": (kauz, 2, .3), "huf": (huf, 4, .6),
-    "tuer_auf": (tuer_auf, 2, .4), "tuer_zu": (tuer_zu, 2, .6), "bellen_tief": (bellen_tief, 4, .5), "bellen_hell": (bellen_hell, 4, .5), "bellen_jung": (bellen_jung, 3, .5),
-    "knurren": (knurren, 3, .5), "winseln": (winseln, 3, .22), "stimme_tief": (stimme(104), 6, .3), "stimme_mittel": (stimme(150), 6, .3), "stimme_hoch": (stimme(205), 6, .3),
-    "stimme_kind": (stimme(290), 6, .3), "verrueckter_schrei": (verrueckter_schrei, 3, .5), "verrueckter_atem": (verrueckter_atem, 3, .5), "verrueckter_lachen": (verrueckter_lachen, 3, .5),
+    "ast_knarren": (ast_knarren, 4, .55), "ast_bruch": (ast_bruch, 2, .85), "holz_splittern": (holz_splittern, 3, .7), "stein": (stein, 4, .65),
+    "glas": (glas, 2, .45), "platsch": (platsch, 3, .48), "fluegel": (fluegel, 3, .36), "huf": (huf, 4, .6),
+    "tuer_auf": (tuer_auf, 2, .4), "tuer_zu": (tuer_zu, 2, .6),
+    "verrueckter_atem": (verrueckter_atem, 3, .5),
     "jaeger_klick": (jaeger_klick, 4, .5), "jaeger_atem": (jaeger_atem, 3, .5), "jaeger_faucht": (jaeger_faucht, 2, .5), "jaeger_wittert": (jaeger_wittert, 3, .45),
-    "zischen": (zischen, 2, .45), "stadt_glocke": (stadt_glocke, 1, .4), "glocke_fern": (glocke_fern, 1, .45), "auswahl": (auswahl, 1, .28), "gewaehlt": (gewaehlt, 1, .28),
-    "schluessel": (schluessel, 2, .4), "uhr": (uhr, 2, .35),
+    "zischen": (zischen, 2, .45),
     "blaettern": (blaettern, 3, .4),
 }
 

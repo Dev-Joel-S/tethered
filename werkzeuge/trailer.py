@@ -39,32 +39,36 @@ SCHNITT = [
     ("klippe", 9.9, 13.6, {}),
     ("klippe", 14.95, 20.3, {"zu": 0.05}),
     ("schwarz", 0.0, 0.9, {}),
-    ("titel", 0.0, 6.2, {"auf": 1.6, "zu": 0.9, "marke": "titel"}),
-    ("strasse", 0.8, 4.6, {"auf": 0.7, "marke": "stadt"}),
-    ("brunnen", 0.4, 3.0, {}),
-    ("nachbarin", 3.6, 8.1, {"nah": (332, 150)}),
-    ("treppe", 0.4, 5.6, {"zu": 0.5}),
-    ("huette", 2.6, 5.0, {"auf": 0.4, "marke": "fluss"}),
-    ("floss", 1.6, 6.0, {}),
-    ("wuermchen", 4.2, 7.4, {}),
-    ("tier", 1.9, 5.7, {}),
-    ("tier", 7.6, 11.55, {}),
+    ("titel", 0.6, 4.6, {"auf": 0.9, "zu": 0.7, "marke": "titel"}),
+    ("strasse", 0.8, 2.8, {"auf": 0.5, "marke": "stadt"}),
+    ("nachbarin", 4.75, 7.8, {"nah": (332, 150)}),
+    ("huette", 2.6, 4.8, {"auf": 0.3, "marke": "fluss"}),
+    ("floss", 1.6, 4.4, {}),
+    ("hunde", -0.6, 2.4, {"marke": "gefahr"}),
+    ("glocke", 0.0, 3.0, {}),
+    ("jaeger", -0.65, 1.55, {"nah": (232, 150)}),
+    ("schwarz", 0.0, 0.5, {}),
+    ("tier", 1.9, 4.9, {"auf": 0.4}),
     ("see", 17.75, 27.4, {"marke": "see"}),
     ("see", 27.4, 31.2, {"nah": (250, 170)}),
     ("see", 31.2, 42.6, {"zu": 2.2}),
-    ("schwarz", 0.0, 0.8, {}),
+    ("schwarz", 0.0, 1.8, {"marke": "ende"}),
+    ("schluss", 0.0, 4.2, {}),
 ]
 # Stück, Marke, ab welcher Sekunde des Stücks, dB, einblenden, wie lange es dauert, ausblenden
+# Ohne Sekunde zählt sie von der Marke "see" zurück: Dort muss das Stück genau zum Bild passen.
 MUSIK = [
     ("musik_aufbruch", "anfang", 4.0, -3.0, 0.6, 12.5, 4.0),
-    ("schluss", "titel", 0.0, -5.0, 0.05, 6.6, 1.6),
-    ("musik_stadt", "stadt", 0.0, -2.0, 1.0, 16.0, 1.6),
-    ("gaensehaut", "fluss", 0.0, -1.0, 0.02, 42.0, 0.3),
+    ("schluss", "titel", 0.0, -5.0, 0.05, 4.4, 1.2),
+    ("musik_stadt", "stadt", 0.0, -2.0, 0.6, 5.4, 1.0),
+    ("frisson", "fluss", None, 0.0, 0.02, 42.6, 0.3),
+    ("glocke_fern", "ende", 0.0, -9.0, 0.01, 6.6, 3.0),
 ]
 # Diese Stellen des fertigen Trailers kommen in das bewegte Bild für die README.
-VORSCHAU = [(1.0, 2.6), (13.2, 14.6), (22.9, 24.9), (29.8, 31.4), (46.2, 48.2), (54.0, 55.4), (78.4, 80.6), (85.0, 87.4)]
+VORSCHAU = [(1.0, 2.6), (13.2, 14.6), (22.9, 24.9), (29.3, 30.9), (32.8, 34.0), (43.0, 45.0), (48.4, 50.2), (65.0, 67.2), (71.6, 73.6), (82.0, 84.6)]
 # Über dem leisen Anfang des Stücks sollen die Geräusche nicht zu laut stehen.
-STILLER = {"huette": -5.0, "floss": -5.0, "wuermchen": -5.0, "tier": -5.0, "see": -5.0}
+ENDUNG = {"frisson": ".mp3", "glocke_fern": ".wav"}
+STILLER = {"huette": -5.0, "floss": -5.0, "tier": -5.0, "see": -5.0}
 
 
 def teile(name):
@@ -128,7 +132,10 @@ def mische(gesamt, marken, beginn):
         stueck = stueck[:len(mix) - stelle]
         mix[stelle:stelle + len(stueck)] += stueck * 10 ** ((was.get("ton", 0.0) + STILLER.get(name, 0.0)) / 20)
     for datei, marke, ab, db, auf, dauer, zu in MUSIK:
-        stueck = ton(WURZEL / f"assets/sounds/{datei}.ogg")[int(ab * RATE):int((ab + dauer) * RATE)]
+        if ab is None:
+            # In der Szene beginnt das Stück bei 24 s, und das Bild vom See bei 17,75 s.
+            ab = 24.0 + 17.75 - (marken["see"] - marken[marke])
+        stueck = ton(WURZEL / f"assets/sounds/{datei}{ENDUNG.get(datei, '.ogg')}")[int(ab * RATE):int((ab + dauer) * RATE)]
         stelle = int(marken[marke] * RATE)
         stueck = stueck[:len(mix) - stelle]
         mix[stelle:stelle + len(stueck)] += stueck * huelle(len(stueck), auf, zu) * 10 ** (db / 20)

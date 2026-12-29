@@ -78,7 +78,7 @@ impl INode for Wald {
             if self.glocke <= 0.0 {
                 self.glocke = zufall(1.8, 3.0);
                 if !zu_zweit {
-                    klang::spiele("gloeckchen", -20.0, 0.95, 0.04);
+                    klang::spiele("katzenglocke", -20.0, 0.95, 0.04);
                 }
             }
             if !self.wind_an {

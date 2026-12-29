@@ -191,7 +191,7 @@ impl Spielkatze {
     fn klingeln(&mut self, laut: f32) {
         if self.glocke < 0.0 {
             self.glocke = 1.6;
-            klang::spiele("gloeckchen", laut, 1.05, 0.06);
+            klang::spiele("katzenglocke", laut, 1.05, 0.06);
         }
     }
 

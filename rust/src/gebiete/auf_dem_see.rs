@@ -2,7 +2,8 @@
 //! Tier zu sehen sind. Es bleibt stehen, alles ist still. Dann geht der Nebel auf, und was er für den Wald am anderen
 //! Ufer gehalten hat, geht vorbei. Das gibt es ein einziges Mal.
 //!
-//! Alles richtet sich nach dem Stück (werkzeuge/gaensehaut.py): Anlauf bis 19,4 s, Stille, Akkord bei 23,9 s.
+//! Alles richtet sich nach dem Stück (assets/sounds/frisson.mp3): Anlauf bis 19,4 s, Stille, Akkord bei 23,9 s. Es läuft
+//! unbearbeitet, denn es lebt davon, wie leise der Anlauf und wie laut der Akkord ist. Deshalb macht ihm alles andere Platz.
 
 use godot::classes::{AudioStreamPlayer, INode, Node, Node2D, Sprite2D};
 use godot::prelude::*;
@@ -20,7 +21,12 @@ const AKKORD: f32 = 23.9;
 /// Der Nebel zieht wieder zu, dahinter stehen danach die Bäume wie vorher.
 const ZU: f32 = 44.0;
 const VORBEI: f32 = 62.0;
-const LAUT: f32 = -1.0;
+/// Ab hier ist im Stück etwas zu hören. Davor ist es fast stumm.
+const AB: f32 = 24.0;
+/// Für das ganze Stück gleich. Mehr als das, und der Akkord stößt oben an.
+const LAUT: f32 = 3.0;
+/// Danach verklingt der Akkord, und man darf die Schritte hören.
+const VERKLINGT: f32 = 37.0;
 
 /// Eins von den ganz alten: wo es losgeht (von der Bildmitte aus), wie weit weg es ist (1 ganz weit) und wie schnell es geht.
 struct Riese {
@@ -109,10 +115,15 @@ fn gesehen() -> bool {
 
 #[godot_api]
 impl AufDemSee {
-    /// Von hier bis dort hört man nur noch das Stück.
+    /// Von hier bis dort rührt sich fast nichts.
     #[func]
     pub fn alles_still(&self) -> bool {
         self.laeuft && self.seit > 13.0 && self.seit < 40.0
+    }
+
+    /// Solange das Stück läuft, schweigt der Sumpf.
+    pub fn stueck_laeuft(&self) -> bool {
+        self.laeuft && self.seit > 0.3 && self.seit < ZU
     }
 
     /// Von hier bis dort ist nichts zu sehen als er und das Tier. Bis dahin rührt sich ringsum auch nichts.
@@ -137,19 +148,17 @@ impl AufDemSee {
     /// Solange das Stück läuft, sind die anderen Tiere leise, und in der leeren Stelle liegen sie still.
     fn ringsum(&self, still: bool, leer: bool) {
         for mut b in self.alle() {
-            if !b.bind().traegt {
-                let mut b = b.bind_mut();
-                (b.see_still, b.see_leer) = (still, leer);
-            }
+            let mut b = b.bind_mut();
+            (b.see_still, b.see_leer) = (still, leer && !b.traegt);
         }
     }
 
     fn anfangen(&mut self) {
         (self.laeuft, self.seit, self.weg, self.geschaut) = (true, 0.0, 0.0, 0);
-        if let (Some(s), Some(ton)) = (&mut self.spieler, klang::hole("gaensehaut")) {
+        if let (Some(s), Some(ton)) = (&mut self.spieler, klang::hole("frisson")) {
             s.set_stream(&ton);
             s.set_volume_db(LAUT);
-            s.play();
+            s.play_ex().from_position(AB).done();
         }
     }
 
@@ -201,12 +210,6 @@ impl AufDemSee {
 
         if let Some(mut b) = self.traeger() {
             b.bind_mut().haelt = (STILLE - 1.2..AKKORD + 3.0).contains(&t);
-        }
-        if jetzt(STILLE) {
-            // Das Einzige, was man noch hört.
-            if let Some(b) = self.traeger() {
-                klang::spiele_bei(&b.upcast(), "brocken_atmet", -17.0, 400.0, 0.0);
-            }
         }
         if jetzt(AKKORD) {
             spielstand::spielstand().bind_mut().welt.set("auf_dem_see", true);
@@ -274,7 +277,9 @@ impl AufDemSee {
         }
         er.clone().bind_mut().sieht_hoch(self.darunter);
         if tritt && seit > 1.0 {
-            klang::spiele("brocken_schritt", -13.0, 0.45, 0.05);
+            if t > VERKLINGT {
+                klang::spiele("brocken_schritt", -13.0, 0.45, 0.05);
+            }
             self.gebiet.bind().kamera.clone().bind_mut().wackeln(0.7, 0.5);
         }
     }

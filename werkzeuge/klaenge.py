@@ -1,671 +1,634 @@
-"""Erzeugt die kleinen Töne, die es nur einmal gibt. Alles andere kommt aus klangwelt.py, die Stücke aus musik.py.
+"""Stimmen, Glocken und alles, was man anfasst. Die Umgebungen und Schritte stehen in klangwelt.py und
+klang_draussen.py, die Stücke in musik.py, die Bausteine in klangbau.py und klang_kehle.py, die Tiere in klang_tiere.py.
 
-Schleifen sind nahtlos, weil im Kreis gefiltert wird."""
-import wave
+Heißen Dateien name, name_2, name_3, nimmt das Spiel jedes Mal eine andere.
+Aufruf:  python3 klaenge.py  oder  python3 klaenge.py --neu ente miau1
+"""
+from concurrent.futures import ProcessPoolExecutor
 
-import numpy as np
+from klang_tiere import *
+from klangwelt import amsel, holz, koerner, silbe, spatz
 
-from gemeinsam import SOUNDS, WURZEL, darf
-from klangwelt import KURZ, UMGEBUNGEN
-
-R = 22050
-WOANDERS = {"schluss", *KURZ, *(f.__name__ for f in UMGEBUNGEN)}
-Z = np.random.default_rng(7)
-
-
-def zeit(s):
-    return np.arange(int(R * s)) / R
-
-
-def band(x, tief, hoch, weich=0.35):
-    """Bandfilter im Frequenzbereich, kreisförmig."""
-    f = np.fft.rfftfreq(len(x), 1 / R)
-    lf = np.log2(np.maximum(f, 1.0))
-    a = 1 / (1 + np.exp(-(lf - np.log2(tief)) / weich * 4))
-    b = 1 / (1 + np.exp((lf - np.log2(hoch)) / weich * 4))
-    return np.fft.irfft(np.fft.rfft(x) * a * b, len(x))
+def morgen(z):
+    """Der erste Morgen: ein wenig Luft, dann nach und nach ein paar Vögel. Bewusst keine Musik."""
+    s = 19.0
+    t = zeit(s)
+    x = norm(band(z.rausch(s), 160, 900, .6) * (.6 + .4 * verlauf(z, s, (3, 5)))) * .05
+    fern = np.zeros(len(t))
+    for k in range(15):
+        wann = 5.5 + 11 * (k + z(0, .9)) / 15
+        lege(fern, amsel(z) if k % 3 == 0 else spatz(z), min(wann, s - 2.6), z(.05, .17) * (.6 + .5 * k / 15))
+    y = raum(np.stack([fern, fern]), z, 1.8, .5, hoch=5200).mean(axis=0)
+    return (x + y) * np.minimum(1, t / 4) * np.clip((s - t) / 3.0, 0, 1)
 
 
-def norm(x, spitze=0.6):
-    return x / (np.abs(x).max() + 1e-9) * spitze
+# ---------------------------------------------------------------- Menschen
+
+LAUTE = {"a": (740, 1220, 2550), "e": (440, 1850, 2600), "o": (430, 820, 2450), "u": (320, 720, 2300), "m": (250, 1000, 2200), "ö": (420, 1450, 2300), "i": (300, 2150, 2900)}
 
 
-def rausch(s):
-    return Z.standard_normal(int(R * s))
+def wort(z, f0, von, nach, d, hauch=.08, rau=.08, groesse=1.0, fall=.92):
+    """Eine Silbe ohne Sinn. Der Mund geht von einem Laut zum nächsten."""
+    n = int(R * d)
+    f = f0 * kurve(n, (0, .97), (.3, 1.04), (1, fall))
+    a, b = LAUTE[von], LAUTE[nach]
+    maul = [(kurve(n, (0, p * groesse), (.35, p * groesse), (.8, q * groesse), (1, q * groesse)), br, g)
+            for p, q, br, g in zip(a, b, (90, 120, 190), (1, .65, .3))]
+    y = kehle(z, f, maul + [(3500 * groesse, 320, .12), (230, 110, .35)], hauch, rau, .62, 0, .006)
+    return y * kurve(n, (0, 0), (.14, 1), (.6, .8), (1, 0))
 
 
-def boeen(s, wellen=((1, .5), (2, .3), (3, .25), (5, .18), (8, .1))):
-    """Langsame, sich wiederholende Schwankung zwischen 0 und 1."""
-    t = zeit(s) / s
-    x = sum(a * np.sin(2 * np.pi * (n * t + Z.random())) for n, a in wellen)
-    x -= x.min()
-    return x / x.max()
+def stimme(f0, groesse):
+    def eine(z):
+        y = wort(z, f0 * z(.93, 1.08), z.wahl("aeomöi"), z.wahl("aeouöm"), z(.1, .15), .1, .08, groesse)
+        return draussen(y, z, .1, .1, 4500)
+    return eine
 
 
-def ton(f, s, phase=None):
-    """Sinus, dessen Frequenz auf ganze Perioden je Schleife gerundet ist."""
-    f = round(f * s) / s
-    return np.sin(2 * np.pi * f * zeit(s) + (Z.random() * 6.28 if phase is None else phase))
-
-
-def huelle(n, an, ab, kurve=1.0):
-    t = np.arange(n) / R
-    return np.minimum(1, t / max(an, 1e-4)) * np.exp(-np.maximum(0, t - an) / ab) ** kurve
-
-
-def streuen(basis, klang, wann, laut):
-    n = len(basis)
-    i = (int(wann * R) + np.arange(len(klang))) % n
-    np.add.at(basis, i, klang * laut)
-
-
-def schreiben(name, x, spitze=0.6, weich=True):
-    pfad = SOUNDS / f"{name}.wav"
-    if name in WOANDERS or not darf(pfad):
-        return
-    x = norm(x, spitze)
-    if weich and not name.endswith("_schleife"):
-        n = min(len(x) // 4, 200)
-        x[-n:] *= np.linspace(1, 0, n)
-    with wave.open(str(pfad), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(R)
-        w.writeframes((x * 32767).astype("<i2").tobytes())
-    print("erzeugt:", pfad.relative_to(WURZEL), f"{len(x) / R:.1f}s")
-
-
-def knarren(s=0.9, f=140, tempo=26):
-    """Holz unter Last: unregelmäßige kurze Stöße durch ein Resonanzband."""
+def verrueckter_schrei(z):
+    """Die Stimme kippt, weil er sie lange nicht mehr benutzt hat."""
+    s = z(1.0, 1.35)
     n = int(R * s)
-    x = np.zeros(n)
-    t = 0.0
-    while t < s:
-        x[int(t * R)] = Z.uniform(.4, 1) * np.sin(np.pi * t / s)
-        t += 1 / (tempo * Z.uniform(.5, 1.7) * (0.6 + t / s))
-    return band(x, f, f * 5, .3) + .5 * band(x, f * 7, f * 11, .2)
+    t = np.arange(n) / R
+    f = z(175, 210) * kurve(n, (0, .8), (.2, 1.6), (.45, 1.75), (.5, 2.3), (.7, 1.6), (1, .8)) * (1 + .03 * np.sin(2 * np.pi * z(7, 10) * t))
+    auf = kurve(n, (0, .1), (.2, 1), (.7, .9), (1, .3))
+    y = kehle(z, f, [(480 + 420 * auf, 140, 1), (1250 + 200 * auf, 170, .85), (2650, 260, .55), (3700, 420, .25)], .3, .75, .45, .3, .015)
+    return draussen(y * kurve(n, (0, 0), (.06, .9), (.5, 1), (.75, .7), (1, 0)), z, .35, 1.0, 3400)
 
 
-def wind(s, tief, hoch, pfeifen=0.0):
-    b = boeen(s)
-    x = band(rausch(s), tief, hoch, .6) * (.35 + .65 * b)
-    x = norm(x, 1)
-    if pfeifen:
-        x += pfeifen * norm(band(rausch(s), hoch * 1.1, hoch * 1.35, .08) * b ** 3, 1)
+def verrueckter_lachen(z):
+    x = np.zeros(int(R * 1.4))
+    t0, f = .02, z(150, 180)
+    for k in range(int(z(5, 8))):
+        d = z(.1, .15)
+        y = wort(z, f * (1.35 - .07 * k), "a" if k % 3 else "e", "ö", d, .45, .4, 1, .8)
+        m = int(R * .035)
+        lege(x, norm(band(z.z.standard_normal(m), 500, 2800)) * np.hanning(m), t0 - .02, .22)
+        lege(x, y, t0, 1 - .1 * k)
+        t0 += d + z(.03, .08)
+    return draussen(x, z, .3, .7, 3400)
+
+
+def pfiff(z):
+    """Auf zwei Fingern: kurz tief, dann hoch."""
+    n = int(R * .62)
+    f = kurve(n, (0, 1050), (.12, 1250), (.3, 1220), (.42, 1060), (.55, 1350), (.8, 1620), (1, 1380))
+    laut = kurve(n, (0, 0), (.06, 1), (.28, .9), (.36, .25), (.45, .9), (.85, .8), (1, 0))
+    return draussen(pfeifen(z, f, laut, .14, (.2, .06)), z, .25, .7)
+
+
+def pusten(z):
+    n = int(R * 1.0)
+    laut = kurve(n, (0, 0), (.15, .8), (.5, 1), (1, 0))
+    x = z.z.standard_normal(n)
+    return norm(hohlraum(x, 480 + 260 * laut, 260) + .8 * hohlraum(x, 1300 + 500 * laut, 520) + .3 * hohlraum(x, 3600, 1600)) * laut * (1 + .15 * zittern(z, n, 8, 50))
+
+
+# ---------------------------------------------------------------- Glocken, Metall, Glas
+
+SCHELLE = ((1, 1, .16), (1.47, .7, .13), (1.96, .75, .11), (2.52, .5, .08), (3.11, .4, .06), (3.9, .3, .045), (4.7, .2, .03), (.5, .12, .05))
+
+
+def katzenglocke(z):
+    """Das Glöckchen am Halsband: eine kleine, dicke Schelle, in der eine Kugel herumrollt."""
+    x = np.zeros(int(R * .85))
+    f = 1480
+    w = .004
+    for k in range(int(z(6, 10))):
+        y = anschlag(z, .55, f, SCHELLE, .45, .3, .006)
+        lege(x, norm(y), w, (.5 + .5 * z()) * np.exp(-k * .24))
+        w += z(.03, .085) * (1 + .1 * k)
+    return draussen(band(x, 350, 7500, .5), z, .12, .25, 5000)
+
+
+def gloeckchen(z):
+    """Ein kleiner Ton, wenn etwas geschafft ist. Weiches Holz auf einem Metallstab."""
+    y = anschlag(z, 1.8, 1175, ((1, 1, .5), (2.01, .1, .3), (2.756, .3, .16), (5.404, .16, .06), (8.93, .06, .02), (.5, .1, .3)), .3, .14, .0012)
+    return raum(np.stack([y, y]), z, 1.1, .3, hoch=4800).mean(axis=0)
+
+
+def klingel(z):
+    """Ding, dong. Zwei lange Metallplatten in einem Holzkasten."""
+    x = np.zeros(int(R * 2.4))
+    for wann, f in ((0, 659.3), (.42, 523.3)):
+        y = anschlag(z, 1.9, f, ((1, 1, .8), (2.76, .35, .3), (5.4, .2, .1), (8.93, .1, .04), (.5, .2, .4)), .5, .25, .001)
+        lege(x, norm(y), wann)
+    x += .35 * hohlraum(x, 420, 160)
+    return raum(np.stack([x, x]), z, .8, .3, hoch=4200).mean(axis=0)
+
+
+def fahrradklingel(z):
+    x = np.zeros(int(R * 1.3))
+    w = 0.0
+    for k in range(13):
+        f = (1820, 1965)[k % 2]
+        lege(x, norm(anschlag(z, .7, f, ((1, 1, .28), (1.62, .5, .2), (2.35, .55, .14), (3.4, .35, .08), (4.6, .2, .05)), .8, .4, .003)), w, .35 + .65 * np.sin(np.pi * (k + 2) / 15))
+        w += z(.026, .034) * (1 + .05 * k)
+    return draussen(x, z, .18, .5, 5200)
+
+
+def bronze(z, s, hart=.35):
+    """Die große Glocke. Sie schwebt, weil keine Glocke ganz rund ist."""
+    f = 174.6
+    y = anschlag(z, s, f, ((.5, .75, 3.2), (1, 1, 2.1), (1.2, .75, 1.6), (1.5, .4, 1.2), (2, .85, 1.25), (2.52, .25, .7), (2.67, .25, .65), (3.01, .4, .6), (4.02, .32, .4), (5.18, .22, .25), (6.6, .15, .16), (8.2, .1, .1), (10.1, .07, .06)), hart, .3, .0014)
+    n = int(R * .25)
+    y[:n] += norm(band(z.z.standard_normal(n), 300, 1600)) * huelle(n, .001, .05) * .12 * np.abs(y).max()
+    return y
+
+
+def stadt_glocke(z):
+    """Dieselbe Glocke überall. Hier steht man fast darunter."""
+    y = bronze(z, 6.5, .5)
+    y = raum(np.stack([y, y]), z, 2.6, .35, hoch=3200).mean(axis=0)
+    return y * np.minimum(1, (6.5 - zeit(6.5)) / 2)
+
+
+def glocke_fern(z):
+    """Und hier kommt sie über die Dächer, mit allem, was dazwischen steht."""
+    x = np.zeros((2, int(R * 9)))
+    y = band(bronze(z, 6.5), 80, 1250, .6)
+    x[:, :len(y)] = y * bogen(len(y), .02, 3.5)
+    y = raum(x, z, 4.5, .8, hoch=1700).mean(axis=0)
+    wind = 1 + .18 * verlauf(z, 9.0, (2, 3, 5))
+    return y * wind * np.minimum(1, (9 - zeit(9)) / 3)
+
+
+def blech(z):
+    s = 1.5
+    y = anschlag(z, s, z(105, 145), platte_toene(z, 46, 38, .55), .7, .5, .006)
+    return draussen(y, z, .2, .4)
+
+
+def deckel(z):
+    """Ein Topfdeckel, der sich noch einmal dreht."""
+    x = np.zeros(int(R * .55))
+    f, w = z(620, 700), 0.0
+    for k in range(4):
+        lege(x, norm(anschlag(z, .4, f, platte_toene(z, 16, 11, .1, .5), .6, .4, .006)), w, .62 ** k)
+        w += z(.055, .08) * (1 - .12 * k)
     return x
 
 
-def flaeche(s, toene, zittern=3):
-    return sum(ton(f, s) * (.5 + .5 * np.sin(2 * np.pi * (Z.integers(1, zittern + 1) * zeit(s) / s + Z.random())))
-               for f in toene) / len(toene)
+def platte(z):
+    """Eine lose Steinplatte unter dem Fuß. Sie klingt hohl."""
+    y = anschlag(z, .7, 525, ((1, 1, .11), (1.83, .5, .07), (2.76, .5, .05), (4.1, .3, .03), (5.6, .2, .018), (.41, .5, .05)), .4, .4, .003)
+    y[:int(R * .2)] += norm(band(z.z.standard_normal(int(R * .2)), 90, 420)) * huelle(int(R * .2), .002, .02) * .4 * np.abs(y).max()
+    return draussen(y, z, .2, .3)
 
 
-def schleifen():
-    s = 20.0
-    x = wind(s, 180, 700) * .6 + flaeche(s, [55, 82.4, 110, 164.8]) * .55
-    for _ in range(5):
-        streuen(x, knarren(Z.uniform(.6, 1.2), Z.uniform(110, 190), 18), Z.random() * s, Z.uniform(.5, 1.1))
-    schreiben("wald_schleife", x, .42)
-    schreiben("klippe_schleife", wind(16.0, 140, 620, .22) + flaeche(16.0, [41.2, 61.7]) * .4, .5)
-    schreiben("wind_schleife", wind(18.0, 160, 560, .12), .4)
-    s = 24.0
-    schreiben("leere_schleife", wind(s, 150, 420, .1) * .7 + flaeche(s, [49, 73.4, 98, 146.8]) * .5, .36)
+def rohr(z):
+    """Etwas läuft innen durch ein langes Rohr."""
+    x = np.zeros(int(R * 1.3))
+    for k in range(7):
+        lege(x, norm(anschlag(z, .8, 164, ((1, .8, .3), (2.76, 1, .24), (5.4, .7, .16), (8.93, .45, .1), (13.3, .3, .06), (18.6, .16, .04)), .5, .4, .003)), .01 + k * z(.09, .16), z(.25, 1))
+    return raum(np.stack([x, x]), z, 1.0, .45, hoch=3600).mean(axis=0)
 
-    s = 20.0
-    x = wind(s, 120, 420) * .45 + (ton(50, s) + .5 * ton(100, s) + .25 * ton(150, s)) * .16 + flaeche(s, [65.4, 98, 130.8, 155.6]) * .4
-    for _ in range(9):
-        n = int(R * .5)
-        f = Z.uniform(900, 2100)
-        tropf = np.sin(2 * np.pi * (f * zeit(.5) + 160 * zeit(.5) ** 2)) * huelle(n, .002, .035)
-        streuen(x, tropf, Z.random() * s, Z.uniform(.1, .3))
+
+def tor(z):
+    """Ein Eisentörchen, lange nicht geölt. Es ruckt, jeder Ruck reißt am Metall, und am Ende fällt es zu."""
+    s = 1.7
+    n = int(R * s)
+    f = kurve(n, (0, 310), (.35, 520), (.6, 430), (1, 360)) * (1 + .03 * zittern(z, n, 6, 30))
+    ph = np.cumsum(f) / R
+    saege = np.exp(-(ph % 1) * 9) * (1 + .5 * z.z.standard_normal(int(ph[-1]) + 2)[ph.astype(int)])
+    y = hohlraum(saege, 930, 60) + .9 * hohlraum(saege, 1540, 70) + .6 * hohlraum(saege, 2480, 110) + .4 * hohlraum(saege, 3700, 200)
+    y = norm(y) * np.clip(.35 + .5 * zittern(z, n, 3, 9), 0, 1.4) * kurve(n, (0, 0), (.1, .8), (.6, 1), (.8, 0), (1, 0))
+    return draussen(lege(norm(y) * .7, norm(anschlag(z, .4, 210, platte_toene(z, 20, 22, .14), .6, .5)), 1.32, .8), z, .22, .4)
+
+
+def bremse(z):
+    """Eisen auf Eisen."""
+    s = 1.7
+    n = int(R * s)
+    f = kurve(n, (0, 780), (.3, 700), (1, 430)) * (1 + .012 * zittern(z, n, 8, 60))
+    ph = np.cumsum(f) / R
+    y = sum(np.sin(2 * np.pi * ph * k + k) / k ** .8 * (1 + .4 * zittern(z, n, 5, 45)) for k in (1, 2, 3, 5, 7))
+    roh = z.z.standard_normal(n)
+    y = norm(y) * .7 + .6 * norm(hohlraum(roh, 1450, 120) + hohlraum(roh, 2700, 260)) * (1 + .5 * zittern(z, n, 15, 70))
+    return draussen(norm(y) * kurve(n, (0, 0), (.12, 1), (.7, .7), (1, 0)), z, .25, .6)
+
+
+def aufprall_blech(z):
+    s = 2.2
+    y = norm(anschlag(z, s, 58, platte_toene(z, 60, 60, .8, .55), .5, .4, .005))
+    n = len(y)
+    t = zeit(s)
+    y += .8 * np.sin(2 * np.pi * np.cumsum(48 + 80 * np.exp(-t * 22)) / R) * np.exp(-t * 9)
+    y += .8 * norm(band(z.z.standard_normal(n), 90, 1500, .6) * huelle(n, .001, .09))
+    for _ in range(9):                                               # Teile fallen hinterher
+        lege(y, norm(anschlag(z, .5, z(240, 620), platte_toene(z, 12, 14, .12), .7, .5)), z(.18, 1.1), z(.05, .28))
+    return draussen(y, z, .25, .5)
+
+
+def schluessel(z):
+    """Ein kleiner Bund in der Hand."""
+    x = np.zeros(int(R * .8))
+    baerte = [z(2100, 3300) for _ in range(4)]
+    for k in range(12):
+        lege(x, norm(anschlag(z, .22, z.wahl(baerte), ((1, 1, .035), (1.58, .7, .028), (2.4, .5, .02), (3.3, .4, .014), (.45, .3, .02)), .7, .6, .004)), .01 + .042 * k + z(0, .035), z(.2, 1))
+    return x + .05 * norm(band(z.rausch(.8), 900, 5000)) * huelle(len(x), .05, .15)
+
+
+# ---------------------------------------------------------------- Kleinigkeiten
+
+
+def uhr(z):
+    """Ein Tick vom Wecker: das kleine Rad, und das Gehäuse klingt mit."""
+    y = anschlag(z, .12, z(1500, 1650), ((1, 1, .006), (1.7, .8, .005), (2.9, .6, .003), (.28, .7, .012)), .8, .9, .01)
+    return lege(y, y.copy(), .021, .35)
+
+
+def auswahl(z):
+    """Ein Fingernagel auf Holz."""
+    return anschlag(z, .14, 392, ((1, 1, .02), (2.4, .35, .012), (3.9, .2, .008), (.5, .25, .02)), .2, .3, .004)
+
+
+def gewaehlt(z):
+    """Zwei Tasten von einem alten Klavier, ganz leise angeschlagen."""
+    x = np.zeros(int(R * .9))
+    for wann, note in ((0, "D4"), (.05, "A4")):
+        lege(x, klavier(z, note, .35, .4).mean(axis=0), wann)
+    return x
+
+
+def schilfrohr(z):
+    """Über ein hohles Schilfrohr geblasen: erst Luft, dann findet sich der Ton."""
+    n = int(R * 1.05)
+    t = np.arange(n) / R
+    f = GRUNDTON * (1 - .02 * np.exp(-t / .04)) * (1 + .003 * np.clip((t - .25) / .2, 0, 1) * np.sin(2 * np.pi * 5.2 * t))
+    laut = kurve(n, (0, 0), (.06, .9), (.4, 1), (.62, .7), (1, 0))
+    y = pfeifen(z, f, laut, .04, (.14, .3, .05, .09))
+    roh = z.z.standard_normal(n)
+    luft_ = norm(hohlraum(roh, GRUNDTON * 3, 160) + .8 * hohlraum(roh, GRUNDTON * 5, 260) + .5 * hohlraum(roh, 2800, 1500))
+    return draussen(y + luft_ * (np.exp(-t / .045) * .55 + laut * .17), z, .22, .5, 3600)
+
+
+def schimmern(z):
+    """Viele kleine helle Töne kurz hintereinander, wie Eis, das in der Sonne knackt."""
+    x = np.zeros((2, int(R * 3.2)))
+    for i in range(20):
+        f = GRUNDTON * z.wahl((2, 2.25, 2.5, 3, 3.3333, 4, 4.5, 5, 6)) * z(.998, 1.002)
+        y = anschlag(z, 1.5, f, ((1, 1, .4), (2.756, .18, .12), (5.4, .07, .04)), .1, .02, .0015)
+        a = z(.1, .9)
+        w = z(0, 1.2)
+        for k, g in ((0, 1 - a), (1, a)):
+            lege(x[k], y, w, g * z(.4, 1) * (GRUNDTON * 3 / f) ** .4)
+    return raum(x, z, 1.8, .5, hoch=5200).mean(axis=0) * np.minimum(1, (3.2 - zeit(3.2)) / .8)
+
+
+def ball(z):
+    """Ein Gummiball auf Stein."""
+    y = anschlag(z, .32, 155, ((1, 1, .045), (2.1, .5, .03), (3.6, .3, .018), (6.2, .15, .01)), .3, .25, .004)
+    n = len(y)
+    return y + .3 * norm(band(z.z.standard_normal(n), 400, 2600) * huelle(n, .0008, .012))
+
+
+def klick(z, f, s=.06, hart=.8):
+    return norm(anschlag(z, s, f, ((1, 1, .008), (1.63, .7, .006), (2.7, .5, .004), (4.1, .3, .003)), hart, .8, .008))
+
+
+def automat(z):
+    """Eine Münze fällt durch, etwas rattert, und unten klappert es."""
+    x = np.zeros(int(R * 1.1))
+    for k, w in enumerate((0, .07, .15, .2)):
+        lege(x, norm(anschlag(z, .25, z(1900, 2500), ((1, 1, .05), (1.52, .7, .04), (2.3, .5, .03), (3.2, .3, .02)), .8, .5)), w, .5 - .07 * k)
+    for k in range(5):
+        lege(x, klick(z, z(380, 620)), .34 + .045 * k + z(0, .01), z(.4, .7))
+    lege(x, norm(anschlag(z, .45, 150, platte_toene(z, 24, 20, .12), .5, .5)), .62, 1)
+    return x
+
+
+def klappe(z):
+    x = np.zeros(int(R * .5))
+    y = tor(z)[int(R * .3):int(R * .45)]
+    lege(x, norm(y) * np.hanning(len(y)), 0, .25)
+    lege(x, norm(anschlag(z, .35, z(230, 300), platte_toene(z, 22, 16, .08), .6, .5)), .13)
+    return lege(x, norm(anschlag(z, .2, z(260, 330), platte_toene(z, 14, 12, .04), .6, .5)), .2, .3)
+
+
+def karren(z):
+    """Ein Holzrad auf Pflaster."""
+    x = holz(z, .5, z(200, 260), 34) * .7
     for _ in range(3):
-        streuen(x, blech(1.6, Z.uniform(180, 260)) * .5, Z.random() * s, .25)
-    schreiben("verfall_schleife", x, .4)
+        n = int(R * .12)
+        lege(x, norm(band(z.z.standard_normal(n), 90, 900) * huelle(n, .002, .02)), z(0, .34), z(.4, .9))
+    return x + koerner(z, .5, 40, 800, 4200, lambda u: np.sin(np.pi * u)) * .25
 
-    s = 20.0
-    x = wind(s, 220, 460, .3) * .65 + flaeche(s, [58.3, 87.3, 116.5, 174.6]) * .4
-    for _ in range(4):
-        streuen(x, knarren(Z.uniform(.8, 1.5), Z.uniform(220, 340), 14), Z.random() * s, Z.uniform(.4, .8))
-    schreiben("haeuser_schleife", x, .4)
 
-    s = 24.0
-    x = flaeche(s, [65.4, 98, 130.8, 164.8, 196, 246.9]) * .5 + wind(s, 200, 900) * .16
-    for _ in range(26):          # Stimmengewirr hinter Wänden
-        d = Z.uniform(.8, 2.2)
-        t = zeit(d)
-        silben = np.maximum(0, np.sin(2 * np.pi * Z.uniform(3, 5) * t + Z.random() * 6)) ** 1.5
-        f0 = Z.uniform(110, 210)
-        stimme = band(np.sign(np.sin(2 * np.pi * np.cumsum(f0 * (1 + .06 * np.sin(5 * t + Z.random() * 6))) / R)), 280, 760, .4)
-        streuen(x, stimme * silben * np.sin(np.pi * t / d), Z.random() * s, Z.uniform(.05, .13))
-    # Keine Glocken: In der Stadt schlägt es nur, wenn der Abend von vorn beginnt.
-    schreiben("stadt_schleife", x, .4)
-    s = 14.0                      # Radio ohne Sender
-    x = band(rausch(s), 700, 5200) * (.8 + .2 * boeen(s, ((1, .5), (3, .4), (7, .2))))
-    x += .5 * band(rausch(s) * (Z.random(len(x)) > .9985), 1200, 7000) * 6
-    x += .05 * ton(1240, s) * (.5 + .5 * np.sin(2 * np.pi * 2 * zeit(s) / s))
-    schreiben("radio_schleife", x, .3)
+def speiche(z):
+    return klick(z, z(1500, 1900), .07)
+
+
+def blinker(z):
+    """Ein Relais, und das Blech davor."""
+    return lege(klick(z, 640, .1), klick(z, 1700, .04), .004, .5)
+
+
+def schalter(z):
+    """Ein schwerer Hebel in einem Blechkasten."""
+    x = np.zeros(int(R * .65))
+    lege(x, klick(z, 520, .1), 0, .5)
+    lege(x, norm(anschlag(z, .5, 118, platte_toene(z, 26, 26, .12), .55, .6)), .13)
+    return draussen(x, z, .2, .3)
+
+
+def lampe_an(z):
+    """Die Röhre flackert, zündet, und dann brummt sie."""
+    x = np.zeros(int(R * 1.2))
+    for wann, laut in ((.0, 1), (.1, .5), (.19, .35), (.33, .8)):
+        lege(x, norm(anschlag(z, .12, z(1300, 1700), ((1, 1, .02), (1.9, .6, .014), (3.1, .4, .01)), .8, .7)), wann, laut)
+        n = int(R * .05)
+        lege(x, norm(band(z.z.standard_normal(n), 1500, 7000)) * np.hanning(n), wann, laut * .16)
+    t = zeit(1.2)
+    brumm = sum(np.sin(2 * np.pi * 100 * k * t + k) / k ** .7 for k in range(1, 9))
+    return x + norm(brumm) * .2 * np.clip((t - .33) / .05, 0, 1) * np.minimum(1, (1.2 - t) / .5)
+
+
+def seil(z):
+    """Hanf unter Zug."""
+    n = int(R * .75)
+    x = np.zeros(n)
+    t0 = .0
+    while t0 < .7:
+        lege(x, norm(band(z.z.standard_normal(260), 300, 3400) * np.exp(-np.arange(260) / 45)), t0, z(.2, 1) * np.sin(np.pi * t0 / .7))
+        t0 += z(.004, .022)
+    return norm(hohlraum(x, 340, 120) + .8 * hohlraum(x, 760, 200) + .3 * x) + .05 * norm(band(z.z.standard_normal(n), 900, 4200)) * bogen(n, .2, .3)
+
+
+def schwung(z):
+    n = int(R * .34)
+    laut = kurve(n, (0, 0), (.5, 1), (1, 0)) ** 2
+    x = z.z.standard_normal(n)
+    return norm(hohlraum(x, 500 + 900 * laut, 340) + .5 * hohlraum(x, 1400 + 1700 * laut, 800)) * laut
+
+
+def stoss(z):
+    """Ein Körper trifft etwas, das nicht nachgibt."""
+    s = .6
+    n = int(R * s)
+    t = zeit(s)
+    y = np.sin(2 * np.pi * np.cumsum(62 + 120 * np.exp(-t * 30)) / R) * np.exp(-t * 14)
+    y += .8 * norm(band(z.z.standard_normal(n), 110, 700, .5) * huelle(n, .0015, .035)) + .5 * norm(band(z.z.standard_normal(n), 700, 4200, .6) * huelle(n, .0008, .018))
+    for _ in range(4):                                               # der Mantel, die Knöpfe
+        m = int(R * .08)
+        lege(y, norm(band(z.z.standard_normal(m), 500, 3200) * np.hanning(m)), z(.04, .3), z(.04, .13))
+    return draussen(y, z, .2, .3)
+
+
+def aufprall(z):
+    """Unten. Erst der Schlag, dann rieselt die Erde nach."""
+    s = 2.0
+    n = int(R * s)
+    t = zeit(s)
+    y = np.sin(2 * np.pi * np.cumsum(38 + 90 * np.exp(-t * 18)) / R) * np.exp(-t * 4.2)
+    y += 1.0 * norm(band(z.z.standard_normal(n), 70, 520, .5) * huelle(n, .002, .07)) + .55 * norm(band(z.z.standard_normal(n), 500, 5200, .6) * huelle(n, .0008, .03))
+    y += .16 * koerner(z, s, 90, 500, 5200, lambda u: np.exp(-u * 3.4) * min(1, u * 14))
+    return draussen(y, z, .3, .8, 3000)
+
+
+# ---------------------------------------------------------------- Der Faden
+
+
+def fallen(z):
+    s = 3.2
+    t = zeit(s)
+    x = z.rausch(s)
+    x = norm(band(x, 200, 700)) * (1 - t / s) + norm(band(x, 600, 1900)) * (t / s)
+    return x * np.minimum(1, t / .8) * (.6 + .4 * t / s)
+
+
+def faden_dehnen(z):
+    """Der Faden unter Zug: eine Saite, die immer höher wird."""
+    s = 3.4
+    t = zeit(s)
+    ph = 2 * np.pi * np.cumsum(70 * 2 ** (1.9 * (t / s) ** 1.6)) / R
+    x = sum(np.sin(ph * m + m) / m ** 1.1 for m in range(1, 7)) * (.3 + .7 * t / s)
+    x *= 1 + .5 * np.sin(2 * np.pi * np.cumsum(7 + 16 * t / s) / R)
+    return (norm(x) * .7 + .8 * holz(z, s, 380, 34) * t / s) * np.minimum(1, t / .5)
+
+
+def faden_riss(z):
+    s = 2.6
+    t = zeit(s)
+    x = norm(band(z.rausch(s), 900, 9000) * huelle(len(t), .0005, .012))
+    x += .7 * np.sin(2 * np.pi * np.cumsum(620 * np.exp(-t * 5) + 48) / R) * np.exp(-t * 2.4)
+    return x + .25 * np.sin(2 * np.pi * 1864 * t) * np.exp(-t * 1.9)
+
+
+def faden_summen_schleife(z):
     s = 10.0
-    schreiben("faden_summen_schleife", flaeche(s, [110, 110.6, 165, 220.4, 330.2], 2) + .1 * band(rausch(s), 1500, 2600), .3)
+    t = zeit(s)
+    x = sum(np.sin(2 * np.pi * round(f * s) / s * t + z(0, 6)) * (.5 + .5 * np.sin(2 * np.pi * (z.wahl((1, 2)) * t / s + z()))) for f in (110, 110.6, 165, 220.4, 330.2)) / 5
+    return x + .1 * band(z.rausch(s), 1500, 2600)
 
 
-def fenstermusik():
+# ---------------------------------------------------------------- Feuer, Wasser, Wind, Strom
+
+
+def knacken(z, s, dicht, tief, hoch):
+    x = np.zeros(int(R * s))
+    for _ in range(int(s * dicht)):
+        d = np.exp(z(np.log(.0015), np.log(.02)))
+        n = int(R * d * 5)
+        y = band(z.z.standard_normal(n), tief * z(.6, 1.6), hoch * z(.6, 1.2), .6) * huelle(n, .0002, d)
+        lege(x, norm(y), z(0, s - d * 5), z(.05, 1) ** 2.6)
+    return x
+
+
+def im_kreis(x, s):
+    """Was hinten übersteht, kommt vorn dazu. Dann hört man die Naht nicht."""
+    n = int(R * s)
+    y = x[:n].copy()
+    y[:len(x) - n] += x[n:]
+    return y
+
+
+def feuer_schleife(z):
+    s = 12.0
+    lodern = norm(band(z.rausch(s), 45, 380, .6) * (.55 + .45 * verlauf(z, s, (7, 13, 19, 31)))) * .55
+    zischen = norm(band(z.rausch(s), 1800, 8000, .7) * verlauf(z, s, (3, 5, 11)) ** 2) * .06
+    x = np.zeros(int(R * (s + .2)))
+    lege(x, knacken(z, s, 34, 700, 6500), 0, .6)
+    for _ in range(7):                                               # ein Scheit springt
+        lege(x, ast(z), z(0, s - .2), z(.25, .7))
+    return lodern + zischen + im_kreis(x, s)
+
+
+def ast(z):
+    n = int(R * .16)
+    return norm(band(z.z.standard_normal(n), 300, 7000, .6) * huelle(n, .0004, .006) + .6 * band(z.z.standard_normal(n), 150, 900) * huelle(n, .001, .02))
+
+
+def feuer_an(z):
+    s = 1.8
+    n = int(R * s)
+    laut = kurve(n, (0, 0), (.12, .5), (.25, 1), (.5, .6), (1, 0))
+    y = norm(band(z.rausch(s), 60, 700, .6) * (1 + .4 * zittern(z, n, 6, 26))) * laut + .22 * norm(band(z.rausch(s), 900, 6500, .7)) * laut ** 2
+    return y + knacken(z, s, 26, 900, 6500) * .35
+
+
+def koecheln_schleife(z):
+    s = 9.0
+    x = np.zeros(int(R * (s + .4)))
+    lege(x, wassertropfen(z, s, 26, 190, 620), 0)
+    lege(x, wassertropfen(z, s, 9, 620, 1600), 0, .4)
+    return im_kreis(x, s) + .05 * norm(band(z.rausch(s), 700, 3600, .7) * (.7 + .3 * verlauf(z, s, (5, 9))))
+
+
+def bach_schleife(z):
+    """Lauter kleine Blasen. Das ist es, was man an einem Bach hört."""
+    s = 16.0
+    x = np.zeros(int(R * (s + .4)))
+    lege(x, wassertropfen(z, s, 210, 420, 2600), 0, .5)
+    lege(x, wassertropfen(z, s, 26, 220, 520), 0, .8)
+    grund = norm(band(z.rausch(s), 300, 2400, .8) * (.75 + .25 * verlauf(z, s, (5, 9, 17)))) * .5
+    return im_kreis(x, s) + grund + .1 * norm(band(z.rausch(s), 2400, 8000, .7))
+
+
+def wasser(z):
+    """Aus der Flasche ins Glas, dann nur noch Tropfen."""
+    s = 5.0
+    t = zeit(s)
+    laut = np.minimum(1, t / .4) * np.minimum(1, (s - t) / 1.8)
+    grund = norm(band(z.rausch(s), 700, 6500, .7) * (1 + .25 * zittern(z, len(t), 5, 30)))
+    return (grund * .45 + wassertropfen(z, s, 190, 600, 3400) * .7) * laut
+
+
+def boe(z):
+    """Eine Böe, die heranrollt und vorbeizieht."""
+    s = 3.6
+    n = int(R * s)
+    form = kurve(n, (0, 0), (.3, .6), (.45, 1), (.7, .5), (1, 0))
+    y = norm(band(z.rausch(s), 130, 560, .6)) * form + .5 * norm(band(z.rausch(s), 560, 2200, .7)) * form ** 2.2
+    roh = z.rausch(s)
+    return y + .25 * norm(hohlraum(roh, 560 + 260 * form, 60)) * form ** 3 + .12 * norm(band(z.rausch(s), 2200, 7000, .7)) * form ** 3
+
+
+def donner(z, nah):
+    s = 6.5
+    n = int(R * s)
+    t = zeit(s)
+    y = np.zeros(n)
+    for k in range(9):                                               # es rollt an den Wolken entlang
+        w = 0.0 if k == 0 else z(.15, 3.4)
+        m = int(R * z(.7, 1.6))
+        lege(y, norm(band(z.z.standard_normal(m), 24, 190 if nah else 120, .6)) * huelle(m, .02 if nah else .18, .35), w, z(.35, 1) * np.exp(-w * .38))
+    y += .35 * norm(band(z.rausch(s), 80, 700 if nah else 260, .8)) * np.exp(-t * .9) * np.clip(1 + .5 * zittern(z, n, 2, 9), 0, 3)
+    if nah:
+        for _ in range(26):                                          # der Riss am Anfang
+            m = int(R * .09)
+            lege(y, norm(band(z.z.standard_normal(m), 350, 7500, .7) * huelle(m, .0004, .012)), z(0, 1) ** 2 * .45, z(.15, .7))
+    else:
+        y *= np.minimum(1, t / .7)
+    return y * np.minimum(1, (s - t) / 1.2)
+
+
+def dampf(z):
+    s = 1.4
+    n = int(R * s)
+    x = z.rausch(s)
+    laut = kurve(n, (0, 0), (.06, 1), (.5, .7), (1, 0))
+    return norm(hohlraum(x, 2600 + 900 * laut, 1500) + .8 * hohlraum(x, 5600, 2600) + .4 * hohlraum(x, 900, 500)) * laut * (1 + .12 * zittern(z, n, 15, 90))
+
+
+def funken(z):
+    """Strom springt über: ein Brummen, das in lauter Stücke zerrissen ist."""
+    s = 1.0
+    n = int(R * s)
+    t = zeit(s)
+    y = np.zeros(n)
+    for k in range(100):
+        if z() < .3 + .5 * np.exp(-k / 30):
+            m = int(R * .009)
+            lege(y, norm(band(z.z.standard_normal(m), 900, 12000, .6)) * huelle(m, .0002, .0018), k * .01 + z(0, .0015), z(.2, 1) * np.exp(-k / 45))
+    return y + knacken(z, s, 60, 1500, 9000) * np.exp(-t * 2) * .6
+
+
+def knistern(z):
+    return knacken(z, 1.0, 45, 1800, 9000) * np.linspace(.4, 1, R)
+
+
+def radio_schleife(z):
+    """Kein Sender. Manchmal ist fast eine Stimme darin."""
+    s = 14.0
+    t = zeit(s)
+    x = norm(band(z.rausch(s), 420, 4200, .6)) * (.75 + .25 * verlauf(z, s, (3, 7, 11))) * .5
+    x += .3 * band(knacken(z, s, 9, 900, 5000), 400, 4200)
+    schweb = np.sin(2 * np.pi * np.cumsum(900 + 420 * (verlauf(z, s, (1, 2, 3)) - .5)) / R)
+    x += .05 * schweb * verlauf(z, s, (2, 5)) ** 3
+    fern = np.zeros(len(t))
+    for wann in (2.2, 7.4, 11.0):
+        w = wann
+        for _ in range(int(z(5, 9))):
+            y = silbe(z, z(110, 140), z.wahl("aeouö"), z(.1, .18))
+            lege(fern, y, w, .8)
+            w += z(.14, .24)
+    x += .16 * band(fern, 500, 2300, .4) * (1 + .4 * zittern(z, len(t), 4, 14))
+    return np.tanh(x * 1.6)
+
+
+def fenstermusik_schleife(z):
     """Ein langsamer Walzer von einer alten Platte, durch ein Fenster gehört."""
     viertel, takte = .5, 16
     s = viertel * 3 * takte
-    x = np.zeros(int(R * s))
-    a4 = 440.0
-    def note(halb, dauer, laut, ab=.9):
-        t = zeit(dauer)
-        f = a4 * 2 ** (halb / 12)
-        leiern = 1 + .003 * np.sin(2 * np.pi * .7 * t)
-        ph = 2 * np.pi * np.cumsum(f * leiern) / R
-        return sum(np.sin(ph * m) / m ** 1.6 for m in (1, 2, 3)) * huelle(len(t), .02, ab) * laut
+    x = leer(s)
+    namen = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+    def note(halb):                                                  # halbe Töne über dem Kammerton
+        midi = 69 + halb
+        return f"{namen[midi % 12]}{midi // 12 - 1}"
     bass = [-24, -17, -19, -12, -16, -9, -17, -17, -24, -17, -19, -12, -16, -17, -24, -24]
     drei = {-24: (-12, -9), -17: (-10, -5), -19: (-7, -4), -12: (-9, -5), -16: (-9, -5), -9: (-5, 0)}
     melodie = [(7, 3), (5, 2), (3, 1), (8, 3), (7, 3), (3, 2), (5, 1), (7, 3), (2, 3), (-2, 3),
                (7, 3), (5, 2), (3, 1), (8, 3), (12, 3), (10, 2), (8, 1), (7, 2), (2, 1), (3, 3), (3, 3)]
     for i, b in enumerate(bass):
-        streuen(x, note(b, 1.4, .5), i * 3 * viertel, 1)
+        streuen(x, klavier(z, note(b), 1.4, .55), i * 3 * viertel)
         for q in (1, 2):
             for h in drei[b]:
-                streuen(x, note(h, .6, .16, .25), (i * 3 + q) * viertel, 1)
+                streuen(x, klavier(z, note(h), .4, .3), (i * 3 + q) * viertel + z(-.012, .012), .7)
     wann = 0
     for h, d in melodie:
-        streuen(x, note(h - 12, min(2.4, d * viertel + .5), .55), wann * viertel, 1)
+        streuen(x, klavier(z, note(h - 12), min(2.4, d * viertel + .4), .75), wann * viertel + z(-.01, .014))
         wann += d
-    knacken = rausch(s) * (Z.random(len(x)) > .9994)
-    x = norm(band(x, 180, 1300), 1) + .05 * norm(band(knacken, 1500, 5000), 1) + .015 * norm(band(rausch(s), 800, 3000), 1)
-    schreiben("fenstermusik_schleife", x, .4)
+    x = raum(leiern(x, z, 2.2), z, .9, .4, hoch=2600).mean(axis=0)
+    platte_ = .05 * band(knacken(z, s, 7, 900, 5000), 500, 3000) + .012 * norm(band(z.rausch(s), 300, 2600, .6))
+    return band(norm(x), 170, 1500, .5) + platte_
 
 
-def blech(s, f):
-    t = zeit(s)
-    x = sum(a * np.sin(2 * np.pi * f * m * t + Z.random() * 6) * np.exp(-t * (2.5 + m * 1.1))
-            for m, a in ((1, 1), (1.47, .8), (2.09, .7), (2.56, .55), (3.4, .4), (4.8, .3), (6.3, .2)))
-    return x
+# Name: (Funktion, Fassungen, Spitze). Die Spitzen sind so gewählt, dass alles gleich laut ist wie vorher.
+KURZ = {
+    "ente": (ente, 4, .44), "reiher": (reiher, 3, .56), "frosch": (frosch, 3, .48), "frosch_ruf": (frosch_ruf, 1, .36),
+    "miau1": (miau1, 1, .52), "miau2": (miau2, 1, .51), "kraehe": (kraehe, 4, .42), "moewe": (moewe, 2, .73), "kauz": (kauz, 2, .47),
+    "murmeltier": (murmeltier, 3, .65), "ziege": (ziege, 4, .46), "wiehern": (wiehern, 2, .62), "schnauben": (schnauben, 2, .77),
+    "bellen_tief": (bellen_tief, 5, .65), "bellen_hell": (bellen_hell, 5, .55), "bellen_jung": (bellen_jung, 4, .51), "knurren": (knurren, 3, .50),
+    "winseln": (winseln, 3, .27), "raufen": (raufen, 2, .45), "schmatzen": (schmatzen, 2, .20), "vogel": (vogel, 3, .42), "piep": (piep, 2, .31),
+    "vogel_ruft": (vogel_ruft, 2, .84), "morgen": (morgen, 1, .46),
+    "stimme_tief": (stimme(104, 1.0), 8, .31), "stimme_mittel": (stimme(148, 1.05), 8, .36), "stimme_hoch": (stimme(205, 1.14), 8, .33),
+    "stimme_kind": (stimme(285, 1.3), 8, .31), "verrueckter_schrei": (verrueckter_schrei, 3, .59), "verrueckter_lachen": (verrueckter_lachen, 3, .46),
+    "pfiff": (pfiff, 1, .33), "pusten": (pusten, 2, .31),
+    "katzenglocke": (katzenglocke, 4, .34), "gloeckchen": (gloeckchen, 1, .18), "klingel": (klingel, 1, .37), "fahrradklingel": (fahrradklingel, 1, .42),
+    "stadt_glocke": (stadt_glocke, 1, .35), "glocke_fern": (glocke_fern, 1, .45), "blech": (blech, 4, .77), "deckel": (deckel, 2, .30), "platte": (platte, 1, .53),
+    "rohr": (rohr, 2, .38), "tor": (tor, 1, .54), "bremse": (bremse, 1, .89), "aufprall_blech": (aufprall_blech, 1, .92), "schluessel": (schluessel, 2, .33),
+    "uhr": (uhr, 3, .41), "auswahl": (auswahl, 1, .37), "gewaehlt": (gewaehlt, 1, .24), "schilfrohr": (schilfrohr, 1, .65), "schimmern": (schimmern, 2, .31),
+    "ball": (ball, 3, .59), "automat": (automat, 1, .36), "klappe": (klappe, 2, .45), "karren": (karren, 3, .22), "speiche": (speiche, 3, .26),
+    "blinker": (blinker, 1, .33), "schalter": (schalter, 1, .83), "lampe_an": (lampe_an, 1, .54), "seil": (seil, 2, .82), "schwung": (schwung, 3, .70),
+    "stoss": (stoss, 2, .85), "aufprall": (aufprall, 1, .92),
+    "fallen": (fallen, 1, .5), "faden_dehnen": (faden_dehnen, 1, .55), "faden_riss": (faden_riss, 1, .85), "faden_summen_schleife": (faden_summen_schleife, 1, .3),
+    "feuer_schleife": (feuer_schleife, 1, .31), "feuer_an": (feuer_an, 1, .42), "koecheln_schleife": (koecheln_schleife, 1, .32), "bach_schleife": (bach_schleife, 1, .39),
+    "wasser": (wasser, 1, .39), "boe": (boe, 2, .73), "donner1": (lambda z: donner(z, True), 1, .92), "donner2": (lambda z: donner(z, False), 1, .42),
+    "dampf": (dampf, 1, .42), "funken": (funken, 2, .92), "knistern": (knistern, 2, .26), "radio_schleife": (radio_schleife, 1, .16),
+    "fenstermusik_schleife": (fenstermusik_schleife, 1, .45),
+}
 
 
-def glocke(f, s):
-    t = zeit(s)
-    return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * d)
-               for m, a, d in ((1, 1, 1.6), (2.0, .6, 2.4), (2.4, .45, 3.2), (3.0, .25, 4), (5.4, .2, 7)))
-
-
-def einzeln():
-    n = int(R * .16)
-    schreiben("schritt_erde", band(rausch(.16), 90, 420) * huelle(n, .004, .035) + .25 * band(rausch(.16), 1200, 3000) * huelle(n, .008, .02), .5)
-    n = int(R * .24)
-    knister = band(rausch(.24) * (Z.random(n) > .93), 1400, 6000) * huelle(n, .02, .06)
-    schreiben("schritt_laub", norm(band(rausch(.24), 110, 480) * huelle(n, .004, .035), 1) + .55 * norm(knister, 1), .5)
-    n = int(R * .14)
-    schreiben("schritt_stein", norm(band(rausch(.14), 240, 900) * huelle(n, .002, .018), 1) + .5 * norm(band(rausch(.14), 2200, 5000) * huelle(n, .001, .008), 1), .45)
-    n = int(R * .22)
-    schreiben("schritt_kies", band(rausch(.22) * (Z.random(n) > .8), 700, 5000) * huelle(n, .012, .05) + .3 * band(rausch(.22), 120, 400) * huelle(n, .004, .03), .45)
-
-    n = int(R * .25)
-    schreiben("sprung", band(rausch(.25), 300, 1500) * np.sin(np.pi * np.arange(n) / n) ** 2, .35)
-    n = int(R * .3)
-    t = zeit(.3)
-    schreiben("landung", norm(np.sin(2 * np.pi * (95 * t - 90 * t ** 2)) * huelle(n, .003, .05), 1) + .5 * norm(band(rausch(.3), 150, 1200) * huelle(n, .003, .04), 1), .6)
-    n = int(R * .2)
-    schreiben("greifen", band(rausch(.2), 250, 1800) * huelle(n, .01, .04), .45)
-    schreiben("ast_knarren", knarren(1.1, 170, 24), .55)
-    s = 1.1
-    n = int(R * s)
-    x = norm(band(rausch(s), 200, 5000) * huelle(n, .001, .045), 1)
-    for w, l in ((.05, .8), (.09, .5), (.17, .6), (.24, .3), (.4, .25)):
-        k = norm(band(rausch(.2), 500, 4500) * huelle(int(R * .2), .001, .015), 1)
-        x[int(w * R):int(w * R) + len(k)] += k * l
-    schreiben("ast_bruch", x, .85)
-    s = 3.2
-    t = zeit(s)
-    x = rausch(s)
-    x = norm(band(x, 200, 700), 1) * (1 - t / s) + norm(band(x, 600, 1900), 1) * (t / s)
-    schreiben("fallen", x * np.minimum(1, t / .8) * (.6 + .4 * t / s), .5)
-    s = 3.4                       # der Faden unter Zug: Saite, die höher wird
-    t = zeit(s)
-    f = 70 * 2 ** (1.9 * (t / s) ** 1.6)
-    ph = 2 * np.pi * np.cumsum(f) / R
-    x = sum(np.sin(ph * m + m) / m ** 1.1 for m in range(1, 7)) * (.3 + .7 * t / s)
-    x *= 1 + .5 * np.sin(2 * np.pi * np.cumsum(7 + 16 * t / s) / R)
-    x = norm(x, 1) * .7 + .8 * np.interp(np.arange(len(t)), np.arange(len(t)), norm(knarren(s, 380, 34)[:len(t)], 1)) * t / s
-    schreiben("faden_dehnen", x * np.minimum(1, t / .5), .55)
-    s = 2.6
-    t = zeit(s)
-    n = len(t)
-    x = norm(band(rausch(s), 900, 9000) * huelle(n, .0005, .012), 1)
-    x += .7 * np.sin(2 * np.pi * np.cumsum(620 * np.exp(-t * 5) + 48) / R) * np.exp(-t * 2.4)
-    x += .25 * np.sin(2 * np.pi * 1864 * t) * np.exp(-t * 1.9)
-    schreiben("faden_riss", x, .85)
-    s = 1.6
-    t = zeit(s)
-    n = len(t)
-    x = np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-t * 14)) / R) * np.exp(-t * 3.6)
-    x = norm(x, 1) + .7 * norm(band(rausch(s), 90, 900) * huelle(n, .002, .07), 1)
-    schreiben("aufprall", x, .92)
-
-    gl = sum(glocke(f, .7)[:int(R * .7)] * a for f, a in ((2350, 1), (3140, .5)))
-    x = np.zeros(int(R * .8))
-    for w, l in ((0, 1), (.09, .6)):
-        i = int(w * R)
-        x[i:i + len(gl)] += (gl * l)[:len(x) - i]
-    schreiben("gloeckchen", x, .3)
-    x = knarren(.42, 520, 40) + .5 * band(rausch(.42), 90, 260)      # Karrenrad
-    schreiben("karren", x, .4)
-    n = int(R * .05)
-    schreiben("speiche", band(rausch(.05), 1800, 5200) * huelle(n, .0005, .006), .3)
-    schreiben("blinker", band(rausch(.05), 500, 2600) * huelle(n, .0005, .009), .4)
-    n = int(R * .5)
-    t = zeit(.5)
-    schreiben("fluegel", band(rausch(.5), 300, 2200) * np.maximum(0, np.sin(2 * np.pi * 11 * t)) ** 2 * (1 - t / .5), .45)
-    x = np.zeros(int(R * .6))
-    for w in (0, .24):
-        t = zeit(.2)
-        f0 = 520 - 500 * t
-        k = np.sign(np.sin(2 * np.pi * np.cumsum(f0) / R)) * (1 + .8 * np.sign(np.sin(2 * np.pi * 73 * t)))
-        x[int(w * R):int(w * R) + len(t)] += band(k, 700, 2400) * np.sin(np.pi * t / .2) ** .7
-    schreiben("kraehe", x, .3)
-
-    for i, (f0, name) in enumerate(((118, "stimme_tief"), (172, "stimme_mittel"), (228, "stimme_hoch"), (300, "stimme_kind"))):
-        t = zeit(.09)
-        k = np.sign(np.sin(2 * np.pi * np.cumsum(f0 * (1 - .8 * t)) / R))
-        schreiben(name, (band(k, 260, 620) + .5 * band(k, 900, 1700)) * np.sin(np.pi * t / .09), .3)
-    t = zeit(.06)
-    schreiben("auswahl", np.sin(2 * np.pi * 420 * t) * np.exp(-t * 60), .3)
-    t = zeit(.18)
-    schreiben("gewaehlt", (np.sin(2 * np.pi * 330 * t) + .5 * np.sin(2 * np.pi * 495 * t)) * np.exp(-t * 24), .3)
-
-    n = int(R * .45)
-    t = zeit(.45)
-    schreiben("stoss", norm(np.sin(2 * np.pi * np.cumsum(50 + 90 * np.exp(-t * 20)) / R) * np.exp(-t * 9), 1) + .6 * norm(band(rausch(.45), 200, 2600) * huelle(n, .001, .04), 1), .85)
-    schreiben("blech", blech(1.3, 210) + .8 * band(rausch(1.3), 500, 5000) * huelle(int(R * 1.3), .001, .03), .75)
-    n = int(R * .7)
-    schreiben("holz_splittern", band(rausch(.7) * (Z.random(n) > .5), 300, 3800) * huelle(n, .001, .08) + .4 * knarren(.7, 260, 40)[:n], .7)
-    n = int(R * .28)
-    schreiben("schwung", band(rausch(.28), 500, 2200) * np.sin(np.pi * np.arange(n) / n) ** 3, .5)
-    for name, s, f0 in (("verrueckter_schrei", 1.1, 210), ("verrueckter_atem", 1.4, 0), ("verrueckter_lachen", 1.0, 160)):
-        t = zeit(s)
-        n = len(t)
-        if name.endswith("atem"):
-            x = band(rausch(s), 500, 2100) * np.maximum(0, np.sin(2 * np.pi * 2.1 * t)) ** 1.4
-        else:
-            f = f0 * (1 + .5 * np.sin(np.pi * t / s) + .12 * np.sin(2 * np.pi * 9 * t) + .05 * band(rausch(s), 1, 30, .3) * 6)
-            k = np.sign(np.sin(2 * np.pi * np.cumsum(f) / R)) + .6 * rausch(s)
-            x = band(k, 480, 1300) + .6 * band(k, 1900, 3200)
-            x *= np.sin(np.pi * t / s) ** .6
-            if name.endswith("lachen"):
-                x *= np.maximum(0, np.sin(2 * np.pi * 6 * t)) ** .8
-        schreiben(name, x, .5)
-    schreiben("stadt_glocke", glocke(174.6, 4.0), .4)
-    t = zeit(5.0)
-    schreiben("schluss", sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((55, 82.4, 110, 164.8, 220))) * np.sin(np.pi * t / 5) ** 1.2, .4)
-
-
-    t = zeit(.2)                  # Gummiball auf Stein
-    n = len(t)
-    schreiben("ball", np.sin(2 * np.pi * (185 * t - 210 * t ** 2)) * huelle(n, .002, .035) + .6 * band(rausch(.2), 500, 3200) * huelle(n, .001, .016), .5)
-    t = zeit(1.3)                 # Eisentörchen, lange nicht geölt
-    f = 620 + 240 * np.sin(np.pi * t / 1.3) + 26 * np.sin(2 * np.pi * 13 * t)
-    x = np.sin(2 * np.pi * np.cumsum(f) / R) + .5 * np.sin(2 * np.pi * np.cumsum(f * 2.71) / R)
-    x *= np.maximum(0, np.sin(2 * np.pi * 1.6 * t + .4)) ** .6 * (.6 + .4 * np.sin(2 * np.pi * 31 * t)) * np.sin(np.pi * t / 1.3) ** .5
-    x = band(x, 500, 3400)
-    x[-int(R * .3):] += blech(.3, 330) * .5
-    schreiben("tor", x, .4)
-
-    # Kleinigkeiten an der Straße
-    n = int(R * .5)                # Steinplatte, klingt wie ein Klangstein. Hell genug, um über dem Stadtbrummen zu liegen.
-    t = zeit(.5)
-    x = np.sin(2 * np.pi * 1050 * t) * huelle(n, .002, .09) + .3 * np.sin(2 * np.pi * 1050 * 2.76 * t) * huelle(n, .001, .03)
-    schreiben("platte", x + .25 * norm(band(rausch(.5), 700, 2600) * huelle(n, .001, .01), 1), .45)
-    n = int(R * .55)
-    t = zeit(.55)
-    x = norm(band(rausch(.55), 500, 3800) * huelle(n, .004, .07), 1)
-    x += .5 * np.sin(2 * np.pi * np.cumsum(380 + 900 * t) / R) * huelle(n, .03, .06)
-    schreiben("platsch", x, .45)
-    x = glocke(1320, 1.4)
-    x[int(R * .28):] += glocke(1046, 1.4)[:len(x) - int(R * .28)]
-    schreiben("klingel", x, .35)
-    x = np.zeros(int(R * .9))
-    for i in range(9):
-        k = glocke(2480, .4) * (.5 + .5 * (i % 2))
-        w = int(R * (.028 * i))
-        x[w:w + len(k)] += k[:len(x) - w]
-    schreiben("fahrradklingel", x, .3)
-    x = np.zeros(int(R * .9))
-    for w, f, l in ((0, 900, .5), (.09, 700, .5), (.3, 1500, 1), (.38, 1750, .8), (.45, 1600, .6), (.58, 2100, .4)):
-        k = np.sin(2 * np.pi * f * zeit(.08)) * huelle(int(R * .08), .001, .012) + .5 * band(rausch(.08), 1200, 5000) * huelle(int(R * .08), .001, .006)
-        x[int(R * w):int(R * w) + len(k)] += k * l
-    schreiben("automat", x, .4)
-    n = int(R * .3)
-    x = .5 * norm(band(rausch(.3), 1800, 6000) * huelle(n, .02, .04), 1)
-    k = norm(blech(.16, 720) * huelle(int(R * .16), .001, .03), 1)
-    x[int(R * .12):int(R * .12) + len(k)] += k
-    schreiben("klappe", x, .35)
-    t = zeit(.5)
-    x = (np.sin(2 * np.pi * 1180 * t) + .8 * np.sin(2 * np.pi * 1480 * t) + .25 * band(rausch(.5), 1000, 3000)) * np.sin(np.pi * t / .5) ** .4
-    schreiben("pfiff", x * (1 - .7 * ((t > .17) & (t < .23))), .3)
-    x = np.zeros(int(R * .6))
-    for w, f0 in ((0, 3100), (.13, 3700), (.3, 3300)):
-        t = zeit(.09)
-        k = np.sin(2 * np.pi * np.cumsum(f0 + 900 * np.sin(np.pi * t / .09)) / R) * np.sin(np.pi * t / .09)
-        x[int(R * w):int(R * w) + len(k)] += k
-    schreiben("piep", x, .25)
-
-
-def neubau():
-    """Das Viertel hinter der Terrasse: sehr still, dafür hört man jede Kleinigkeit."""
-    s = 24.0
-    ruhe = .8 * norm(band(rausch(s), 90, 420, .7) * (.5 + .5 * boeen(s)), 1) + .18 * flaeche(s, (110, 164.8, 220.2), 2)
-    schreiben("neubau_schleife", ruhe, .34)
-
-    def klick(f, laenge=.05, ab=.012):
-        n = int(R * laenge)
-        return band(Z.standard_normal(n), f * .7, f * 1.5) * huelle(n, .001, ab)
-
-    x = np.zeros(int(R * .9))
-    for wann, laut in ((0, 1), (.09, .5), (.2, .7)):
-        k = klick(2400)
-        x[int(wann * R):int(wann * R) + len(k)] += k * laut * 3
-    t = zeit(.9)
-    x += .16 * sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((100, 200, 300, 500))) * huelle(len(t), .12, .3)
-    schreiben("lampe_an", x, .5)
-
-    x = np.zeros(int(R * .5))
-    for wann, f, laut in ((0, 700, .5), (.13, 260, 1.0), (.14, 1500, .6)):
-        k = klick(f, .2, .035)
-        x[int(wann * R):int(wann * R) + len(k)] += norm(k, laut)
-    schreiben("schalter", x, .7)
-
-    n = int(R * .34)
-    x = norm(band(Z.standard_normal(n), 240, 900) * huelle(n, .002, .035), 1) + .5 * norm(band(Z.standard_normal(n), 1500, 3400) * huelle(n, .001, .02), 1)
-    schreiben("stein", x, .7)
-
-    x = knarren(.6, 260, 34) + .25 * norm(band(rausch(.6), 700, 2200) * huelle(int(R * .6), .1, .2), .5)
-    schreiben("seil", x, .5)
-
-    s = 5.0
-    b = band(rausch(s), 900, 5200, .5) * (.6 + .4 * boeen(s, ((7, .5), (13, .4), (29, .3))))
-    x = norm(b, 1) * np.minimum(1, zeit(s) / .9) * np.minimum(1, (s - zeit(s)) / 1.8)
-    schreiben("wasser", x, .45)
-
-    # Der erste Morgen: ein wenig Luft, dann nach und nach ein paar Vögel. Bewusst keine Musik.
-    s = 19.0
-    x = norm(band(rausch(s), 180, 900) * (.6 + .4 * boeen(s, ((9, .5), (17, .3)))), .1)
-    x *= np.minimum(1, zeit(s) / 5) * np.clip((s - zeit(s)) / 4.0, 0, 1)
-    for _ in range(16):
-        an, f, l = Z.uniform(6, 16.5), Z.uniform(2300, 3600), Z.uniform(.06, .16)
-        for k in range(Z.integers(2, 5)):
-            tt = zeit(l)
-            ruf = np.sin(2 * np.pi * (f * tt + Z.uniform(-1, 1) * 2600 * tt ** 2)) * np.sin(np.pi * tt / l) ** 2
-            i = int((an + k * l * 1.35) * R)
-            x[i:i + len(ruf)] += ruf * .09
-    schreiben("morgen", x, .6)
-
-
-def strecken():
-    """Kabel, Rohr, Bremse und der tiefe Ton, wenn etwas nah ist."""
-    s = 1.0
-    n = int(R * s)
-    an = (Z.random(n) > .985) * Z.uniform(.4, 1, n)
-    x = norm(band(an, 900, 7000), 1) * huelle(n, .001, .3) + .5 * np.sign(np.sin(2 * np.pi * 50 * zeit(s))) * huelle(n, .002, .16) * band(rausch(s), 400, 3000)
-    schreiben("funken", x, .6)
-    s = 1.0
-    n = int(R * s)
-    x = band((Z.random(n) > .996) * 1.0, 1500, 8000) * np.linspace(.3, 1, n)
-    schreiben("knistern", x, .4)
-    s = 1.3
-    n = int(R * s)
-    x = band(rausch(s), 1600, 7500, .5) * np.minimum(1, zeit(s) / .08) * np.minimum(1, (s - zeit(s)) / .5)
-    schreiben("dampf", x, .4)
-    s = 1.0
-    x = knarren(s, 420, 17) + .3 * norm(blech(s, 300), 1) * huelle(int(R * s), .01, .3)
-    schreiben("rohr", x, .4)
-    s = 1.5
-    t = zeit(s)
-    x = band(np.sign(np.sin(2 * np.pi * np.cumsum(560 - 170 * t + 18 * np.sin(2 * np.pi * 21 * t)) / R)), 400, 2600)
-    x = norm(x, 1) * np.sin(np.pi * t / s) ** .7 + .5 * norm(knarren(s, 180, 22)[:len(t)], 1)
-    schreiben("bremse", x, .5)
-    s = 2.0
-    n = int(R * s)
-    x = norm(blech(s, 92), 1) + norm(band(rausch(s), 60, 700) * huelle(n, .002, .16), 1) + .4 * norm(band(rausch(s), 900, 5000) * huelle(n, .004, .2), 1)
-    schreiben("aufprall_blech", x, .85)
-    s = .7
-    x = np.zeros(int(R * s))
-    for _ in range(14):
-        w, f = Z.uniform(0, .3) ** 1.4, Z.uniform(2400, 6200)
-        k = np.sin(2 * np.pi * f * zeit(.16)) * huelle(int(R * .16), .0005, .03)
-        i = int(w * R)
-        x[i:i + len(k)] += k * Z.uniform(.3, 1)
-    schreiben("glas", x + .3 * norm(band(rausch(s), 2500, 8000) * huelle(len(x), .001, .03), 1), .4)
-    n = int(R * .3)                # Schritte über der Kellerdecke
-    schreiben("schritt_oben", norm(band(rausch(.3), 50, 260) * huelle(n, .004, .05), 1), .6)
-    s = 12.0                       # tief, fast nur zu spüren, dazu ein langsamer Puls
-    t = zeit(s)
-    x = .7 * flaeche(s, (41.2, 43.7, 61.7), 3) + .25 * norm(band(rausch(s), 60, 190, .6) * (.4 + .6 * boeen(s)), 1)
-    puls = np.zeros(len(t))
-    for k in range(10):
-        for d, l in ((0, 1), (.26, .6)):
-            i = int((k * 1.2 + d) * R)
-            m = int(R * .22)
-            puls[i:i + m] += l * np.sin(2 * np.pi * np.cumsum(38 + 34 * np.exp(-zeit(.22) * 30)) / R)[:m] * huelle(m, .006, .06)
-    schreiben("spannung_schleife", x + .9 * puls, .6)
-
-
-def strasse():
-    """Der Vogel im Käfig und die Tür, die er selbst zudrückt."""
-    s = .9
-    x = np.zeros(int(R * s))
-    for w, f, l in ((.02, 3900, .07), (.13, 4500, .05), (.2, 4200, .09), (.42, 4700, .05), (.5, 4100, .11)):
-        t = zeit(l)
-        ton = np.sin(2 * np.pi * np.cumsum(f + 700 * np.sin(np.pi * t / l) + 160 * np.sin(2 * np.pi * 38 * t)) / R)
-        i = int(w * R)
-        x[i:i + len(t)] += ton * np.sin(np.pi * t / l) ** 1.5
-    schreiben("vogel", x, .3)
-    s = .5
-    n = int(R * s)
-    x = np.zeros(n)
-    for _ in range(9):                                      # schlagende Flügel
-        i = int(Z.uniform(0, .36) * R)
-        m = int(R * .05)
-        x[i:i + m] += band(rausch(.05), 300, 1900)[:m] * np.hanning(m)
-    schreiben("fluegel", x, .3)
-    s = 1.4
-    x = knarren(s, 210, 13) * np.minimum(1, zeit(s) / .15)
-    schreiben("tuer_auf", x, .4)
-    s = .5
-    n = int(R * s)
-    x = norm(band(rausch(s), 70, 420) * huelle(n, .002, .07), 1) + .35 * norm(blech(s, 340), 1) * huelle(n, .002, .08)
-    schreiben("tuer_zu", x, .6)
-
-
-def land():
-    """Das offene Land: Luft und Lerchen, ein Bach, Wind, Regen und die Grillen am See."""
-    s = 26.0
-    x = norm(band(rausch(s), 170, 800, .5) * (.45 + .55 * boeen(s)), 1) * .5
-    for _ in range(9):                                              # Lerchen: lange, schnelle Triller hoch oben
-        an, d = Z.random() * s, Z.uniform(.9, 2.2)
-        t = zeit(d)
-        takt = Z.uniform(11, 17)
-        f = Z.uniform(2900, 3700) + 520 * np.sign(np.sin(2 * np.pi * takt * t)) * np.sin(2 * np.pi * takt * .37 * t)
-        lied = np.sin(2 * np.pi * np.cumsum(f) / R) * np.abs(np.sin(np.pi * takt * t)) * np.sin(np.pi * t / d) ** .7
-        streuen(x, lied, an, Z.uniform(.03, .09))
-    schreiben("land_schleife", x, .36)
-
-    s = 16.0
-    x = norm(band(rausch(s), 380, 1500, .5) * (.75 + .25 * boeen(s, ((5, .5), (9, .4), (17, .3)))), 1) * .5
-    for _ in range(90):
-        f, d = Z.uniform(420, 1250), Z.uniform(.05, .13)
-        t = zeit(d)
-        streuen(x, np.sin(2 * np.pi * (f * t + f * 1.6 * t ** 2)) * huelle(len(t), .006, d * .4), Z.random() * s, Z.uniform(.05, .2))
-    schreiben("bach_schleife", x, .42)
-
-    s = 18.0
-    x = norm(band(rausch(s), 900, 7000, .5) * (.7 + .3 * boeen(s)), 1) * .6 + norm(band(rausch(s), 160, 700, .5), 1) * .25
-    tropfen = band((Z.random(len(x)) > .9988) * Z.uniform(.4, 1, len(x)), 1400, 6000)
-    schreiben("regen_schleife", x + .5 * norm(tropfen, 1), .42)
-
-    s = 20.0
-    x = norm(band(rausch(s), 120, 420, .5) * (.5 + .5 * boeen(s)), 1) * .16
-    for f, takt, laut in ((4150, 2.1, .16), (4480, 2.6, .1), (3900, 1.7, .08)):  # Grillen
-        t = zeit(s)
-        n = round(takt * s) / s
-        an = np.clip(np.sin(2 * np.pi * n * t) * 3 - 1.2, 0, 1)
-        x += laut * np.sin(2 * np.pi * f * t) * (.5 + .5 * np.sin(2 * np.pi * round(38 * s) / s * t)) * an
-    for _ in range(12):                                             # Wasser am Ufer
-        d = Z.uniform(.5, 1.1)
-        streuen(x, norm(band(rausch(d), 260, 900) * np.sin(np.pi * zeit(d) / d) ** 2, 1), Z.random() * s, Z.uniform(.05, .12))
-    schreiben("see_schleife", x, .3)
-
-    s = 3.4                                                         # eine Böe, die heranrollt und vorbeizieht
-    t = zeit(s)
-    form = np.sin(np.pi * np.clip(t / s, 0, 1) ** .7) ** 1.6
-    x = norm(band(rausch(s), 170, 620, .5) * form, 1) + .35 * norm(band(rausch(s), 760, 1000, .1) * form ** 3, 1)
-    schreiben("boe", x, .7)
-
-    for nr, (s, hart) in enumerate(((5.5, .9), (6.5, .25)), 1):     # Donner, einmal nah und einmal fern
-        t = zeit(s)
-        x = norm(band(rausch(s), 26, 150, .5) * np.exp(-t * .75) * (.4 + .6 * boeen(s, ((3, .5), (7, .5), (11, .4)))), 1)
-        n = int(R * .5)
-        x[:n] += hart * norm(band(rausch(.5)[:n], 120, 1600, .5) * huelle(n, .004, .12), 1)
-        x *= np.minimum(1, t / (.02 if nr == 1 else .8))
-        schreiben(f"donner{nr}", x, .75 if nr == 1 else .55)
-
-    t = zeit(.9)                                                    # Schnauben
-    x = norm(band(rausch(.9), 160, 900, .5) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 21 * t + 3 * t ** 2))) * huelle(len(t), .05, .22), 1)
-    schreiben("schnauben", x, .5)
-    t = zeit(1.5)                                                   # Wiehern
-    f = 760 + 260 * np.exp(-((t - .25) / .18) ** 2) - 300 * np.clip(t - .4, 0, 2) + 52 * np.sin(2 * np.pi * 12 * t)
-    ph = 2 * np.pi * np.cumsum(f) / R
-    x = sum(np.sin(ph * k) / k for k in (1, 2, 3, 4)) * np.sin(np.pi * t / 1.5) ** .6 * (.75 + .25 * np.sin(2 * np.pi * 12 * t))
-    schreiben("wiehern", band(x, 500, 3200, .4), .42)
-    n = int(R * .16)                                                # ein Huf auf weichem Boden
-    x = norm(band(Z.standard_normal(n), 55, 260) * huelle(n, .002, .035), 1) + .2 * norm(band(Z.standard_normal(n), 400, 1300) * huelle(n, .001, .015), 1)
-    schreiben("huf", x, .6)
-
-    s = .5                                                          # ein Schritt im Wasser
-    t = zeit(s)
-    x = norm(band(rausch(s), 420, 3000, .5) * huelle(len(t), .012, .09), 1)
-    for _ in range(5):
-        f, i = Z.uniform(600, 1500), int(Z.uniform(.05, .3) * R)
-        tt = zeit(.07)
-        x[i:i + len(tt)] += .25 * np.sin(2 * np.pi * (f * tt + 5200 * tt ** 2)) * huelle(len(tt), .004, .02)
-    schreiben("waten", x, .5)
-    t = zeit(.3)                                                    # Frosch
-    x = np.sign(np.sin(2 * np.pi * 172 * t)) * (np.sin(2 * np.pi * 27 * t) > -.2) * np.sin(np.pi * t / .3) ** .5
-    schreiben("frosch", band(x, 500, 1800, .4), .36)
-    t = zeit(.45)                                                   # Gras streift am Mantel
-    schreiben("schritt_gras", norm(band(rausch(.45), 1300, 5200, .5) * huelle(len(t), .03, .08), 1) + .5 * norm(band(rausch(.45), 160, 480, .5) * huelle(len(t), .004, .05), 1), .4)
-
-
-def tiere():
-    """Die Katze: ein kurzes und ein längeres Miauen."""
-    for nr, (s, tief, hoch) in enumerate(((.46, 560, 780), (.72, 500, 860)), 1):
-        t = zeit(s)
-        u = t / s
-        f = tief + (hoch - tief) * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** .8 - 90 * u + 6 * np.sin(2 * np.pi * 23 * t)
-        ph = 2 * np.pi * np.cumsum(f) / R
-        # Das Maul geht auf und wieder zu, dabei wandern die Obertöne: mi, a, u.
-        offen = np.sin(np.pi * np.clip((u - .08) / .8, 0, 1)) ** 1.2
-        x = np.zeros(len(t))
-        for k in range(1, 9):
-            oberton = f * k
-            a = 900 + 700 * offen
-            x += np.sin(ph * k) * (np.exp(-((oberton - a) / 520) ** 2) + .4 * (1 - offen) * np.exp(-((oberton - 2500) / 500) ** 2) + .16 / k)
-        x += .05 * band(rausch(s), 1500, 5000)
-        x *= np.minimum(1, t / .035) * np.minimum(1, (s - t) / .16) ** 1.3
-        schreiben(f"miau{nr}", band(x, 380, 4200, .4), .5)
-
-
-def lager():
-    """Feuer, Pusten, köchelnder Topf und der Regen auf den Blättern."""
-    s = 12.0
-    x = norm(band(rausch(s), 60, 420, .5) * (.7 + .3 * boeen(s, ((7, .5), (13, .4), (19, .3)))), 1) * .32
-    for _ in range(150):                                            # Knacken im Holz
-        d = Z.uniform(.008, .05)
-        n = int(R * d)
-        streuen(x, norm(band(rausch(d), 700, 5200), 1) * huelle(n, .0006, d * .25), Z.random() * s, Z.uniform(.08, .5) ** 1.5)
-    schreiben("feuer_schleife", x, .42)
-    s = 9.0
-    x = np.zeros(int(R * s))
-    for _ in range(130):                                            # Blasen steigen auf
-        f, d = Z.uniform(150, 420), Z.uniform(.04, .1)
-        t = zeit(d)
-        streuen(x, np.sin(2 * np.pi * (f * t + f * 2.4 * t ** 2)) * huelle(len(t), .006, d * .35), Z.random() * s, Z.uniform(.1, .5))
-    schreiben("koecheln_schleife", x, .3)
-    s = 1.0
-    x = band(rausch(s), 260, 2400, .5) * np.sin(np.pi * np.minimum(1, zeit(s) / .9)) ** 1.4
-    schreiben("pusten", x, .3)
-    s = 1.5
-    n = int(R * s)
-    x = band(rausch(s), 90, 1400, .5) * np.minimum(1, zeit(s) / .18) * np.exp(-zeit(s) / .5)
-    schreiben("feuer_an", x, .42)
-    s = .26
-    n = int(R * s)
-    x = sum(np.sin(2 * np.pi * f * zeit(s)) * a for f, a in ((1380, 1), (2210, .6), (3170, .4))) * huelle(n, .001, .05)
-    schreiben("deckel", x + .3 * band(rausch(s), 1500, 6000) * huelle(n, .001, .02), .3)
-    s = 20.0
-    x = norm(band(rausch(s), 500, 4200, .5) * (.72 + .28 * boeen(s)), 1) * .5
-    for _ in range(260):                                            # dicke Tropfen von den Ästen
-        f, d = Z.uniform(500, 1500), Z.uniform(.012, .04)
-        streuen(x, np.sin(2 * np.pi * f * zeit(d)) * huelle(int(R * d), .001, d * .3), Z.random() * s, Z.uniform(.05, .3))
-    schreiben("waldregen_schleife", x, .4)
-
-
-def rudel():
-    """Bellen in drei Größen, Knurren, Winseln, Raufen, Fressen. Dazu die Glocke von weit her."""
-    def laut(s, tief, hoch, rau, form, atem=.12):
-        t = zeit(s)
-        u = t / s
-        f = tief + (hoch - tief) * np.sin(np.pi * np.clip(u * 1.5, 0, 1)) ** .7
-        f *= 1 + rau * .06 * band(rausch(s), 20, 90) / .1
-        ph = 2 * np.pi * np.cumsum(f) / R
-        x = sum(np.sin(ph * k + k) * (np.exp(-((f * k - form) / (form * .55)) ** 2) + .1 / k) for k in range(1, 14))
-        x = norm(x * (1 + rau * band(rausch(s), 30, 140) * 3), 1) + atem * norm(band(rausch(s), form, form * 4), 1)
-        return x * np.minimum(1, t / .012) * np.minimum(1, (s - t) / (s * .55)) ** 1.5
-
-    for name, s, tief, hoch, rau, form in (("bellen_tief", .3, 130, 265, .9, 620), ("bellen_hell", .2, 260, 520, .5, 1050), ("bellen_jung", .15, 420, 800, .3, 1500)):
-        x = np.concatenate([laut(s, tief, hoch, rau, form), np.zeros(int(R * .12))])
-        n = int(R * .055)
-        x[n:] += .22 * x[:-n]                                       # Hall zwischen den Hütten
-        schreiben(name, x, .5)
-    s = 1.5
-    t = zeit(s)
-    zug = np.sin(2 * np.pi * 27 * t + 2.5 * np.sin(2 * np.pi * 1.1 * t))
-    x = norm(band(np.sign(zug) * (.6 + .4 * band(rausch(s), 30, 120) * 4) + .5 * rausch(s), 85, 520, .5) * (.55 + .45 * np.maximum(0, zug)), 1)
-    schreiben("knurren", x * np.sin(np.pi * t / s) ** .7, .5)
-    s = .75
-    t = zeit(s)
-    f = 1250 - 480 * (t / s) ** 1.4 + 40 * np.sin(2 * np.pi * 9 * t)
-    ph = 2 * np.pi * np.cumsum(f) / R
-    schreiben("winseln", (np.sin(ph) + .3 * np.sin(2 * ph)) * np.sin(np.pi * t / s) ** 1.2 + .03 * band(rausch(s), 1500, 5000), .22)
-    s = 1.3
-    x = np.zeros(int(R * s))
-    for k, (d, a, b, form) in enumerate(((.24, 180, 380, 800), (.16, 330, 640, 1200), (.26, 150, 330, 700), (.14, 380, 720, 1400), (.22, 170, 420, 900))):
-        streuen(x, laut(d, a, b, 1.0, form, .3), .05 + k * .21 + Z.uniform(0, .05), Z.uniform(.7, 1))
-    schreiben("raufen", x, .5)
-    s = .5
-    x = np.zeros(int(R * s))
-    for k in range(4):
-        n = int(R * .07)
-        streuen(x, norm(band(Z.standard_normal(n), 320, 2600, .5), 1) * huelle(n, .008, .02), .04 + k * .11, Z.uniform(.5, 1))
-    schreiben("schmatzen", x, .26)
-
-    x = np.concatenate([glocke(174.6, 5.0), np.zeros(int(R * 2.0))])  # dieselbe Glocke wie in der Stadt, von weit her
-    fern = np.zeros(len(x))
-    for k in range(9):
-        n = int(R * (.02 + .19 * k + .03 * Z.random()))
-        fern[n:] += band(x, 90, 900 - 70 * k, .5)[:len(x) - n] * .72 ** k
-    schreiben("glocke_fern", fern * np.linspace(1, 0, len(fern)) ** .4, .4)
+def eins(name):
+    f, fassungen, spitze = KURZ[name]
+    for k in range(1, fassungen + 1):
+        voll = name if k == 1 else f"{name}_{k}"
+        if darf(SOUNDS / f"{voll}.wav"):
+            wav(voll, f(Zufall(voll)), spitze)
 
 
 if __name__ == "__main__":
-    schleifen()
-    einzeln()
-    fenstermusik()
-    neubau()
-    strecken()
-    strasse()
-    land()
-    tiere()
-    lager()
-    rudel()
+    with ProcessPoolExecutor(4) as p:
+        list(p.map(eins, KURZ))

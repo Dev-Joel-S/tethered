@@ -9,9 +9,9 @@ Ein atmosphärisches 2D-Pixel-Spiel in Seitenansicht. Jemand geht an einem helle
 der Heimweg wird länger als gedacht.
 
 <p align="center">
-<a href="doku/tethered_trailer.mp4"><img src="doku/trailer.webp" alt="Ausschnitte aus dem Trailer: ein heller Morgen, ein Faden reißt, das Titelbild, die Stadt am Abend und die Fahrt über den See" width="800"></a>
+<a href="doku/tethered_trailer.mp4"><img src="doku/trailer.webp" alt="Ausschnitte aus dem Trailer: ein heller Morgen, ein Faden reißt, das Titelbild, die Stadt am Abend, Hunde hinter ihm und die Fahrt über den See" width="800"></a>
 <br>
-<a href="doku/tethered_trailer.mp4">Trailer ansehen</a> (anderthalb Minuten, mit Ton)
+<a href="doku/tethered_trailer.mp4">Trailer ansehen</a> (85 Sekunden, mit Ton)
 </p>
 
 ## Bilder

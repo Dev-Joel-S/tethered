@@ -217,7 +217,7 @@ impl Katzenbesuch {
         self.gebiet.get_node_as::<Node>("Figuren").add_child(&katze);
         self.katze = Some(katze);
         spielstand::spielstand().bind_mut().katze_war_da = true;
-        klang::spiele("gloeckchen", -20.0, 1.0, 0.05);
+        klang::spiele("katzenglocke", -20.0, 1.0, 0.05);
         self.weiter(Phase::Kommt);
     }
 

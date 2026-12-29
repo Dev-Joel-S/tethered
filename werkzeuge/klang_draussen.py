@@ -5,32 +5,17 @@ Aufruf:  python3 klang_draussen.py  oder  python3 klang_draussen.py --neu sumpf_
 """
 from concurrent.futures import ProcessPoolExecutor
 
-from klangbau import *
-from klangwelt import amsel, blaetter, kauz, kraehe_fern, lerche, luft, spatz, tropfen, ton_weg
-
-GRUNDTON = 311.1
-
-
-def pulse(z, f0, s, takt, form, tief, hoch):
-    """Ein Tier, das in Stößen ruft: Frösche, Kröten, Grillen."""
-    t = zeit(s)
-    ph = np.cumsum(f0 * np.ones(len(t))) / R
-    y = band(2 * (ph % 1) - 1, tief, hoch, .5)
-    stoss = np.clip(np.sin(2 * np.pi * takt * t), 0, 1) ** 1.6
-    return norm(y * stoss) * np.sin(np.pi * np.clip(t / s, 0, 1)) ** form
-
-
-def frosch(z, f0=None, s=None):
-    f = f0 or z(210, 380)
-    return pulse(z, f, s or z(.3, .6), z(24, 34), .7, f * .8, f * 7)
+from klang_kehle import *
+from klang_tiere import frosch, kauz, kraehe, moewe, ziege
+from klangwelt import amsel, blaetter, lerche, luft, spatz, ton_weg, tropfen, weit_weg
 
 
 def kroete(z):
-    """Unke: ein weicher, runder Ton, immer derselbe."""
-    s = .36
-    t = zeit(s)
-    f = z(470, 560)
-    return np.sin(2 * np.pi * np.cumsum(f * (1 - .03 * t / s)) / R) * np.sin(np.pi * t / s) ** 1.2 * (1 + .3 * np.sin(2 * np.pi * f * 2 * t))
+    """Unke: ein weicher, runder Ton, immer derselbe. Erst bläst sie sich auf, dann läuft er aus."""
+    n = int(R * .4)
+    f = z(440, 520) * kurve(n, (0, .92), (.25, 1.02), (1, .96))
+    y = pfeifen(z, f, kurve(n, (0, 0), (.25, 1), (.5, .7), (1, 0)), .05, (.2, .07, .03))
+    return norm(y) + .1 * hohlraum(z.z.standard_normal(n), 900, 300) * kurve(n, (0, 0), (.1, 1), (.4, 0), (1, 0))
 
 
 def rohrdommel(z):
@@ -140,19 +125,6 @@ def sumpf_nacht_schleife(z):
     return raum(x, z, 3.0, .42, hoch=4600), -31
 
 
-def moewe(z):
-    """Eine Möwe, weit weg: ein paar Rufe, jeder etwas tiefer."""
-    x = np.zeros(int(R * 2.6))
-    for k in range(int(z(2, 5))):
-        s = z(.26, .42)
-        t = zeit(s)
-        f = z(980, 1150) * (1 - .05 * k) * (1 + .28 * np.sin(np.pi * np.clip(t / s * 1.25, 0, 1)))
-        y = (np.sin(2 * np.pi * np.cumsum(f) / R) + .5 * np.sin(4 * np.pi * np.cumsum(f) / R)) * np.sin(np.pi * t / s) ** .8
-        i = int(k * .47 * R)
-        x[i:i + len(y)] += y[:len(x) - i]
-    return x
-
-
 def plaetschern(z, s, wellen):
     """Kleine Wellen an einer Mauer, jede kommt und läuft wieder ab."""
     x = leer(s)
@@ -217,7 +189,7 @@ def gebirge_schleife(z):
     for _ in range(6):
         streuen(x, schnee_rutscht(z), z(0, s), z(.02, .06), z(-1, 1))
     for _ in range(7):
-        streuen(x, kraehe_fern(z), z(0, s), z(.02, .05), z(-1, 1))
+        streuen(x, weit_weg(kraehe(z)), z(0, s), z(.02, .05), z(-1, 1))
     for _ in range(4):
         streuen(x, ziege(z), z(0, s), z(.015, .03), z(-1, 1))
     return raum(x, z, 3.6, .4, hoch=5200), -32
@@ -372,25 +344,6 @@ def brocken_schritt(z):
     return x + norm(band(z.rausch(s), 200, 1500, .5)) * np.exp(-((t - .2) / .12) ** 2) * .4
 
 
-def ente(z):
-    x = np.zeros(int(R * 1.1))
-    for k in range(int(z(3, 6))):
-        d = z(.09, .15)
-        t = zeit(d)
-        ph = np.cumsum(z(330, 390) * (1 - .15 * t / d)) / R
-        y = band(2 * (ph % 1) - 1, 700, 3000, .5) * np.sin(np.pi * t / d) ** .8
-        i = int(k * z(.17, .21) * R)
-        x[i:i + len(y)] += y[:len(x) - i] * (1 - .12 * k)
-    return x
-
-
-def reiher_ruf(z):
-    s = .5
-    t = zeit(s)
-    ph = np.cumsum(z(240, 290) * (1 - .3 * t / s) * (1 + .06 * np.sin(2 * np.pi * 47 * t))) / R
-    return norm(band(2 * (ph % 1) - 1, 420, 2600, .5)) * np.sin(np.pi * t / s) ** .6
-
-
 def tropft(z):
     x = np.zeros(int(R * .9))
     for _ in range(5):
@@ -410,35 +363,6 @@ def holz_schlag(z):
         for f, d, g in ((z(118, 132), 17, 1), (z(262, 290), 26, .7), (z(480, 540), 40, .42), (z(890, 980), 70, .2)):
             x[a:] += laut * g * np.sin(2 * np.pi * f * s) * np.exp(-d * s)
         x[a:] += laut * .5 * np.array([z(-1, 1) for _ in range(len(s))]) * np.exp(-160 * s)
-    return x
-
-
-def frosch_ruf(z):
-    return pulse(z, GRUNDTON, .46, 30, .6, 260, 2600) + .4 * np.sin(2 * np.pi * GRUNDTON * zeit(.46)) * np.sin(np.pi * zeit(.46) / .46)
-
-
-def schilfrohr(z):
-    """Über ein hohles Schilfrohr geblasen."""
-    s = .95
-    t = zeit(s)
-    f = GRUNDTON * (1 - .012 * np.exp(-t / .05))
-    ph = 2 * np.pi * np.cumsum(f) / R
-    y = np.sin(ph) + .22 * np.sin(2 * ph + 1) + .13 * np.sin(3 * ph)
-    hauch = norm(band(z.rausch(s), 260, 4200, .6))
-    form = np.clip(t / .05, 0, 1) * np.exp(-np.maximum(0, t - .42) / .13)
-    return y * form * .8 + hauch * (np.exp(-t / .05) * .5 + form * .13)
-
-
-def schimmern(z):
-    """Viele ganz kleine helle Töne kurz hintereinander."""
-    s = 2.6
-    x = np.zeros(int(R * s))
-    for i in range(16):
-        f = GRUNDTON * 4 * z.wahl((1, 1.125, 1.25, 1.5, 1.6667, 2)) * z(.998, 1.002)
-        t = zeit(1.4)
-        y = np.sin(2 * np.pi * f * t) * np.minimum(1, t / .03) * np.exp(-t / .3)
-        k = int(z(0, 1.1) * R)
-        x[k:k + len(y)] += y * z(.3, 1)
     return x
 
 
@@ -532,30 +456,6 @@ def schnee_rutscht(z):
     return y * np.clip(t / .3, 0, 1) * np.exp(-np.maximum(0, t - .4) / .5)
 
 
-def ziege(z):
-    """Meckern: ein Ton, der zehnmal in der Sekunde zittert."""
-    s = z(.5, .85)
-    t = zeit(s)
-    f = z(330, 430) * (1 + .1 * np.sin(np.pi * t / s)) * (1 + .035 * np.sin(2 * np.pi * z(10, 13) * t))
-    x = 2 * ((np.cumsum(f) / R) % 1) - 1
-    y = sum(norm(band(x, a, b, .3)) * g for a, b, g in ((500, 1100, 1), (1500, 2300, .6), (2700, 3500, .25)))
-    return y * np.sin(np.pi * t / s) ** .6 * (.45 + .55 * np.clip(np.sin(2 * np.pi * 11.5 * t), 0, 1) ** .6)
-
-
-def vogel_ruft(z):
-    """Ein großer Vogel, sehr hoch. Der Ruf fällt und kommt von den Wänden zurück."""
-    s = 1.5
-    t = zeit(s)
-    f = 1750 - 720 * (t / s) ** .8 + 60 * np.sin(2 * np.pi * 17 * t) * np.exp(-t / .3)
-    y = np.sin(2 * np.pi * np.cumsum(f) / R) + .55 * np.sin(4 * np.pi * np.cumsum(f) / R)
-    y = (y + .5 * norm(band(z.rausch(s), 1100, 3600, .5))) * np.clip(t / .05, 0, 1) * np.exp(-np.maximum(0, t - .5) / .35)
-    x = np.zeros(int(R * 4))
-    for wann, g in ((0, 1), (.62, .3), (1.25, .16), (1.9, .08)):
-        i = int(wann * R)
-        x[i:i + len(y)] += band(y, 300, 3800 * g ** .3, .5) * g
-    return x
-
-
 def vogel_stuerzt(z):
     s = 1.3
     t = zeit(s)
@@ -571,18 +471,6 @@ def vogel_greift(z):
         i = int((.18 + .3 * k) * R)
         q = t[:len(t) - i]
         x[i:] += norm(band(z.rausch(len(q) / R + .01), 90, 620, .5))[:len(q)] * np.sin(np.pi * np.clip(q / .22, 0, 1)) * .7
-    return x
-
-
-def murmeltier(z):
-    """Ein Pfiff, kurz und scharf, und die anderen sind weg."""
-    x = np.zeros(int(R * .9))
-    for k in range(int(z(1, 4))):
-        s = .16
-        t = zeit(s)
-        y = np.sin(2 * np.pi * np.cumsum(2700 - 900 * t / s) / R) * np.sin(np.pi * t / s) ** .7
-        i = int(k * .24 * R)
-        x[i:i + len(y)] += y
     return x
 
 
@@ -626,16 +514,14 @@ def summen(z):
 
 KURZ = {
     "schritt_schnee": (schritt_schnee, 5, .4), "schnee_rollt": (schnee_rollt, 3, .5), "schnee_rutscht": (schnee_rutscht, 2, .6),
-    "ziege": (ziege, 3, .4), "vogel_ruft": (vogel_ruft, 2, .6), "vogel_stuerzt": (vogel_stuerzt, 1, .7), "vogel_greift": (vogel_greift, 1, .8),
-    "murmeltier": (murmeltier, 2, .35), "quelle": (quelle, 2, .4), "obst": (obst, 3, .45), "obst_faellt": (obst_faellt, 2, .5), "summen": (summen, 2, .3),
+    "vogel_stuerzt": (vogel_stuerzt, 1, .7), "vogel_greift": (vogel_greift, 1, .8),
+    "quelle": (quelle, 2, .4), "obst": (obst, 3, .45), "obst_faellt": (obst_faellt, 2, .5), "summen": (summen, 2, .3),
     "fisch_ruft": (fisch_ruft, 2, .8), "fisch_kommt": (fisch_kommt, 1, .75), "fisch_schnappt": (fisch_schnappt, 2, .8),
-    "moewe": (moewe, 1, .4), "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
+    "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
     "abtauchen": (abtauchen, 2, .5), "auftauchen": (auftauchen, 3, .5), "luft_holen": (luft_holen, 2, .42), "luftnot": (luftnot, 1, .5),
     "brocken_atmet": (brocken_atmet, 2, .6), "brocken_hebt": (brocken_hebt, 2, .7), "brocken_schnaubt": (brocken_schnaubt, 2, .5),
     "brocken_grollt": (brocken_grollt, 2, .75), "brocken_schnappt": (brocken_schnappt, 2, .8), "brocken_schritt": (brocken_schritt, 4, .55),
-    "ente": (ente, 3, .35), "reiher": (reiher_ruf, 2, .4),
     "tropft": (tropft, 3, .3), "holz_schlag": (holz_schlag, 3, .6),
-    "frosch_ruf": (frosch_ruf, 1, .5), "schilfrohr": (schilfrohr, 1, .5), "schimmern": (schimmern, 2, .3),
 }
 
 

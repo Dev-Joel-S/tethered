@@ -142,8 +142,9 @@ def wav(name, x, spitze=.5):
     if not darf(pfad):
         return
     x = norm(x, spitze)
-    n = min(len(x) // 4, 400)
-    x[-n:] *= np.linspace(1, 0, n)
+    if not name.endswith("_schleife"):
+        n = min(len(x) // 4, 400)
+        x[-n:] *= np.linspace(1, 0, n)
     with wave.open(str(pfad), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

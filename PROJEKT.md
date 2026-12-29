@@ -176,6 +176,9 @@ Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannu
 - **Schritte, Stimmen, Hunde und Türen gibt es in mehreren Fassungen**, nie zweimal hintereinander dieselbe. Eine
   weitere Fassung heißt wie die erste mit Zahl dahinter: `stein.wav`, `stein_2.wav`, `stein_3.wav`.
 - **Was links passiert, kommt von links.**
+- **Die kurzen Klänge rechnet `werkzeuge/` aus.** Tiere haben einen Kehlkopf und einen Rachen (`klang_tiere.py`,
+  `klang_kehle.py`), Glocken und Metall viele Teiltöne, die verschieden schnell verklingen (`klaenge.py`). Neu machen:
+  `python3 werkzeuge/klaenge.py --neu ente`.
 - **Anspannung hat zwei Lagen**, erst ein tiefer Puls, dann dünne Saiten. Alles andere wird dabei leiser.
 
 Lautstärken stellst du in `default_bus_layout.tres` ein: Effekte, Umgebung, Musik und Bauch (die Anspannung).
@@ -318,9 +321,9 @@ dem Rücken, tauchen die anderen kurz ab und ziehen davor oder dahinter vorbei (
 
 **Der Moment auf dem See** (`AufDemSee`) kommt nur einmal. Erst verschwindet alles im Nebel, dann reißt er auf, und man
 sieht, wie groß die Tiere werden. Die Musik dazu heißt „Frisson“ und ist von der Person, die sich das Spiel ausgedacht hat.
-Sie gab es schon vorher (`werkzeuge/vorlagen/frisson.mp3`), alles
-andere im Spiel ist dafür gemacht. `werkzeuge/gaensehaut.py` schneidet sie zu und hebt den leisen Anfang um etwa
-11 Dezibel an.
+Sie liegt unbearbeitet in `assets/sounds/frisson.mp3` und läuft ab Sekunde 24, davor ist sie fast stumm. Der leise Aufbau, die
+Stille und der laute Akkord gehören so zusammen, deshalb wird nichts daran angeglichen. Stattdessen schweigt der Sumpf, solange
+sie läuft, und die Schritte der Riesen hört man erst, wenn der Akkord verklingt.
 
 Gebaut wird die Szene von `werkzeuge/szenen/sumpf.py`. Wer etwas verschiebt, tut das am besten dort und lässt das Skript
 noch einmal laufen, denn `gebiete/sumpf.tscn` wird dabei überschrieben.
@@ -632,7 +635,8 @@ python3 werkzeuge/trailer.py schneiden
 
 Oben in `werkzeuge/trailer.py` steht der Schnitt, eine Zeile pro Einstellung, darunter die Musik. Mit `--klein` geht es
 viel schneller, dann landet alles nur in `builds/`. Wo er steht und was er tut, steht in `tests/trailer.gd`. Der See
-läuft genau auf die Musik, deshalb zählt die Zeit dort ab ihrem ersten Ton.
+läuft genau auf die Musik, deshalb zählt die Zeit dort ab ihrem ersten Ton. Gedanken lässt der Trailer weg, die
+Sprechblasen bleiben. Mit `--erzaehle` schreibt `tests/trailer.tscn` nur auf, wo gerade alle sind.
 
 **Leistung**
 

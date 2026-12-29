@@ -64,7 +64,7 @@ impl Sumpf {
             let u = spielstand::spielstand().bind().uhr;
             u > 0.12 && u < 0.62
         };
-        let still = self.auf_dem_see.as_ref().is_some_and(|a| a.bind().alles_still());
+        let still = self.auf_dem_see.as_ref().is_some_and(|a| a.bind().stueck_laeuft());
         let (ton, laut) = if still {
             ("", 0.0)
         } else if schatten > 0.5 || nacht {
@@ -74,7 +74,7 @@ impl Sumpf {
         };
         if self.ton != ton {
             self.ton = ton.to_string();
-            klang::umgebung(ton, if ton.is_empty() { 3.0 } else { 6.0 }, laut);
+            klang::umgebung(ton, if ton.is_empty() { 7.0 } else { 6.0 }, laut);
         }
     }
 }

@@ -341,6 +341,13 @@ alle Musik machten, mit ihrem eigenen Gänsehautstück in den Scanner. In 77 Pro
 Teile des Gehirns, die auch bei Belohnung arbeiten.
 *Gebaut:* der Moment mitten auf dem See. Erst sieht man lange gar nichts, dann reißt der Nebel auf.
 
+**Salimpoor u. a. (2011), Ferreri u. a. (2019), Arnal u. a. (2015), Benedek und Kaernbach (2011) und Andersen u. a. (2020),
+Aufbau und Schlag.** Bei Musik, die einen packt, wird Dopamin ausgeschüttet, und das Warten auf den Höhepunkt läuft woanders im
+Gehirn ab als der Höhepunkt selbst. Ferreri zeigte mit Medikamenten, dass Dopamin den Genuss wirklich verändert. Raue Klänge wie in
+Alarmtönen erreichen die Amygdala. Gänsehaut lässt sich durch Töne auslösen und messen. Und Angst macht am meisten Spaß, wenn sie
+weder zu schwach noch zu stark ist.
+*Gebaut:* „Frisson“ läuft auf dem See genau so, wie es ist: leiser Aufbau, Stille, Akkord. Alles andere wird dafür still.
+
 ### Für die versunkene Stadt
 
 **Bachelard (1957) und Spiers u. a. (2015), derselbe Grundriss.** Bachelard schreibt, das Haus, in dem man geboren ist, sei uns in
@@ -429,7 +436,7 @@ bleiben. Man hängt also auch an dem, was gerade ist.
 | die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste), Lukrez (die Stelle), Shackleton, Mark Aurel und Montaigne (jeweils die Stelle) |
 | nur die Zusammenfassung | Ono, Esposito, Mirollo und Strogatz, Spiers, Feinstein, Ioannou, Ballerini, McCarroll |
 | nur über andere | Frankfurt (bei Young und im Lexikon), Pettit, Camus, Zenon, Heraklit, Libet und Schurger (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin), Kierkegaard (in einem Buch über ihn) |
-| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt, Bachelard, Kleffner und Ramachandran, Morgenstern, James über die Angst, Proffitt, Durgin, Souman, Lynn, Kant, Piff, Epikur, Rolls, Reinhold, Rosa, Savage, Nozick, De Brigard, Yaden, Brickman und Campbell, Kahneman |
+| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt, Bachelard, Kleffner und Ramachandran, Morgenstern, James über die Angst, Proffitt, Durgin, Souman, Lynn, Kant, Piff, Epikur, Rolls, Reinhold, Rosa, Savage, Nozick, De Brigard, Yaden, Brickman und Campbell, Kahneman, Salimpoor, Ferreri, Arnal, Benedek und Kaernbach, Andersen |
 
 Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die kurzen Sätze dazu im Menübuch.
 

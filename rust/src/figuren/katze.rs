@@ -147,7 +147,7 @@ impl Katze {
         let bild = if takt > 1.4 && takt < 3.4 { "zurueckblicken" } else { "sitzen" };
         self.koerper.bind_mut().zeige(bild, 1.0);
         if takt - delta < 2.4 && takt >= 2.4 {
-            klang::spiele("gloeckchen", -14.0, 1.0, 0.05);
+            klang::spiele("katzenglocke", -14.0, 1.0, 0.05);
         }
         let genug_gewartet = self.ziel.is_none() && self.wartezeit > 5.0;
         if (weg.abs() < naehe && self.wartezeit > 0.35) || genug_gewartet || weg > 20.0 {
@@ -173,7 +173,7 @@ impl Katze {
         }
         let links = ort.x < self.von.x;
         self.koerper.set_flip_h(links);
-        klang::spiele("gloeckchen", -18.0, 1.06, 0.06);
+        klang::spiele("katzenglocke", -18.0, 1.06, 0.06);
     }
 
     fn erreicht(&mut self) {

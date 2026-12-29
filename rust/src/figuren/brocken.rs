@@ -205,6 +205,8 @@ impl Brocken {
 
     fn ton(&self, name: &str, db: f32, weite: f32) {
         let ich = self.to_gd().upcast::<Node2D>();
+        // Solange auf dem See das Stück läuft, paddelt es leiser.
+        let db = if self.see_still { db - 12.0 } else { db };
         klang::spiele_bei(&ich, name, db, weite, 0.08);
     }
 
