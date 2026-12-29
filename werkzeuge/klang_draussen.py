@@ -438,7 +438,7 @@ def schacht_laeuft(z):
 
 KURZ = {
     "fisch_ruft": (fisch_ruft, 2, .8), "fisch_kommt": (fisch_kommt, 1, .75), "fisch_schnappt": (fisch_schnappt, 2, .8),
-    "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
+    "moewe": (moewe, 1, .4), "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
     "abtauchen": (abtauchen, 2, .5), "auftauchen": (auftauchen, 3, .5), "luft_holen": (luft_holen, 2, .42), "luftnot": (luftnot, 1, .5),
     "brocken_atmet": (brocken_atmet, 2, .6), "brocken_hebt": (brocken_hebt, 2, .7), "brocken_schnaubt": (brocken_schnaubt, 2, .5),
     "brocken_grollt": (brocken_grollt, 2, .75), "brocken_schnappt": (brocken_schnappt, 2, .8), "brocken_schritt": (brocken_schritt, 4, .55),

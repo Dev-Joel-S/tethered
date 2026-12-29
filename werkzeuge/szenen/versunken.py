@@ -186,6 +186,25 @@ def schwarm(x,y,b,h,n,**k): s.n("Schwarm#","Schwarm",position=V(x,y),z_index=2,a
 schwarm(860,280,170,60,22); schwarm(1430,300,150,50,20); schwarm(TOR-60,316,220,30,26); schwarm(2560,280,170,70,20); schwarm(3560,330,260,110,28); schwarm(4060,320,220,100,24); schwarm(4300,340,200,90,20)
 schwarm(6130,372,160,40,18); schwarm(STRASSE+130,290,160,60,18); schwarm(STRASSE+590,280,120,60,16)
 
+# ---------------------------------------------------------------- Kleinigkeiten
+def klein(name,tex,bilder,x,y,z=4,**k):
+    b,h=s.groesse(tex); b//=bilder
+    s.n(name,"Kleinigkeit",position=V(x,y),z_index=z,texture=s.t(tex),centered=False,offset=V(-(b//2),-h),hframes=bilder,**k)
+klein("Moewe1","versunken/moewe",16,884,158,weite=46.0,tempo=13.0,weg=V(96,-84),ton="moewe",ton_db=-20.0,bleibt=True,fern=300.0)
+klein("Fahne","versunken/fahne",10,1118,158,2,anlass=2,weite=12.0,tempo=9.0,ton="knarren_brett",ton_db=-20.0,ton_hoehe=1.7)
+klein("Krake","versunken/krake",9,1642,173,2,weite=26.0,tempo=12.0,bleibt=True)
+klein("Moewe2","versunken/moewe",16,2042,158,weite=40.0,tempo=13.0,weg=V(90,-90),ton="moewe",ton_db=-22.0,ton_hoehe=1.1,bleibt=True,fern=300.0)
+klein("Krebs1","versunken/krebs",10,2246,G+2,weite=30.0,tempo=12.0,weg=V(34,0),mit_ihm=True)
+klein("Muschel1","versunken/muschel",8,2616,G+2,weite=30.0,tempo=9.0,ton="stein",ton_db=-30.0,ton_hoehe=1.6,bleibt=True)
+klein("Blume1","versunken/blume",8,2884,G+2,weite=26.0,tempo=14.0,bleibt=True)
+klein("Qualle1","versunken/qualle",12,3560,290,3,weite=60.0,tempo=9.0,schleife=True,stelle=V(0,-60))
+klein("Blume2","versunken/blume",8,4852,KINO+2,weite=26.0,tempo=14.0,bleibt=True)
+klein("Krebs2","versunken/krebs",10,6100,KANAL+2,weite=30.0,tempo=12.0,weg=V(34,0),mit_ihm=True)
+klein("Seepferd","versunken/seepferd",10,HALLE+1120,MARKT-6,3,weite=30.0,tempo=8.0,weg=V(12,-4))
+klein("Muschel2","versunken/muschel",8,HEIM+92,G+2,weite=30.0,tempo=9.0,ton="stein",ton_db=-30.0,ton_hoehe=1.6,bleibt=True)
+klein("Moewe3","versunken/moewe",16,OBEN+620,T,weite=44.0,tempo=13.0,weg=V(100,-80),ton="moewe",ton_db=-20.0,bleibt=True,fern=300.0)
+s.n("Meeresleuchten","Meeresleuchten",z_index=12)
+
 s.n("Hauptperson",None,"Figuren",extra=' index="0"',position=V(16,B))
 s.n("Kamera",None,".",extra=' index="5"',grenze_unten=530.0)
 s.n("Tageslauf","Tageslauf",".",erster_platz=Roh('NodePath("../Welt/Bett1")'),szenenname="versunken",tempo=.35)

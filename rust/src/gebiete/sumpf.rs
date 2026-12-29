@@ -52,53 +52,13 @@ impl INode for Sumpf {
         let d = self.dunkel;
         let schatten = sanft(d.x, d.y, x) * (1.0 - sanft(d.z, d.w, x));
         self.tageslauf.bind_mut().schatten = schatten;
-        self.beleuchten();
+        beleuchten(&self.gebiet);
         self.klingen(schatten);
     }
 }
 
 #[godot_api]
 impl Sumpf {
-    /// Alles, was hier leuchtet. Die nächsten zuerst, mehr als zehn gehen nicht.
-    fn beleuchten(&mut self) {
-        let bild = self.gebiet.get_viewport().map(|v| v.get_canvas_transform()).unwrap_or_default();
-        let baum = self.base().get_tree();
-        let mut alle: Vec<Vector4> = Vec::new();
-        for l in baum.get_nodes_in_group("leuchtet").iter_shared() {
-            let mut l = l;
-            if let Ok(lampen) = l.call("lampen", &[]).try_to::<PackedVector4Array>() {
-                alle.extend(lampen.as_slice());
-            }
-        }
-        for l in baum.get_nodes_in_group("hell").iter_shared() {
-            let Ok(mut l) = l.try_cast::<Node2D>() else {
-                continue;
-            };
-            let weit = crate::hilfe::zahl(&l.call("haelt_ab", &[]));
-            if weit > 0.0 {
-                let ort = l.get_global_position();
-                alle.push(Vector4::new(ort.x, ort.y - 8.0, weit * 1.5, 1.0));
-            }
-        }
-        let kochstelle = self.gebiet.try_get_node_as::<Kochstelle>("Welt/Kochstelle");
-        if let Some(k) = kochstelle {
-            let ort = k.get_global_position();
-            let (kraft, schein) = (k.bind().feuer, k.bind().glimmen());
-            alle.push(Vector4::new(ort.x, ort.y - 12.0, lerp(26.0, 150.0, kraft), lerp(schein, 1.0, kraft)));
-        }
-        let mitte = self.gebiet.bind().kamera.get_screen_center_position().x;
-        alle.retain(|l| (l.x - mitte).abs() < 260.0 + l.z);
-        alle.sort_by(|a, b| (a.x - mitte).abs().total_cmp(&(b.x - mitte).abs()));
-        let lampen: Vec<Vector4> = alle
-            .iter()
-            .map(|l| {
-                let ort = bild * Vector2::new(l.x, l.y);
-                Vector4::new(ort.x, ort.y, l.z, l.w)
-            })
-            .collect();
-        self.gebiet.bind_mut().lampen(&lampen);
-    }
-
     fn klingen(&mut self, schatten: f32) {
         let nacht = {
             let u = spielstand::spielstand().bind().uhr;
@@ -117,4 +77,43 @@ impl Sumpf {
             klang::umgebung(ton, if ton.is_empty() { 3.0 } else { 6.0 }, laut);
         }
     }
+}
+
+/// Alles, was hier leuchtet. Die nächsten zuerst, mehr als zehn gehen nicht.
+pub fn beleuchten(gebiet: &Gd<Gebiet>) {
+    let bild = gebiet.get_viewport().map(|v| v.get_canvas_transform()).unwrap_or_default();
+    let baum = gebiet.get_tree();
+    let mut alle: Vec<Vector4> = Vec::new();
+    for l in baum.get_nodes_in_group("leuchtet").iter_shared() {
+        let mut l = l;
+        if let Ok(lampen) = l.call("lampen", &[]).try_to::<PackedVector4Array>() {
+            alle.extend(lampen.as_slice());
+        }
+    }
+    for l in baum.get_nodes_in_group("hell").iter_shared() {
+        let Ok(mut l) = l.try_cast::<Node2D>() else {
+            continue;
+        };
+        let weit = crate::hilfe::zahl(&l.call("haelt_ab", &[]));
+        if weit > 0.0 {
+            let ort = l.get_global_position();
+            alle.push(Vector4::new(ort.x, ort.y - 8.0, weit * 1.5, 1.0));
+        }
+    }
+    if let Some(k) = gebiet.try_get_node_as::<Kochstelle>("Welt/Kochstelle") {
+        let ort = k.get_global_position();
+        let (kraft, schein) = (k.bind().feuer, k.bind().glimmen());
+        alle.push(Vector4::new(ort.x, ort.y - 12.0, lerp(26.0, 150.0, kraft), lerp(schein, 1.0, kraft)));
+    }
+    let mitte = gebiet.bind().kamera.get_screen_center_position().x;
+    alle.retain(|l| (l.x - mitte).abs() < 260.0 + l.z);
+    alle.sort_by(|a, b| (a.x - mitte).abs().total_cmp(&(b.x - mitte).abs()));
+    let lampen: Vec<Vector4> = alle
+        .iter()
+        .map(|l| {
+            let ort = bild * Vector2::new(l.x, l.y);
+            Vector4::new(ort.x, ort.y, l.z, l.w)
+        })
+        .collect();
+    gebiet.clone().bind_mut().lampen(&lampen);
 }

@@ -151,7 +151,9 @@ impl Kleinigkeit {
             abstand.x.abs() < self.weite && abstand.y.abs() < if self.anlass == Anlass::Vorbei { 40.0 } else { 24.0 };
         // Woran er nur vorbeikommt, das merkt ihn auch im Sprung.
         let springt = !self.hauptperson.is_on_floor() && self.anlass != Anlass::Vorbei;
-        if !da || hauptperson.zustand != Zustand::Frei || springt {
+        // Was unter Wasser lebt, merkt ihn auch beim Schwimmen.
+        let schwimmt = self.anlass == Anlass::Vorbei && hauptperson.zustand == Zustand::Schwimmt;
+        if !da || !(hauptperson.zustand == Zustand::Frei || schwimmt) || springt {
             self.steht = 0.0;
             return false;
         }

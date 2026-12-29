@@ -50,6 +50,7 @@ pub mod leiter;
 pub mod licht;
 pub mod lichtspiel;
 pub mod luftblase;
+pub mod meeresleuchten;
 pub mod nebel;
 pub mod panorama;
 pub mod pendel;

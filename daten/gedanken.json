@@ -91,6 +91,15 @@
    {"x": 8560, "text": "das glaubt mir … keiner"},
    {"folgt": true, "text": "wem auch"},
    {"x": 9120, "text": "da sind … Dächer"}
+  ],
+  "versunken": [
+   {"x": 470, "text": "warm. das Wasser ist … warm"},
+   {"x": 1060, "text": "das Dach da … kenn ich"},
+   {"x": 1990, "text": "blau. dann lila. dann … ja"},
+   {"x": 3130, "text": "sogar der Brunnen … sogar der"},
+   {"x": 5745, "text": "wer war denn … zuerst da"},
+   {"x": 7424, "text": "einer von … vielen"},
+   {"x": 9200, "text": "so oft … hier hoch"}
   ]
  },
  "stehen": ["was", "war da … was", "Moment", "wie lange … steh ich", "ich wollte … irgendwas", "hm", "weiter. oder", "wenn … dann jetzt"],

@@ -22,6 +22,15 @@ def lege(bl, name):
     speichern(bl.im if isinstance(bl, Blatt) else bl, ZIEL / f"{name}.png")
 
 
+def streifen(name, b, h, bilder):
+    aus = Image.new("RGBA", (b * len(bilder), h), LEER)
+    for i, malen in enumerate(bilder):
+        bl = Blatt(b, h)
+        malen(bl)
+        aus.paste(bl.im, (i * b, 0))
+    speichern(aus, ZIEL / f"{name}.png")
+
+
 def farbe(h):
     return np.array(c(h)[:3], float)
 
@@ -160,7 +169,7 @@ def spiegelt(im, linie, staerke, saum=True):
     da = a[linie - 1, :, 3] > 0
     da = da | np.roll(da, 3) | np.roll(da, -3)
     if saum:
-        a[linie, da, :3] = farbe("#e9f8f4")
+        a[linie, da, :3] = a[linie, da, :3] * .45 + farbe("#e9f8f4") * .55
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
@@ -810,6 +819,106 @@ def dinge():
     lege(bl, "luke")
 
 
+def kleinigkeiten():
+    """Was hier lebt und sich bewegt, wenn er vorbeikommt."""
+    def krebs(i):
+        def m(bl):
+            w = i % 2
+            bl.oval(9, 6, 5, 3, c("#c08a4e")); bl.oval(9, 5, 4, 2, c("#d9ab6a")); bl.kasten(7, 2, 1, 2, c("#6b4c2c")); bl.kasten(11, 2, 1, 2, c("#6b4c2c"))
+            for k, s in ((3, -1), (15, 1)):
+                bl.linie([(9 + 4 * s, 6), (9 + 7 * s, 4 - w)], c("#c08a4e"), 2); bl.kasten(9 + 7 * s - (s < 0), 2 - w, 2, 2, c("#d9ab6a"))
+            for k in range(3):
+                for s in (-1, 1):
+                    bl.linie([(9 + (3 + k) * s, 8), (9 + (4 + k + (k + i) % 2) * s, 10)], c("#8f6538"))
+        return m
+    streifen("krebs", 19, 11, [krebs(i) for i in range(10)])
+
+    def muschel(i):
+        auf = (5, 5, 4, 2, 1, 0, 0, 0)[i]
+        def m(bl):
+            bl.flaeche([(1, 9), (4, 11), (12, 11), (15, 9), (8, 7)], c("#a9b8b0"))
+            if auf > 1:
+                bl.oval(8, 8, 3, 1, c("#e8d9b4")); bl.kasten(8, 7, 1, 1, c("#fbf7e4"))
+            bl.flaeche([(1, 8), (3, 7 - auf), (8, 5 - auf), (13, 7 - auf), (15, 8)], c("#c9d5ca"))
+            for x in (4, 7, 10, 12):
+                bl.linie([(8, 5 - auf), (x, 8)], c("#94a69e"))
+            if 3 <= i <= 6:
+                bl.oval(12, 4 - (i - 3) * 1.2, 1, 1, c("#eefaf6"))
+        return m
+    streifen("muschel", 17, 13, [muschel(i) for i in range(8)])
+
+    def blume(i):
+        t = i / 7
+        def m(bl):
+            bl.flaeche([(8, 18), (14, 18), (13, 10 + 4 * t), (9, 10 + 4 * t)], c("#7c8fa6"))
+            for k in range(-3, 4):
+                l = 8 * (1 - t) + 1
+                bl.linie([(11 + k, 11 + 4 * t), (11 + k * (1 + .9 * (1 - t)), 11 + 4 * t - l + abs(k))], c("#e6c98f" if k % 2 else "#d3ae72"), 1)
+                if t < .7:
+                    bl.kasten(int(11 + k * (1 + .9 * (1 - t))), int(10 + 4 * t - l + abs(k)), 1, 1, c("#fbeecb"))
+        return m
+    streifen("blume", 22, 19, [blume(i) for i in range(8)])
+
+    def fahne(i):
+        s = math.cos(i / 9 * math.pi * 2)
+        def m(bl):
+            bl.kasten(12, 8, 1, 22, c("#4c5b5a")); bl.kasten(9, 14, 7, 1, c("#4c5b5a")); bl.oval(12.5, 29, 3, 1, c("#5f6f6c"))
+            a, b = 12.5 - 11 * s, 12.5 + 10 * s
+            bl.linie([(a, 7), (b, 7)], c("#6f8588"), 2)
+            bl.flaeche([(b, 3), (b + 3 * s, 7), (b, 11)], c("#8fa5a0")); bl.flaeche([(a, 7), (a - 1 * s, 3), (a + 6 * s, 6), (a + 6 * s, 9), (a - 1 * s, 12)], c("#8fa5a0"))
+        return m
+    streifen("fahne", 26, 31, [fahne(i) for i in range(10)])
+
+    def moewe(i):
+        def m(bl):
+            weiss, grau, dunkel = c("#eef3ee"), c("#aebcc0"), c("#4e5c62")
+            if i == 0:
+                bl.oval(13, 15, 6, 3.4, weiss); bl.oval(12, 14, 5, 2, grau); bl.oval(19, 11, 2.4, 2.4, weiss); bl.kasten(21, 11, 3, 1, c("#d9ab4e")); bl.kasten(19, 10, 1, 1, dunkel)
+                bl.kasten(5, 14, 3, 1, dunkel); bl.kasten(12, 18, 1, 3, c("#d9ab4e")); bl.kasten(15, 18, 1, 3, c("#d9ab4e"))
+                return
+            h = (-7, -3, 3, 6, 2, -4)[i % 6]
+            bl.oval(13, 12, 6, 2.6, weiss); bl.oval(19, 10.5, 2.2, 2, weiss); bl.kasten(21, 10, 3, 1, c("#d9ab4e")); bl.kasten(19, 10, 1, 1, dunkel)
+            bl.flaeche([(9, 11), (16, 11), (10, 11 + h), (5, 11 + h * 1.4)], grau); bl.linie([(9, 11 + h), (5, 11 + h * 1.4)], dunkel)
+        return m
+    streifen("moewe", 27, 22, [moewe(i) for i in range(16)])
+
+    def krake(i):
+        t = min(1, i / 5)
+        def m(bl):
+            bl.oval(14, 14, 8, 7, c("#a9805a")); bl.oval(12, 12, 5, 4, c("#c49a70")); bl.kasten(10, 4, 8, 5, c("#a9805a")); bl.kasten(8, 3, 12, 3, c("#d1ab80")); bl.kasten(8, 19, 12, 2, c("#8c6846"))
+            y = 3 + 7 * t
+            if t < .95:
+                bl.oval(14, y, 4, 4, c("#8f7fa8")); bl.kasten(12, int(y) - 1, 1, 2, c("#f4efe0")); bl.kasten(16, int(y) - 1, 1, 2, c("#f4efe0"))
+                for s in (-1, 1):
+                    bl.linie([(14 + 3 * s, y + 2), (14 + 6 * s, 4), (14 + 8 * s, 6 - 2 * t)], c("#7c6d96"), 2)
+            bl.kasten(8, 5, 12, 2, c("#8c6846"))
+        return m
+    streifen("krake", 28, 22, [krake(i) for i in range(9)])
+
+    def qualle(i):
+        t = .5 + .5 * math.sin(i / 12 * 2 * math.pi)
+        def m(bl):
+            b = 6 + 2 * t
+            bl.oval(10, 8, b, 5.5 - 1.4 * t, c("#d9eef2")); bl.kasten(0, 9, 20, 12, LEER)
+            bl.oval(10, 7, b * .55, 2.6 - .5 * t, c("#f4fbfa"))
+            for k in range(-2, 3):
+                p = [(10 + k * b / 3 + math.sin(q * .8 + i / 12 * 2 * math.pi + k) * 1.4, 9 + q * 2.6) for q in range(5)]
+                bl.linie(p, c("#bfdfe8"))
+        return m
+    streifen("qualle", 20, 22, [qualle(i) for i in range(12)])
+
+    def pferd(i):
+        s = 1 if i < 5 else -1
+        f = lambda x: 5 + (x - 5) * s
+        d = (0, 1, 1, 0, 0, 0, 1, 1, 0, 0)[i]
+        def m(bl):
+            g = c("#e0b660")
+            p = [(5, 3 + d), (4, 6 + d), (6, 9 + d), (6, 12 + d), (4, 14 + d), (3, 13 + d)]
+            bl.linie([(f(x), y) for x, y in p], g, 2); bl.linie([(f(5), 3 + d), (f(8), 4 + d)], g); bl.kasten(int(f(5)), 2 + d, 1, 1, c("#5b4a2a")); bl.kasten(int(f(3)), 8 + d, 1, 2, c("#f0d596"))
+        return m
+    streifen("seepferd", 11, 17, [pferd(i) for i in range(10)])
+
+
 if __name__ == "__main__":
     ebenen()
     haeuser()
@@ -822,3 +931,4 @@ if __name__ == "__main__":
     bogen()
     halle()
     dinge()
+    kleinigkeiten()

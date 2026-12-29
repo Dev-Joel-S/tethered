@@ -5,6 +5,7 @@ use godot::classes::{INode, Node, Node2D, Sprite2D, StaticBody2D};
 use godot::prelude::*;
 
 use crate::gebiete::gebiet::Gebiet;
+use crate::gebiete::sumpf::beleuchten;
 use crate::gebiete::tageslauf::Tageslauf;
 use crate::hilfe::{self, Weg, blende, hin_zu, warte};
 use crate::spiel::{klang, spielstand};
@@ -64,6 +65,7 @@ impl INode for Versunken {
         let er = self.gebiet.bind().hauptperson.clone();
         let ort = er.get_global_position();
         self.klingen(er.bind().unter);
+        beleuchten(&self.gebiet);
         self.greifen(ort, delta);
         self.am_gitter(ort, delta);
     }

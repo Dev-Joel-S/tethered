@@ -53,9 +53,17 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/versunken/terrasse.png" id="51"]
 [ext_resource type="Texture2D" path="res://assets/grafik/versunken/gitter.png" id="52"]
 [ext_resource type="Texture2D" path="res://assets/grafik/versunken/bank_oben.png" id="53"]
-[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="54"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/moewe.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/fahne.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/krake.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/krebs.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/muschel.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/blume.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/qualle.png" id="60"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versunken/seepferd.png" id="61"]
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="62"]
 
-[node name="Versunken" instance=ExtResource("54")]
+[node name="Versunken" instance=ExtResource("62")]
 musik = "musik_versunken"
 musik_nach = 14
 raum = 0
@@ -1350,6 +1358,177 @@ position = Vector2(8790, 280)
 z_index = 2
 anzahl = 16
 heim = Rect2(-60, -30, 120, 60)
+
+[node name="Moewe1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(884, 158)
+z_index = 4
+texture = ExtResource("54")
+centered = false
+offset = Vector2(-13, -22)
+hframes = 16
+weite = 46
+tempo = 13
+weg = Vector2(96, -84)
+ton = "moewe"
+ton_db = -20
+bleibt = true
+fern = 300
+
+[node name="Fahne" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1118, 158)
+z_index = 2
+texture = ExtResource("55")
+centered = false
+offset = Vector2(-13, -31)
+hframes = 10
+anlass = 2
+weite = 12
+tempo = 9
+ton = "knarren_brett"
+ton_db = -20
+ton_hoehe = 1.7
+
+[node name="Krake" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1642, 173)
+z_index = 2
+texture = ExtResource("56")
+centered = false
+offset = Vector2(-14, -22)
+hframes = 9
+weite = 26
+tempo = 12
+bleibt = true
+
+[node name="Moewe2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2042, 158)
+z_index = 4
+texture = ExtResource("54")
+centered = false
+offset = Vector2(-13, -22)
+hframes = 16
+weite = 40
+tempo = 13
+weg = Vector2(90, -90)
+ton = "moewe"
+ton_db = -22
+ton_hoehe = 1.1
+bleibt = true
+fern = 300
+
+[node name="Krebs1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2246, 344)
+z_index = 4
+texture = ExtResource("57")
+centered = false
+offset = Vector2(-9, -11)
+hframes = 10
+weite = 30
+tempo = 12
+weg = Vector2(34, 0)
+mit_ihm = true
+
+[node name="Muschel1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2616, 344)
+z_index = 4
+texture = ExtResource("58")
+centered = false
+offset = Vector2(-8, -13)
+hframes = 8
+weite = 30
+tempo = 9
+ton = "stein"
+ton_db = -30
+ton_hoehe = 1.6
+bleibt = true
+
+[node name="Blume1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2884, 344)
+z_index = 4
+texture = ExtResource("59")
+centered = false
+offset = Vector2(-11, -19)
+hframes = 8
+weite = 26
+tempo = 14
+bleibt = true
+
+[node name="Qualle1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3560, 290)
+z_index = 3
+texture = ExtResource("60")
+centered = false
+offset = Vector2(-10, -22)
+hframes = 12
+weite = 60
+tempo = 9
+schleife = true
+stelle = Vector2(0, -60)
+
+[node name="Blume2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4852, 402)
+z_index = 4
+texture = ExtResource("59")
+centered = false
+offset = Vector2(-11, -19)
+hframes = 8
+weite = 26
+tempo = 14
+bleibt = true
+
+[node name="Krebs2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(6100, 406)
+z_index = 4
+texture = ExtResource("57")
+centered = false
+offset = Vector2(-9, -11)
+hframes = 10
+weite = 30
+tempo = 12
+weg = Vector2(34, 0)
+mit_ihm = true
+
+[node name="Seepferd" type="Kleinigkeit" parent="Welt"]
+position = Vector2(7920, 428)
+z_index = 3
+texture = ExtResource("61")
+centered = false
+offset = Vector2(-5, -17)
+hframes = 10
+weite = 30
+tempo = 8
+weg = Vector2(12, -4)
+
+[node name="Muschel2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(8498, 344)
+z_index = 4
+texture = ExtResource("58")
+centered = false
+offset = Vector2(-8, -13)
+hframes = 8
+weite = 30
+tempo = 9
+ton = "stein"
+ton_db = -30
+ton_hoehe = 1.6
+bleibt = true
+
+[node name="Moewe3" type="Kleinigkeit" parent="Welt"]
+position = Vector2(9748, 170)
+z_index = 4
+texture = ExtResource("54")
+centered = false
+offset = Vector2(-13, -22)
+hframes = 16
+weite = 44
+tempo = 13
+weg = Vector2(100, -80)
+ton = "moewe"
+ton_db = -20
+bleibt = true
+fern = 300
+
+[node name="Meeresleuchten" type="Meeresleuchten" parent="Welt"]
+z_index = 12
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(16, 200)
