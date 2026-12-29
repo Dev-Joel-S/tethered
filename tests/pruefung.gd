@@ -472,12 +472,20 @@ func _ohne_fuehrung() -> void:
 	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf die Hauptperson")
 	# Auf die Bank setzt er sich nur, wenn man will.
 	var treppe: Treppe = stadt.get_node("Welt/Treppe")
-	pruefe(treppe.offen, "am zweiten Abend ist die Treppe wieder zu")
 	hauptperson.global_position.x = 2416.0
 	await _gehe(hauptperson, 2700.0, true)
 	await _gehe(hauptperson, (stadt.get_node("Welt/BankOben") as Node2D).global_position.x - 4.0)
 	await _bilder(600)
 	pruefe(treppe.drauf and not (stadt.get_node("Ablauf") as Stadt).sitzt(), "die Hauptperson setzt sich von selbst")
+	stadt.queue_free()
+	await _bilder(3)
+	# Am zweiten Abend ist das Törchen auf, auch ohne Gespräch.
+	stadt = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	add_child(stadt)
+	await _bilder(20)
+	stadt.hauptperson.global_position = Vector2(2416.0, 200.0)
+	await _gehe(stadt.hauptperson, 2700.0, true)
+	pruefe(Spielstand.abende == 1 and stadt.hauptperson.global_position.y < 80.0, "am zweiten Abend kommt er nicht hoch")
 	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
