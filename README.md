@@ -18,6 +18,7 @@ der Heimweg wird länger als gedacht.
 | ![Nacht im Wald, ein kleines Feuer mit Kochtopf, am Rand des Lichts sitzen Augenpaare](doku/nacht.png) | ![Ein Spielautomat aus Blech, hinter der Scheibe läuft ein Männchen mit Hut nach Hause](doku/kasten.png) |
 | ![Ein aufgeschnittenes Haus mit drei Stockwerken, im mittleren geht ein großes schwarzes Tier auf dünnen Beinen umher](doku/jaeger.png) | ![Oben zwischen zwei Häusern: Die Hauptperson steht vor einem schmalen Steg aus Brettern](doku/bretter.png) |
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
+| ![Ein Traum: zwei Leute auf einer Holzbank in der letzten Bahn, ihr Kopf liegt auf seiner Schulter](doku/bahn.png) | ![Ein aufgeschlagenes Buch mit einem kleinen Bild aus dem Spiel und kurzen Texten zu Sigmund Freud und Anne Cleary](doku/menuebuch.png) |
 | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
 
 Das hier ist der spielbare Anfang, etwa eine halbe Stunde, wenn man sich ein bisschen umsieht, und
@@ -57,7 +58,8 @@ Einstellungen für beide Systeme.
 ## Steuerung
 
 Die Tabelle steht auch im Spiel, im Startmenü und in der Pause unter „Steuerung“. Dort lassen sich auch Vollbild und
-Lautstärke einstellen.
+Lautstärke einstellen. Oben rechts im Menü liegt ein Buch, in dem kurz steht, welche Gedanken und Untersuchungen hinter
+welcher Stelle stecken.
 
 | | Tastatur | Xbox und andere | Nintendo Switch |
 |---|---|---|---|
@@ -77,7 +79,7 @@ Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
-Startmenü geht es dort weiter. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
+Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
 verlassenen Häusern.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
@@ -108,7 +110,7 @@ Antwort.
 
 ## Mitbauen
 
-- Die Gespräche liegen als JSON in `daten/dialoge/`, seine Gedanken in `daten/gedanken.json`, die Farben jedes Gebiets in `daten/farben/`.
+- Die Gespräche liegen als JSON in `daten/dialoge/`, seine Gedanken in `daten/gedanken.json`, die Texte vom Buch im Menü in `daten/quellen.json`, die Farben jedes Gebiets in `daten/farben/`.
 - Eine neue Grafik oder ein neuer Sound kommt unter gleichem Namen in `assets/`.
 - Startet man aus Godot, springen die Tasten 1 bis 9, 0, ß und ´ direkt zu den einzelnen Stellen.
 - Der Code steckt in `rust/src/`. `werkzeuge/bauen.sh` baut ihn neu, was dafür installiert sein

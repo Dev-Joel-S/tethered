@@ -166,7 +166,7 @@ impl Bild for Bahn {
     fn male(&self, t: &mut Tafel) {
         t.reihe("bahn_draussen", -self.gefahren, 84.0, Color::WHITE);
         if self.morgen > 0.0 {
-            t.kasten(0.0, 84.0, 480.0, 72.0, Color::from_rgba(0.96, 0.8, 0.52, 0.62 * self.morgen));
+            t.kasten(0.0, 84.0, 480.0, 72.0, Color::from_rgba(0.95, 0.82, 0.54, 0.62 * self.morgen));
         }
         let schaukelt = (self.zeit * 2.1).sin() * 0.7;
         t.bild("bahn_wagen", Vector2::ZERO, Color::WHITE);
@@ -216,7 +216,7 @@ impl Bild for Bahn {
         t.schein(
             Vector2::new((self.er + self.sie) / 2.0, BODEN - 36.0),
             86.0,
-            Color::from_rgba(1.0, 0.84, 0.52, 0.3 * warm),
+            Color::from_rgba(0.98, 0.85, 0.54, 0.3 * warm),
         );
         // Vom Ende des Wagens zieht es.
         for i in 0..12 {

@@ -120,7 +120,7 @@ impl Aufgeschlagen {
     pub fn zugeschlagen();
 
     #[func]
-    fn name(&self) -> GString {
+    fn welche(&self) -> GString {
         self.seiten.get(self.seite as usize).map_or(GString::new(), |s| s.name.as_str().into())
     }
 
@@ -221,7 +221,7 @@ impl Buch {
     }
 
     fn zugeschlagen(&mut self) {
-        let name = self.offen.take().map(|o| o.bind().name().to_string()).unwrap_or_default();
+        let name = self.offen.take().map(|o| o.bind().welche().to_string()).unwrap_or_default();
         if let Some(mut ebene) = self.ebene.take() {
             ebene.queue_free();
         }

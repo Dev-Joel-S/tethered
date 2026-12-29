@@ -249,7 +249,7 @@ impl Bild for Band {
         };
         for (i, farbe) in self.bank.iter().enumerate() {
             teil(t, *farbe, 4, PLAETZE[i], BANK);
-            t.schein(Vector2::new(PLAETZE[i], BANK - 12.0), 30.0, Color::from_rgba(1.0, 0.85, 0.5, 0.35));
+            t.schein(Vector2::new(PLAETZE[i], BANK - 12.0), 30.0, Color::from_rgba(0.98, 0.85, 0.52, 0.35));
         }
         for r in &self.oben {
             teil(t, r.farbe, r.teil, r.x, 40.0);
@@ -268,7 +268,7 @@ impl Bild for Band {
             let an = seit > 0.5;
             teil(t, farbe, 3 + an as i32, x, TISCH);
             if an {
-                t.schein(Vector2::new(x, TISCH - 12.0), 28.0, Color::from_rgba(1.0, 0.85, 0.5, 0.32));
+                t.schein(Vector2::new(x, TISCH - 12.0), 28.0, Color::from_rgba(0.98, 0.85, 0.52, 0.32));
             }
         }
         let mut greifer = 70.0;

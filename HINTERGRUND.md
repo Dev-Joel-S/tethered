@@ -56,7 +56,15 @@ bisher nur das Verfallsviertel.
 | Warum wird es im Neubauviertel trotzdem Morgen? | Der Tag wiederholt sich nur dort, wo Menschen an Fäden leben. Hinter der Grenze läuft die Zeit normal weiter. In der Stadt ist danach wieder derselbe Abend. |
 | Was sind die drei Störungen? | Dieselben Fäden ziehen an mehreren Menschen gleichzeitig. |
 | Warum werden Fäden an bestimmten Stellen straff? | Dort endet der Bereich, der für diesen Menschen vorgesehen ist. |
-| Warum erkennt das Kind seinen Ball nicht? | Er war hinter der Grenze. Was dort war, gibt es für das Kind nicht mehr. |
+| Warum erkennt das Kind seinen Ball nicht? | Er war hinter der Grenze. Was dort war, gibt es für das Kind nicht mehr. Fängt er ihn vorher ab, ist es weiter seiner. |
+| Warum brennt in seinem Zimmer Licht? | Er hat es angelassen, als er morgens der Katze nachging. Der Abend fängt jedes Mal so an. |
+| Was passiert, wenn er dort schläft? | Für ihn vergeht die Nacht. In der Stadt ist danach wieder derselbe Abend. |
+| Warum werfen ihm die zwei Kinder den Ball nur zweimal zu? | Ihr Abend ist ein Spiel zu zweit. Beim dritten Mal ist er für sie nicht mehr dabei. |
+| Warum bringt der Hund den Stock immer wieder? | Er hängt an keinem Faden. Nichts hält ihn auf. |
+| Warum ist alles wieder da, was er mitgenommen hat? | Der Abend fängt von vorn an, mit allem, was dazugehört. Was er über die Grenze getragen hat, bleibt drüben trotzdem stehen. |
+| Warum fällt der Blumentopf, und warum qualmt der Mülleimer? | Beides gehört zum Abend, also passiert es jedes Mal wieder. Keiner schaut hin, weil es für niemanden vorgesehen ist. |
+| Warum stehen sie vor dem Amt? | Es macht morgen auf. Morgen kommt für sie nicht. |
+| Hilft dem Mann am Automaten sein Klopfen? | Nein. Der Automat gibt nach der Uhr. |
 
 ## Die anderen Viertel
 
@@ -68,9 +76,21 @@ versunkene Stadt weit hinter dem See. Nach ihrem Plan wurden alle anderen gebaut
 |---|---|
 | Was ist im Verfallsviertel passiert? | Die Leute wurden an ihren Fäden in die Stadt geholt. Sie wissen es nicht mehr. |
 | Warum dampft dort noch der Becher? | Sie sind gerade erst weg. Nach der ersten Nacht ist alles kalt, das Radio ist still und die Lampen sind aus. |
+| Was ist der Ratekasten in der Bude? | Eine Maschine, die einer der Leute gebaut hat. Der Strom kommt noch vom Mast. Sie merkt sich nur, was jemand nach Siegen und Niederlagen drückt. |
 | Warum gibt es das Schaukelpferd kaputt und heil? | Es sind zwei. Das kaputte blieb im Verfallsviertel zurück. In der Stadt bekamen die Leute alles genauso noch einmal, nur heil. Das heile ist später hinter die Grenze geraten. |
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
 | Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |
+
+## Seine Träume und sein Heft
+
+| Frage | Antwort |
+|---|---|
+| Wer hat das Heft geschrieben? | Er selbst, bevor der Faden riss. Das Lesezeichen liegt jeden Abend wieder vorn, weil der Abend von vorn anfängt. |
+| Woher kommen die Träume? | Aus seinem Tag und seinem Heft. Es schickt sie niemand, und sie sagen nichts voraus. |
+| Hängt darin jemand an einem Faden? | Nein, auch die anderen nicht. |
+
+Das Buch oben rechts im Menü gehört nicht zur Geschichte. Es ist ein Nachspann mit den Quellen und verrät nichts von
+dem, was hier steht.
 
 ## Die Glocke draußen
 

@@ -13,7 +13,7 @@ func spiele(traum: Node2D, delta: float, tasten: Callable) -> void:
 	_zeit += delta
 	var s: PackedFloat32Array = traum.call("stand")
 	var an := {}
-	match String(traum.get("name")):
+	match String(traum.get("welcher")):
 		"schirme":
 			if s[5] == 0.0:
 				if absf(s[3]) > 0.35:

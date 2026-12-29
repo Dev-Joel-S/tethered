@@ -794,7 +794,7 @@ def am_automaten():
     tief = pose(lean=62, kopf=-24, tv=42, th=10, kv=66, kh=52, av=22, ah=-30, ev=8, eh=30)
     buecken = folge([ruhig, tief], 4) + [tief, tief, tief] + folge([tief, ruhig], 4)
     warten = [pose(lean=5 + .8 * math.sin(i * math.pi / 3), kopf=(10, 14, 16, 16, 12, 10)[i], tv=5, th=-6, kv=4, kh=3, av=10, ah=-5, ev=30, eh=14) for i in range(6)]
-    f = farben("#a0793f", "#b38b4f", "#77592c", "#46505a", "#363f49", "#5d5a52", kragen="#d2c9a8")
+    f = farben("#9c7a41", "#ac8950", "#77592c", "#46505a", "#363f49", "#5d5a52", kragen="#d2c9a8")
     p = Puppe(f, 1.02, "jacke", "glatze", dicke=1.05)
     blatt("automat_mann", p, {"stehen": (warten, 3, True), "laufen": (gehzyklus(lean=6, weite=22), 11, True), "reden": (reden(lean=3), 6, True),
                               "klopfen": (klopfen, 9, False), "stampfen": (stampfen, 11, False), "buecken": (buecken, 11, False)})

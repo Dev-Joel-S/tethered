@@ -105,7 +105,7 @@ enum Phase {
 #[class(init, base = Node2D)]
 pub struct Traum {
     #[var]
-    pub name: GString,
+    pub welcher: GString,
     szene: Option<Box<dyn Bild>>,
     vorrat: Vorrat,
     phase: Phase,
@@ -121,11 +121,11 @@ pub struct Traum {
 #[godot_api]
 impl INode2D for Traum {
     fn ready(&mut self) {
-        self.szene = baue(&self.name.to_string());
+        self.szene = baue(&self.welcher.to_string());
         let mut musik = AudioStreamPlayer::new_alloc();
         musik.set_bus("Effekte");
         musik.set_volume_db(-60.0);
-        if let Some(stueck) = klang::hole(&format!("traum_{}_schleife", self.name)) {
+        if let Some(stueck) = klang::hole(&format!("traum_{}_schleife", self.welcher)) {
             musik.set_stream(&stueck);
         }
         self.base_mut().add_child(&musik);
@@ -241,7 +241,7 @@ pub async fn traeumen(ich: &Gd<Node>, ort: &str) -> Result<bool, Weg> {
     let mut ebene = CanvasLayer::new_alloc();
     ebene.set_layer(70);
     let mut traum = Traum::new_alloc();
-    traum.bind_mut().name = name.as_str().into();
+    traum.bind_mut().welcher = name.as_str().into();
     ebene.add_child(&traum);
     ich.clone().add_child(&ebene);
     let fertig = traum.signals().vorbei().to_fallible_future();

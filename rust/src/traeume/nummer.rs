@@ -184,7 +184,7 @@ impl Bild for Nummer {
         }
         t.schmal("nummer_tuer", Vector2::new(399.0, 109.0), breit);
         if self.blinkt > 0.0 && (self.blinkt * 5.0).fract() > 0.5 {
-            t.schein(Vector2::new(419.0, 95.0), 12.0, Color::from_rgba(1.0, 0.8, 0.35, 0.9));
+            t.schein(Vector2::new(419.0, 95.0), 12.0, Color::from_rgba(0.95, 0.82, 0.38, 0.9));
         }
         if self.weg {
             t.schein(Vector2::new(419.0, 95.0), 10.0, Color::from_rgba(0.62, 1.0, 0.7, 0.7));

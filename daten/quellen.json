@@ -7,7 +7,7 @@
 	},
 	"hinten": {
 		"titel": "Womit es gemacht ist",
-		"links": "Godot Engine |© Juan Linietsky, Ariel Manzur und die Leute, die daran mitbauen. MIT-Lizenz. |Rust und godot-rust |MPL 2.0",
+		"links": "Godot Engine |© Juan Linietsky, Ariel Manzur und die Leute, die daran mitbauen. MIT-Lizenz. |Rust |MIT und Apache 2.0 |godot-rust |MPL 2.0",
 		"rechts": "Bilder, Schrift, Musik und Geräusche sind für dieses Spiel gemacht. |Danke an alle, die ihre Aufsätze frei lesbar ins Netz stellen. Ohne sie gäbe es dieses Buch nicht."
 	},
 	"seiten": [

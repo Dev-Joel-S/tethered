@@ -3261,7 +3261,7 @@ func _traumlos() -> void:
 
 func _traum(name: String) -> Node2D:
 	var traum := ClassDB.instantiate("Traum") as Node2D
-	traum.set("name", name)
+	traum.set("welcher", name)
 	add_child(traum)
 	for i in 60 * 5:
 		await get_tree().physics_frame
@@ -3283,7 +3283,7 @@ func _austraeumen(traum: Node2D, spieler: Traumspieler, hoechstens: float) -> fl
 			spieler.spiele(traum, 1.0 / 60.0, _taste)
 	for t: String in Traumspieler.TASTEN:
 		_taste(t, false)
-	pruefe(ende[0], "%s: nach %.0f Sekunden noch nicht vorbei, %s" % [traum.get("name"), seit, traum.call("stand")])
+	pruefe(ende[0], "%s: nach %.0f Sekunden noch nicht vorbei, %s" % [traum.get("welcher"), seit, traum.call("stand")])
 	return seit
 
 
@@ -3396,7 +3396,7 @@ func _traumort() -> void:
 			traum = get_tree().get_first_node_in_group("traum") as Node2D
 			if traum != null and traum.call("laeuft"):
 				break
-		pruefe(traum != null and String(traum.get("name")) == erwartet, "im Viertel träumt er nicht von %s" % erwartet)
+		pruefe(traum != null and String(traum.get("welcher")) == erwartet, "im Viertel träumt er nicht von %s" % erwartet)
 		if traum == null:
 			break
 		pruefe(gebiet.get_node("Figuren/Rudel").process_mode == Node.PROCESS_MODE_DISABLED, "während er träumt, laufen die Hunde weiter")
@@ -3446,15 +3446,15 @@ func _buch() -> void:
 	var offen: Node2D = buch.get("offen")
 	pruefe(offen != null and er.zustand == Hauptperson.GEFUEHRT, "das Buch geht nicht auf")
 	pruefe(not (stadt.get_node("Welt/Decke") as Moebel).getragen and (stadt.get_node("Welt/Daheim") as Daheim).licht, "beim Lesen nimmt er noch etwas anderes in die Hand")
-	var gesehen: Array[String] = [String(offen.call("name"))]
+	var gesehen: Array[String] = [String(offen.call("welche"))]
 	for i in 10:
 		await _druck("rechts")
 		await _bilder(40)
-		if not String(offen.call("name")) in gesehen:
-			gesehen.append(String(offen.call("name")))
+		if not String(offen.call("welche")) in gesehen:
+			gesehen.append(String(offen.call("welche")))
 	pruefe(gesehen.size() == (roh.seiten as Array).size(), "man sieht nicht alle Seiten: %s" % [gesehen])
 	for i in 10:
-		if String(offen.call("name")) == "zimmer":
+		if String(offen.call("welche")) == "zimmer":
 			break
 		await _druck("links")
 		await _bilder(40)
@@ -3469,7 +3469,7 @@ func _buch() -> void:
 		traum = get_tree().get_first_node_in_group("traum") as Node2D
 		if traum != null:
 			break
-	pruefe(traum != null and String(traum.get("name")) == "zimmer", "er träumt nicht, was er gelesen hat")
+	pruefe(traum != null and String(traum.get("welcher")) == "zimmer", "er träumt nicht, was er gelesen hat")
 	Spielstand.neu_beginnen()
 	await _zu(stadt)
 

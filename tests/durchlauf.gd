@@ -10,6 +10,8 @@ extends Node
 ## Mit --spur=2 schreibt er alle zwei Sekunden auf, wo er gerade ist.
 ## Mit --bummelzeit=200 hört er nach so vielen Sekunden damit auf und muss trotzdem noch ans Ziel kommen.
 
+const AUF_DER_TREPPE: Array[String] = ["Falter2"]
+
 var _start := "aufbruch"
 var _bis := ""
 var _bilder := ""
@@ -151,7 +153,10 @@ func _process(delta: float) -> void:
 			print("FEHLER: Störungen unvollständig: ", _stoerungen)
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "daheim" and not _uebrig.is_empty() and not _bummelt:
+		# Am ersten Abend geht er schlafen. Die Treppe kommt erst am zweiten dran.
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "daheim":
+			_uebrig.assign(_uebrig.filter(func(name: String) -> bool: return name not in AUF_DER_TREPPE))
+		if (_letzte_szene == "stadt" and _haupt.aktueller_name == "daheim" or _letzte_szene == "daheim" and _haupt.aktueller_name == "titel") and not _uebrig.is_empty() and not _hier_gebummelt and not _bummelt:
 			print("FEHLER: nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
@@ -167,12 +172,12 @@ func _process(delta: float) -> void:
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
-		if _letzte_szene in ["stadt", "treppe", "neubau", "land"]:
+		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land"]:
 			_uebrig.clear()
 			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):
 				var k := n as Kleinigkeit
-				if k != null:
+				if k != null and (_letzte_szene != "daheim" or String(k.name) in AUF_DER_TREPPE):
 					_uebrig.append(String(k.name))
 					k.bemerkt.connect(_bei_entdeckung.bind(String(k.name)))
 		print("[%6.1f s] Szene: %s" % [_zeit, _letzte_szene])

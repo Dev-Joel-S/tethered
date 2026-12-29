@@ -7,8 +7,8 @@ extends SceneTree
 const GRENZE := 0.14
 const ERLAUBT: Array[String] = ["rust/src/faden.rs", "rust/src/cutscenes/faden_nah.rs", "assets/grafik/icon.png"]
 const ENDUNGEN: Array[String] = ["tres", "tscn", "gd", "rs"]
-## Hier liegen keine eigenen Farben.
-const UEBERGEHEN: Array[String] = ["tests", "rust/target", "builds"]
+## Hier liegen keine eigenen Farben. Die Bilder im Menübuch sind Fotos aus dem Spiel, da hängt der Faden mit drauf.
+const UEBERGEHEN: Array[String] = ["tests", "rust/target", "builds", "assets/grafik/quellen"]
 
 var _treffer := 0
 

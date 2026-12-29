@@ -77,6 +77,12 @@ Am Anfang steht das Titelbild mit „Weiter“ (wenn es einen Stand gibt), „Ne
 Vollbild und Lautstärke merkt sich das Spiel in `user://einstellungen.cfg`. Die Steuerung steht nur hier, im Spiel
 selbst erklärt kein Text etwas.
 
+**Das Buch oben rechts** heißt „Woher das kommt“. Es ist eine Art Nachspann: 25 Stellen aus dem Spiel, jede mit einem
+kleinen Bild, einem älteren Gedanken, einer meist neueren Untersuchung und zwei Sätzen, was im Spiel daraus geworden ist. Man
+kommt mit der Maus hin, mit rechts oder nach der letzten Zeile, geblättert wird mit links und rechts. Die Texte stehen
+in `daten/quellen.json`, die Bilder in `assets/grafik/quellen/` (136×64).
+Faden und Gott kommen darin nicht vor, die Prüfung `menuebuch` achtet darauf.
+
 ## Controller
 
 `rust/src/spiel/eingabe.rs` (Autoload `Eingabe`) verteilt alle Geräte. Erkannt werden Pro Controller, ein
@@ -194,6 +200,24 @@ Jede ist ein Knoten vom Typ `Kleinigkeit` unter `Welt/Entdeckungen` in `gebiete/
 Reichweite, Tempo und Ton stellst du dort im Inspektor ein. Die Bilder liegen in
 `assets/grafik/stadt/klein/`.
 
+**Mehrere Abende.** Er kann so oft wiederkommen, wie er will, es ist immer derselbe Abend. Die Leute sagen dasselbe, aber er
+weiß mehr und hat andere Antworten. Was in der Stadt passiert, passiert jedes Mal wieder.
+
+| Stelle | Was dort zu tun ist | Knotentyp |
+|---|---|---|
+| Sein Zimmer | Licht an und aus, ins Heft schauen, schlafen. Danach ist wieder derselbe Abend. | `Daheim`, `Buch` |
+| Zwei Kinder mit Ball | Sie werfen ihm den Ball genau zweimal zu, dann nie wieder. | `Zuwerfen` |
+| Der Hund | Bringt den Stock zurück, so oft man will. | `Stadthund` |
+| Der Blumentopf | Fällt jeden Abend an derselben Stelle. Wer darunter steht, fängt ihn. | `Blumentopf` |
+| Der Ball vom Ballkind | Fängt er ihn vor der Grenze ab, bekommt das Kind ihn zurück. | `Ball` |
+| Kaugummiautomat | Gibt alle 14 Sekunden etwas her. Ein Mann klopft, dreht sich, stampft auf und glaubt daran. Hauen darf man auch. | `Automat` |
+| Vor dem Amt | Einer nach dem anderen rüttelt an der Tür und stellt sich wieder an. Wer sich dazustellt, kommt nicht dran. | `Schlange` |
+| Mülleimer | Er qualmt, und keiner schaut hin. Neben dem Brunnen steht ein Eimer. | `Rauch`, `Eimer` |
+| Möbel und Kleinkram | Was er trägt, kommt mit über die Terrasse und bleibt drüben. In der Stadt steht es am nächsten Abend wieder da. | `Moebel` |
+
+Im Verfallsviertel steht dazu in einer offenen Bude der **Ratekasten** (`Ratekasten`, `Ratespiel`): links oder rechts, und er
+hat schon geraten. Nach zwei Runden klemmt die Klappe, und man sieht es vorher.
+
 **Die Nachbarin.** Erzählt die Hauptperson vom Sturz, sagt sie: „Gestürzt? Du stehst doch.“ Danach geht es um
 Kartoffeln. Dass er anders ist als vorher, spricht sie nicht an.
 
@@ -296,6 +320,9 @@ jederzeit, die Nacht geht trotzdem weiter. Am Morgen hört der Abschnitt auf.
 }
 ```
 
+Eine Antwort mit `kennt` gibt es erst, wenn er diesen Knoten an einem früheren Abend schon gehört hat. Mit `statt` steht sie
+dann an der Stelle einer anderen.
+
 Alle Felder erklärt der Kopf von `rust/src/spiel/dialog.rs`. Mit `straff` zieht sich beim Zögern der
 Faden der Figur straff, danach kehrt sie zu ihrer Haltung zurück.
 
@@ -312,8 +339,26 @@ kurzen ganzen Sätzen, danach nur noch in Bruchstücken, und einzelne Buchstaben
   (kommt gleich nach dem vorigen).
 - Dazu kommen Gedanken, wenn er lange dasteht oder umgeworfen wurde.
 - Beim ersten Menschen in der Stadt stutzt er: „ich hatte doch … auch“. Vor dem Spiegel auch.
+- Mit `ab` und `bis` gilt ein Gedanke erst ab diesem oder nur bis zu diesem Abend (der erste ist 0).
 - Mitten im Gespräch und wenn es gefährlich ist, denkt er nichts. Es gelten dieselben verbotenen Wörter wie in den
   Dialogen.
+
+## Träume
+
+Legt er sich schlafen, träumt er meistens (`rust/src/traeume.rs`). Jeder Traum ist ein kleines Spiel mit Dingen aus seinem
+Alltag. Verlieren kann man in keinem, und jeder hört auch von selbst auf. Beim Aufwachen bleibt ihm ein halber Satz.
+
+| Traum | Was man tut |
+|---|---|
+| Die letzte Bahn | Auf der Bank näher rutschen, aber nicht zu schnell. Sonst rückt sie weg. |
+| Die Schirme | Von oben herausfinden, welcher Schirm der eigene ist, und ihn ins Licht bringen. In der dritten Runde geht er um ein Viertel gedreht. |
+| Das Band | Aus drei Teilen ein Haus bauen. Hinten wird es wieder zerlegt, außer man stellt es ans Fenster. |
+| Die Nummer | Auf die 48 warten. Oder klopfen, eine neue ziehen, die Tür aufmachen. |
+| Sein Zimmer | Jedes Mal, wenn das Licht angeht, ist etwas verrückt. Zurechtrücken, sechsmal. |
+
+Welcher kommt, hängt davon ab, wo er schläft, und davon, was er abends in seinem **Heft** aufgeschlagen hat
+(`daten/buch.json`, die Zeichnungen heißen `assets/grafik/traum/seite_*.png`). Die Hintergründe stehen in
+[LESESTOFF.md](LESESTOFF.md). Rot ist in den Träumen nichts, und niemand hängt an etwas.
 
 ## Technik
 
@@ -349,7 +394,7 @@ kamera/      kamera.tscn
 gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          menue (Start und Pause), titelbild, ende, thema.tres
-daten/       gedanken.json, dialoge/*.json, farben/*.tres (eine Palette pro Gebiet)
+daten/       gedanken.json, buch.json (sein Heft), quellen.json (das Buch im Menü), dialoge/*.json, farben/*.tres
 logo/        der Schriftzug als SVG
 assets/      grafik/, cutscenes/sturz/, sounds/, schrift/
 werkzeuge/   bauen.sh, Farbprüfung, Skripte für Platzhalter-Grafik und -Sounds
@@ -499,7 +544,7 @@ godot --headless --path . -s werkzeuge/pruefe_farben.gd
 **Leistung**
 
 `messung.tscn` lässt die Hauptperson laufen und schreibt auf, wie lange Rechnen und Zeichnen dauern. Zuletzt lagen
-alle Gebiete bei höchstens 0,8 Millisekunden Rechenzeit und 36 Zeichenaufrufen pro Bild, für 60 Bilder pro
+alle Gebiete bei höchstens 1,5 Millisekunden Rechenzeit und 40 Zeichenaufrufen pro Bild, für 60 Bilder pro
 Sekunde sind 16,7 Millisekunden Zeit. Gemessen ist das ohne echte Grafikkarte, die Zeichenzeit auf dem
 Testgerät sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier messen und dann erst etwas ändern.
 
@@ -514,7 +559,8 @@ Testgerät sagt es also nicht. Wird ein Gebiet spürbar langsamer, zuerst hier m
 | Titel und Icon | `assets/grafik/titel.png`, `icon.png` | Gezeichnet in `werkzeuge/schriftzug.py`, Zeile für Zeile. Wo die Buchstaben stehen und wo der Faden ansetzt, steht in `titel.json`. |
 | Schriftzug für außerhalb | `logo/` | SVG in Hell und Dunkel, bleibt in jeder Größe scharf. |
 | Sounds und Musik | `assets/sounds/` | Gleicher Name, `.ogg`, `.wav` oder `.mp3`. `_schleife` läuft endlos, `musik_` ist das Stück eines Gebiets. |
-| Texte | `daten/dialoge/` | Danach die Prüfung laufen lassen. |
+| Texte | `daten/dialoge/`, `daten/buch.json`, `daten/quellen.json` | Danach die Prüfung laufen lassen. |
+| Träume | `assets/grafik/traum/` | Gezeichnet in `werkzeuge/traeume.py`. |
 | Farben | `daten/farben/` | Eine Palette pro Gebiet. |
 
 ## Code ändern und bauen
