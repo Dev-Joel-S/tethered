@@ -83,20 +83,23 @@ Grafik, Sounds und Musik sind noch Platzhalter und lassen sich Datei für Datei 
 
 ## Spielen
 
+Die fertigen Versionen für Linux und Windows liegen unter
+[Releases](https://github.com/Dev-Joel-S/tethered/releases), jeweils ganz unten bei „Assets“.
+
 ### Als AppImage
 
 Eine Datei, nichts zu installieren. Sie läuft auch auf NixOS, dort ohne `appimage-run`:
 
 ```bash
-chmod +x Tethered-x86_64.AppImage
-./Tethered-x86_64.AppImage
+chmod +x Tethered-*.AppImage
+./Tethered-*.AppImage
 ```
 
 `werkzeuge/appimage.sh` baut sie, mehr dazu steht in [PROJEKT.md](PROJEKT.md#appimage).
 
 ### Unter Windows
 
-`Tethered-windows.zip` entpacken und `tethered.exe` starten. Die `tethered.dll` muss im selben Ordner bleiben, darin
+Die Datei `Tethered-…-windows.zip` entpacken und `tethered.exe` starten. Die `tethered.dll` muss im selben Ordner bleiben, darin
 steckt der Code. Das Programm ist nicht signiert, deshalb fragt Windows beim ersten Mal nach: „Weitere Informationen“,
 dann „Trotzdem ausführen“. `werkzeuge/windows.sh` baut die Datei.
 
@@ -105,7 +108,7 @@ dann „Trotzdem ausführen“. `werkzeuge/windows.sh` baut die Datei.
 Du brauchst [Godot 4.7](https://godotengine.org/download) in der Standard-Version, ohne .NET.
 
 ```bash
-git clone -b claude/exciting-goldberg-hatkxs https://github.com/Dev-Joel-S/tethered.git
+git clone https://github.com/Dev-Joel-S/tethered.git
 ```
 
 Danach `project.godot` in Godot öffnen und F5 drücken. Das Spiel ist für Linux und Windows
