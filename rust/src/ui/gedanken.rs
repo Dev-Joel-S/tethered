@@ -84,6 +84,7 @@ pub struct Gedanken {
 impl INode2D for Gedanken {
     fn ready(&mut self) {
         self.base_mut().set_z_index(60);
+        self.base_mut().add_to_group("gedanken");
         let alle: VarDictionary = Json::parse_string(&FileAccess::get_file_as_string(DATEI)).to();
         let gebiet = self.gebiet.bind();
         let datei = gebiet.base().get_scene_file_path().get_file().get_basename();
@@ -289,5 +290,12 @@ impl Gedanken {
         );
         let ort = self.ort;
         self.base_mut().set_global_position(ort);
+    }
+}
+
+/// Lässt ihn das jetzt denken.
+pub fn denke(knoten: &Gd<Node>, text: &GString) {
+    if let Some(g) = knoten.get_tree().get_first_node_in_group("gedanken").and_then(|g| g.try_cast::<Gedanken>().ok()) {
+        g.clone().bind_mut().denke(text.clone());
     }
 }

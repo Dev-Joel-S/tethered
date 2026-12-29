@@ -78,6 +78,15 @@
 [ext_resource type="PackedScene" path="res://figuren/hund.tscn" id="k36"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/napf.png" id="k37"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/uhren.png" id="k38"]
+[ext_resource type="PackedScene" path="res://gebiete/kasten.tscn" id="kasten"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/tasche.png" id="d_tasche"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/besen.png" id="d_besen"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/kiste.png" id="d_kiste"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/stock.png" id="d_stock"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/ballon.png" id="d_ballon"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/zeitung.png" id="d_zeitung"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/koffer.png" id="d_koffer"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/korb.png" id="d_korb"]
 
 [sub_resource type="RectangleShape2D" id="gelaender"]
 size = Vector2(8, 108)
@@ -1140,6 +1149,9 @@ weg_von = -330
 weg_bis = 500
 tempo = 27
 spiegeln = true
+ding = ExtResource("d_tasche")
+ding_ton = "greifen"
+gedanke = "die geht … einfach"
 
 [node name="Kehrer" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(358, 200)
@@ -1148,6 +1160,9 @@ bewegungen = Array[StringName]([&"fegen", &"fegen", &"stehen"])
 gespraech = "kehrer"
 ansprechweite = 54
 spiegeln = true
+ding = ExtResource("d_besen")
+ding_ton = "schritt_holz"
+gedanke = "der fegt … der fegt weiter"
 
 [node name="Haendler" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(628, 200)
@@ -1156,6 +1171,8 @@ bewegungen = Array[StringName]([&"stehen", &"raeumen"])
 gespraech = "haendler"
 ansprechweite = 50
 spiegeln = true
+ding = ExtResource("d_kiste")
+ding_ton = "landung"
 
 [node name="JungeFrau" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(722, 200)
@@ -1177,6 +1194,8 @@ position = Vector2(846, 200)
 blattname = "alter_mann"
 bewegungen = Array[StringName]([&"streuen", &"stehen"])
 gespraech = "alter_mann"
+ding = ExtResource("d_stock")
+ding_ton = "schritt_holz"
 
 [node name="Mutter" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(990, 200)
@@ -1190,6 +1209,8 @@ weg_von = 1004
 weg_bis = 1066
 tempo = 34
 pause_am_ende = 1.6
+ding = ExtResource("d_ballon")
+steigt = true
 
 [node name="Zeitungsmann" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(1180, 200)
@@ -1197,6 +1218,9 @@ blattname = "zeitungsmann"
 bewegungen = Array[StringName]([&"sitzen", &"sitzen", &"aufsehen"])
 gespraech = "zeitungsmann"
 ansprechweite = 46
+ding = ExtResource("d_zeitung")
+ding_ton = "greifen"
+gedanke = "da … da steht doch nichts"
 
 [node name="MannKoffer" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(1300, 200)
@@ -1205,6 +1229,9 @@ weg_von = 1090
 weg_bis = 1660
 tempo = 50
 pause_am_ende = 4
+ding = ExtResource("d_koffer")
+ding_ton = "landung"
+gedanke = "und wenn er … ohne"
 
 [node name="Passantin" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(1240, 200)
@@ -1244,6 +1271,8 @@ weg_von = -930
 weg_bis = -360
 tempo = 26
 pause_am_ende = 3
+ding = ExtResource("d_korb")
+ding_ton = "greifen"
 
 [node name="Student" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(-337, 200)
@@ -1293,6 +1322,11 @@ position = Vector2(952, 200)
 blattname = "taube"
 scheu = 46
 spiegeln = false
+
+[node name="Kasten" parent="Welt" instance=ExtResource("kasten")]
+position = Vector2(62, 200)
+von_allein = true
+gedanke = "das war ich … doch nicht"
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(90, 200)

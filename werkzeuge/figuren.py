@@ -606,8 +606,16 @@ def reden(n=6, **k):
 
 # ---------------------------------------------------------------- Blätter
 
+# Wer etwas in der Hand hat, das man ihm wegnehmen kann, braucht jedes Bild auch mit leeren Händen.
+LEER = {"kehrer", "haendler", "zeitungsmann", "frau_tasche", "frau_korb", "mann_koffer", "alter_mann", "kind"}
+
+
 def blatt(name, puppe, bewegungen):
     """bewegungen: name -> (posen, fps, schleife[, zusatz]). Eine Pose darf auch ein fertiges (Bild, Daten) sein."""
+    if name in LEER:
+        dinge, puppe.extra = puppe.extra, None
+        blatt(name + "_leer", puppe, {bn: (*bew[:3], None) for bn, bew in bewegungen.items()})
+        puppe.extra = dinge
     ziel = GRAFIK / "figuren" / f"{name}.png"
     alle, info = [], {"breite": puppe.b, "hoehe": puppe.h, "fuss": 2, "bewegungen": {}}
     for bn, bew in bewegungen.items():

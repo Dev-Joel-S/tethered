@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/grafik/kasten/kasten.png" id="1"]
+[ext_resource type="PackedScene" path="res://gebiete/licht.tscn" id="2"]
+
+[node name="Kasten" type="Kasten"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+z_index = -2
+texture = ExtResource("1")
+centered = false
+offset = Vector2(-17, -50)
+hframes = 3
+frame = 1
+
+[node name="Schein" parent="." instance=ExtResource("2")]
+position = Vector2(0, -36)
+self_modulate = Color(1, 0.87, 0.5, 0.2)

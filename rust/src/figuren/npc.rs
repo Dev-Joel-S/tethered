@@ -1,19 +1,26 @@
 //! Bewohner der Stadt. Geht einer Beschäftigung nach oder seines Wegs, grüßt oder spricht.
 //! Bevor er etwas anderes tut, strafft sich kurz der Faden.
 
-use godot::classes::Engine;
+use godot::classes::tween::{EaseType, TransitionType};
+use godot::classes::{Engine, Input, Sprite2D, Texture2D};
 use godot::prelude::*;
 
 use crate::faden::Faden;
-use crate::figuren::hauptperson::Hauptperson;
+use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::koerper::Koerper;
+use crate::gebiete::wurfding::Wurfding;
 use crate::hilfe::{self, hin_zu, vorzeichen, zufall};
 use crate::spiel::dialog;
 use crate::spiel::klang;
+use crate::ui::gedanken;
 
 /// Gemeinsamer Schritt aller Passanten, wenn im_takt() aufgerufen wurde.
 const TAKT_TEMPO: f32 = 34.0;
 const TAKT_BILDER: f64 = 8.5;
+/// So nah muss man sein, um jemandem etwas aus der Hand zu nehmen.
+const GREIFWEITE: f32 = 14.0;
+/// So lange tritt er auf der Stelle, wenn man ihm im Weg steht.
+const IM_WEG: f32 = 3.2;
 
 #[derive(GodotClass)]
 #[class(init, base = Node2D)]
@@ -57,6 +64,21 @@ pub struct Npc {
     #[init(val = 64.0)]
     pub ansprechweite: f32,
 
+    /// Was er in der Hand hat. Man kann es ihm wegnehmen, dann macht er mit leeren Händen dasselbe weiter. Dazu gehört
+    /// ein zweites Figurenblatt, das auf „_leer“ endet.
+    #[export_group(name = "Hand")]
+    #[export]
+    pub ding: Option<Gd<Texture2D>>,
+    #[export]
+    #[init(val = "stein".into())]
+    pub ding_ton: GString,
+    /// Lässt man es los, steigt es in den Himmel.
+    #[export]
+    pub steigt: bool,
+    /// Was der Hauptperson dabei durch den Kopf geht.
+    #[export]
+    pub gedanke: GString,
+
     #[export_group(name = "Faden")]
     #[export]
     #[init(val = 230.0)]
@@ -99,6 +121,14 @@ pub struct Npc {
     takt: f32,
     abgewandt: bool,
     weicht: f32,
+    /// Seine Sachen sind weg, oder er hat etwas anderes in der Hand.
+    #[var]
+    pub leer: bool,
+    haelt: Option<Gd<Wurfding>>,
+    /// So lange liegt schon etwas vor ihm, das er gleich nimmt.
+    liegt: f32,
+    /// So lange steht ihm schon jemand im Weg.
+    stau: f32,
 
     base: Base<Node2D>,
 }
@@ -149,6 +179,9 @@ impl INode2D for Npc {
         }
         self.takt = (self.takt - delta).max(0.0);
         self.ruck = (self.ruck - delta).max(0.0);
+        if self.ding.is_some() {
+            self.haende(delta);
+        }
         if self.gefuehrt {
             // Ort und Bewegung kommen von außen.
         } else if self.im_gespraech {
@@ -255,7 +288,9 @@ impl Npc {
             return false;
         }
         let weg = self.hauptperson.get_global_position().x - self.base().get_global_position().x;
-        weg.abs() < self.ansprechweite && self.hauptperson.is_on_floor()
+        // Wer gerade mit etwas anderem beschäftigt ist, wird in Ruhe gelassen.
+        let hat_zu_tun = self.hauptperson.bind().zustand == Zustand::Gefuehrt;
+        weg.abs() < self.ansprechweite && !hat_zu_tun && self.hauptperson.is_on_floor()
     }
 
     /// Das Gespräch ruft sofort zurück (rede, anspannen), deshalb gibt sich die Figur so lange frei.
@@ -338,6 +373,12 @@ impl Npc {
             self.straff = if self.zeit > -0.45 { 0.9 } else { 0.0 };
             return;
         }
+        if self.steht_im_weg(delta) {
+            // Er geht weiter, nur kommt er nicht vom Fleck.
+            self.straff = 1.0;
+            self.zeige("laufen", self.tempo / 32.0);
+            return;
+        }
         self.straff = 0.0;
         let links = self.richtung < 0.0;
         self.koerper.set_flip_h(links);
@@ -354,6 +395,153 @@ impl Npc {
             self.richtung = -self.richtung;
             self.zeit = if im_takt { 0.0 } else { -(self.pause_am_ende * zufall(0.7, 1.4)).max(0.6) };
         }
+    }
+
+    // ------------------------------------------------------------ Was er in der Hand hat
+
+    /// Nimmt man ihm etwas weg, macht er weiter wie vorher. Liegt etwas vor ihm, hat er es kurz darauf in der Hand, egal
+    /// was es ist.
+    fn haende(&mut self, delta: f32) {
+        let hier = self.base().get_global_position();
+        let drueckt = {
+            let er = self.hauptperson.bind();
+            let weg = self.hauptperson.get_global_position() - hier;
+            weg.x.abs() < GREIFWEITE
+                && weg.y.abs() < 12.0
+                && er.steuerbar
+                && er.zustand == Zustand::Frei
+                && !er.auswahl_offen
+                && !er.geduckt
+                && Input::singleton().is_action_just_pressed("hochziehen")
+        };
+        let voll = self.hauptperson.bind().haende_voll;
+        if drueckt && !voll && (!self.leer || self.haelt.is_some()) {
+            self.hergeben();
+            return;
+        }
+        if let Some(mut ding) = hilfe::lebt(&self.haelt) {
+            let koerper = &self.koerper;
+            let hand = hier + koerper.get_position() + koerper.bind().hand() + Vector2::new(0.0, 2.0);
+            // Es kommt vom Boden zu ihm hoch.
+            let ort = ding.get_global_position();
+            ding.set_global_position(ort + (hand - ort) * (1.0 - (-9.0 * delta).exp()));
+            return;
+        }
+        if !self.leer {
+            return;
+        }
+        let gruppe = self.base().get_tree().get_nodes_in_group("wurfding");
+        let dinge = gruppe.iter_shared().filter_map(|d| d.try_cast::<Wurfding>().ok());
+        let nah = |d: &Gd<Wurfding>| {
+            let weg = d.get_global_position() - hier;
+            weg.x.abs() < 15.0 && weg.y.abs() < 34.0
+        };
+        let Some(ding) = dinge.filter(nah).find(|d| d.bind().liegt() || (drueckt && d.bind().getragen())) else {
+            self.liegt = 0.0;
+            return;
+        };
+        let gereicht = ding.bind().getragen();
+        self.liegt += delta;
+        self.straff = 1.0;
+        if gereicht || self.liegt > 1.1 || self.geht() {
+            self.nehmen(ding);
+        }
+    }
+
+    fn nehmen(&mut self, mut ding: Gd<Wurfding>) {
+        self.liegt = 0.0;
+        self.ruck = 0.6;
+        ding.bind_mut().gib_ab();
+        klang::spiele("greifen", -20.0, 1.2, 0.08);
+        if ding.bind().textur == self.ding {
+            // Das ist seins, jetzt ist alles wie vorher.
+            ding.queue_free();
+            self.kleiden(false);
+        } else {
+            self.haelt = Some(ding);
+        }
+    }
+
+    fn hergeben(&mut self) {
+        self.ruck = 0.8;
+        klang::spiele("faden_dehnen", -27.0, 1.6, 0.05);
+        if let Some(mut ding) = hilfe::lebt(&self.haelt) {
+            self.haelt = None;
+            ding.bind_mut().nimm();
+        } else if self.steigt {
+            self.kleiden(true);
+            self.steigen_lassen();
+        } else {
+            self.kleiden(true);
+            let mut ding = Wurfding::new_alloc();
+            {
+                let mut d = ding.bind_mut();
+                d.textur = self.ding.clone();
+                d.ton = self.ding_ton.clone();
+                d.weite = 160.0;
+            }
+            ding.set_z_index(9);
+            let ort = self.base().get_global_position() + self.koerper.bind().hand();
+            if let Some(mut gebiet) = self.base().get_parent() {
+                gebiet.add_child(&ding);
+            }
+            ding.set_global_position(ort);
+            ding.bind_mut().nimm();
+        }
+        self.hauptperson.bind_mut().zugreifen();
+        if !self.gedanke.is_empty() && !dialog::im_gespraech() {
+            gedanken::denke(&self.to_gd().upcast(), &std::mem::take(&mut self.gedanke));
+        }
+    }
+
+    /// Der Luftballon steigt auf und kommt nicht wieder.
+    fn steigen_lassen(&mut self) {
+        let mut ballon = Sprite2D::new_alloc();
+        if let Some(bild) = &self.ding {
+            ballon.set_texture(bild);
+        }
+        let ort = self.koerper.get_position() + self.koerper.bind().hand() + Vector2::new(1.0, -14.0);
+        let ort = self.base().get_global_position() + ort;
+        ballon.set_position(ort);
+        ballon.set_z_index(7);
+        let Some(mut eltern) = self.base().get_parent() else {
+            return;
+        };
+        eltern.add_child(&ballon);
+        let mut t = ballon.create_tween();
+        t.set_parallel();
+        t.tween_property(&ballon, "position:y", &(ort.y - 330.0).to_variant(), 13.0)
+            .set_trans(TransitionType::SINE)
+            .set_ease(EaseType::IN);
+        t.tween_property(&ballon, "position:x", &(ort.x + 70.0).to_variant(), 13.0);
+        t.chain().tween_callback(&Callable::from_object_method(&ballon, "queue_free"));
+    }
+
+    /// Mit leeren Händen oder mit seinen eigenen Sachen. Die Bewegung läuft dabei einfach weiter.
+    fn kleiden(&mut self, leer: bool) {
+        self.leer = leer;
+        let bewegung = self.koerper.bind().bewegung().to_string();
+        let (bild, teil) = (self.koerper.get_frame(), self.koerper.get_frame_progress());
+        let name = format!("{}{}", self.blattname, if leer { "_leer" } else { "" });
+        self.koerper.bind_mut().set_blattname(GString::from(&name));
+        self.zeige(&bewegung, 1.0);
+        self.koerper.set_frame_and_progress(bild, teil);
+    }
+
+    /// Steht jemand still vor ihm, tritt er eine Weile auf der Stelle. Dann geht er vorbei und hat nichts gemerkt.
+    fn steht_im_weg(&mut self, delta: f32) -> bool {
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
+        let davor = weg.x * self.richtung;
+        if !(0.0..20.0).contains(&davor) || weg.y.abs() > 12.0 {
+            self.stau = 0.0;
+            return false;
+        }
+        let still = self.hauptperson.get_velocity().x.abs() < 2.0 && self.hauptperson.is_on_floor();
+        if davor > 13.0 || (!still && self.stau == 0.0) || self.takt > 0.0 {
+            return false;
+        }
+        self.stau += delta;
+        self.stau < IM_WEG
     }
 
     /// Geht waagerecht ein Stück und bleibt dabei auf dem Boden.

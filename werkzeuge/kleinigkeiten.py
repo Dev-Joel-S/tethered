@@ -450,7 +450,54 @@ def napf():
     streifen("napf", 14, 7, [bild(k) for k in (0, 1, 2, 1, 0)])
 
 
+def dinge():
+    """Was die Leute in der Hand haben, einzeln. Die Farben sind die aus figuren.py."""
+    from gemeinsam import GRAFIK, speichern
+    from gebaeude import Blatt
+
+    def ding(name, b, h, malen):
+        bl = Blatt(b, h)
+        malen(bl)
+        speichern(bl.im, GRAFIK / "stadt" / "ding" / f"{name}.png")
+
+    def besen(bl):
+        bl.kasten(0, 2, 24, 1, c("#8a7a55"))
+        bl.flaeche([(24, 1), (29, 0), (29, 5), (24, 4)], c("#a8955a"))
+        bl.kasten(24, 1, 1, 4, c("#a8955a", .75))
+
+    def beutel(farbe):
+        def malen(bl):
+            bl.linie([(1, 3), (3, 0), (4, 0), (6, 3)], c(farbe, .8), 1)
+            bl.kasten(0, 3, 8, 6, c(farbe))
+            bl.kasten(0, 8, 8, 1, c(farbe, .75))
+        return malen
+
+    def koffer(bl):
+        bl.kasten(3, 0, 4, 1, c("#6d5f42", .7)), bl.kasten(0, 1, 10, 7, c("#6d5f42"))
+        bl.kasten(0, 7, 10, 1, c("#6d5f42", .7)), bl.kasten(2, 1, 1, 6, c("#6d5f42", 1.3)), bl.kasten(7, 1, 1, 6, c("#6d5f42", 1.3))
+
+    def zeitung(bl):
+        bl.kasten(0, 0, 11, 8, c("#cfd3cc")), bl.kasten(5, 0, 1, 8, c("#9aa29c"))
+        for y in (2, 4, 6):
+            bl.kasten(1, y, 3, 1, c("#9aa29c")), bl.kasten(7, y, 3, 1, c("#9aa29c"))
+
+    def kiste(bl):
+        for x in (1, 4, 7):
+            bl.kasten(x, 0, 3, 3, c("#c9b13c")), bl.kasten(x, 0, 1, 1, c("#c9b13c", 1.3))
+        bl.kasten(0, 2, 11, 6, c("#8f7a4e")), bl.kasten(0, 4, 11, 1, c("#8f7a4e", .75))
+
+    def stock(bl):
+        bl.kasten(1, 1, 20, 1, c("#7d6d4a")), bl.kasten(0, 0, 3, 2, c("#7d6d4a", 1.2))
+
+    def ballon(bl):
+        bl.oval(4, 5, 3.6, 4.4, c("#d9b63f")), bl.kasten(2, 2, 2, 2, c("#efd987")), bl.kasten(4, 10, 1, 13, c("#aab2b4"))
+
+    ding("besen", 30, 6, besen), ding("tasche", 8, 9, beutel("#9a8450")), ding("korb", 8, 9, beutel("#8a7a4a"))
+    ding("koffer", 10, 8, koffer), ding("zeitung", 11, 8, zeitung), ding("kiste", 11, 8, kiste)
+    ding("stock", 21, 2, stock), ding("ballon", 9, 23, ballon)
+
+
 if __name__ == "__main__":
     for malen in (kanal, nistkasten, winkekatze, gardine, klingel, grammophon, brief, blumentopf, falter, automat, zug,
-                  uhren, platten, schach, schnecke, gully, fahrrad, laub, maus, apfel, boot, pfuetze, napf):
+                  uhren, platten, schach, schnecke, gully, fahrrad, laub, maus, apfel, boot, pfuetze, napf, dinge):
         malen()

@@ -174,6 +174,21 @@ def musik_land(z):
     return raum(leiern(x, z, .4), z, 4.0, .55, hoch=4800), -29
 
 
+def kasten_schleife(z):
+    """Aus dem Spielkasten: kleine Metallzungen auf einer Walze. Läuft nahtlos und eiert ein wenig."""
+    s = .235
+    x = leer(64 * s)
+    oben = ("G4 B4 D5 G5 - D5 B4 - A4 C5 E5 A5 - E5 C5 - B4 D5 G5 B5 - G5 D5 - C5 A4 F#4 D4 - F#4 A4 - "
+            "G4 B4 D5 G5 - A5 G5 - E5 C5 G4 E5 - D5 C5 - B4 G4 D5 B4 A4 F#4 C5 A4 G4 - D4 - G4 - - -").split()
+    unten = "G3 D4 A3 E4 G3 D4 D3 A3 G3 D4 C4 G3 D4 D3 G3 G3".split()
+    for i, note in enumerate(oben):
+        if note != "-":
+            streuen(x, zunge(z, note, z(.3, .4), z(-.004, .004)), i * s + z(0, .012), 1, .15)
+    for i, note in enumerate(unten):
+        streuen(x, zunge(z, note, .3, .003), i * 4 * s, 1, -.2)
+    return raum(leiern(x, z, .5), z, .7, .16), -24
+
+
 def schluss(z):
     """Nach dem letzten Bild. Ein Akkord, der stehen bleibt."""
     x = leer(14)
@@ -187,7 +202,7 @@ def schluss(z):
     return y, -27
 
 
-STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, schluss]
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, kasten_schleife, schluss]
 
 
 def eins(i):
@@ -195,7 +210,7 @@ def eins(i):
     if not darf(SOUNDS / f"{was.__name__}.ogg"):
         return
     x, db = was(Zufall(was.__name__))
-    if was is not schluss:
+    if was.__name__.startswith("musik_"):
         x = x * bogen(x.shape[1], .4, 5.0)
     ogg(was.__name__, x, db)
 

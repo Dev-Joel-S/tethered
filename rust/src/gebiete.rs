@@ -9,6 +9,8 @@ pub mod abendgang;
 pub mod ballspiel;
 pub mod forst;
 pub mod haeuser;
+pub mod kasten;
+pub mod kastenspiel;
 pub mod kochstelle;
 pub mod land;
 pub mod leere;

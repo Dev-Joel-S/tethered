@@ -62,6 +62,7 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/innen/pfuetze.png" id="69"]
 [ext_resource type="Texture2D" path="res://assets/grafik/innen/stehlampe.png" id="70"]
 [ext_resource type="PackedScene" path="res://figuren/jaeger.tscn" id="71"]
+[ext_resource type="PackedScene" path="res://gebiete/kasten.tscn" id="kasten"]
 
 [sub_resource type="CanvasItemMaterial" id="u1"]
 blend_mode = 1
@@ -445,6 +446,10 @@ position = Vector2(7166, 200)
 blattname = "taube"
 scheu = 79
 spiegeln = false
+
+[node name="Kasten" parent="Welt" instance=ExtResource("kasten")]
+position = Vector2(140, 200)
+gedanke = "noch … noch mal"
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(16, 200)

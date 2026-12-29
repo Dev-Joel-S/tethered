@@ -19,6 +19,8 @@ enum Wo {
     Liegt,
     Getragen,
     Fliegt,
+    /// Jemand anders hat es in der Hand, siehe figuren/npc.rs.
+    Vergeben,
 }
 
 #[derive(GodotClass)]
@@ -42,6 +44,8 @@ pub struct Wurfding {
     rest: f32,
 
     wo: Wo,
+    /// Gerade erst genommen: Derselbe Druck wirft es nicht gleich wieder.
+    gerade: bool,
     v: Vector2,
     pub halb: f32,
     bild: Option<Gd<Sprite2D>>,
@@ -82,6 +86,7 @@ impl INode2D for Wurfding {
             Wo::Liegt => self.liegen(),
             Wo::Getragen => self.tragen(),
             Wo::Fliegt => self.fliegen(delta),
+            Wo::Vergeben => {}
         }
     }
 }
@@ -96,6 +101,25 @@ impl Wurfding {
     #[func]
     pub fn liegt(&self) -> bool {
         self.wo == Wo::Liegt
+    }
+
+    /// Die Hauptperson hat es ab jetzt in der Hand.
+    pub fn nimm(&mut self) {
+        self.wo = Wo::Getragen;
+        self.gerade = true;
+        self.hauptperson.bind_mut().haende_voll = true;
+        klang::spiele(&self.ton.to_string(), -22.0, 1.3, 0.1);
+    }
+
+    /// Jemand anders hat es ab jetzt in der Hand.
+    pub fn gib_ab(&mut self) {
+        if self.wo == Wo::Getragen {
+            self.hauptperson.set_deferred("haende_voll", &false.to_variant());
+        }
+        self.wo = Wo::Vergeben;
+        if let Some(b) = &mut self.bild {
+            b.set_rotation(0.0);
+        }
     }
 
     /// Ein Hund ist dran. Irgendwann ist nichts mehr da.
@@ -136,9 +160,8 @@ impl Wurfding {
         }
         let weg = self.base().get_global_position() - self.hauptperson.get_global_position();
         if weg.x.abs() < GREIFWEITE && weg.y.abs() < 14.0 {
-            self.wo = Wo::Getragen;
-            self.hauptperson.bind_mut().haende_voll = true;
-            klang::spiele(&self.ton.to_string(), -22.0, 1.3, 0.1);
+            self.nimm();
+            self.gerade = false;
         }
     }
 
@@ -154,7 +177,7 @@ impl Wurfding {
         self.base_mut().set_global_position(ort);
         if !haelt {
             self.loslassen(Vector2::new(-blick * 40.0, -60.0));
-        } else if self.griff() {
+        } else if !std::mem::take(&mut self.gerade) && self.griff() {
             if geduckt {
                 self.loslassen(Vector2::new(blick * 14.0, 0.0));
             } else {

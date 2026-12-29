@@ -24,6 +24,7 @@ func _ready() -> void:
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
 		"klang": _klang, "menue": _menue, "gedanken": _gedanken,
+		"kasten": _kasten, "haende": _haende,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -2337,6 +2338,141 @@ func _gedanken() -> void:
 	stadt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
+
+
+## Der Spielkasten: In den Häusern muss man selbst spielen, in der Stadt geht es auch ohne einen.
+func _kasten() -> void:
+	for szene: String in ["haeuser", "stadt"]:
+		var gebiet := await _oeffne(szene)
+		var hauptperson := gebiet.hauptperson
+		for b in get_tree().get_nodes_in_group("bewohner"):
+			(b as Npc).gesprochen = true
+		var kasten := get_tree().get_first_node_in_group("kasten") as Kasten
+		await _stelle(hauptperson, kasten.global_position.x - 20.0, 200.0)
+		await _druck("hochziehen")
+		for i in 120:
+			if kasten.spiel:
+				break
+			await get_tree().physics_frame
+		pruefe(kasten.spiel != null and hauptperson.zustand == Hauptperson.GEFUEHRT, szene + ": er spielt nicht")
+		var spiel := kasten.spiel
+		# Niemand drückt.
+		var lage := {}
+		for i in 60 * 20:
+			await get_tree().physics_frame
+			lage[spiel.was()] = true
+		if szene == "stadt":
+			pruefe(spiel.lampen == 3 and spiel.muenzen > 6 and not lage.has("Liegt"), "stadt: der Blechmann kommt nicht allein zurecht")
+			# Dauernd drücken bringt ihn nicht aus dem Tritt.
+			for i in 60 * 6:
+				await _druck("springen" if i % 40 < 20 else "ducken")
+			pruefe(spiel.lampen == 3, "stadt: falsch drücken schadet ihm")
+		else:
+			pruefe(lage.has("Liegt"), "haeuser: der Blechmann läuft ohne einen weiter")
+			for i in 60 * 130:
+				var bald: Vector2 = spiel.gleich()
+				_taste("springen", (bald.x == 0.0 and bald.y < 0.1) or (spiel.was() == "Liegt" and i % 20 < 5))
+				_taste("ducken", bald.x == 1.0 and bald.y < 0.15)
+				await get_tree().physics_frame
+				if spiel.was() == "Schaut":
+					break
+			_taste("springen", false)
+			_taste("ducken", false)
+			pruefe(spiel.was() == "Schaut" and spiel.muenzen > 20, "haeuser: der Kasten ist nicht zu schaffen: %s in Runde %d" % [spiel.was(), spiel.runde])
+			await _bilder(5)
+			pruefe(kasten.has_node("Blechmann"), "haeuser: unten fällt nichts heraus")
+		await _halte("links", 40)
+		await _bilder(5)
+		pruefe(kasten.spiel == null and hauptperson.zustand == Hauptperson.FREI, szene + ": er kommt nicht mehr weg")
+		await _zu(gebiet)
+
+
+func _taste(aktion: String, an: bool) -> void:
+	if an != Input.is_action_pressed(aktion):
+		if an:
+			Input.action_press(aktion)
+		else:
+			Input.action_release(aktion)
+
+
+## Man kann den Leuten nehmen, was sie in der Hand haben, und es vertauschen. Sie machen einfach weiter.
+func _haende() -> void:
+	var gebiet := await _oeffne("stadt")
+	var hauptperson := gebiet.hauptperson
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		(b as Npc).gesprochen = true
+	var kehrer: Npc = gebiet.get_node("Figuren/Kehrer")
+	var haendler: Npc = gebiet.get_node("Figuren/Haendler")
+	await _stelle(hauptperson, kehrer.global_position.x - 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(20)
+	pruefe(kehrer.leer and hauptperson.haende_voll and kehrer.koerper.blattname == "kehrer_leer", "der Besen lässt sich nicht nehmen")
+	var fegt := 0
+	for i in 60 * 16:
+		await get_tree().physics_frame
+		fegt += int(kehrer.koerper.animation == &"fegen")
+	pruefe(fegt > 60 * 6, "ohne Besen fegt er nicht weiter")
+	# Vor den Füßen des Händlers abgelegt, der noch seine Kiste hat: Er lässt ihn liegen.
+	await _stelle(hauptperson, haendler.global_position.x - 11.0, 200.0)
+	Input.action_press("ducken")
+	await _bilder(10)
+	await _druck("hochziehen")
+	await _bilder(10)
+	Input.action_release("ducken")
+	await _bilder(120)
+	pruefe(not haendler.leer and not hauptperson.haende_voll, "der Händler nimmt den Besen, obwohl er die Kiste hat")
+	var besen: Wurfding
+	for w in get_tree().get_nodes_in_group("wurfding"):
+		if absf((w as Wurfding).global_position.x - haendler.global_position.x) < 30.0:
+			besen = w
+	pruefe(besen != null and besen.liegt(), "der Besen liegt nicht beim Händler")
+	# Jetzt die Kiste nehmen und sie dem Kehrer reichen.
+	besen.global_position.x = haendler.global_position.x + 13.0
+	await _stelle(hauptperson, haendler.global_position.x - 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(150)
+	pruefe(haendler.leer and besen.global_position.y < 193.0, "der Händler nimmt nicht den Besen: %s" % besen.global_position)
+	await _stelle(hauptperson, kehrer.global_position.x - 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(30)
+	pruefe(not hauptperson.haende_voll and kehrer.leer, "der Kehrer nimmt die Kiste nicht")
+	await _druck("hochziehen")
+	await _bilder(30)
+	pruefe(hauptperson.haende_voll, "die Kiste ist nicht wieder zu nehmen")
+	await _stelle(hauptperson, 480.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(90)
+	await _stelle(hauptperson, haendler.global_position.x - 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(20)
+	pruefe(hauptperson.haende_voll, "der Besen ist nicht wieder zu nehmen")
+	await _zu(gebiet)
+
+	gebiet = await _oeffne("stadt")
+	hauptperson = gebiet.hauptperson
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		(b as Npc).gesprochen = true
+	kehrer = gebiet.get_node("Figuren/Kehrer")
+	await _stelle(hauptperson, kehrer.global_position.x - 11.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(40)
+	await _druck("hochziehen")
+	await _bilder(40)
+	pruefe(not kehrer.leer and not hauptperson.haende_voll and kehrer.koerper.blattname == "kehrer", "mit seinem Besen ist nicht alles wie vorher")
+	# Wer im Weg steht, wird nicht bemerkt.
+	var frau: Npc = gebiet.get_node("Figuren/FrauKorb")
+	frau.global_position.x = -500.0
+	await _stelle(hauptperson, -470.0, 200.0)
+	hauptperson.blick = -1.0
+	var tritt := 0
+	var vorbei := false
+	for i in 60 * 40:
+		var x := frau.global_position.x
+		await get_tree().physics_frame
+		tritt += int(is_equal_approx(x, frau.global_position.x) and frau.koerper.animation == &"laufen" and absf(x - hauptperson.global_position.x) < 14.0)
+		vorbei = vorbei or (tritt > 0 and absf(x - hauptperson.global_position.x) > 40.0)
+	pruefe(tritt > 150 and tritt < 1000 and vorbei, "im Weg stehen: %d Bilder auf der Stelle, vorbei %s" % [tritt, vorbei])
+	await _zu(gebiet)
 
 
 ## Öffnet die Häuser. Der Jäger steht dort, wo er stehen soll, und die Hunde sind weit weg.

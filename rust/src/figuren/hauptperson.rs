@@ -529,6 +529,14 @@ impl Hauptperson {
         self.koerper.bind_mut().spiele_neu(wie, 1.0);
     }
 
+    /// Er nimmt jemandem etwas aus der Hand. Die Hände sind dann schon voll.
+    pub fn zugreifen(&mut self) {
+        self.greift = 0.3;
+        self.geste = false;
+        self.anlauf = 0.0;
+        self.koerper.bind_mut().spiele_neu("greifen", 1.6);
+    }
+
     /// Ein bisschen Staub an den Füßen.
     fn wirbel(&mut self, neben: f32, richtung: f32, menge: i32) {
         let ort = self.base().get_global_position() + Vector2::new(neben, -1.0);
