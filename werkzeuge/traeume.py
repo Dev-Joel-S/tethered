@@ -390,6 +390,137 @@ def zimmer():
         streifen(bilder, f"zimmer_{name}")
 
 
+def ding(i, bunt=True):
+    """Acht Dinge, 24 mal 26. Wer sie nicht in der Hand hat, sieht nur Grau."""
+    bl = Blatt(24, 26)
+
+    def f(farbe, k=1.0):
+        r, g, b = hexfarbe(farbe)
+        if not bunt:
+            m = (r * .3 + g * .55 + b * .15) * .62 + 34
+            r, g, b = m, m + 1, m + 4
+        return tuple(int(max(0, min(255, q * k))) for q in (r, g, b)) + (255,)
+    if i == 0:                                                     # Schuhe
+        for x in (3, 12):
+            bl.flaeche([(x, 25), (x, 17), (x + 4, 17), (x + 5, 21), (x + 9, 23), (x + 9, 25)], f("#c9963e")), bl.kasten(x, 24, 10, 2, f("#5a4326")), bl.kasten(x, 17, 4, 1, f("#eac07a"))
+    elif i == 1:                                                   # Lampe
+        bl.kasten(11, 12, 2, 12, f("#9a8a5e")), bl.kasten(7, 24, 10, 2, f("#7d6e48")), bl.flaeche([(3, 13), (8, 2), (16, 2), (21, 13)], f("#62b0a2")), bl.kasten(4, 12, 16, 2, f("#f4e2a0")), bl.linie([(8, 3), (5, 11)], f("#9fd8cc"))
+    elif i == 2:                                                   # Radio
+        bl.kasten(2, 12, 20, 14, f("#4f8f8a")), bl.kasten(2, 12, 20, 1, f("#86c4bc")), bl.kasten(4, 15, 9, 8, f("#d9cfa6")), bl.oval(17, 18, 3, 3, f("#e6c65c")), bl.linie([(18, 12), (22, 2)], f("#b8c0c0"))
+        for y in (16, 18, 20):
+            bl.kasten(5, y, 7, 1, f("#8b8464"))
+    elif i == 3:                                                   # Hut
+        bl.kasten(1, 21, 22, 3, f("#7c6aa8")), bl.flaeche([(5, 21), (6, 11), (12, 9), (18, 11), (19, 21)], f("#8f7cc0")), bl.kasten(5, 18, 14, 3, f("#e3c66a")), bl.kasten(1, 21, 22, 1, f("#ab9ad4"))
+    elif i == 4:                                                   # Tasse
+        bl.kasten(5, 14, 12, 10, f("#7fb6d8")), bl.kasten(6, 24, 10, 2, f("#5f94b6")), bl.kasten(5, 14, 12, 1, f("#c9e6f4")), bl.kasten(17, 16, 3, 2, f("#7fb6d8")), bl.kasten(19, 17, 2, 4, f("#7fb6d8")), bl.kasten(17, 20, 3, 2, f("#7fb6d8")), bl.kasten(8, 17, 2, 4, f("#f2ead0"))
+    elif i == 5:                                                   # Buch
+        bl.kasten(3, 21, 18, 5, f("#5f9a55")), bl.kasten(4, 22, 17, 2, f("#efe6c6")), bl.kasten(5, 16, 16, 5, f("#d8a848")), bl.kasten(6, 17, 15, 2, f("#efe6c6"))
+    elif i == 6:                                                   # Wecker
+        bl.oval(12, 17, 8, 8, f("#d9a03c")), bl.oval(12, 17, 6, 6, f("#f4eed2")), bl.linie([(12, 17), (12, 12)], f("#3b3a34")), bl.linie([(12, 17), (15, 18)], f("#3b3a34")), bl.oval(7, 8, 3, 2, f("#b98630")), bl.oval(17, 8, 3, 2, f("#b98630")), bl.kasten(5, 24, 3, 2, f("#8a6424")), bl.kasten(16, 24, 3, 2, f("#8a6424"))
+    else:                                                          # Topfpflanze
+        bl.flaeche([(7, 17), (17, 17), (15, 25), (9, 25)], f("#c08a56")), bl.kasten(6, 16, 12, 2, f("#dca972"))
+        for x, y in ((12, 3), (6, 6), (18, 6), (3, 11), (21, 11)):
+            bl.linie([(12, 16), (x, y)], f("#4f9a56")), bl.oval(x, y, 2, 3, f("#74c070"))
+    return bl.im
+
+
+def kaufhaus():
+    """Die Treppe geht von links unten nach rechts oben. Unten ist es dasselbe, nur mit Türen und einer Bank."""
+    streifen([ding(i) for i in range(8)], "dinge"), streifen([ding(i, False) for i in range(8)], "dinge_grau")
+    for unten in (0, 1):
+        z = random.Random(5)
+        bl = Blatt(B, H)
+        bl.kasten(0, 0, B, H, c("#d8c79a"))
+        for x in range(0, B, 48):
+            bl.kasten(x, 0, 2, H, c("#c9b684")), bl.kasten(x + 2, 0, 1, H, c("#e8dab4"))
+        for x in range(26, B, 96):                                 # Lichter unter der Decke
+            bl.kasten(x, 14, 44, 5, c("#fbf3d0")), bl.kasten(x, 13, 44, 1, c("#a89a70")), bl.flaeche([(x, 19), (x + 44, 19), (x + 58, 46), (x - 14, 46)], c("#e3d5aa"))
+        bl.kasten(0, 0, B, 8, c("#7d8f86")), bl.kasten(0, 7, B, 2, c("#a9bab0"))
+        for x in (150, 196, 242):                                  # Regale hinter der Treppe
+            bl.kasten(x, 52, 36, 78, c("#8ea89c")), bl.kasten(x, 52, 36, 2, c("#b9cec4"))
+            for y in range(60, 128, 17):
+                bl.kasten(x + 2, y + 13, 32, 2, c("#6f887d"))
+                for k in range(4):
+                    if z.random() < .8:
+                        w, hh = z.randrange(4, 8), z.randrange(5, 12)
+                        bl.kasten(x + 3 + k * 8, y + 13 - hh, w, hh, c(z.choice(["#c2a35c", "#7aa6b8", "#a48cc0", "#8db377", "#d6caa4", "#9a8f78"])))
+        # oben rechts der Absatz, unten links der Boden
+        bl.kasten(352, 106, 128, 14, c("#4d6a6a")), bl.kasten(352, 106, 128, 2, c("#a9c6c0")), bl.kasten(352, 118, 128, 3, c("#354b4d"))
+        bl.kasten(0, 226, B, 44, c("#4d6a6a")), bl.kasten(0, 226, B, 2, c("#a9c6c0"))
+        for x in range(0, B, 30):
+            bl.kasten(x, 228, 29, 8, c("#587878" if (x // 30) % 2 else "#4a6464"))
+        bl.kasten(0, 236, B, 3, c("#354b4d")), bl.kasten(0, 239, B, 31, c("#7d8f86"))
+        bl.flaeche([(132, 226), (352, 106), (352, 126), (164, 230), (132, 230)], c("#2c3c40"))
+        bl.flaeche([(150, 230), (352, 122), (352, 134), (176, 230)], c("#5f7c7c"))
+        bl.linie([(150, 230), (352, 122)], c("#8fb0aa"))
+        bl.kasten(426, 84, 24, 22, c("#efe6c8")), bl.kasten(424, 82, 28, 3, c("#fbf6e0")), bl.kasten(426, 102, 24, 4, c("#c9bb92"))     # Sockel für das Ding
+        if unten:
+            bl.kasten(8, 128, 104, 98, c("#5d7672")), bl.kasten(12, 132, 46, 94, c("#f6dc98")), bl.kasten(62, 132, 46, 94, c("#f6dc98"))
+            for x in (12, 62):
+                bl.flaeche([(x, 200), (x + 46, 184), (x + 46, 226), (x, 226)], c("#eec676")), bl.kasten(x + 21, 132, 2, 94, c("#5d7672")), bl.kasten(x + 17, 178, 2, 16, c("#c8d8d0")), bl.kasten(x + 26, 178, 2, 16, c("#c8d8d0"))
+            bl.kasten(40, 211, 44, 4, c("#a9824a")), bl.kasten(40, 211, 44, 1, c("#d0a866")), bl.kasten(44, 215, 3, 11, c("#5b4628")), bl.kasten(77, 215, 3, 11, c("#5b4628"))
+        else:
+            for x, k in ((22, 0), (64, 1)):                        # Schaufensterpuppen ohne Gesicht
+                bl.oval(x + 8, 172, 4, 5, c("#efe4c6")), bl.kasten(x + 7, 177, 3, 4, c("#dccfa8")), bl.flaeche([(x, 182), (x + 17, 182), (x + 14, 208), (x + 3, 208)], c("#7aa6b8" if k else "#c2a35c")), bl.kasten(x + 7, 208, 3, 16, c("#8f8566")), bl.kasten(x + 2, 223, 13, 3, c("#6f6750"))
+        ab(bl.im, "treppe_unten" if unten else "treppe_halle")
+    bl = Blatt(B, H)
+    glas = (190, 226, 222, 62)
+    bl.flaeche([(120, 226), (120, 202), (134, 202), (354, 82), (364, 82), (364, 106), (352, 106), (132, 226)], glas)
+    for k in (0, 1, 2):
+        bl.linie([(120, 201 + k), (134, 201 + k), (354, 81 + k), (364, 81 + k)], c("#2b3638" if k else "#5d6f70"))
+    ab(bl.im, "treppe_vorn")
+
+
+def koffer():
+    z = random.Random(9)
+    bl = Blatt(B, H)
+    bl.kasten(0, 0, B, H, c("#5f7f8c"))
+    for x in range(0, B, 14):
+        bl.kasten(x, 0, 6, 212, c("#587684"))
+        for y in range(6 + x % 28 // 2, 210, 26):
+            bl.kasten(x + 8, y, 2, 2, c("#86a4ac")), bl.kasten(x + 7, y + 2, 4, 1, c("#7796a0"))
+    bl.kasten(0, 206, B, 6, c("#d9c79a")), bl.kasten(0, 206, B, 1, c("#f0e2ba"))
+    bl.kasten(0, 212, B, 58, c("#8d6b43"))
+    for y in range(212, H, 9):
+        bl.kasten(0, y, B, 1, c("#755734"))
+    maserung(bl, z, 0, 213, B, 56, "#8d6b43", 160, (6, 40))
+    # das Regal
+    bl.kasten(28, 96, 232, 110, c("#7a5a36")), bl.kasten(28, 96, 232, 3, c("#a98454")), bl.kasten(32, 100, 224, 46, c("#4d3a26")), bl.kasten(32, 150, 224, 21, c("#3f3020")), bl.kasten(32, 171, 224, 3, c("#a98454")), bl.kasten(32, 176, 224, 28, c("#4d3a26"))
+    for k in range(26):                                            # was sonst noch dasteht, bleibt grau
+        x = 34 + k * 8.4
+        hh = z.randrange(14, 34)
+        bl.kasten(x, 146 - hh, 7, hh, c(z.choice(["#6f7072", "#7d7d7c", "#5d6064", "#8a8884"])))
+    for k in range(9):
+        x = 36 + k * 24
+        bl.kasten(x, 184 + k % 2 * 3, 19, 19 - k % 2 * 3, c(z.choice(["#6f7072", "#7d7d7c", "#5d6064"])))
+    # das Bett
+    bl.kasten(280, 196, 82, 12, c("#c6d6cf")), bl.kasten(280, 194, 82, 3, c("#e6efe6")), bl.kasten(280, 208, 82, 8, c("#9db4ae")), bl.kasten(278, 176, 4, 46, c("#6d5030")), bl.kasten(360, 186, 4, 36, c("#6d5030")), bl.kasten(284, 188, 18, 7, c("#f4f4e6"))
+    # die Tür, draußen ist es grün
+    bl.kasten(404, 118, 58, 100, c("#d9c79a")), bl.kasten(408, 122, 50, 96, c("#bfe6d8")), bl.flaeche([(408, 176), (424, 166), (440, 172), (458, 160), (458, 218), (408, 218)], c("#7fbf6e")), bl.flaeche([(408, 192), (430, 186), (458, 194), (458, 218), (408, 218)], c("#5fa35a"))
+    bl.flaeche([(404, 122), (396, 114), (396, 226), (404, 218)], c("#8f6e42")), bl.kasten(398, 170, 2, 4, c("#e6c65c"))
+    ab(bl.im, "koffer_zimmer")
+    leder, hell, dunkel = "#a8743c", "#cf9c5e", "#6f4a24"
+    bilder = []
+    for i in range(3):
+        bl = Blatt(64, 44)
+        if i == 0:
+            bl.flaeche([(6, 22), (10, 2), (56, 2), (60, 22)], c(leder)), bl.flaeche([(10, 20), (13, 5), (53, 5), (56, 20)], c("#d8c9a0")), bl.kasten(6, 21, 54, 8, c("#5a452c"))
+        else:
+            o = 14 if i == 1 else 20
+            bl.kasten(6, o, 54, 30 - o + 2, c(leder)), bl.kasten(6, o, 54, 2, c(hell)), bl.kasten(6, 26, 54, 2, c(dunkel))
+        bl.kasten(6, 28, 54, 16, c(leder)), bl.kasten(6, 28, 54, 2, c(hell)), bl.kasten(6, 42, 54, 2, c(dunkel))
+        for x in (16, 48):
+            bl.kasten(x, 28 if i < 2 else 22, 4, 8, c("#e0c878"))
+        bilder.append(bl.im)
+    streifen(bilder, "koffer")
+    bl = Blatt(64, 44)
+    bl.kasten(6, 28, 54, 16, c(leder)), bl.kasten(6, 28, 54, 2, c(hell)), bl.kasten(6, 42, 54, 2, c(dunkel)), bl.kasten(16, 28, 4, 8, c("#e0c878")), bl.kasten(48, 28, 4, 8, c("#e0c878"))
+    ab(bl.im, "koffer_rand")
+    bl = Blatt(30, 26)
+    bl.kasten(1, 8, 28, 17, c(leder)), bl.kasten(1, 8, 28, 2, c(hell)), bl.kasten(1, 23, 28, 2, c(dunkel)), bl.kasten(1, 15, 28, 1, c(dunkel)), bl.kasten(11, 4, 8, 1, c(dunkel)), bl.kasten(11, 4, 1, 4, c(dunkel)), bl.kasten(18, 4, 1, 4, c(dunkel)), bl.kasten(6, 14, 3, 4, c("#e0c878")), bl.kasten(21, 14, 3, 4, c("#e0c878"))
+    ab(bl.im, "koffer_klein")
+
+
 def _fenster(i):
     bl = Blatt(64, 74)
     himmel = ("#27405c", "#7fa7b5", "#d6b271", "#38505a")[i]
@@ -695,5 +826,7 @@ if __name__ == "__main__":
     band()
     nummer()
     zimmer()
+    kaufhaus()
+    koffer()
     buch()
     menuebuch()

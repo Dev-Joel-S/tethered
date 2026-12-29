@@ -272,8 +272,9 @@ impl Feuerplatz {
     /// Über Nacht brennt es herunter, und der Wind weht neues Holz an.
     #[func]
     fn neuer_tag(&mut self) {
-        self.rest = 0.0;
-        self.flamme = 0.0;
+        // Hat es am Abend gebrannt, ist am Morgen noch Glut da.
+        self.rest = if self.rest > 0.0 { 60.0 } else { 0.0 };
+        self.flamme = self.flamme.min(self.rest);
         self.traegt = false;
         self.schlaegt = None;
         for b in &mut self.buendel {

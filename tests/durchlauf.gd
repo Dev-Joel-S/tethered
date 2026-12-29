@@ -83,6 +83,7 @@ func _ready() -> void:
 			"neugierig": _neugierig = teile[1] == "ja"
 			"zuzweit": _zu_zweit = teile[1] == "ja"
 			"saat": seed(int(teile[1]))
+			"bleiben": BotTal.bleiben = teile[1] == "ja"
 			"tief": BotVersunken.ab = int(teile[1])
 	Spielstand.datei = ""
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()

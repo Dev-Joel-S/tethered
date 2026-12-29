@@ -1,0 +1,1652 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://daten/farben/tal.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/wolken.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/grafik/gebirge/gipfel.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/haenge.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/wiesen.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/vorn.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/felstor.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/stein1.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/stein2.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/gras_hinten.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/gras_vorn.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/bueschel3.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/bueschel2.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/blume4.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/blume1.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/blume5.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/blume3.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/blume2.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/obstbaum1.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/obstbaum2.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/obstbaum3.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/klangstein1.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/klangstein2.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/klangstein3.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/grafik/land/schilf.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/riese.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/moosbett.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/grafik/sumpf/matte.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/kuhle.png" id="29"]
+[ext_resource type="PackedScene" path="res://figuren/hase.tscn" id="30"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/ranke2.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/ranke1.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/grafik/tal/ranke3.png" id="33"]
+[ext_resource type="PackedScene" path="res://gebiete/gebiet.tscn" id="34"]
+
+[node name="Tal" instance=ExtResource("34")]
+musik = "musik_tal"
+musik_nach = 3
+raum = 0
+palette = ExtResource("1")
+breite = 7600
+umgebungston = "tal_schleife"
+umgebung_db = -5
+schritt_ton = "schritt_gras"
+danach = "ende"
+hereinlaufen = true
+frei = true
+
+[node name="Boden" type="Boden" parent="Welt"]
+z_index = -6
+profil = PackedVector2Array(-160, 176, 140, 178, 300, 196, 470, 202, 700, 224, 1000, 232, 1300, 230, 1700, 238, 2100, 236, 2379, 238, 2380, 294, 2456, 294, 2457, 238, 2700, 236, 2960, 240, 3010, 246, 3046, 262, 3524, 262, 3560, 246, 3620, 240, 3900, 230, 4200, 226, 4600, 230, 4900, 224, 5300, 218, 5520, 210, 5700, 196, 5960, 104, 6060, 98, 6340, -8, 6460, -14, 6780, -146, 6900, -152, 7200, -276, 7320, -282, 7800, -392)
+tiefe = 420
+kante = 1
+saat = 91
+farbe = Color(0.298, 0.3725, 0.2902, 1)
+licht = Color(0.5569, 0.8157, 0.3608, 1)
+farbe_rechts = Color(0.3608, 0.4157, 0.4471, 1)
+licht_rechts = Color(0.7176, 0.8392, 0.6353, 1)
+wandel = Vector2(5900, 7000)
+
+[node name="Wolken" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.05, 0.06)
+textur = ExtResource("2")
+rolle = 0
+versatz = Vector2(0, -30)
+
+[node name="Gipfel" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.07, 0.06)
+textur = ExtResource("3")
+rolle = 0
+versatz = Vector2(0, -34)
+
+[node name="Haenge" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.2, 0.16)
+textur = ExtResource("4")
+rolle = 0
+versatz = Vector2(0, -4)
+
+[node name="Wiesen" type="Ebene" parent="Hintergrund"]
+scroll_scale = Vector2(0.46, 0.34)
+textur = ExtResource("5")
+rolle = 0
+versatz = Vector2(0, 0)
+
+[node name="Vorn" type="Ebene" parent="Vordergrund"]
+scroll_scale = Vector2(1.3, 1.1)
+textur = ExtResource("6")
+rolle = 4
+versatz = Vector2(0, 42)
+
+[node name="Schweben" type="Schwebeteilchen" parent="Vordergrund"]
+anzahl = 24
+drift = Vector2(-3, -2.5)
+farbe = Color(1, 0.9647, 0.7529, 0.55)
+
+[node name="Felstor" type="Sprite2D" parent="Welt"]
+position = Vector2(60, 214)
+z_index = 12
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-95, -230)
+
+[node name="Felstor2" type="Sprite2D" parent="Welt"]
+position = Vector2(10, 200)
+z_index = -5
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-95, -230)
+
+[node name="Bild1" type="Sprite2D" parent="Welt"]
+position = Vector2(230, 188.125)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+
+[node name="Bild2" type="Sprite2D" parent="Welt"]
+position = Vector2(420, 200.235)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+flip_h = true
+
+[node name="Bild3" type="Sprite2D" parent="Welt"]
+position = Vector2(1240, 230.4)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+
+[node name="Bild4" type="Sprite2D" parent="Welt"]
+position = Vector2(2300, 237.434)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+
+[node name="Bild5" type="Sprite2D" parent="Welt"]
+position = Vector2(2620, 236.658)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+flip_h = true
+
+[node name="Bild6" type="Sprite2D" parent="Welt"]
+position = Vector2(3690, 237.5)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+flip_h = true
+
+[node name="Bild7" type="Sprite2D" parent="Welt"]
+position = Vector2(4680, 228.4)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+
+[node name="Bild8" type="Sprite2D" parent="Welt"]
+position = Vector2(5600, 203.778)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+flip_h = true
+
+[node name="Bild9" type="Sprite2D" parent="Welt"]
+position = Vector2(6010, 101)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+
+[node name="Bild10" type="Sprite2D" parent="Welt"]
+position = Vector2(6400, -11)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+
+[node name="Bild11" type="Sprite2D" parent="Welt"]
+position = Vector2(6840, -149)
+z_index = -3
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-26, -28)
+flip_h = true
+
+[node name="Bild12" type="Sprite2D" parent="Welt"]
+position = Vector2(7260, -279)
+z_index = -3
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-44, -50)
+flip_h = true
+
+[node name="Gras1" type="Gras" parent="Welt"]
+z_index = -2
+textur = ExtResource("10")
+von = 360
+bis = 2370
+tiefer = 2
+weicht = false
+
+[node name="Gras2" type="Gras" parent="Welt"]
+z_index = -2
+textur = ExtResource("10")
+von = 2470
+bis = 2990
+tiefer = 2
+weicht = false
+
+[node name="Gras3" type="Gras" parent="Welt"]
+z_index = -2
+textur = ExtResource("10")
+von = 3590
+bis = 5660
+tiefer = 2
+weicht = false
+
+[node name="Gras4" type="Gras" parent="Welt"]
+z_index = 12
+textur = ExtResource("11")
+von = 620
+bis = 980
+tiefer = 2
+weicht = true
+
+[node name="Gras5" type="Gras" parent="Welt"]
+z_index = 12
+textur = ExtResource("11")
+von = 1900
+bis = 2200
+tiefer = 2
+weicht = true
+
+[node name="Gras6" type="Gras" parent="Welt"]
+z_index = 12
+textur = ExtResource("11")
+von = 4360
+bis = 5160
+tiefer = 2
+weicht = true
+
+[node name="Gras7" type="Gras" parent="Welt"]
+z_index = 3
+textur = ExtResource("12")
+von = 5180
+bis = 5660
+tiefer = 2
+weicht = true
+
+[node name="Gras8" type="Gras" parent="Welt"]
+z_index = 3
+textur = ExtResource("13")
+von = 5960
+bis = 6060
+tiefer = 2
+weicht = true
+
+[node name="Gras9" type="Gras" parent="Welt"]
+z_index = 3
+textur = ExtResource("13")
+von = 6340
+bis = 6460
+tiefer = 2
+weicht = true
+
+[node name="Blume1" type="Kleinigkeit" parent="Welt"]
+position = Vector2(509, 206.73)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume2" type="Kleinigkeit" parent="Welt"]
+position = Vector2(536, 209.313)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume3" type="Kleinigkeit" parent="Welt"]
+position = Vector2(560, 211.609)
+z_index = -1
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume4" type="Kleinigkeit" parent="Welt"]
+position = Vector2(600, 215.435)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume5" type="Kleinigkeit" parent="Welt"]
+position = Vector2(644, 219.643)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume6" type="Kleinigkeit" parent="Welt"]
+position = Vector2(693, 224.33)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume7" type="Kleinigkeit" parent="Welt"]
+position = Vector2(737, 225.987)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume8" type="Kleinigkeit" parent="Welt"]
+position = Vector2(769, 226.84)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume9" type="Kleinigkeit" parent="Welt"]
+position = Vector2(837, 228.653)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume10" type="Kleinigkeit" parent="Welt"]
+position = Vector2(860, 229.267)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume11" type="Kleinigkeit" parent="Welt"]
+position = Vector2(933, 231.213)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume12" type="Kleinigkeit" parent="Welt"]
+position = Vector2(985, 232.6)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume13" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1039, 232.74)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume14" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1095, 232.367)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume15" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1141, 232.06)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume16" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1204, 231.64)
+z_index = -1
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume17" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1252, 231.32)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume18" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1308, 231.16)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume19" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1351, 232.02)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume20" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1383, 232.66)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume21" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1407, 233.14)
+z_index = -1
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume22" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1454, 234.08)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume23" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1491, 234.82)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume24" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1543, 235.86)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume25" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1580, 236.6)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume26" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1634, 237.68)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume27" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1681, 238.62)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume28" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1750, 238.75)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume29" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1779, 238.605)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume30" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1809, 238.455)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume31" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1877, 238.115)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume32" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1916, 237.92)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume33" type="Kleinigkeit" parent="Welt"]
+position = Vector2(1982, 237.59)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume34" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2054, 237.23)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume35" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2077, 237.115)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume36" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2141, 237.294)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume37" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2210, 237.789)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume38" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2259, 238.14)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume39" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2279, 238.283)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume40" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2337, 238.699)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume41" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2498, 238.663)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume42" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2542, 238.3)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume43" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2562, 238.136)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume44" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2598, 237.84)
+z_index = -1
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume45" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2657, 237.354)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume46" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2729, 237.446)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume47" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2793, 238.431)
+z_index = -1
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume48" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2860, 239.462)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume49" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2886, 239.862)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume50" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2928, 240.508)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume51" type="Kleinigkeit" parent="Welt"]
+position = Vector2(2979, 243.28)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume52" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3581, 244.9)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume53" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3603, 242.7)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume54" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3619, 241.1)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume55" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3688, 238.571)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume56" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3735, 236.893)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume57" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3798, 234.643)
+z_index = -1
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume58" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3843, 233.036)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume59" type="Kleinigkeit" parent="Welt"]
+position = Vector2(3881, 231.679)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume60" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4138, 227.827)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume61" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4186, 227.187)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume62" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4251, 227.51)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume63" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4303, 228.03)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume64" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4357, 228.57)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume65" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4401, 229.01)
+z_index = 3
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume66" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4466, 229.66)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume67" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4499, 229.99)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume68" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4564, 230.64)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume69" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4622, 230.56)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume70" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4659, 229.82)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume71" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4704, 228.92)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume72" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4768, 227.64)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume73" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4788, 227.24)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume74" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4850, 226)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume75" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4923, 224.655)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume76" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4954, 224.19)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume77" type="Kleinigkeit" parent="Welt"]
+position = Vector2(4991, 223.635)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume78" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5051, 222.735)
+z_index = -1
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume79" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5114, 221.79)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume80" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5178, 220.83)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume81" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5239, 219.915)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume82" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5260, 219.6)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume83" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5334, 217.764)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume84" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5351, 217.145)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume85" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5382, 216.018)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume86" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5425, 214.455)
+z_index = 3
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume87" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5446, 213.691)
+z_index = 3
+texture = ExtResource("16")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume88" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5513, 211.255)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume89" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5661, 200.033)
+z_index = -1
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume90" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5790, 165.154)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume91" type="Kleinigkeit" parent="Welt"]
+position = Vector2(5942, 111.369)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume92" type="Kleinigkeit" parent="Welt"]
+position = Vector2(6091, 87.2643)
+z_index = 3
+texture = ExtResource("18")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume93" type="Kleinigkeit" parent="Welt"]
+position = Vector2(6233, 33.5071)
+z_index = -1
+texture = ExtResource("17")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume94" type="Kleinigkeit" parent="Welt"]
+position = Vector2(6343, -7.15)
+z_index = 3
+texture = ExtResource("15")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Blume95" type="Kleinigkeit" parent="Welt"]
+position = Vector2(6467, -15.8875)
+z_index = -1
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-13, -25)
+hframes = 8
+weite = 26
+tempo = 11
+bleibt = true
+
+[node name="Falter1" type="Schmetterlinge" parent="Welt"]
+position = Vector2(820, 221.2)
+z_index = 13
+anzahl = 9
+weite = 150
+
+[node name="Falter2" type="Schmetterlinge" parent="Welt"]
+position = Vector2(1900, 231)
+z_index = 13
+anzahl = 6
+weite = 150
+
+[node name="Falter3" type="Schmetterlinge" parent="Welt"]
+position = Vector2(4500, 223)
+z_index = 13
+anzahl = 10
+weite = 150
+
+[node name="Falter4" type="Schmetterlinge" parent="Welt"]
+position = Vector2(5350, 210.182)
+z_index = 13
+anzahl = 6
+weite = 150
+
+[node name="Obstbaum1" type="Obstbaum" parent="Welt"]
+position = Vector2(1420, 232.4)
+z_index = -1
+textur = ExtResource("19")
+sorte = 0
+fruechte = PackedVector2Array(-34, -66, -14, -58, 8, -72, 30, -64, 14, -56)
+
+[node name="Obstbaum2" type="Obstbaum" parent="Welt"]
+position = Vector2(1590, 235.8)
+z_index = -1
+textur = ExtResource("19")
+sorte = 0
+fruechte = PackedVector2Array(-34, -66, -14, -58, 8, -72, 30, -64, 14, -56)
+
+[node name="Obstbaum3" type="Obstbaum" parent="Welt"]
+position = Vector2(1800, 237.5)
+z_index = -1
+textur = ExtResource("20")
+sorte = 1
+fruechte = PackedVector2Array(-36, -72, -12, -66, 10, -78, 32, -70, -22, -84)
+
+[node name="Obstbaum4" type="Obstbaum" parent="Welt"]
+position = Vector2(4840, 225.2)
+z_index = -1
+textur = ExtResource("21")
+sorte = 2
+fruechte = PackedVector2Array(-34, -58, -10, -64, 12, -56, 34, -62, 2, -76)
+
+[node name="Obstbaum5" type="Obstbaum" parent="Welt"]
+position = Vector2(5010, 222.35)
+z_index = -1
+textur = ExtResource("20")
+sorte = 1
+fruechte = PackedVector2Array(-36, -72, -12, -66, 10, -78, 32, -70, -22, -84)
+
+[node name="Obstbaum6" type="Obstbaum" parent="Welt"]
+position = Vector2(5150, 220.25)
+z_index = -1
+textur = ExtResource("21")
+sorte = 2
+fruechte = PackedVector2Array(-34, -58, -10, -64, 12, -56, 34, -62, 2, -76)
+
+[node name="Bach" type="Wasser" parent="Welt"]
+position = Vector2(3006, 247)
+z_index = 8
+groesse = Vector2(558, 34)
+farbe = Color(0.2471, 0.6235, 0.7216, 1)
+klar = 0.5
+watbar = true
+fliesst = 9
+
+[node name="Klangstein1" type="Hindernis" parent="Welt"]
+position = Vector2(3076, 262)
+z_index = 2
+textur = ExtResource("22")
+formen = Array[Rect2]([Rect2(-14, -19, 28, 19)])
+
+[node name="Klangstein2" type="Hindernis" parent="Welt"]
+position = Vector2(3136, 258)
+z_index = 2
+textur = ExtResource("23")
+formen = Array[Rect2]([Rect2(-12, -17, 24, 17)])
+
+[node name="Klangstein3" type="Hindernis" parent="Welt"]
+position = Vector2(3196, 263)
+z_index = 2
+textur = ExtResource("24")
+formen = Array[Rect2]([Rect2(-16, -20, 32, 20)])
+
+[node name="Klangstein4" type="Hindernis" parent="Welt"]
+position = Vector2(3256, 260)
+z_index = 2
+textur = ExtResource("22")
+formen = Array[Rect2]([Rect2(-14, -19, 28, 19)])
+
+[node name="Klangstein5" type="Hindernis" parent="Welt"]
+position = Vector2(3316, 260)
+z_index = 2
+textur = ExtResource("23")
+formen = Array[Rect2]([Rect2(-12, -17, 24, 17)])
+
+[node name="Klangstein6" type="Hindernis" parent="Welt"]
+position = Vector2(3376, 261)
+z_index = 2
+textur = ExtResource("24")
+formen = Array[Rect2]([Rect2(-16, -20, 32, 20)])
+
+[node name="Klangstein7" type="Hindernis" parent="Welt"]
+position = Vector2(3436, 262)
+z_index = 2
+textur = ExtResource("22")
+formen = Array[Rect2]([Rect2(-14, -19, 28, 19)])
+
+[node name="Klangstein8" type="Hindernis" parent="Welt"]
+position = Vector2(3496, 258)
+z_index = 2
+textur = ExtResource("23")
+formen = Array[Rect2]([Rect2(-12, -17, 24, 17)])
+
+[node name="Klangsteine" type="Klangsteine" parent="Welt"]
+z_index = 9
+steine = PackedVector2Array(3076, 243, 3136, 241, 3196, 243, 3256, 241, 3316, 243, 3376, 241, 3436, 243, 3496, 241)
+
+[node name="Schilf1" type="Gras" parent="Welt"]
+z_index = -1
+textur = ExtResource("25")
+von = 3014
+bis = 3066
+tiefer = 2
+weicht = false
+
+[node name="Schilf2" type="Gras" parent="Welt"]
+z_index = -1
+textur = ExtResource("25")
+von = 3498
+bis = 3550
+tiefer = 2
+weicht = false
+
+[node name="Ente1" type="Ente" parent="Figuren"]
+position = Vector2(3300, 247)
+z_index = 7
+wo = Vector2(3090, 3480)
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ente1"]
+blattname = "ente"
+
+[node name="Riese" type="Sprite2D" parent="Welt"]
+position = Vector2(4030, 228.267)
+z_index = -4
+texture = ExtResource("26")
+centered = false
+offset = Vector2(-190, -295)
+
+[node name="Moosbett" type="Sprite2D" parent="Welt"]
+position = Vector2(4092, 227.44)
+z_index = -1
+texture = ExtResource("27")
+centered = false
+offset = Vector2(-32, -12)
+
+[node name="Bett1" type="Schlafplatz" parent="Welt"]
+position = Vector2(4092, 227.44)
+polster = 5
+breite = 34
+tuer_offen = 48
+tuer_zu = 0
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett1"]
+position = Vector2(48, 1)
+z_index = -3
+texture = ExtResource("28")
+centered = false
+offset = Vector2(-17, -30)
+visible = false
+
+[node name="Wuermchen" type="Gluehwuermchen" parent="Welt"]
+z_index = 20
+plaetze = PackedVector2Array(3880, 176, 4050, 168, 4220, 176, 4450, 180)
+anzahl = 46
+
+[node name="Kuhle" type="Sprite2D" parent="Welt"]
+position = Vector2(2418, 302)
+z_index = -7
+texture = ExtResource("29")
+centered = false
+offset = Vector2(-41, -66)
+
+[node name="Hauptperson" parent="Figuren" index="0"]
+position = Vector2(16, 177.173)
+
+[node name="Kitz" type="Kitz" parent="Figuren"]
+position = Vector2(2418, 294)
+z_index = 1
+kuhle = Vector4(2380, 2456, 238, 294)
+ast = 2226
+bis = 5640
+
+[node name="Koerper" type="Koerper" parent="Figuren/Kitz"]
+blattname = "ziege_jung"
+
+[node name="Murmeltiere" type="Murmeltiere" parent="Figuren"]
+position = Vector2(4420, 228.2)
+z_index = 2
+plaetze = PackedVector2Array(-44, 1.56, -6, 1.94, 36, 2.36, 70, 2.7)
+
+[node name="Hase1" parent="Figuren" instance=ExtResource("30")]
+position = Vector2(1080, 231.467)
+
+[node name="Hase2" parent="Figuren" instance=ExtResource("30")]
+position = Vector2(2780, 237.231)
+
+[node name="Hase3" parent="Figuren" instance=ExtResource("30")]
+position = Vector2(5420, 213.636)
+
+[node name="Ziege1" type="Ziege" parent="Figuren"]
+position = Vector2(5240, 218.9)
+blattname = "ziege_braun"
+weg = PackedVector2Array(5240, 218.9, 5300, 218, 5370, 215.455)
+scheu = -52
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege1"]
+blattname = "ziege_braun"
+
+[node name="Ziege2" type="Ziege" parent="Figuren"]
+position = Vector2(5330, 216.909)
+blattname = "ziege_grau"
+weg = PackedVector2Array(5330, 216.909, 5390, 214.727, 5460, 212.182)
+scheu = -52
+
+[node name="Koerper" type="Koerper" parent="Figuren/Ziege2"]
+blattname = "ziege_grau"
+
+[node name="Ranke1" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5700, 202)
+z_index = 12
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-48, -44)
+hframes = 6
+flip_h = true
+
+[node name="Ranke2" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5745, 186.077)
+z_index = 12
+texture = ExtResource("32")
+centered = false
+offset = Vector2(-37, -58)
+hframes = 6
+flip_h = false
+
+[node name="Ranke3" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5800, 166.615)
+z_index = 12
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-48, -44)
+hframes = 6
+flip_h = true
+
+[node name="Ranke4" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5850, 148.923)
+z_index = 12
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-29, -72)
+hframes = 6
+flip_h = false
+
+[node name="Ranke5" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5905, 129.462)
+z_index = -1
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-29, -72)
+hframes = 6
+flip_h = false
+
+[node name="Ranke6" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(5985, 108.5)
+z_index = 12
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-48, -44)
+hframes = 6
+flip_h = false
+
+[node name="Ranke7" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(6030, 105.8)
+z_index = -1
+texture = ExtResource("31")
+centered = false
+offset = Vector2(-48, -44)
+hframes = 6
+flip_h = false
+
+[node name="Ranke8" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(6110, 85.0714)
+z_index = -1
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-29, -72)
+hframes = 6
+flip_h = false
+
+[node name="Ranke9" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(6180, 58.5714)
+z_index = 12
+texture = ExtResource("33")
+centered = false
+offset = Vector2(-29, -72)
+hframes = 6
+flip_h = true
+
+[node name="Ranke10" type="Sprite2D" parent="Welt" groups=["waechst"]]
+position = Vector2(6260, 28.2857)
+z_index = -1
+texture = ExtResource("32")
+centered = false
+offset = Vector2(-37, -58)
+hframes = 6
+flip_h = false
+
+[node name="Tageslauf" type="Tageslauf" parent="."]
+erster_platz = NodePath("../Welt/Bett1")
+szenenname = "tal"
+
+[node name="Ablauf" type="Tal" parent="."]
+wolken = Vector2(6500, 7560)
+sitzplatz = 4054

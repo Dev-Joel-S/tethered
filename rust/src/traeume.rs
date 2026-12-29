@@ -9,9 +9,11 @@
 pub mod bahn;
 pub mod band;
 pub mod buch;
+pub mod koffer;
 pub mod nummer;
 pub mod schirme;
 pub mod tafel;
+pub mod treppe;
 pub mod zimmer;
 
 use godot::classes::{AudioStreamPlayer, CanvasLayer, INode2D, Input, Node2D};
@@ -54,7 +56,7 @@ pub trait Bild {
     fn stand(&self) -> Vec<f32>;
 }
 
-pub const ALLE: [&str; 5] = ["bahn", "schirme", "band", "nummer", "zimmer"];
+pub const ALLE: [&str; 7] = ["bahn", "schirme", "band", "nummer", "zimmer", "treppe", "koffer"];
 
 fn baue(name: &str) -> Option<Box<dyn Bild>> {
     Some(match name {
@@ -63,6 +65,8 @@ fn baue(name: &str) -> Option<Box<dyn Bild>> {
         "band" => Box::new(band::Band::neu()),
         "nummer" => Box::new(nummer::Nummer::neu()),
         "zimmer" => Box::new(zimmer::Zimmer::neu()),
+        "treppe" => Box::new(treppe::Treppe::neu()),
+        "koffer" => Box::new(koffer::Koffer::neu()),
         _ => return None,
     })
 }
@@ -74,6 +78,10 @@ fn passt_zu(ort: &str) -> &'static [&'static str] {
         "haeuser" => &["zimmer", "nummer"],
         "stadt" => &["schirme", "nummer", "bahn", "zimmer", "band"],
         "neubau" => &["band", "zimmer", "schirme"],
+        "sumpf" => &["bahn", "nummer", "band"],
+        "versunken" => &["zimmer", "schirme", "band"],
+        "gebirge" => &["treppe", "koffer"],
+        "tal" => &["koffer", "treppe"],
         _ => &[],
     }
 }

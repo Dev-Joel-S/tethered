@@ -402,13 +402,44 @@ def traum_zimmer_schleife(z):
     return raum(leiern(x, z, .5), z, 2.6, .4, hoch=4600), -27
 
 
+def traum_treppe_schleife(z):
+    """Kaufhausmusik. Die Leiter geht hinauf, und jedes Mal fängt sie einen Ton höher an, bis sie wieder unten ist."""
+    s = .44
+    leiter = "C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5".split()
+    x = leer(48 * 4 * s) + .4 * rauschen(z, 48 * 4 * s, 220, 700, 6)
+    baesse = "C3 A2 F2 G2 C3 A2 D3 G2".split()
+    for t in range(48):
+        von = t * 4 * s
+        b = baesse[t % 8] if t % 2 == 0 else baesse[(t + 1) % 8]
+        streuen(x, zupfer(z, b, .34, .5), von, 1, -.1)
+        if t % 6 < 4:
+            for k in range(4):
+                streuen(x, klavier(z, leiter[min(11, t % 6 + k + (t // 6) % 5)], 1.4, z(.24, .32)), von + k * s + z(0, .015), .8, .15)
+    return raum(leiern(x, z, .7), z, 2.2, .4, hoch=4200), -27
+
+
+def traum_koffer_schleife(z):
+    """Zwei Töne, die nicht zusammenpassen wollen, und dann doch einmal."""
+    s = .6
+    x = leer(16 * 6 * s) + .5 * rauschen(z, 16 * 6 * s, 160, 800, 8)
+    unten = "G2 D3 E3 B2 C3 G2 A2 D3".split()
+    oben = ("B4 D5 G4", "A4 F#4", "G4 B4 E5", "D5", "E4 G4 C5", "B4 G4", "C5 A4 E4", "D5 F#4 A4")
+    for t in range(16):
+        von = t * 6 * s
+        for k, h in enumerate((0, 3)):
+            streuen(x, zupfer(z, unten[t % 8], .3, .55), von + h * s, .9, .2)
+        for k, note in enumerate(oben[(t * 3) % 8].split()):
+            streuen(x, klavier(z, note, 2.4, z(.28, .36)), von + (k * 2 + (1 if t % 4 == 3 else 0)) * s + z(0, .03), .85, -.2 + .15 * k)
+    return raum(leiern(x, z, .5), z, 2.8, .45, hoch=4600), -27
+
+
 def schluss(z):
     """Nach dem letzten Bild. Ein Akkord, der stehen bleibt."""
     x = leer(14)
     streuen(x, flaeche(z, ["A1", "E2", "B2", "C#3"], 13, hell=420, an=1.4, aus=8), 0, .9)
-    spiele(x, z, klavier, .1, "A2 E3 B3", .5)
-    spiele(x, z, klavier, 2.4, "C#4", .4)
-    spiele(x, z, klavier, 4.8, "E4 B4", .32)
+    spiele(x, z, klavier, .1, "A2 E3 B3", .5, dauer=6)
+    spiele(x, z, klavier, 2.4, "C#4", .4, dauer=6)
+    spiele(x, z, klavier, 4.8, "E4 B4", .32, dauer=6)
     x[:, -int(R * 3):] *= np.linspace(1, 0, int(R * 3)) ** 1.5
     y = raum(x, z, 3.6, .6)
     y[:, -int(R * 1.5):] *= np.linspace(1, 0, int(R * 1.5))
@@ -416,7 +447,7 @@ def schluss(z):
 
 
 STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, musik_sumpf, musik_versunken, musik_gebirge, musik_tal, musik_bleiben, musik_getragen, kasten_schleife, schluss,
-           traum_schirme_schleife, traum_bahn_schleife, traum_band_schleife, traum_nummer_schleife, traum_zimmer_schleife]
+           traum_schirme_schleife, traum_bahn_schleife, traum_band_schleife, traum_nummer_schleife, traum_zimmer_schleife, traum_treppe_schleife, traum_koffer_schleife]
 
 
 # Die neueren Stücke sind länger und feiner gespeichert.

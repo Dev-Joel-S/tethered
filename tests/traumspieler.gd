@@ -37,6 +37,22 @@ func spiele(traum: Node2D, delta: float, tasten: Callable) -> void:
 				an["hochziehen"] = true
 			if [s[5] > 0.0, s[6] > 0.0, s[3] > 0.0, false][mini(_schritt, 3)]:
 				_schritt += 1
+		"treppe":
+			# Drei Stockwerke lang hinauf, dann bleibt er stehen.
+			if s[3] == 0.0 and s[1] < 3.0 and s[2] == 0.0:
+				an["rechts" if s[5] > 0.0 else "links"] = true
+		"koffer":
+			# Fünf Dinge will er mitnehmen, zugehen tut er erst mit dreien.
+			if s[7] == 0.0 and s[8] == 0.0:
+				var voll := s[1] >= 0.0
+				var ziel := 318.0
+				if s[5] > 0.0:
+					ziel = 460.0
+				elif not voll and s[6] == 0.0 and s[3] < 5.0:
+					ziel = s[2]
+				_nach(an, ziel - s[0], 5.0)
+				if an.is_empty() and fmod(_zeit, 0.5) < 0.1:
+					an["hochziehen"] = true
 		"zimmer":
 			if s[2] > 0.0:
 				_nach(an, s[1] - s[0], 6.0)

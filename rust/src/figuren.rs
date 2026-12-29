@@ -12,6 +12,7 @@ pub mod hauptperson;
 pub mod hund;
 pub mod jaeger;
 pub mod katze;
+pub mod kitz;
 pub mod koerper;
 pub mod leib;
 pub mod mitfahren;

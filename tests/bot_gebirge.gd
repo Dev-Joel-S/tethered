@@ -6,7 +6,7 @@ extends RefCounted
 ## "funken" (Feuer machen), "still" (im Sturm stehen bleiben), "rutsch" (geduckt den Hang hinunter), "schau" (ein paar Sekunden stehen).
 const WEG: Array = [
 	["lauf", 700.0], ["lauf", 2380.0], ["lauf", 3222.0], ["wand", 3440.0], ["lauf", 3700.0], ["warm", 3700.0], ["lauf", 4700.0], ["still", 5290.0],
-	["holz", 5950.0], ["leg", 6250.0], ["funken", 6250.0], ["warm", 6236.0], ["stock", 6302.0], ["zuend", 6262.0], ["eis", 6786.0], ["eis", 7220.0], ["eis", 7754.0], ["lauf", 8300.0], ["lauf", 8650.0], ["lauf", 9020.0], ["lauf", 9110.0], ["rutsch", 9400.0],
+	["holz", 5950.0], ["leg", 6250.0], ["funken", 6250.0], ["warm", 6236.0], ["schlaf", 6130.0], ["stock", 6302.0], ["zuend", 6262.0], ["eis", 6786.0], ["eis", 7220.0], ["eis", 7754.0], ["lauf", 8300.0], ["lauf", 8650.0], ["lauf", 9020.0], ["lauf", 9110.0], ["rutsch", 9400.0],
 	["lauf", 9770.0], ["warm", 9770.0], ["lauf", 10180.0], ["lauf", 10580.0], ["lauf", 11100.0], ["schau", 11100.0], ["lauf", 11290.0], ["rutsch", 11660.0],
 	["lauf", 11916.0], ["rutsch", 12600.0], ["lauf", 12972.0], ["rutsch", 14050.0], ["lauf", 14900.0],
 ]
@@ -20,6 +20,7 @@ var _noch := 0
 var _letzter := Vector2.INF
 var _runde := 0
 var _steht := 0
+var _tag := -1
 var _wohin := Vector2.ZERO
 
 
@@ -58,7 +59,7 @@ func spiele(gebiet: Gebiet, er: Hauptperson) -> void:
 			fertig = da and ((gebiet.get_node("Welt/Kaelte") as Kaelte).wert < 0.2 or _noch > 1500)
 		"schau":
 			_hin(er, ziel)
-			fertig = _noch > 420
+			fertig = _noch > 900
 		"still":
 			# Erst einmal im Kreis, wie jeder andere auch.
 			_hin(er, ziel if ablauf.runde > 0 else ziel + 2000.0)
@@ -73,6 +74,13 @@ func spiele(gebiet: Gebiet, er: Hauptperson) -> void:
 		"funken":
 			_hin(er, ziel, da and _bot._takt % 40 < 3)
 			fertig = (gebiet.get_node("Welt/Feuerplatz") as Feuerplatz).brennt()
+		"schlaf":
+			_hin(er, ziel, da and _bot._takt % 40 < 3)
+			if _tag < 0:
+				_tag = Spielstand.tag
+			fertig = Spielstand.tag > _tag
+			if fertig:
+				_tag = -1
 		"stock":
 			_hin(er, ziel, da and _bot._takt % 40 < 3)
 			fertig = er.haelt_stock

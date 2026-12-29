@@ -67,6 +67,8 @@ var _traumspieler := Traumspieler.new()
 var _tief: BotVersunken
 ## Und der über das Gebirge.
 var _oben: BotGebirge
+## Und der durch das Tal.
+var _gruen: BotTal
 
 
 func _physics_process(delta: float) -> void:
@@ -109,6 +111,12 @@ func _physics_process(delta: float) -> void:
 		_oben.spiele(gebiet, hauptperson)
 		return
 	_oben = null
+	if gebiet != null and gebiet.has_node("Welt/Klangsteine"):
+		if _gruen == null:
+			_gruen = BotTal.new(self)
+		_gruen.spiele(gebiet, hauptperson)
+		return
+	_gruen = null
 	if gebiet != null and gebiet.has_node("AufDemSee"):
 		_sumpf(gebiet, hauptperson)
 		return

@@ -16,13 +16,15 @@ const OBEN: f32 = 84.0;
 const HELL: Color = Color::from_rgb(0.92, 0.94, 0.93);
 /// Am Schluss ist es Morgen, und die Schrift steht dunkel davor.
 const MORGEN: Color = Color::from_rgb(0.9, 0.88, 0.78);
+/// Ist er im Tal geblieben, ist es grün.
+const GRUEN: Color = Color::from_rgb(0.82, 0.91, 0.77);
 const DUNKEL: Color = Color::from_rgb(0.12, 0.16, 0.21);
 const MATT: Color = Color::from_rgb(0.56, 0.58, 0.56);
 
 #[derive(GodotClass)]
 #[class(init, base = CanvasLayer)]
 pub struct Ende {
-    /// „mitte“ zeigt nur den Titel und geht dann weiter.
+    /// „mitte“ zeigt nur den Titel und geht dann weiter. „tal“ ist das Ende, wenn er geblieben ist.
     #[var]
     pub einstieg: GString,
     /// 0 = Von vorn, 1 = Beenden
@@ -40,11 +42,16 @@ pub struct Ende {
 impl ICanvasLayer for Ende {
     fn ready(&mut self) {
         if !self.mitte() {
-            self.base().get_node_as::<ColorRect>("Grund").set_color(MORGEN);
+            self.base().get_node_as::<ColorRect>("Grund").set_color(if self.im_tal() { GRUEN } else { MORGEN });
         }
-        klang::umgebung("wind_schleife", 5.0, -8.0);
-        klang::musik("", 0.0, 0.0);
-        klang::spiele("schluss", -6.0, 1.0, 0.0);
+        if self.im_tal() {
+            // Die Musik von eben spielt weiter, und die Vögel auch.
+            klang::umgebung("tal_schleife", 3.0, -10.0);
+        } else {
+            klang::umgebung("wind_schleife", 5.0, -8.0);
+            klang::musik("", 0.0, 0.0);
+            klang::spiele("schluss", -6.0, 1.0, 0.0);
+        }
         self.titel_bauen();
         self.auswahl.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, 0.0));
         self.zeigen();
@@ -94,11 +101,25 @@ impl Ende {
         self.einstieg == "mitte"
     }
 
+    fn im_tal(&self) -> bool {
+        self.einstieg == "tal"
+    }
+
     fn titel_bauen(&mut self) {
         let mitte = self.mitte();
         let lose = if mitte { None } else { Some(Vector2::new(434.0, 224.0)) };
         let farbe = if mitte { HELL } else { DUNKEL };
         let zug = schriftzug::baue(&self.titel, OBEN, farbe, lose);
+        if self.im_tal() {
+            // Hier ist er schon ab und liegt im Gras.
+            if let Some((mut b, mut f)) = zug.lose {
+                f.hide();
+                let ort = b.get_position();
+                b.set_position(ort + Vector2::new(0.0, 7.0));
+                b.set_region_rect(zug.schief);
+            }
+            return;
+        }
         if let Some((b, f)) = zug.lose {
             let ich = self.to_gd();
             godot::task::spawn(async move {
