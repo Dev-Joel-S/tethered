@@ -317,7 +317,8 @@ dem Rücken, tauchen die anderen kurz ab und ziehen davor oder dahinter vorbei (
 **Allein und zu zweit.** Wo das Wasser tief ist, springt ihm die Katze auf die Schulter.
 
 **Der Moment auf dem See** (`AufDemSee`) kommt nur einmal. Erst verschwindet alles im Nebel, dann reißt er auf, und man
-sieht, wie groß die Tiere werden. Die Musik dazu gab es schon vor dem Spiel (`werkzeuge/vorlagen/frisson.mp3`), alles
+sieht, wie groß die Tiere werden. Die Musik dazu heißt „Frisson“ und ist von der Person, die sich das Spiel ausgedacht hat.
+Sie gab es schon vorher (`werkzeuge/vorlagen/frisson.mp3`), alles
 andere im Spiel ist dafür gemacht. `werkzeuge/gaensehaut.py` schneidet sie zu und hebt den leisen Anfang um etwa
 11 Dezibel an.
 
