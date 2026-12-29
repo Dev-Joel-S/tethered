@@ -3526,8 +3526,15 @@ func _menuebuch() -> void:
 	var texte: Array = []
 	for aussen: String in ["vorn", "hinten"]:
 		texte.append_array((roh[aussen] as Dictionary).values())
+	# Was zusammengehört, steht beieinander, sonst stimmt die Reihenfolge nicht mehr.
+	var teile: Array[String] = []
 	for s: Dictionary in roh.seiten:
-		texte.append_array([s.ort, s.links.wer, s.links.was, s.rechts.wer, s.rechts.was, s.spiel])
+		if teile.is_empty() or teile[-1] != s.teil:
+			pruefe(s.teil not in teile, "„%s“ kommt im Menübuch zweimal" % s.teil)
+			teile.append(s.teil)
+		texte.append_array([s.teil, s.ort, s.spiel, s.sinn])
+		for v: Dictionary in s.von:
+			texte.append_array([v.wer, v.was])
 		pruefe(ResourceLoader.exists("res://assets/grafik/quellen/%s.png" % s.bild), "das Bild fehlt: " + String(s.bild))
 	for t: String in texte:
 		for wort in TABU:

@@ -81,10 +81,11 @@ Am Anfang steht das Titelbild mit „Weiter“ (wenn es einen Stand gibt), „Ne
 Vollbild und Lautstärke merkt sich das Spiel in `user://einstellungen.cfg`. Die Steuerung steht nur hier, im Spiel
 selbst erklärt kein Text etwas.
 
-**Das Buch oben rechts** heißt „Woher das kommt“. Es ist eine Art Nachspann: 31 Stellen aus dem Spiel, jede mit einem
-kleinen Bild, einem älteren Gedanken, einer meist neueren Untersuchung und zwei Sätzen, was im Spiel daraus geworden ist. Man
+**Das Buch oben rechts** heißt „Woher das kommt“. Es ist eine Art Nachspann: 48 Stellen aus dem Spiel, in der Reihenfolge, in der man sie erlebt, jede mit einem
+kleinen Bild und dem, was dort passiert. Rechts steht in einfachen Sätzen, was es soll, und darunter, wer sich das schon gedacht oder untersucht hat. Man
 kommt mit der Maus hin, mit rechts oder nach der letzten Zeile, geblättert wird mit links und rechts. Die Texte stehen
 in `daten/quellen.json`, die Bilder in `assets/grafik/quellen/` (136×64).
+Unten links steht, wo im Spiel man gerade ist (`teil`).
 Faden und Gott kommen darin nicht vor, die Prüfung `menuebuch` achtet darauf.
 
 ## Controller

@@ -1,5 +1,5 @@
-//! Das Buch im Menü oben rechts: welche Gedanken und Untersuchungen hinter welcher Stelle stecken. Jede Doppelseite gehört zu
-//! einer Stelle im Spiel. Es ist als Nachspann gedacht. Was hinter der Geschichte steckt, steht hier so wenig wie im
+//! Das Buch im Menü oben rechts. Jede Doppelseite gehört zu einer Stelle im Spiel: links, was dort passiert, rechts, was es
+//! soll und wer sich das vorher schon gedacht oder untersucht hat. Es ist als Nachspann gedacht. Was hinter der Geschichte steckt, steht hier so wenig wie im
 //! Spiel. Die Texte liegen in daten/quellen.json.
 
 use godot::classes::{FileAccess, INode2D, Json, Node2D};
@@ -29,6 +29,7 @@ enum Art {
     Name,
     Text,
     ImSpiel,
+    Sinn,
 }
 
 /// Ein Stück Text auf einer Seite, fertig umbrochen.
@@ -49,6 +50,8 @@ impl Stueck {
 
 #[derive(Default)]
 struct Doppelseite {
+    /// Wo im Spiel das ist, steht klein unten links.
+    teil: String,
     bild: String,
     links: Vec<Stueck>,
     rechts: Vec<Stueck>,
@@ -61,6 +64,7 @@ fn lade() -> Vec<Doppelseite> {
     let aussen = |name: &str| {
         let d: VarDictionary = alles.at(name).to();
         Doppelseite {
+            teil: String::new(),
             bild: String::new(),
             links: vec![Stueck::neu(Art::Titel, &text(&d, "titel")), Stueck::neu(Art::Text, &text(&d, "links"))],
             rechts: vec![Stueck::neu(Art::Text, &text(&d, "rechts"))],
@@ -70,15 +74,15 @@ fn lade() -> Vec<Doppelseite> {
     let innen: VarArray = alles.at("seiten").to();
     for s in innen.iter_shared() {
         let s: VarDictionary = s.to();
-        let quelle = |seite: &str| {
-            let d: VarDictionary = s.at(seite).to();
-            [Stueck::neu(Art::Name, &text(&d, "wer")), Stueck::neu(Art::Text, &text(&d, "was"))]
-        };
-        let mut links = vec![Stueck::neu(Art::Titel, &text(&s, "ort"))];
-        links.extend(quelle("links"));
-        let mut rechts = Vec::from(quelle("rechts"));
-        rechts.push(Stueck::neu(Art::ImSpiel, &text(&s, "spiel")));
-        seiten.push(Doppelseite { bild: text(&s, "bild"), links, rechts });
+        let links = vec![Stueck::neu(Art::Titel, &text(&s, "ort")), Stueck::neu(Art::ImSpiel, &text(&s, "spiel"))];
+        let mut rechts = vec![Stueck::neu(Art::Sinn, &text(&s, "sinn"))];
+        let von: VarArray = s.at("von").to();
+        for v in von.iter_shared() {
+            let v: VarDictionary = v.to();
+            rechts.push(Stueck::neu(Art::Name, &text(&v, "wer")));
+            rechts.push(Stueck::neu(Art::Text, &text(&v, "was")));
+        }
+        seiten.push(Doppelseite { teil: text(&s, "teil"), bild: text(&s, "bild"), links, rechts });
     }
     seiten.push(aussen("hinten"));
     seiten
@@ -170,13 +174,16 @@ impl Quellen {
         let farbe = |f: Color| Color::from_rgba(f.r, f.g, f.b, a);
         let mut y = OBEN;
         for s in stuecke {
-            if s.art == Art::ImSpiel {
-                y += 5.0;
+            let kopf = match s.art {
+                Art::ImSpiel => "Im Spiel",
+                Art::Sinn => "Was das soll",
+                _ => "",
+            };
+            if !kopf.is_empty() {
                 if let Some(t) = &mut t {
-                    t.kasten(x, y - 9.0, 34.0, 1.0, farbe(LEISE));
-                    t.text(Vector2::new(x, y + 3.0), "Im Spiel", farbe(LEISE));
+                    t.text(Vector2::new(x, y), kopf, farbe(LEISE));
                 }
-                y += ZEILE + 3.0;
+                y += ZEILE + 1.0;
             }
             let ton = match s.art {
                 Art::Name => NAME,
@@ -203,6 +210,13 @@ impl Quellen {
                 }
                 Art::Titel => y += 8.0,
                 Art::Name => y += 1.0,
+                Art::Sinn => {
+                    // Darunter kommt, von wem die Idee ist.
+                    if let Some(t) = &mut t {
+                        t.kasten(x, y + 1.0, 34.0, 1.0, farbe(LEISE));
+                    }
+                    y += 15.0;
+                }
                 _ => y += 7.0,
             }
         }
@@ -218,6 +232,7 @@ impl Quellen {
         let leise = Color::from_rgba(LEISE.r, LEISE.g, LEISE.b, a);
         let letzte = self.seiten.len() as i32 - 1;
         let zahl = format!("{welche}/{letzte}");
+        t.text(Vector2::new(88.0, 233.0), &s.teil, leise);
         let breit = textbreite(&schrift(), &zahl, SCHRIFTGROESSE);
         t.text(Vector2::new((396.0 - breit).floor(), 233.0), &zahl, leise);
         for (geht, x, hin) in [(welche > 0, 78.0, -1.0), (welche < letzte, 401.0, 1.0)] {

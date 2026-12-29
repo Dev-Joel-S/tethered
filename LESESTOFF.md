@@ -4,7 +4,7 @@ Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered pass
 Geschichte.** Manches davon kann man inzwischen spielen, das steht jeweils unter „Gebaut“. Erklärt wird es im
 Spiel nirgends. Was wirklich dahintersteckt, steht in [HINTERGRUND.md](HINTERGRUND.md). Gelesen Ende Dezember 2026.
 
-Eine kurze Fassung liegt im Menü oben rechts als Buch: 31 Stellen aus dem Spiel, zu jeder ein älterer und ein neuerer
+Eine kurze Fassung liegt im Menü oben rechts als Buch: 48 Stellen aus dem Spiel, zu jeder in einfachen Sätzen, was sie soll, und ein älterer und ein neuerer
 Gedanke. Die Texte dafür stehen in `daten/quellen.json`. Faden und Gott kommen dort nicht vor.
 
 Bei den Träumen und den Versuchen auf der Straße gilt: Der alte Text ist nur der Anfang der Idee. Nachgespielt wird er

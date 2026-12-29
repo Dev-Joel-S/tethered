@@ -1,9 +1,9 @@
 {
-	"_": "Das Buch im Menü. Jede Doppelseite gehört zu einer Stelle im Spiel: links ein Bild davon und ein Gedanke, rechts ein zweiter, meistens neuerer, und was im Spiel daraus geworden ist. Ausführlicher, mit Links und mit dem, was daran wackelt, steht alles in LESESTOFF.md.",
+	"_": "Das Buch im Menü. Jede Doppelseite gehört zu einer Stelle im Spiel. Links: ein Bild davon und „spiel“, was dort passiert. Rechts: „sinn“, was es soll, in einfachen Sätzen, und „von“, wer sich das vorher schon gedacht oder untersucht hat. Die Seiten stehen in der Reihenfolge, in der man die Stellen erlebt, „teil“ sagt, wo man gerade ist. Träume stehen dort, wo man sie zum ersten Mal haben kann, was erst später dazukommt, bei „Abends daheim“. Ausführlicher, mit Links und mit dem, was daran wackelt, steht alles in LESESTOFF.md.",
 	"vorn": {
 		"titel": "Woher das kommt",
-		"links": "Hinter vielem in diesem Spiel steckt ein Gedanke, den schon jemand hatte. |Links steht meistens der ältere, rechts eine neuere Untersuchung dazu, und darunter, was im Spiel daraus geworden ist.",
-		"rechts": "Wissen muss man davon nichts. |Manche Versuche waren klein, und über einige wird gestritten. |Ein paar Orte und Träume kommen hier schon vor. Wohin es am Ende geht, steht nicht da."
+		"links": "Vieles im Spiel hat einen Grund. Hier steht, welchen. |Links siehst du, was an einer Stelle passiert. Rechts steht, was das soll, und darunter, wer schon vorher so etwas gedacht oder untersucht hat.",
+		"rechts": "Alles steht in der Reihenfolge, in der du es erlebst. |Ein paar Orte und Träume kommen hier also schon vor. Wohin es am Ende geht, steht nicht da. |Manche Versuche waren klein, und über einige wird gestritten."
 	},
 	"hinten": {
 		"titel": "Womit es gemacht ist",
@@ -12,628 +12,820 @@
 	},
 	"seiten": [
 		{
+			"teil": "Der Weg hinaus",
 			"bild": "anfang",
 			"ort": "Am Anfang",
-			"links": {
-				"wer": "Harry Frankfurt, 1969",
-				"was": "Einer greift nur ein, wenn du etwas anderes willst als er. Tust du es von allein, erfährst du nie davon."
-			},
-			"rechts": {
-				"wer": "Emilie Caspar u. a., 2016",
-				"was": "Auf Befehl kommt einem die eigene Tat weiter weg vor. Vom Tastendruck bis zur Folge waren es gefühlt 437 statt 370 Millisekunden."
-			},
-			"spiel": "Am Anfang folgt er deinen Tasten um diese 67 Millisekunden zu spät. Und lässt du ihn stehen, geht er bald allein weiter."
+			"spiel": "Er reagiert ein kleines bisschen zu spät auf deine Tasten. Lässt du los, geht er bald von allein weiter.",
+			"sinn": "Es soll sich komisch anfühlen: Gehst du hier, oder geht er? So ganz sicher bist du dir nicht.",
+			"von": [
+				{
+					"wer": "Harry Frankfurt, 1969",
+					"was": "Hält dich keiner auf, merkst du nicht, dass es jemand könnte."
+				},
+				{
+					"wer": "Emilie Caspar u. a., 2016",
+					"was": "Auf Befehl fühlt sich das, was man tut, weniger nach einem selbst an."
+				}
+			]
 		},
 		{
-			"bild": "heimweg",
-			"ort": "Der Heimweg",
-			"links": {
-				"wer": "Platon, um 375 v. Chr.",
-				"was": "Einer kommt aus einer Höhle zum ersten Mal ans Licht. Es tut ihm weh, und zu Hause lachen sie ihn aus."
-			},
-			"rechts": {
-				"wer": "Steven Maier und Martin Seligman, 2016",
-				"was": "Aufgeben muss keiner lernen, das kommt von allein. Gelernt wird das Gegenteil: dass man selbst etwas ausrichten kann."
-			},
-			"spiel": "Nach dem Sturz humpelt er. Was er aus eigener Kraft hinbekommt, hilft seinem Bein."
-		},
-		{
-			"bild": "viertel",
-			"ort": "Das leere Viertel",
-			"links": {
-				"wer": "Ines Testoni u. a., 2020",
-				"was": "Verschwindet jemand und keiner weiß, warum, hört das Warten nicht auf. Die Nachbarn helfen ein paar Wochen, dann ziehen sie sich zurück."
-			},
-			"rechts": {
-				"wer": "Hande Gazey u. a., 2026",
-				"was": "Nach dem Erdbeben in Hatay blieben Leute, obwohl der Ort wehtat. Ein anderes Zuhause konnten sie sich nicht vorstellen."
-			},
-			"spiel": "Im leeren Viertel steht noch alles herum. In der Stadt spricht keiner davon."
-		},
-		{
-			"bild": "ratekasten",
-			"ort": "Der Ratekasten",
-			"links": {
-				"wer": "Claude Shannon, 1953",
-				"was": "Er baute eine Maschine, die beim Raten öfter gewinnt als verliert. Sie merkt sich nur, was einer nach Siegen und nach Niederlagen tut."
-			},
-			"rechts": {
-				"wer": "Matthias Schultze-Kraft u. a., 2016",
-				"was": "Ein Computer las am Gehirn ab, dass gleich jemand drückt. Bis 200 Millisekunden vorher konnten die Leute es noch lassen."
-			},
-			"spiel": "Links oder rechts? Der Kasten hat schon geraten, bevor du es weißt."
-		},
-		{
-			"bild": "strasse",
-			"ort": "Dieselbe Straße",
-			"links": {
-				"wer": "Sigmund Freud, 1919",
-				"was": "Er verlief sich in einer fremden Stadt und kam dreimal in dieselbe Straße. Unheimlich ist das Vertraute, wenn es ungewollt wiederkommt."
-			},
-			"rechts": {
-				"wer": "Anne Cleary u. a., 2012",
-				"was": "Gleicher Grundriss, anderer Ort: Das kann schon für ein Déjà-vu reichen."
-			},
-			"spiel": "Zwischen den leeren Häusern kommst du dreimal in dieselbe Straße. Nur fast dieselbe."
-		},
-		{
-			"bild": "spiegel",
-			"ort": "Der Spiegel",
-			"links": {
-				"wer": "Heinrich von Kleist, 1810",
-				"was": "Ein junger Mann sieht im Spiegel eine schöne Bewegung von sich. Er will sie wiederholen, und sie gelingt ihm nie mehr."
-			},
-			"rechts": {
-				"wer": "Sigmund Freud, 1919",
-				"was": "Im Zug kam ein älterer Herr herein, der ihm gar nicht gefiel. Es war sein eigenes Spiegelbild."
-			},
-			"spiel": "Vor dem Spiegel auf der Straße sieht er sich zum ersten Mal selbst."
-		},
-		{
-			"bild": "vogel",
-			"ort": "Der Käfig",
-			"links": {
-				"wer": "Étienne de La Boétie, um 1548",
-				"was": "Den Herrscher muss keiner stürzen. Es reicht, ihn nicht länger zu stützen."
-			},
-			"rechts": {
-				"wer": "Philip Pettit, 1997",
-				"was": "Unfrei ist auch, wer einen gutmütigen Herrn hat, der ihm nie etwas verbietet."
-			},
-			"spiel": "Du machst dem Vogel den Käfig auf, und er bleibt erst einmal sitzen."
-		},
-		{
-			"bild": "fenster",
-			"ort": "Das helle Fenster",
-			"links": {
-				"wer": "Daniel Simons und Christopher Chabris, 1999",
-				"was": "Wer zählt, wie oft sich ein paar Leute einen Ball zuwerfen, übersieht oft den Gorilla, der dabei durchs Bild läuft."
-			},
-			"rechts": {
-				"wer": "Katherine Wood und Daniel Simons, 2019",
-				"was": "Was man in den ersten anderthalb Sekunden nicht bemerkt, bemerkt man meistens gar nicht mehr."
-			},
-			"spiel": "Genau so lange steht jemand am hellen Fenster, während unten die Schaukel quietscht."
-		},
-		{
-			"bild": "abend",
-			"ort": "Derselbe Abend",
-			"links": {
-				"wer": "Friedrich Nietzsche, 1882",
-				"was": "Und wenn du alles noch unzählige Male erleben müsstest, auch diese Spinne und dieses Mondlicht zwischen den Bäumen?"
-			},
-			"rechts": {
-				"wer": "Ed O’Brien, 2019",
-				"was": "Beim zweiten Mal wird es langweilig, denkt man. Die meisten haben dann aber mehr davon als erwartet."
-			},
-			"spiel": "Dieselben Leute, dieselbe Spinne im Mondlicht. Zu tun gibt es trotzdem jeden Abend mehr."
-		},
-		{
-			"bild": "nachbarin",
-			"ort": "Die Nachbarin",
-			"links": {
-				"wer": "Homer, Odyssee",
-				"was": "Zwanzig Jahre war er fort. Als er heimkommt, erkennt ihn zuerst sein alter Hund."
-			},
-			"rechts": {
-				"wer": "Alfred Schütz, 1945",
-				"was": "Wer heimkommt, findet etwas anderes vor als in seinem Kopf. Was er erzählt, stecken die anderen in Schubladen, die sie schon haben."
-			},
-			"spiel": "„Gestürzt? Du stehst doch.“ Mehr sagt sie nicht dazu. Zu ihm kommt nur die Katze."
-		},
-		{
-			"bild": "haende",
-			"ort": "Leere Hände",
-			"links": {
-				"wer": "Alfred Schütz, 1944",
-				"was": "Was für die einen Alltag ist, über den keiner nachdenkt, ist für den Fremden ein Labyrinth."
-			},
-			"rechts": {
-				"wer": "Daniel Simons und Daniel Levin, 1998",
-				"was": "Mitten im Gespräch wurde einer, der nach dem Weg fragte, gegen einen anderen ausgetauscht. Etwa die Hälfte merkte nichts."
-			},
-			"spiel": "Nimm den Leuten, was sie in der Hand haben. Sie machen ohne weiter."
-		},
-		{
-			"bild": "ball",
-			"ort": "Der Ball",
-			"links": {
-				"wer": "Sam Wilkinson, 2016",
-				"was": "Manche sehen einen vertrauten Menschen ganz genau und sind trotzdem sicher, dass es ein anderer ist."
-			},
-			"rechts": {
-				"wer": "Jessica McFadyen u. a., 2021",
-				"was": "Beim Gehen durch eine Tür vergisst man, was man wollte, heißt es. Nachgemessen stimmte das nur, wenn der Kopf schon voll war."
-			},
-			"spiel": "Das Kind sieht den Ball, den du ihm bringst. Dass es seiner ist, sieht es nicht."
-		},
-		{
-			"bild": "kinder",
-			"ort": "Zwei Kinder werfen",
-			"links": {
-				"wer": "William James, 1890",
-				"was": "Eine schlimmere Strafe als jede andere wäre es, unter Menschen zu leben und von allen übersehen zu werden."
-			},
-			"rechts": {
-				"wer": "Chris Hartgerink u. a., 2015",
-				"was": "120 Versuche, fast 12.000 Leute: Wer beim Ballspiel am Bildschirm keinen Ball mehr bekommt, dem geht es gleich schlechter."
-			},
-			"spiel": "Die zwei werfen dir den Ball genau zweimal zu. Danach nie wieder, an keinem Abend."
-		},
-		{
-			"bild": "automat",
-			"ort": "Der Automat",
-			"links": {
-				"wer": "B. F. Skinner, 1948",
-				"was": "Tauben bekamen alle paar Sekunden Futter, egal was sie taten. Die meisten wiederholten bald, was sie dabei gerade gemacht hatten."
-			},
-			"rechts": {
-				"wer": "Koichi Ono, 1987",
-				"was": "Bei Studenten ging das auch, aber selten. Drei von zwanzig blieben bei ihrem Ritual."
-			},
-			"spiel": "Klopfen, umdrehen, aufstampfen, warten. Alle 14 Sekunden kommt etwas heraus, ob er das macht oder nicht."
-		},
-		{
+			"teil": "Der Weg hinaus",
 			"bild": "spielkasten",
 			"ort": "Der Spielkasten",
-			"links": {
-				"wer": "Ellen Langer, 1975",
-				"was": "Ein Los, das man selbst ausgesucht hat, gibt man nur viel teurer wieder her. Dabei gewinnt es genauso selten."
-			},
-			"rechts": {
-				"wer": "Ion Yarritu u. a., 2014",
-				"was": "Je öfter einer drückt, desto sicherer ist er, dass es an ihm liegt."
-			},
-			"spiel": "Der Kasten spielt auch allein. Drückst du im richtigen Moment, sieht es aus, als wärst du das gewesen."
+			"spiel": "Der Kasten spielt auch allein. Drückst du im richtigen Moment, sieht es aus, als wärst du das gewesen.",
+			"sinn": "Man glaubt schnell, etwas selbst gemacht zu haben, nur weil man gerade gedrückt hat.",
+			"von": [
+				{
+					"wer": "Ellen Langer, 1975",
+					"was": "Ein Los, das man selbst zieht, ist einem mehr wert. Es gewinnt aber genauso selten."
+				},
+				{
+					"wer": "Ion Yarritu u. a., 2014",
+					"was": "Je öfter Leute drückten, desto sicherer waren sie, dass es an ihnen lag."
+				}
+			]
 		},
 		{
-			"bild": "schlange",
-			"ort": "Vor dem Amt",
-			"links": {
-				"wer": "Franz Kafka, 1915",
-				"was": "Einer wartet sein Leben lang vor einer offenen Tür, weil man ihm gesagt hat: jetzt noch nicht."
-			},
-			"rechts": {
-				"wer": "Axel Franzen und Sebastian Mader, 2023",
-				"was": "Sagen alle anderen etwas Falsches, das jeder sieht, ist auch die eigene Antwort in einem von drei Fällen falsch."
-			},
-			"spiel": "Einer nach dem anderen rüttelt an der Tür und stellt sich wieder hinten an. Du darfst mit anstehen."
+			"teil": "Der Weg hinaus",
+			"bild": "heimweg",
+			"ort": "Der Heimweg",
+			"spiel": "Nach dem Sturz humpelt er. Schafft er etwas aus eigener Kraft, geht es seinem Bein besser.",
+			"sinn": "Besser wird es Stück für Stück, weil er merkt, dass er etwas kann.",
+			"von": [
+				{
+					"wer": "Platon, um 375 v. Chr.",
+					"was": "Wer aus einer dunklen Höhle kommt, dem tut das Licht erst einmal weh."
+				},
+				{
+					"wer": "Maier und Seligman, 2016",
+					"was": "Aufgeben kommt von allein. Dass man etwas ändern kann, muss man lernen."
+				}
+			]
 		},
 		{
-			"bild": "eimer",
-			"ort": "Der Mülleimer",
-			"links": {
-				"wer": "Bibb Latané und John Darley, 1968",
-				"was": "Rauch zieht ins Zimmer. Wer allein ist, steht meistens auf. Rühren sich die anderen nicht, bleibt man sitzen."
-			},
-			"rechts": {
-				"wer": "Richard Philpot u. a., 2020",
-				"was": "219 echte Streits auf Überwachungsbildern: In neun von zehn griff jemand ein, und je mehr Leute da waren, desto eher."
-			},
-			"spiel": "Der Eimer qualmt, und keiner dreht sich um. Der Brunnen ist nicht weit."
+			"teil": "Das leere Viertel",
+			"bild": "viertel",
+			"ort": "Das leere Viertel",
+			"spiel": "Alles steht noch da, der Tisch ist gedeckt. Nur die Leute fehlen. In der Stadt redet keiner darüber.",
+			"sinn": "Menschen verschwinden, und der Rest macht einfach weiter. Das soll sich falsch anfühlen.",
+			"von": [
+				{
+					"wer": "Ines Testoni u. a., 2020",
+					"was": "Weiß keiner, warum jemand weg ist, hört das Warten nie auf."
+				},
+				{
+					"wer": "Hande Gazey u. a., 2026",
+					"was": "Nach dem Erdbeben in Hatay blieben Leute, obwohl es wehtat. Es war ihr Zuhause."
+				}
+			]
 		},
 		{
-			"bild": "schluessel",
-			"ort": "Der Schlüssel",
-			"links": {
-				"wer": "William James, 1890",
-				"was": "Mancher zieht vor der Tür eines Freundes den eigenen Schlüssel aus der Tasche. Die Hand war schneller als der Kopf."
-			},
-			"rechts": {
-				"wer": "David Neal u. a., 2011",
-				"was": "Wer im Kino immer Popcorn isst, aß dort auch das von letzter Woche. In einem Besprechungsraum eher nicht."
-			},
-			"spiel": "Vor einer Tür, hinter der noch nie jemand gewohnt hat, hält er schon den Schlüssel in der Hand."
-		},
-		{
-			"bild": "heft",
-			"ort": "Sein Heft",
-			"links": {
-				"wer": "Sigmund Freud, 1900",
-				"was": "In jedem Traum steckt ein Rest vom vergangenen Tag."
-			},
-			"rechts": {
-				"wer": "Caroline Horton, 2017",
-				"was": "Erlebtes kommt im Traum selten am Stück wieder. Es kommt in Bruchstücken, gemischt mit anderem."
-			},
-			"spiel": "Was er abends in seinem Heft liest, träumt er nachts. Nur eben anders."
-		},
-		{
+			"teil": "Das leere Viertel",
 			"bild": "bahn",
 			"ort": "Traum: die letzte Bahn",
-			"links": {
-				"wer": "Arthur Schopenhauer, 1851",
-				"was": "Stachelschweine rücken in der Kälte zusammen, stechen sich und rücken wieder weg, bis der Abstand stimmt."
-			},
-			"rechts": {
-				"wer": "Juliana Schroeder u. a., 2022",
-				"was": "Pendler glauben, mit Fremden zu reden wäre unangenehm. Die es versuchten, hatten die schönere Fahrt."
-			},
-			"spiel": "Rückst du zu schnell, rückt sie weg. Bleibst du sitzen, stellt sie irgendwann die Tasche weg."
+			"spiel": "Neben dir sitzt eine Fremde. Rückst du zu schnell näher, rückt sie weg. Wartest du, stellt sie die Tasche weg.",
+			"sinn": "Nähe braucht Zeit. Drängeln macht es schlimmer, einfach dableiben hilft.",
+			"von": [
+				{
+					"wer": "Arthur Schopenhauer, 1851",
+					"was": "Stachelschweine wollen sich wärmen und stechen sich. Sie suchen den richtigen Abstand."
+				},
+				{
+					"wer": "Juliana Schroeder u. a., 2022",
+					"was": "Mit Fremden in der Bahn zu reden ist schöner, als man vorher denkt."
+				}
+			]
 		},
 		{
-			"bild": "schirme",
-			"ort": "Traum: die Schirme",
-			"links": {
-				"wer": "Zhuangzi, 4. Jh. v. Chr.",
-				"was": "Er träumte, er sei ein Schmetterling. Wach wusste er nicht, ob jetzt der Schmetterling von ihm träumt."
-			},
-			"rechts": {
-				"wer": "Wen Wen und Patrick Haggard, 2020",
-				"was": "Drei Punkte, und einer folgt deiner Hand. Man findet ihn auch dann, wenn er immer um ein Viertel gedreht läuft."
-			},
-			"spiel": "Von oben sieht jeder Schirm gleich aus. Welcher deiner ist, merkst du erst beim Gehen."
+			"teil": "Das leere Viertel",
+			"bild": "ratekasten",
+			"ort": "Der Ratekasten",
+			"spiel": "Der Kasten tippt vorher, ob du links oder rechts drückst. Er merkt sich, was du sonst so machst.",
+			"sinn": "Wir fühlen uns frei und haben doch Gewohnheiten. Wer die kennt, kann oft raten, was wir gleich tun.",
+			"von": [
+				{
+					"wer": "Claude Shannon, 1953",
+					"was": "Seine Maschine riet öfter richtig als falsch. Sie merkte sich, was einer sonst drückt."
+				},
+				{
+					"wer": "Matthias Schultze-Kraft u. a., 2016",
+					"was": "Ein Computer sah am Gehirn, dass gleich jemand drückt."
+				}
+			]
 		},
 		{
-			"bild": "band",
-			"ort": "Traum: das Band",
-			"links": {
-				"wer": "Albert Camus, 1942",
-				"was": "Der Stein rollt jedes Mal wieder hinunter. Camus schaut auf den Rückweg, denn der gehört Sisyphos selbst."
-			},
-			"rechts": {
-				"wer": "Dan Ariely u. a., 2008",
-				"was": "Leute bauten Figuren für Geld. Nahm man sie vor ihren Augen wieder auseinander, hörten sie nach 7 auf statt nach 11."
-			},
-			"spiel": "Hinten wird zerlegt, was du vorn gebaut hast. Außer du stellst eins ans Fenster."
+			"teil": "Die verlassenen Häuser",
+			"bild": "fenster",
+			"ort": "Das helle Fenster",
+			"spiel": "Unten quietscht die Schaukel. Oben steht anderthalb Sekunden lang jemand am hellen Fenster.",
+			"sinn": "Hast du ihn gesehen? Wer auf eine Sache achtet, übersieht leicht die andere.",
+			"von": [
+				{
+					"wer": "Simons und Chabris, 1999",
+					"was": "Viele zählten Ballwürfe und übersahen dabei einen Gorilla im Bild."
+				},
+				{
+					"wer": "Wood und Simons, 2019",
+					"was": "Was man nicht gleich am Anfang bemerkt, bemerkt man meistens gar nicht."
+				}
+			]
 		},
 		{
-			"bild": "nummer",
-			"ort": "Traum: die Nummer",
-			"links": {
-				"wer": "Zenon von Elea, 5. Jh. v. Chr.",
-				"was": "Erst die Hälfte, dann die Hälfte vom Rest, dann wieder die Hälfte. So kommt man nie an."
-			},
-			"rechts": {
-				"wer": "Nira Munichor und Anat Rafaeli, 2007",
-				"was": "Wer in der Warteschleife hört, dass er vorrückt, legt seltener auf als bei Musik."
-			},
-			"spiel": "47, dann 47,5, dann 47,75. Mit der 48 in der Hand bist du nie dran."
-		},
-		{
+			"teil": "Die verlassenen Häuser",
 			"bild": "zimmer",
 			"ort": "Traum: sein Zimmer",
-			"links": {
-				"wer": "Plutarch, um 100",
-				"was": "Am Schiff des Theseus wurde eine Planke nach der anderen ersetzt. Ist es dann noch dasselbe Schiff?"
-			},
-			"rechts": {
-				"wer": "Donna Bridge und Ken Paller, 2012",
-				"was": "Beim dritten Mal lagen die Dinge näher am letzten Versuch als am richtigen Platz. Man erinnert sich ans Erinnern."
-			},
-			"spiel": "Jedes Mal, wenn das Licht angeht, stimmt etwas nicht. Was du zurechtrückst, ist auch nur wieder eine neue Fassung."
+			"spiel": "Jedes Mal, wenn das Licht angeht, steht etwas falsch. Du rückst es so hin, wie du es noch weißt.",
+			"sinn": "Erinnerungen sind keine Fotos. Mit jedem Erinnern werden sie ein bisschen anders.",
+			"von": [
+				{
+					"wer": "Plutarch, um 100",
+					"was": "Ein Schiff bekommt nach und nach lauter neue Planken. Ist es noch dasselbe?"
+				},
+				{
+					"wer": "Bridge und Paller, 2012",
+					"was": "Man erinnert sich oft ans letzte Erinnern und nicht mehr an das, was wirklich war."
+				}
+			]
 		},
 		{
+			"teil": "Die verlassenen Häuser",
+			"bild": "strasse",
+			"ort": "Dieselbe Straße",
+			"spiel": "Zwischen den leeren Häusern kommst du dreimal in dieselbe Straße. Nur fast dieselbe.",
+			"sinn": "Etwas Bekanntes wird unheimlich, wenn es immer wiederkommt und du nicht weißt, warum.",
+			"von": [
+				{
+					"wer": "Sigmund Freud, 1919",
+					"was": "Er verlief sich und stand dreimal in derselben Straße. Das war ihm unheimlich."
+				},
+				{
+					"wer": "Anne Cleary u. a., 2012",
+					"was": "Ist ein neuer Ort gebaut wie ein alter, kann das ein Déjà-vu auslösen."
+				}
+			]
+		},
+		{
+			"teil": "Die verlassenen Häuser",
+			"bild": "spiegel",
+			"ort": "Der Spiegel",
+			"spiel": "Vor dem Spiegel auf der Straße sieht er sich zum ersten Mal selbst.",
+			"sinn": "Sich von außen zu sehen ist seltsam. Kurz ist man sich selbst fremd.",
+			"von": [
+				{
+					"wer": "Heinrich von Kleist, 1810",
+					"was": "Einer mochte eine Bewegung von sich im Spiegel. Danach gelang sie ihm nie wieder."
+				},
+				{
+					"wer": "Sigmund Freud, 1919",
+					"was": "Ein älterer Herr im Zug gefiel ihm gar nicht. Es war sein Spiegelbild."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "haende",
+			"ort": "Leere Hände",
+			"spiel": "Du kannst den Leuten wegnehmen, was sie in der Hand haben. Sie machen weiter, als wäre nichts.",
+			"sinn": "Die Leute stecken so tief in ihrem Alltag, dass sie nicht sehen, was direkt vor ihnen passiert.",
+			"von": [
+				{
+					"wer": "Alfred Schütz, 1944",
+					"was": "Was für alle normal ist, wundert nur den, der neu dazukommt."
+				},
+				{
+					"wer": "Simons und Levin, 1998",
+					"was": "Mitten im Gespräch stand da jemand anderes. Etwa die Hälfte merkte es nicht."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "kinder",
+			"ort": "Zwei Kinder werfen",
+			"spiel": "Zwei Kinder werfen dir den Ball genau zweimal zu. Danach nie wieder, an keinem Abend.",
+			"sinn": "Du sollst kurz merken, wie es ist, nicht mehr dabei zu sein. Das tut schon bei so etwas Kleinem weh.",
+			"von": [
+				{
+					"wer": "William James, 1890",
+					"was": "Von allen übersehen zu werden wäre die schlimmste Strafe."
+				},
+				{
+					"wer": "Chris Hartgerink u. a., 2015",
+					"was": "Bekommt man im Ballspiel am Computer keinen Ball mehr, geht es einem gleich schlechter."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "schlange",
+			"ort": "Vor dem Amt",
+			"spiel": "Einer nach dem anderen rüttelt an der Tür vom Amt und stellt sich wieder hinten an. Du kannst mitmachen.",
+			"sinn": "Keiner fragt, ob das etwas bringt. Man macht es, weil es alle machen.",
+			"von": [
+				{
+					"wer": "Franz Kafka, 1915",
+					"was": "Einer wartet sein Leben lang vor einer offenen Tür, weil es heißt: noch nicht."
+				},
+				{
+					"wer": "Franzen und Mader, 2023",
+					"was": "Sagen alle etwas Falsches, sagt man es in einem von drei Fällen mit."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "eimer",
+			"ort": "Der Mülleimer",
+			"spiel": "Der Mülleimer qualmt, und alle gehen vorbei. Mit Wasser vom Brunnen kannst du ihn löschen.",
+			"sinn": "Bleiben alle ruhig, denkt jeder, es wird schon nichts sein. Einer muss anfangen.",
+			"von": [
+				{
+					"wer": "Latané und Darley, 1968",
+					"was": "Rauch im Zimmer: Bleiben die anderen sitzen, bleibt man auch sitzen."
+				},
+				{
+					"wer": "Richard Philpot u. a., 2020",
+					"was": "Bei echtem Streit auf der Straße greift aber in neun von zehn Fällen jemand ein."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "automat",
+			"ort": "Der Automat",
+			"spiel": "Der Mann klopft, dreht sich um und stampft auf, damit etwas herauskommt. Es kommt aber sowieso alle 14 Sekunden.",
+			"sinn": "So entsteht Aberglaube. Es passt einmal zufällig, und schon glaubt man, es liegt an einem selbst.",
+			"von": [
+				{
+					"wer": "B. F. Skinner, 1948",
+					"was": "Tauben bekamen einfach so Futter und wiederholten, was sie gerade getan hatten."
+				},
+				{
+					"wer": "Koichi Ono, 1987",
+					"was": "Bei Studenten ging das auch, aber nur bei drei von zwanzig."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "nachbarin",
+			"ort": "Die Nachbarin",
+			"spiel": "„Gestürzt? Du stehst doch.“ Mehr sagt sie nicht dazu. Zu ihm kommt nur die Katze.",
+			"sinn": "Ihm ist etwas Schlimmes passiert, er will es erzählen, und keiner versteht es.",
+			"von": [
+				{
+					"wer": "Homer, Odyssee",
+					"was": "Nach zwanzig Jahren kommt einer heim. Sein alter Hund erkennt ihn zuerst."
+				},
+				{
+					"wer": "Alfred Schütz, 1945",
+					"was": "Wer lange weg war, findet sein Zuhause anders vor, als er es im Kopf hatte."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt",
+			"bild": "ball",
+			"ort": "Der Ball",
+			"spiel": "Du bringst dem Kind seinen Ball zurück. Es schaut ihn kurz an und spielt ohne ihn weiter.",
+			"sinn": "Es sieht den Ball, aber es merkt nicht, dass es seiner ist. Sehen und erkennen ist zweierlei.",
+			"von": [
+				{
+					"wer": "Sam Wilkinson, 2016",
+					"was": "Manche sehen einen lieben Menschen und sind sicher, dass es ein anderer ist."
+				},
+				{
+					"wer": "Jessica McFadyen u. a., 2021",
+					"was": "Hinter einer Tür vergisst man, was man wollte. Aber nur, wenn der Kopf voll ist."
+				}
+			]
+		},
+		{
+			"teil": "Abends daheim",
+			"bild": "heft",
+			"ort": "Sein Heft",
+			"spiel": "Abends kann er in seinem Heft blättern. Was er aufgeschlagen hat, träumt er in der Nacht.",
+			"sinn": "Träume bestehen aus dem, was am Tag war. Es kommt nur alles durcheinander wieder heraus.",
+			"von": [
+				{
+					"wer": "Sigmund Freud, 1900",
+					"was": "In jedem Traum steckt ein Rest vom vergangenen Tag."
+				},
+				{
+					"wer": "Caroline Horton, 2017",
+					"was": "Erlebtes kommt im Traum in Stücken wieder, gemischt mit anderem."
+				}
+			]
+		},
+		{
+			"teil": "Abends daheim",
 			"bild": "wahl",
 			"ort": "Links um den Brunnen",
-			"links": {
-				"wer": "Benjamin Libet u. a., 1983",
-				"was": "Im Gehirn tut sich schon etwas, bevor man merkt, dass man sich entschieden hat."
-			},
-			"rechts": {
-				"wer": "Aaron Schurger u. a., 2012",
-				"was": "Vielleicht ist das nur Rauschen, das ab und zu hoch genug steigt. Entschieden wäre dann noch gar nichts."
-			},
-			"spiel": "So steht es in seinem Heft: „Ich glaub, ich war schon drüben, als ich es beschlossen hab.“"
+			"spiel": "Das steht in seinem Heft. Er ist links um den Brunnen gegangen und war schon drüben, als er es beschlossen hat.",
+			"sinn": "Manchmal tut man etwas, bevor man merkt, dass man es will. Hat man dann selbst entschieden?",
+			"von": [
+				{
+					"wer": "Benjamin Libet u. a., 1983",
+					"was": "Im Gehirn tut sich schon etwas, bevor man merkt, dass man sich entschieden hat."
+				},
+				{
+					"wer": "Aaron Schurger u. a., 2012",
+					"was": "Vielleicht ist das nur Rauschen und noch gar keine Entscheidung."
+				}
+			]
 		},
 		{
+			"teil": "Abends daheim",
+			"bild": "schirme",
+			"ort": "Traum: die Schirme",
+			"spiel": "Von oben sehen alle Schirme gleich aus. Geh los, dann merkst du, welcher deiner ist.",
+			"sinn": "Woher weißt du, dass du du bist? Weil sich etwas bewegt, wenn du es willst.",
+			"von": [
+				{
+					"wer": "Zhuangzi, 4. Jh. v. Chr.",
+					"was": "Er träumte, er sei ein Schmetterling. Oder träumt der Schmetterling jetzt ihn?"
+				},
+				{
+					"wer": "Wen und Haggard, 2020",
+					"was": "Drei Punkte, und einer folgt deiner Hand. Den findet man heraus."
+				}
+			]
+		},
+		{
+			"teil": "Abends daheim",
+			"bild": "nummer",
+			"ort": "Traum: die Nummer",
+			"spiel": "Du hast die 48. Die Anzeige springt auf 47, dann auf 47,5, dann auf 47,75. Dran bist du erst, wenn du sie wegwirfst.",
+			"sinn": "Es sieht immer so aus, als wärst du gleich dran, also wartest du weiter. Man darf auch aufhören.",
+			"von": [
+				{
+					"wer": "Zenon, 5. Jh. v. Chr.",
+					"was": "Geht man immer nur die Hälfte vom Rest, kommt man nie an."
+				},
+				{
+					"wer": "Munichor und Rafaeli, 2007",
+					"was": "Wer hört, dass er in der Warteschleife vorrückt, legt seltener auf."
+				}
+			]
+		},
+		{
+			"teil": "Abends daheim",
+			"bild": "band",
+			"ort": "Traum: das Band",
+			"spiel": "Du baust kleine Häuser, und hinten werden sie gleich wieder zerlegt. Stellst du eins ans Fenster, bleibt es.",
+			"sinn": "Arbeit, von der nichts übrig bleibt, macht müde. Eine einzige Sache, die bleibt, hilft schon.",
+			"von": [
+				{
+					"wer": "Albert Camus, 1942",
+					"was": "Sisyphos rollt einen Stein hoch, und der rollt immer wieder hinunter."
+				},
+				{
+					"wer": "Dan Ariely u. a., 2008",
+					"was": "Leute bauten Figuren. Zerlegte man sie sofort, hörten sie früher auf."
+				}
+			]
+		},
+		{
+			"teil": "Abends daheim",
+			"bild": "abend",
+			"ort": "Derselbe Abend",
+			"spiel": "Nach dem Schlafen ist wieder derselbe Abend, mit denselben Leuten. Zu tun gibt es trotzdem jedes Mal mehr.",
+			"sinn": "Ein Tag ist wie der andere, das kennt jeder. Anders wird es erst, wenn du etwas anders machst.",
+			"von": [
+				{
+					"wer": "Friedrich Nietzsche, 1882",
+					"was": "Was, wenn du alles genau so noch unzählige Male erleben müsstest?"
+				},
+				{
+					"wer": "Ed O’Brien, 2019",
+					"was": "Beim zweiten Mal hat man meistens mehr davon, als man vorher denkt."
+				}
+			]
+		},
+		{
+			"teil": "Das neue Viertel",
+			"bild": "schluessel",
+			"ort": "Der Schlüssel",
+			"spiel": "Hinter dieser Tür hat noch nie jemand gewohnt. Trotzdem hält er schon seinen Schlüssel in der Hand.",
+			"sinn": "Die Hand macht, was sie immer macht, auch wenn es hier gar nicht passt.",
+			"von": [
+				{
+					"wer": "William James, 1890",
+					"was": "Mancher zieht vor der Tür eines Freundes den eigenen Schlüssel."
+				},
+				{
+					"wer": "David Neal u. a., 2011",
+					"was": "Wer im Kino immer Popcorn isst, aß dort sogar das von letzter Woche."
+				}
+			]
+		},
+		{
+			"teil": "Das neue Viertel",
+			"bild": "vogel",
+			"ort": "Der Käfig",
+			"spiel": "Du machst dem Vogel den Käfig auf, und er bleibt erst einmal sitzen.",
+			"sinn": "Die Tür ist offen, aber frei fühlt er sich noch nicht. Daran muss man sich erst gewöhnen.",
+			"von": [
+				{
+					"wer": "Étienne de La Boétie, um 1548",
+					"was": "Einen Herrscher muss man nicht stürzen. Es reicht, nicht mehr mitzumachen."
+				},
+				{
+					"wer": "Philip Pettit, 1997",
+					"was": "Auch wer einen netten Herrn hat, der nie etwas verbietet, ist nicht frei."
+				}
+			]
+		},
+		{
+			"teil": "Der Sumpf",
 			"bild": "steine",
 			"ort": "Die Steine im Wasser",
-			"links": {
-				"wer": "Jakob von Uexküll, 1934",
-				"was": "Jedes Tier lebt in seiner eigenen Welt. Für die Zecke gibt es nur Wärme, einen Geruch und oben und unten. Mehr nicht."
-			},
-			"rechts": {
-				"wer": "Daphne Soares, 2002",
-				"was": "Im Stockdunkeln findet ein Alligator einen einzelnen Wassertropfen. Die Haut an seinem Maul spürt die Wellen."
-			},
-			"spiel": "Stehst du still, gibt es dich für die großen Tiere nicht. Erst wenn du Wellen machst."
+			"spiel": "Was wie Steine aussieht, sind große Tiere. Sie spüren nur die Wellen, die du machst.",
+			"sinn": "Jedes Tier bekommt nur einen kleinen Teil der Welt mit. Stehst du still, gibt es dich für sie nicht.",
+			"von": [
+				{
+					"wer": "Jakob von Uexküll, 1934",
+					"was": "Für die Zecke gibt es Wärme, einen Geruch, oben und unten. Mehr nicht."
+				},
+				{
+					"wer": "Daphne Soares, 2002",
+					"was": "Alligatoren spüren mit dem Maul im Dunkeln einen einzigen Tropfen."
+				}
+			]
 		},
 		{
+			"teil": "Der Sumpf",
 			"bild": "rohre",
 			"ort": "Die Rohre an der Hütte",
-			"links": {
-				"wer": "Johan Huizinga, 1938",
-				"was": "Spiel ist älter als Kultur. Die Tiere haben nicht darauf gewartet, dass ihnen ein Mensch das Spielen beibringt."
-			},
-			"rechts": {
-				"wer": "Ikkyu Aihara u. a., 2014",
-				"was": "Laubfrösche, die im Reisfeld nebeneinandersitzen, rufen meistens abwechselnd. So ist jeder zu hören."
-			},
-			"spiel": "Machst du ihnen alles richtig nach, rufen sie am Ende schön der Reihe nach."
+			"spiel": "Du bläst auf den Rohren nach, was die Frösche rufen. Stimmt alles, rufen sie am Ende im Wechsel.",
+			"sinn": "Das bringt dir nichts, es macht nur Spaß. Spielen können Tiere auch.",
+			"von": [
+				{
+					"wer": "Johan Huizinga, 1938",
+					"was": "Tiere haben schon gespielt, bevor ein Mensch es ihnen zeigen konnte."
+				},
+				{
+					"wer": "Ikkyu Aihara u. a., 2014",
+					"was": "Laubfrösche rufen meistens abwechselnd. So hört man jeden."
+				}
+			]
 		},
 		{
-			"bild": "wuermchen",
-			"ort": "Im Dunkeln unter den Bäumen",
-			"links": {
-				"wer": "Renato Mirollo und Steven Strogatz, 1990",
-				"was": "Jedes blinkt für sich und rückt nur ein Stück vor, wenn es ein anderes sieht. Rechnet man das durch, blinken am Ende alle zusammen."
-			},
-			"rechts": {
-				"wer": "Raphaël Sarfati u. a., 2021",
-				"was": "In den Smoky Mountains gefilmt: Sind es wenige, blinkt jedes irgendwann. Sind es viele, blinken alle auf einmal."
-			},
-			"spiel": "Einen, der den Takt vorgibt, gibt es auch hier nicht. Du musst nur stehen bleiben."
-		},
-		{
+			"teil": "Der Sumpf",
 			"bild": "planke",
 			"ort": "Floß und Planke",
-			"links": {
-				"wer": "Buddha, Gleichnis vom Floß",
-				"was": "Einer kommt mit einem Floß über das Wasser. Soll er es danach mit sich herumtragen, weil es ihm so geholfen hat? Nein."
-			},
-			"rechts": {
-				"wer": "Gabrielle Adams u. a., 2021",
-				"was": "Ein Dach aus Legosteinen wackelt. Einen Stein wegzunehmen würde reichen, aber nur 40 von 98 Leuten kamen darauf."
-			},
-			"spiel": "Das Floß lässt er liegen. Die Planke muss er hinter sich wegnehmen, sonst fehlt sie ihm vorn."
+			"spiel": "Das Floß lässt er am Ufer liegen. Die Planke muss er hinter sich wegnehmen, sonst fehlt sie ihm vorn.",
+			"sinn": "Was einmal geholfen hat, muss man nicht für immer mitschleppen. Und manchmal hilft es, etwas wegzunehmen.",
+			"von": [
+				{
+					"wer": "Buddha",
+					"was": "Trägt man ein Floß weiter mit sich, wenn man drüben ist? Nein."
+				},
+				{
+					"wer": "Gabrielle Adams u. a., 2021",
+					"was": "Etwas wackelt. Viele bauen etwas dazu und kommen nicht aufs Wegnehmen."
+				}
+			]
 		},
 		{
+			"teil": "Der Sumpf",
+			"bild": "wuermchen",
+			"ort": "Im Dunkeln unter den Bäumen",
+			"spiel": "Bleibst du im Dunkeln stehen, blinken die Glühwürmchen nach und nach alle zusammen, und du siehst den Weg.",
+			"sinn": "Viele Kleine finden von allein einen gemeinsamen Takt. Keiner muss ihn vorgeben.",
+			"von": [
+				{
+					"wer": "Mirollo und Strogatz, 1990",
+					"was": "Sieht eines ein anderes blinken, blinkt es etwas früher. Das reicht."
+				},
+				{
+					"wer": "Raphaël Sarfati u. a., 2021",
+					"was": "Echte Glühwürmchen gefilmt: Sind es viele genug, blinken alle auf einmal."
+				}
+			]
+		},
+		{
+			"teil": "Der Sumpf",
 			"bild": "ruecken",
 			"ort": "Auf dem Rücken",
-			"links": {
-				"wer": "Donald Winnicott, 1960",
-				"was": "Gehalten wird man nicht nur mit den Armen. Es gehört dazu, dass jemand merkt, was man gerade braucht."
-			},
-			"rechts": {
-				"wer": "Gianluca Esposito u. a., 2013",
-				"was": "Trägt die Mutter ihr Baby herum, schlägt sein Herz langsamer, und es wird ruhig. Bei Mäusen ist es genauso."
-			},
-			"spiel": "Solange du stillhältst, bringt dich das alte Tier hinüber. Sonst musst du nichts tun."
+			"spiel": "Ein altes Tier trägt dich über den tiefen See. Du musst nur stillhalten.",
+			"sinn": "Nach dem langen Weg wird er einmal getragen und muss nichts dafür tun.",
+			"von": [
+				{
+					"wer": "Donald Winnicott, 1960",
+					"was": "Halten heißt auch, dass jemand merkt, was man gerade braucht."
+				},
+				{
+					"wer": "Gianluca Esposito u. a., 2013",
+					"was": "Trägt die Mutter ihr Baby herum, wird es ruhig und sein Herz langsamer."
+				}
+			]
 		},
 		{
+			"teil": "Der Sumpf",
 			"bild": "see",
 			"ort": "Mitten auf dem See",
-			"links": {
-				"wer": "Dacher Keltner und Jonathan Haidt, 2003",
-				"was": "Ehrfurcht kommt, wenn etwas so groß ist, dass es in nichts hineinpasst, was man bis dahin kannte."
-			},
-			"rechts": {
-				"wer": "Anne Blood und Robert Zatorre, 2001",
-				"was": "Zehn Leute hörten ihr Lieblingsstück. Gänsehaut kam in gut drei von vier Durchgängen, und das Herz schlug schneller."
-			},
-			"spiel": "Erst wird es ganz still. Dann siehst du, wie groß manche von ihnen werden."
+			"spiel": "Auf dem See wird es ganz still. Dann siehst du, wie groß manche von ihnen werden.",
+			"sinn": "Das soll Gänsehaut machen. Etwas ist so riesig, dass man nur noch staunt.",
+			"von": [
+				{
+					"wer": "Keltner und Haidt, 2003",
+					"was": "Man staunt, wenn etwas größer ist als alles, was man bisher kannte."
+				},
+				{
+					"wer": "Blood und Zatorre, 2001",
+					"was": "Beim Lieblingsstück bekamen Leute Gänsehaut, und ihr Herz schlug schneller."
+				}
+			]
 		},
 		{
-			"bild": "grundriss",
-			"ort": "Dein Zimmer unter Wasser",
-			"links": {
-				"wer": "Gaston Bachelard, 1957",
-				"was": "Das Haus, in dem man aufgewachsen ist, steckt einem im Körper. Die alte Treppe findet man noch nach Jahren im Dunkeln."
-			},
-			"rechts": {
-				"wer": "Hugo Spiers u. a., 2015",
-				"was": "Ratten liefen durch vier gleiche Kammern. Ihre Ortszellen meldeten in jeder fast denselben Platz. Das blieb auch mit der Zeit so."
-			},
-			"spiel": "Diese Stadt hat denselben Grundriss wie deine. Du weißt also, wo der Schlüssel hängt."
-		},
-		{
+			"teil": "Die Stadt im Wasser",
 			"bild": "licht",
 			"ort": "Das Licht von unten",
-			"links": {
-				"wer": "Dorothy Kleffner und V. S. Ramachandran, 1992",
-				"was": "Das Auge nimmt an, dass Licht von oben kommt. Daran liegt es, ob ein grauer Kreis wie eine Beule aussieht oder wie eine Delle."
-			},
-			"rechts": {
-				"wer": "Yaniv Morgenstern u. a., 2011",
-				"was": "So fest ist die Annahme nicht. Sieht man, woher das Licht wirklich kommt, gilt schnell das."
-			},
-			"spiel": "Hier kommt es vom hellen Sand am Grund. Nach einer Weile fällt dir das nicht mehr auf."
+			"spiel": "Unter Wasser kommt das Licht vom hellen Sand am Grund, also von unten.",
+			"sinn": "Erst sieht das falsch aus, dann fällt es dir nicht mehr auf. So schnell wird etwas Seltsames normal.",
+			"von": [
+				{
+					"wer": "Kleffner und Ramachandran, 1992",
+					"was": "Das Auge geht davon aus, dass Licht von oben kommt."
+				},
+				{
+					"wer": "Yaniv Morgenstern u. a., 2011",
+					"was": "Sieht man, woher es wirklich kommt, stellt man sich schnell um."
+				}
+			]
 		},
 		{
+			"teil": "Die Stadt im Wasser",
 			"bild": "luft",
 			"ort": "Wenn die Luft knapp wird",
-			"links": {
-				"wer": "William James, 1884",
-				"was": "Wir zittern nicht, weil wir Angst haben. Wir haben Angst, weil wir zittern. Erst kommt der Körper."
-			},
-			"rechts": {
-				"wer": "Justin Feinstein u. a., 2013",
-				"was": "Drei Leuten fehlt ein Teil des Gehirns, ohne den man kaum Angst hat. Nach einem Atemzug voll Kohlendioxid bekamen alle drei Panik."
-			},
-			"spiel": "Du siehst keine Anzeige. Du hörst sein Herz und siehst, wie die Blasen weniger werden."
+			"spiel": "Eine Anzeige gibt es nicht. Du hörst sein Herz, und es kommen immer weniger Blasen.",
+			"sinn": "Du sollst selbst merken, dass die Luft knapp wird, so wie man es im eigenen Körper merkt.",
+			"von": [
+				{
+					"wer": "William James, 1884",
+					"was": "Erst zittert der Körper, dann merkt man, dass man Angst hat."
+				},
+				{
+					"wer": "Justin Feinstein u. a., 2013",
+					"was": "Selbst Leute, die kaum Angst kennen, bekamen von Kohlendioxid Panik."
+				}
+			]
 		},
 		{
-			"bild": "schwarm",
-			"ort": "Mitten im Schwarm",
-			"links": {
-				"wer": "Lukrez, 1. Jh. v. Chr.",
-				"was": "Von Weitem ist eine Herde nur ein weißer Fleck, der stillsteht. Dass darin alles springt und läuft, sieht man nicht."
-			},
-			"rechts": {
-				"wer": "Christos Ioannou u. a., 2008",
-				"was": "Stichlinge jagten Wasserflöhe. Je mehr es waren, desto öfter stießen sie daneben."
-			},
-			"spiel": "Zieh in seiner Mitte mit, dann findet dich der lange Fisch nicht heraus."
-		},
-		{
+			"teil": "Die Stadt im Wasser",
 			"bild": "kanal",
 			"ort": "Der Kanal",
-			"links": {
-				"wer": "Zhuangzi, um 300 v. Chr.",
-				"was": "Ein Mann schwimmt, wo kein Fisch es schafft. Er sagt, er richtet sich nach dem Wasser und verlangt nichts von ihm."
-			},
-			"rechts": {
-				"wer": "R. Jak McCarroll u. a., 2014",
-				"was": "Zieht eine Strömung einen hinaus, passt kein Rat für jeden Fall. Mal hilft Treibenlassen, mal quer hinausschwimmen."
-			},
-			"spiel": "Oben kommst du nicht dagegen an. Weiter unten zieht es in deine Richtung."
+			"spiel": "Oben ist die Strömung zu stark. Tauchst du tiefer, zieht sie in deine Richtung.",
+			"sinn": "Gegen manches kommt man nicht an. Dann hilft es, eine Stelle zu suchen, an der es einen mitnimmt.",
+			"von": [
+				{
+					"wer": "Zhuangzi, um 300 v. Chr.",
+					"was": "Ein Mann schwimmt im wilden Wasser. Er richtet sich einfach nach ihm."
+				},
+				{
+					"wer": "R. Jak McCarroll u. a., 2014",
+					"was": "Zieht es einen im Meer hinaus, hilft mal Treibenlassen, mal Schwimmen."
+				}
+			]
 		},
 		{
+			"teil": "Die Stadt im Wasser",
+			"bild": "schwarm",
+			"ort": "Mitten im Schwarm",
+			"spiel": "Ein langer Fisch jagt hier. Schwimmst du mitten im Schwarm mit, findet er dich nicht heraus.",
+			"sinn": "Unter vielen fällt einer nicht auf. Hier rettet dich das.",
+			"von": [
+				{
+					"wer": "Lukrez, 1. Jh. v. Chr.",
+					"was": "Von Weitem ist eine Herde nur ein weißer Fleck. Einzelne sieht man nicht."
+				},
+				{
+					"wer": "Christos Ioannou u. a., 2008",
+					"was": "Je mehr Wasserflöhe da waren, desto öfter schnappten die Fische daneben."
+				}
+			]
+		},
+		{
+			"teil": "Die Stadt im Wasser",
+			"bild": "grundriss",
+			"ort": "Dein Zimmer unter Wasser",
+			"spiel": "Die Stadt unter Wasser ist gebaut wie deine. Du weißt also, wo dein Zimmer ist und wo der Schlüssel hängt.",
+			"sinn": "Sein Zuhause kennt man auswendig, auch wenn alles andere anders ist.",
+			"von": [
+				{
+					"wer": "Gaston Bachelard, 1957",
+					"was": "Die Treppe von früher findet man noch nach Jahren im Dunkeln."
+				},
+				{
+					"wer": "Hugo Spiers u. a., 2015",
+					"was": "Vier gleiche Kammern: Im Kopf der Ratten war es fast immer derselbe Ort."
+				}
+			]
+		},
+		{
+			"teil": "Der Berg",
 			"bild": "hang",
 			"ort": "Am steilen Hang",
-			"links": {
-				"wer": "Dennis Proffitt u. a., 1995",
-				"was": "Einen Hang von 5 Grad schätzen die Leute auf 20. Sind sie müde vom Laufen, sieht er noch steiler aus."
-			},
-			"rechts": {
-				"wer": "Frank Durgin u. a., 2009",
-				"was": "Vielleicht raten die Leute nur, was der Versuchsleiter hören will. Ohne diesen Verdacht machte ein schwerer Rucksack nichts aus."
-			},
-			"spiel": "Oben im Schnee ist er langsamer. Ob der Berg wirklich steiler wird, ist bis heute umstritten."
+			"spiel": "Oben im Schnee wird er langsamer.",
+			"sinn": "Ist man müde, sieht ein Berg noch steiler aus. Ob das wirklich stimmt, darüber streiten Forscher bis heute.",
+			"von": [
+				{
+					"wer": "Dennis Proffitt u. a., 1995",
+					"was": "Einen Hang von 5 Grad schätzen die Leute auf 20, müde noch mehr."
+				},
+				{
+					"wer": "Frank Durgin u. a., 2009",
+					"was": "Vielleicht sagen die Leute nur, was der Forscher hören will."
+				}
+			]
 		},
 		{
+			"teil": "Der Berg",
+			"bild": "treppe",
+			"ort": "Traum: die Rolltreppe",
+			"spiel": "Oben leuchtet etwas. Du rennst hinauf, aber die Rolltreppe fährt nach unten. Hast du es endlich, wird es grau.",
+			"sinn": "Man will etwas unbedingt. Kaum hat man es, ist es normal, und man will das Nächste. Du kannst auch umdrehen und gehen.",
+			"von": [
+				{
+					"wer": "Arthur Schopenhauer, 1819",
+					"was": "Hat man es nicht, tut es weh. Hat man es, wird es langweilig."
+				},
+				{
+					"wer": "Brickman und Campbell, 1971",
+					"was": "An alles Gute gewöhnt man sich. Man läuft und kommt nicht höher."
+				}
+			]
+		},
+		{
+			"teil": "Der Berg",
+			"bild": "koffer",
+			"ort": "Traum: der Koffer",
+			"spiel": "Du packst einen Koffer. Was du in die Hand nimmst, bekommt Farbe. Mehr als drei Sachen passen nicht hinein.",
+			"sinn": "Was man einmal in der Hand hatte, gibt man ungern wieder her. Aber alles kann man nicht mitnehmen.",
+			"von": [
+				{
+					"wer": "William James, 1890",
+					"was": "Was einem gehört, fühlt sich an wie ein Stück von einem selbst."
+				},
+				{
+					"wer": "Daniel Kahneman u. a., 1990",
+					"was": "Für die eigene Tasse will man doppelt so viel, wie andere zahlen würden."
+				}
+			]
+		},
+		{
+			"teil": "Der Berg",
 			"bild": "kugel",
 			"ort": "Die Schneekugel",
-			"links": {
-				"wer": "Albert Camus, 1942",
-				"was": "Sisyphos rollt seinen Stein für immer den Berg hinauf. Camus stellt sich ihn trotzdem glücklich vor. Es ist sein Stein."
-			},
-			"rechts": {
-				"wer": "Dan Ariely u. a., 2008",
-				"was": "Wer sah, wie seine Legofiguren gleich wieder zerlegt wurden, baute 7. Blieben sie stehen, wurden es 10 oder 11."
-			},
-			"spiel": "Du schiebst sie den ganzen Hang hinauf und lässt sie dann fallen. Aber jetzt kommst du drüber."
+			"spiel": "Du rollst eine Schneekugel den Hang hoch. Lässt du zu früh los, rollt sie zurück. Am Ende füllt sie die Spalte.",
+			"sinn": "Lange sieht die Mühe umsonst aus. Diesmal bleibt etwas davon, und du kommst hinüber.",
+			"von": [
+				{
+					"wer": "Albert Camus, 1942",
+					"was": "Sisyphos rollt seinen Stein für immer. Man soll ihn sich glücklich denken."
+				},
+				{
+					"wer": "Dan Ariely u. a., 2008",
+					"was": "Blieben ihre Figuren stehen, bauten Leute mehr davon."
+				}
+			]
 		},
 		{
+			"teil": "Der Berg",
 			"bild": "sturm",
 			"ort": "Im Schneesturm",
-			"links": {
-				"wer": "Ernest Shackleton, 1919",
-				"was": "Zu dritt gingen sie 36 Stunden über das Eis von Südgeorgien. Ihm kam es oft so vor, als wären sie vier."
-			},
-			"rechts": {
-				"wer": "Jan Souman u. a., 2009",
-				"was": "Mit verbundenen Augen läuft man im Kreis, oft keine 20 Meter breit. Zu sehen ist es erst an den Spuren."
-			},
-			"spiel": "Es sind immer nur deine eigenen Tritte. Erst wenn du stehen bleibst, siehst du etwas."
+			"spiel": "Im Schneesturm findest du Fußspuren. Es sind deine eigenen. Bleibst du stehen, siehst du wieder etwas.",
+			"sinn": "Du bist im Kreis gelaufen. Wer nicht weiterweiß, dem hilft Stehenbleiben mehr als Rennen.",
+			"von": [
+				{
+					"wer": "Ernest Shackleton, 1919",
+					"was": "Sie gingen zu dritt übers Eis. Oft kam es ihm vor, als wären sie vier."
+				},
+				{
+					"wer": "Jan Souman u. a., 2009",
+					"was": "Mit verbundenen Augen läuft man im Kreis und merkt es nicht."
+				}
+			]
 		},
 		{
+			"teil": "Der Berg",
 			"bild": "feuer",
 			"ort": "Das Feuer in der Höhle",
-			"links": {
-				"wer": "Gaston Bachelard, 1938",
-				"was": "Vor einem Feuer sitzt keiner nur, um warm zu werden. Man schaut hinein und kommt ins Träumen."
-			},
-			"rechts": {
-				"wer": "Christopher Lynn, 2014",
-				"was": "226 Leute sahen ein Kaminfeuer auf dem Bildschirm. Der Blutdruck sank, aber nur, wenn es dazu auch knisterte."
-			},
-			"spiel": "Holz holen, hinlegen, Funken schlagen. Und dann eine Weile gar nichts."
+			"spiel": "Du holst Holz, schlägst Funken und sitzt dann einfach da.",
+			"sinn": "Das ist eine Pause. Du musst hier nichts schaffen, nur warm werden und schauen.",
+			"von": [
+				{
+					"wer": "Gaston Bachelard, 1938",
+					"was": "Vor einem Feuer sitzt man nicht nur zum Wärmen. Man träumt."
+				},
+				{
+					"wer": "Christopher Lynn, 2014",
+					"was": "Ein Kaminfeuer im Video beruhigt, aber nur, wenn es auch knistert."
+				}
+			]
 		},
 		{
+			"teil": "Der Berg",
 			"bild": "gipfel",
 			"ort": "Ganz oben",
-			"links": {
-				"wer": "Immanuel Kant, 1790",
-				"was": "Vor etwas riesig Großem kommt man sich winzig vor. Und merkt dabei, dass man es trotzdem denken kann."
-			},
-			"rechts": {
-				"wer": "Paul Piff u. a., 2015",
-				"was": "Eine Minute lang an riesigen Bäumen hochschauen. Danach hoben die Leute mehr Stifte auf, die jemandem heruntergefallen waren."
-			},
-			"spiel": "Du kannst dort oben nichts tun. Nur stehen bleiben."
+			"spiel": "Hier oben gibt es nichts zu tun. Du kannst nur stehen bleiben und schauen.",
+			"sinn": "Vor etwas so Großem kommt man sich klein vor. Das kann guttun.",
+			"von": [
+				{
+					"wer": "Immanuel Kant, 1790",
+					"was": "Man ist winzig dagegen und kann es trotzdem denken."
+				},
+				{
+					"wer": "Paul Piff u. a., 2015",
+					"was": "Leute schauten an riesigen Bäumen hoch. Danach halfen sie anderen mehr."
+				}
+			]
 		},
 		{
+			"teil": "Das Tal",
 			"bild": "obst",
 			"ort": "Unter den Obstbäumen",
-			"links": {
-				"wer": "Epikur, um 300 v. Chr.",
-				"was": "Brot und Wasser machen die größte Freude, wenn man wirklich Hunger hat. Mehr davon macht nicht mehr Freude."
-			},
-			"rechts": {
-				"wer": "Barbara Rolls u. a., 1981",
-				"was": "Was man gerade gegessen hat, schmeckt danach schlechter. Alles andere schmeckt fast noch wie vorher."
-			},
-			"spiel": "Der erste Bissen leuchtet. Der zweite schon weniger. Nimm einen anderen Baum."
+			"spiel": "Der erste Bissen leuchtet, der zweite schon weniger. Nimm einen anderen Baum.",
+			"sinn": "Auch das Beste schmeckt irgendwann nach nichts, wenn man nur davon isst.",
+			"von": [
+				{
+					"wer": "Epikur, um 300 v. Chr.",
+					"was": "Hat man richtig Hunger, reichen Brot und Wasser."
+				},
+				{
+					"wer": "Barbara Rolls u. a., 1981",
+					"was": "Was man gerade gegessen hat, schmeckt danach schlechter. Anderes kaum."
+				}
+			]
 		},
 		{
+			"teil": "Das Tal",
 			"bild": "kitz",
 			"ort": "Das Zicklein",
-			"links": {
-				"wer": "Michel de Montaigne, um 1580",
-				"was": "Wenn ich mit meiner Katze spiele, wer weiß, ob sie sich nicht eher die Zeit mit mir vertreibt."
-			},
-			"rechts": {
-				"wer": "Annika Reinhold u. a., 2019",
-				"was": "Ratten lernen Verstecken und wollen immer weiter spielen. Zu fressen gibt es dafür nichts, nur Kitzeln."
-			},
-			"spiel": "Niemand hat gesagt, dass es ein Spiel ist. Du merkst es, wenn du es zum zweiten Mal findest."
+			"spiel": "Das Zicklein ist weg, und du findest es wieder. Beim zweiten Mal merkst du: Es versteckt sich.",
+			"sinn": "Keiner erklärt dir das Spiel, und zu gewinnen gibt es auch nichts. Es will einfach mit dir spielen.",
+			"von": [
+				{
+					"wer": "Michel de Montaigne, um 1580",
+					"was": "Spiele ich mit meiner Katze, oder spielt sie mit mir?"
+				},
+				{
+					"wer": "Annika Reinhold u. a., 2019",
+					"was": "Ratten lernen Verstecken und wollen immer weiter spielen."
+				}
+			]
 		},
 		{
+			"teil": "Das Tal",
 			"bild": "klangsteine",
 			"ort": "Die Steine im Bach",
-			"links": {
-				"wer": "Hartmut Rosa, 2016",
-				"was": "Die Welt antwortet einem manchmal. Erzwingen kann man das nicht, nur zuhören."
-			},
-			"rechts": {
-				"wer": "Patrick Savage u. a., 2015",
-				"was": "304 Aufnahmen aus der ganzen Welt. Fast überall kommen die Lieder mit höchstens sieben Tönen aus."
-			},
-			"spiel": "Spiel etwas und bleib dann stehen. Es kommt zurück, wie du es gespielt hast."
+			"spiel": "Spiel etwas auf den Steinen und bleib dann stehen. Es kommt zurück, wie du es gespielt hast.",
+			"sinn": "Eine Antwort bekommt man erst, wenn man selbst kurz still ist und zuhört.",
+			"von": [
+				{
+					"wer": "Hartmut Rosa, 2016",
+					"was": "Manchmal antwortet die Welt. Erzwingen kann man es nicht."
+				},
+				{
+					"wer": "Patrick Savage u. a., 2015",
+					"was": "Fast überall auf der Welt kommen Lieder mit höchstens sieben Tönen aus."
+				}
+			]
 		},
 		{
+			"teil": "Das Tal",
 			"bild": "baum",
 			"ort": "Oben im Baum",
-			"links": {
-				"wer": "Mark Aurel, um 175",
-				"was": "Schau von oben auf alles, auf Hochzeiten, Höfe, Märkte, Lärm und Feste. Alles auf einmal, wie ein buntes Durcheinander."
-			},
-			"rechts": {
-				"wer": "David Yaden u. a., 2016",
-				"was": "Astronauten erzählen, wie es war, die Erde von außen zu sehen. Viele kamen sich klein vor und gehörten trotzdem dazu."
-			},
-			"spiel": "Der ganze Weg passt auf ein Bild. Auch das Stück, das noch kommt."
+			"spiel": "Von oben siehst du den ganzen Weg auf einmal. Auch das Stück, das noch kommt.",
+			"sinn": "Mit Abstand sieht alles kleiner aus, auch das, was unterwegs schlimm war.",
+			"von": [
+				{
+					"wer": "Mark Aurel, um 175",
+					"was": "Schau von oben auf alles, auf Feste, Märkte und Lärm."
+				},
+				{
+					"wer": "David Yaden u. a., 2016",
+					"was": "Astronauten sahen die ganze Erde und kamen sich klein vor. Und gehörten dazu."
+				}
+			]
 		},
 		{
+			"teil": "Das Tal",
 			"bild": "bleiben",
 			"ort": "Noch eine Nacht",
-			"links": {
-				"wer": "Robert Nozick, 1974",
-				"was": "Eine Maschine gibt dir jedes schöne Leben, das du willst. Es ist nur nicht echt. Gehst du hinein?"
-			},
-			"rechts": {
-				"wer": "Felipe De Brigard, 2010",
-				"was": "Er fragte andersherum: Du bist schon drin. Willst du raus? Da wollten auf einmal viele bleiben."
-			},
-			"spiel": "Niemand fragt dich. Schläfst du dreimal hier, hast du trotzdem geantwortet."
-		},
-		{
-			"bild": "treppe",
-			"ort": "Traum von der Rolltreppe",
-			"links": {
-				"wer": "Arthur Schopenhauer, 1819",
-				"was": "Hat man es nicht, tut es weh. Hat man es, wird es langweilig. So geht es hin und her wie ein Pendel."
-			},
-			"rechts": {
-				"wer": "Philip Brickman und Donald Campbell, 1971",
-				"was": "An alles Gute gewöhnt man sich. Man läuft und läuft und bleibt doch auf derselben Höhe."
-			},
-			"spiel": "Was oben leuchtet, wird in der Hand grau. Die Treppe fährt die ganze Zeit nach unten."
-		},
-		{
-			"bild": "koffer",
-			"ort": "Traum vom Koffer",
-			"links": {
-				"wer": "William James, 1890",
-				"was": "Zu einem selbst gehört alles, was man sein nennt. Auch das Haus, die Kleider und das Konto."
-			},
-			"rechts": {
-				"wer": "Daniel Kahneman u. a., 1990",
-				"was": "Eine Tasse geschenkt bekommen, und schon will man mehr als doppelt so viel dafür, wie andere geben würden."
-			},
-			"spiel": "Erst wenn du etwas anfasst, bekommt es Farbe. Zu geht er nur mit dreien."
+			"spiel": "Hier ist alles gut. Schläfst du dreimal im Tal, bleibst du für immer. Gefragt wirst du nicht.",
+			"sinn": "Reicht dir das Schöne, oder willst du weiter? Beides geht. Bleiben ist auch eine Antwort.",
+			"von": [
+				{
+					"wer": "Robert Nozick, 1974",
+					"was": "Eine Maschine zeigt dir ein perfektes, falsches Leben. Gehst du hinein?"
+				},
+				{
+					"wer": "Felipe De Brigard, 2010",
+					"was": "Und wenn du schon drin wärst? Da wollten auf einmal viele bleiben."
+				}
+			]
 		}
 	]
 }

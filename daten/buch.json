@@ -3,27 +3,27 @@
 	"seiten": [
 		{
 			"name": "bahn",
-			"text": "Letzte Bahn. Alles frei, und sie setzt sich auf meine Bank, ganz an den Rand. |Erst stand die Tasche zwischen uns. Drei Stationen später ~~~~~ ~~~~. |Kein Wort. War aber wärmer so."
+			"text": "Letzte Bahn, alles frei. Sie setzt sich auf meine Bank, ganz an den Rand, die Tasche zwischen uns. |Drei Stationen später war die Tasche ~~~~. |Keiner hat was gesagt. War trotzdem schön."
 		},
 		{
 			"name": "schirme",
-			"text": "Vom dritten Stock aus: Regen, und unten nur Schirme. |Bei einem dacht ich, bleib stehen. Er blieb stehen. |Dann noch einer. ~~~~~~ ~~~ ~~~~~~~ |Zwei von wie vielen, hab ich nicht gezählt."
+			"text": "Vom dritten Stock aus: Regen, und unten nur Schirme. |Ich denk: Bleib stehen. Und einer bleibt stehen. |Als hätt er mich ~~~~~~~. War bestimmt Zufall."
 		},
 		{
 			"name": "band",
-			"text": "Abgewaschen. Am Abend steht alles wieder da. |Schuhe geputzt. Am Morgen ~~~ ~~~~~~~. |Heute eine Tasse genommen, ganz nach hinten gestellt, und da bleibt sie. |Die zählt."
+			"text": "Abgewaschen. Am Abend steht alles wieder dreckig da. |Schuhe geputzt. Am Morgen ~~~ ~~~~~~~. |Eine Tasse hab ich heute ganz nach hinten gestellt. Wenigstens die bleibt sauber."
 		},
 		{
 			"name": "nummer",
-			"text": "Auf dem Amt. Nummer 48 gezogen. Dran war 47. |Um vier war immer noch 47. Keiner hat ~~~~ ~~~~~~. Ich auch nicht. |Es sah die ganze Zeit so aus, als wär ich gleich dran."
+			"text": "Auf dem Amt. Nummer 48 gezogen. Dran war 47. |Um vier war immer noch 47. Keiner hat ~~~~ ~~~~~~. Ich auch nicht. |Ich dacht die ganze Zeit, ich bin gleich dran."
 		},
 		{
 			"name": "zimmer",
-			"text": "Wollte die Küche von früher aufzeichnen. Fenster links. Oder ~~~~~~. |Beim dritten Mal war der Tisch rund. |Jetzt weiß ich nur noch die Zeichnung."
+			"text": "Wollte die Küche von früher aufzeichnen. War das Fenster links? Oder ~~~~~~. |Dreimal gezeichnet, jedes Mal anders. |Wie sie wirklich war, weiß ich jetzt gar nicht mehr."
 		},
 		{
 			"name": "knopf",
-			"text": "An der Ampel drücken alle zweimal. Ich auch. |Heute mal gar nicht. Wurde trotzdem ~~~~. |Morgen drück ich wieder. Sicher ist sicher."
+			"text": "An der Ampel drücken alle zweimal. Ich auch. |Heute mal gar nicht gedrückt. Wurde trotzdem ~~~~. |Morgen drück ich wieder. Sicher ist sicher."
 		},
 		{
 			"name": "wahl",
@@ -31,11 +31,11 @@
 		},
 		{
 			"name": "treppe",
-			"text": "Neue Lampe gekauft. Zwei Wochen lang ging ich abends extra durchs Zimmer. |Jetzt ist es ~~~~ ~~~ ~~~~~. |Im Kaufhaus stand eine andere. Die hat geleuchtet."
+			"text": "Neue Lampe gekauft. Die ersten Tage war sie das Schönste im ganzen Zimmer. |Jetzt seh ich sie ~~~~ ~~~~~. |Im Kaufhaus, oben an der Rolltreppe, steht eine noch schönere. Die will ich."
 		},
 		{
 			"name": "koffer",
-			"text": "Wollte ausmisten. Eine Tasse in die Hand genommen, und schon war sie meine. |Hingestellt, nicht mehr angefasst. ~~~~~ ~~~~. |Wieder nichts weggeworfen."
+			"text": "Wollte ausmisten. Eine alte Tasse in die Hand genommen, und schon wollt ich sie behalten. |Beim Rest ~~~~~ ~~~~. |Wieder nichts weggeworfen."
 		}
 	]
 }
