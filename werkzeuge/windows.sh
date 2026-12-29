@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 mkdir -p builds/windows
 rm -f builds/windows/tethered.* builds/Tethered-windows.zip
 godot --headless --path . --export-release Windows builds/windows/tethered.exe
-cp LIZENZ.txt builds/windows/
+cp LICENSE builds/windows/LICENSE.txt
 cd builds/windows
-zip -9 -q ../Tethered-windows.zip tethered.exe tethered.dll LIZENZ.txt
+zip -9 -q ../Tethered-windows.zip tethered.exe tethered.dll LICENSE.txt
 cd ..
 ls -la Tethered-windows.zip

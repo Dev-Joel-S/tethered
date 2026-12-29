@@ -191,4 +191,4 @@ entscheiden ist) und in [LESESTOFF.md](LESESTOFF.md) (Texte, die zum Spiel passe
 
 ## Lizenz
 
-Copyright 2026 Joel. Alle Rechte vorbehalten, mehr dazu in [LIZENZ.txt](LIZENZ.txt).
+Copyright 2026 Joel. All rights reserved. Siehe [LICENSE](LICENSE).

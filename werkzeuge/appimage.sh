@@ -34,7 +34,7 @@ patchelf --set-rpath '$ORIGIN:/run/opengl-driver/lib' "$app"/usr/lib/*.so*
 
 cp werkzeuge/appimage/AppRun werkzeuge/appimage/tethered.desktop "$app/"
 chmod +x "$app/AppRun"
-cp LIZENZ.txt "$app/"
+cp LICENSE "$app/"
 cp assets/grafik/icon.png "$app/tethered.png"
 ln -s tethered.png "$app/.DirIcon"
 
