@@ -1,7 +1,8 @@
 # Ausbau
 
-Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Jäger, Schlafplatz und Speichern.
-Alles Weitere wartet, bis du es gespielt hast.
+Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Jäger, Schlafplatz und Speichern,
+**und der Sumpf**. Danach kommen versunkene Stadt, Gebirge und das grüne Tal. Zusammen sollen sie so lang werden wie
+alles davor, und nach jedem Gebiet gibt es eine spielbare Fassung.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
 **Wesen, Orte und Namen sind eigene.** Es bleibt freundlicher als das Vorbild. Wege sind kurz, Gefahr kündigt sich
@@ -51,6 +52,10 @@ Wasser. Wer still ist, wird nicht gehört. Bevor das Tier springt, klickt es und
 
 Nebel, flaches Wasser, Schilf und Stege, die nachgeben. Jeder Schritt macht Wellen, und die Tiere hier spüren Wellen:
 große, stille Tiere, die man für Steine hält. Trockenes Holz ist selten, Feuer also auch. Farbe: tiefes Grün, Türkis.
+
+Gebaut ist das so: Wer steht oder schleicht, macht kaum Wellen. Eine Ente oder ein geworfener Stein lenkt die Tiere ab. Ein
+Floß stakt er durch einen Kanal, unter den Bäumen leuchten ihm Glühwürmchen, wenn er wartet, und mit einer einzigen
+Planke kommt er über drei Lücken. Über den tiefen See trägt ihn ein altes Tier. Vier Schlafplätze liegen auf dem Weg.
 
 ### Versunkene Stadt
 
@@ -135,4 +140,4 @@ Gut spielt es sich, wenn
 - jedes Erwischtwerden vorher zu sehen oder zu hören war,
 - und du nach dem Spielen Lust hast weiterzugehen.
 
-Als Nächstes kommt Gebiet für Gebiet, was hinter dem See liegt.
+Als Nächstes kommt die versunkene Stadt.

@@ -2889,7 +2889,8 @@ func _hundejagd() -> void:
 func _klang() -> void:
 	var hall: AudioEffectReverb = AudioServer.get_bus_effect(AudioServer.get_bus_index("Effekte"), 0)
 	var wand: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Umgebung"), 0)
-	pruefe(AudioServer.get_bus_effect_count(0) == 1, "am Ausgang fehlt der Begrenzer")
+	pruefe(AudioServer.get_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1) is AudioEffectHardLimiter, "am Ausgang fehlt der Begrenzer")
+	pruefe(not AudioServer.is_bus_effect_enabled(0, 0), "es klingt wie unter Wasser")
 	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf"]:
 		pruefe(ResourceLoader.exists("res://assets/sounds/musik_%s.ogg" % name), "kein Stück für %s" % name)
 	var gebiet := await _oeffne("aufbruch")

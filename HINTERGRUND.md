@@ -3,8 +3,8 @@
 Was hinter der Geschichte steckt. Nur für uns: Im Spiel spricht das nie jemand aus, auch nicht in Andeutungen.
 Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md).
 
-Was der [Ausbau](AUSBAU.md) dazubringt, ist entschieden und steht unten in zwei eigenen Abschnitten. Gebaut ist davon
-bisher nur das Verfallsviertel.
+Was der [Ausbau](AUSBAU.md) dazubringt, ist entschieden und steht unten in eigenen Abschnitten. Gebaut sind davon das
+Verfallsviertel, die verlassenen Häuser und der Sumpf.
 
 ## Grundlogik
 
@@ -111,7 +111,18 @@ dem, was hier steht.
 | Was ist die versunkene Stadt? | Der allererste Ort, nach dem alle anderen gebaut wurden. „Noch nie gebaut“ gilt nur für das Land bis zum See. |
 | Was ist Eden? | Ein Ort, an dem man bleiben kann. Bleibt er, ist das ein Ende. Der Name fällt im Spiel nie. |
 | Was ist das Fadenmeer? | Der Ort über den Wolken, zu dem alle Fäden hinaufführen. |
-| Wo endet das Spiel? | Am See, bis der Sumpf gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
+| Wo endet das Spiel? | Hinter dem Sumpf, wo die ersten Dächer aus dem Wasser schauen, bis die versunkene Stadt gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
+
+## Der Sumpf
+
+| Frage | Antwort |
+|---|---|
+| Was sind die Tiere, die man für Steine hält? | Tiere. Sie liegen still, bis sich im Wasser etwas bewegt, und schnappen dann danach. Sie wachsen ihr Leben lang, und auf ihrem Rücken wächst mit, was der Wind hinträgt, erst Moos, später Bäume. |
+| Was sind die Riesen auf dem See? | Dieselben Tiere, nur sehr alt. So groß tragen sie sich nur noch im tiefen Wasser. |
+| Warum trägt ihn das alte Tier hinüber? | Es will sowieso dorthin. Wer still auf ihm steht, ist für es nicht schwerer als sein Moos. |
+| Von wem sind Hütte, Stege, Floß und Planken? | Von den Leuten aus dem allerersten Ort, der gleich dahinter liegt. Sie haben hier gefischt, bis sie an ihren Fäden weggeholt wurden. Das ist lange her, darum ist alles morsch. |
+| Wer antwortet auf die Rohre? | Frösche. |
+| Wer gibt den Glühwürmchen den Takt? | Keiner. Jedes richtet sich nach denen, die es sieht. |
 
 Jedes neue Rätsel bekommt hier eine Antwort, bevor es gebaut wird. Im Spiel bleibt es unerklärt.
 

@@ -46,6 +46,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 12 | Wieder Abend | Er sitzt noch auf der Bank. Es wird Nacht, Morgen und Tag, und dann ist es wieder derselbe Abend. Drückt man eine Taste, steht er auf. Rechts endet die Terrasse nicht mehr. | Nacht und Tag im Zeitraffer |
 | 13 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie hat jemand hier gewohnt. Kein Faden. Die Hauptperson hinterlässt Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf, und man hört nur Vögel. | am kräftigsten |
 | 14 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
+| 15 | Sumpf | Hinter dem See liegt ein Boot, und dahinter flaches Wasser im Nebel. Was wie Steine aussieht, sind Tiere, und sie spüren jede Welle. Er watet, geht über morsche Stege, schläft in einer Hütte auf Pfählen, stakt ein Floß durch einen Kanal und trägt eine Planke von Lücke zu Lücke. Unter den Bäumen ist es dunkel, bis die Glühwürmchen anfangen. Über den tiefen See trägt ihn ein altes Tier. Drüben schauen Dächer aus dem Wasser. | tiefes Grün und Türkis |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
@@ -77,7 +78,7 @@ Am Anfang steht das Titelbild mit „Weiter“ (wenn es einen Stand gibt), „Ne
 Vollbild und Lautstärke merkt sich das Spiel in `user://einstellungen.cfg`. Die Steuerung steht nur hier, im Spiel
 selbst erklärt kein Text etwas.
 
-**Das Buch oben rechts** heißt „Woher das kommt“. Es ist eine Art Nachspann: 25 Stellen aus dem Spiel, jede mit einem
+**Das Buch oben rechts** heißt „Woher das kommt“. Es ist eine Art Nachspann: 31 Stellen aus dem Spiel, jede mit einem
 kleinen Bild, einem älteren Gedanken, einer meist neueren Untersuchung und zwei Sätzen, was im Spiel daraus geworden ist. Man
 kommt mit der Maus hin, mit rechts oder nach der letzten Zeile, geblättert wird mit links und rechts. Die Texte stehen
 in `daten/quellen.json`, die Bilder in `assets/grafik/quellen/` (136×64).
@@ -152,6 +153,13 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Bach im offenen Land | Trittsteine führen hinüber. Hindurchwaten geht auch, nur langsamer. | `Wasser` |
 | Pferde | Zu tun gibt es nichts. Bleibt er stehen, kommt eins. Rennt er, rennen alle mit. | `Pferd` |
 | Gewitter | Eine Böe sieht man zuerst im Gras, sie kommt immer von rechts. Aufrecht kommt er kaum gegen sie an, geduckt schon, und links von einem Felsen ist es still. | `Land` |
+| Tiere wie Steine | Sie spüren Wellen. Rennen, Springen und ein Steinwurf machen viele, Schleichen fast keine. Wacht eins auf, hebt es erst den Kopf, dann kommt es, dann schnappt es. An Land geht es nicht. | `Brocken`, `Ente` |
+| Schwimmen und Tauchen | Wo es tief ist, schwimmt er. Nach unten taucht er, und wenn die Luft knapp wird, kommt er von selbst wieder hoch. | `Wasser` |
+| Rohre an der Hütte | E klopft an eins. Die Frösche rufen etwas vor, und wer es nachmacht, bekommt mehr davon. | `Rohrspiel` |
+| Floß | E stößt es mit der Stange an, das macht Wellen. Geduckt paddelt er mit der Hand, das ist langsam und leise. Unter tiefen Ästen muss er sich ducken. | `Floss` |
+| Glühwürmchen | Unter den Bäumen sieht er fast nichts. Bleibt er stehen, kommen sie, und bald blinken sie zusammen und zeigen den Weg. | `Gluehwuermchen` |
+| Planke | Drei Lücken, eine Planke. Er legt sie hin, geht hinüber und nimmt sie wieder mit. Fällt sie ins Wasser, liegt sie wieder da, wo sie zuletzt lag. | `Planke`, `Luecke` |
+| Der tiefe See | Er steigt auf den größten Stein und wartet. | `AufDemSee` |
 
 Ist etwas nah, wird der Bildrand dunkler, und ein tiefer Ton kommt dazu (`spannung` am Gebiet).
 
@@ -296,6 +304,22 @@ einzelnes, weiches Aufhellen, nichts flackert. Wartet er hinter einem Felsen, is
 Taste wie auf die Bank, oder von selbst, wenn er lange daneben steht. Erst dann wird es Nacht. Aufstehen kann er
 jederzeit, die Nacht geht trotzdem weiter. Am Morgen hört der Abschnitt auf.
 
+## Der Sumpf
+
+Kein Mensch und kein Faden. Alles hier hängt an einer Sache: Das Wasser merkt sich, was sich bewegt. Jeder
+Schritt, jeder Wurf und jede Ente schickt einen Ring los, und den sieht man auch. Die großen Tiere (`Brocken`) haben wie
+alle anderen Hunger, Angst und ein Revier. Haben sie gefressen, lassen sie ihn in Ruhe.
+
+**Allein und zu zweit.** Wo das Wasser tief ist, springt ihm die Katze auf die Schulter.
+
+**Der Moment auf dem See** (`AufDemSee`) kommt nur einmal. Erst verschwindet alles im Nebel, dann reißt er auf, und man
+sieht, wie groß die Tiere werden. Die Musik dazu gab es schon vor dem Spiel (`werkzeuge/vorlagen/frisson.mp3`), alles
+andere im Spiel ist dafür gemacht. `werkzeuge/gaensehaut.py` schneidet sie zu und hebt den leisen Anfang um etwa
+11 Dezibel an.
+
+Gebaut wird die Szene von `werkzeuge/szenen/sumpf.py`. Wer etwas verschiebt, tut das am besten dort und lässt das Skript
+noch einmal laufen, denn `gebiete/sumpf.tscn` wird dabei überschrieben.
+
 ## Dialoge
 
 - Sprechblasen, während man läuft
@@ -391,7 +415,7 @@ spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Eingabe, Spi
 faden/       faden.tscn, der wiederverwendbare Faden
 figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, rudelhund, hase, pferd, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land
+gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land, sumpf
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          menue (Start und Pause), titelbild, ende, thema.tres
 daten/       gedanken.json, buch.json (sein Heft), quellen.json (das Buch im Menü), dialoge/*.json, farben/*.tres
@@ -415,7 +439,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau oder Land)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau, Land oder Sumpf)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
@@ -477,13 +501,13 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
   gleich etwas besser. Ganz gut wird es erst, wenn er einmal an einem Schlafplatz geschlafen hat.
-- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es bisher nur im Verfallsviertel.
+- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es im Verfallsviertel, in den Häusern, in seinem Zimmer und im Sumpf.
   Startmenü und Pause mit „Zu zweit“, „Steuerung“ und „Einstellungen“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.
 
-Was noch zu entscheiden ist, kommt nach [OFFEN.md](OFFEN.md). Zurzeit geht es dort um den [Ausbau](AUSBAU.md).
+Was noch zu entscheiden ist, kommt nach [OFFEN.md](OFFEN.md). Was als Nächstes gebaut wird, steht in [AUSBAU.md](AUSBAU.md).
 
 ## So testest du
 
@@ -507,7 +531,8 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 6 | Leere | ´ | der erste Titel |
 | Rücktaste | Zeitraffer, wieder Abend | | |
 
-Das Neubauviertel und das offene Land startest du über den Durchlauf unten mit `--start=neubau` oder `--start=land`.
+Das Neubauviertel, das offene Land und den Sumpf startest du über den Durchlauf unten mit `--start=neubau`, `--start=land`
+oder `--start=sumpf`.
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.

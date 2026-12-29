@@ -20,8 +20,9 @@ der Heimweg wird länger als gedacht.
 | ![Nacht, neben einem lila Haus brennt eine Laterne, dahinter stehen Kräne](doku/neubau.png) | ![Morgen auf einer Wiese, die Sonne steht über den Hügeln](doku/morgen.png) |
 | ![Ein Traum: zwei Leute auf einer Holzbank in der letzten Bahn, ihr Kopf liegt auf seiner Schulter](doku/bahn.png) | ![Ein aufgeschlagenes Buch mit einem kleinen Bild aus dem Spiel und kurzen Texten zu Sigmund Freud und Anne Cleary](doku/menuebuch.png) |
 | ![Mittag, ein helles Pferd steht vor jemandem und senkt den Kopf](doku/land.png) | ![Abend am See, jemand sitzt mit dem Rücken zu uns auf einem Stein](doku/see.png) |
+| ![Ein grüner Sumpf im Nebel, jemand steht bis zu den Knien im Wasser neben einem großen bemoosten Stein](doku/sumpf.png) | ![Dunkler Wald im Wasser, Glühwürmchen leuchten zwischen dem Schilf](doku/wuermchen.png) |
 
-Das hier ist der spielbare Anfang, etwa eine halbe Stunde, wenn man sich ein bisschen umsieht, und
+Das hier ist der spielbare Anfang, gut eine halbe Stunde, wenn man sich ein bisschen umsieht, und
 länger, wenn man sich Zeit lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik, Sounds und Musik sind noch Platzhalter und lassen sich Datei für Datei austauschen.
@@ -79,8 +80,8 @@ Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
 Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
-Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel und bei den
-verlassenen Häusern.
+Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause. Schlafplätze gibt es im Verfallsviertel, bei den
+verlassenen Häusern, in seinem Zimmer und im Sumpf.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 

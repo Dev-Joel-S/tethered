@@ -21,7 +21,7 @@ const GERAETE := {
 	},
 	"stick": {
 		"links": "a0-", "rechts": "a0+", "springen": "b0", "ducken": "a1+", "hochziehen": "a1-",
-		"auswahl_runter": "a1+", "bestaetigen": "b0",
+		"auswahl_runter": "a1+", "bestaetigen": "b0", "hochziehen_geduckt": "b2",
 	},
 }
 
@@ -875,6 +875,11 @@ func _belegt_ueber(hauptperson: Hauptperson) -> bool:
 
 func _setze(aktion: String, an: bool) -> void:
 	if not geraet.is_empty():
+		# Nach unten und nach oben zugleich geht mit einem Stick nicht. Geduckt nimmt er den Knopf.
+		if aktion == "hochziehen" and GERAETE[geraet].has("hochziehen_geduckt"):
+			var unten: bool = _gedrueckt.get("ducken", false)
+			_setze("hochziehen_geduckt", an and unten)
+			an = an and not unten
 		if an != _gedrueckt.get(aktion, false):
 			_schicke(aktion, an)
 		return

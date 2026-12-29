@@ -4,7 +4,7 @@ Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered pass
 Geschichte.** Manches davon kann man inzwischen spielen, das steht jeweils unter „Gebaut“. Erklärt wird es im
 Spiel nirgends. Was wirklich dahintersteckt, steht in [HINTERGRUND.md](HINTERGRUND.md). Gelesen Ende Dezember 2026.
 
-Eine kurze Fassung liegt im Menü oben rechts als Buch: 25 Stellen aus dem Spiel, zu jeder ein älterer und ein neuerer
+Eine kurze Fassung liegt im Menü oben rechts als Buch: 31 Stellen aus dem Spiel, zu jeder ein älterer und ein neuerer
 Gedanke. Die Texte dafür stehen in `daten/quellen.json`. Faden und Gott kommen dort nicht vor.
 
 Bei den Träumen und den Versuchen auf der Straße gilt: Der alte Text ist nur der Anfang der Idee. Nachgespielt wird er
@@ -294,16 +294,53 @@ ansteigen. Schurger zeigt mit einem Modell, dass dieser Anstieg auch zufälliges
 steht.
 *Gebaut:* die Seite in seinem Heft über den Weg links um den Brunnen.
 
+### Für den Sumpf
+
+**Uexküll (1934) und Soares (2002), was ein Tier überhaupt merkt.** Bei Uexküll besteht die Welt der Zecke aus drei Dingen:
+oben und unten, warm und kalt, und dem Geruch von Buttersäure. Alles andere gibt es für sie nicht. Soares ließ in völliger
+Dunkelheit Wassertropfen neben Alligatoren fallen, und sie drehten sich genau dorthin. Deckte sie die kleinen Buckel an ihrem
+Maul ab, taten sie das nicht mehr. Leitch und Catania (2012) haben nachgemessen: Diese Haut spürt feiner als unsere
+Fingerspitzen.
+*Gebaut:* die Tiere, die man für Steine hält. Sehen können sie ihn nicht. Wer still steht, ist nicht da.
+
+**Mirollo und Strogatz (1990) und Sarfati, Hayes und Peleg (2021), Glühwürmchen.** Mirollo und Strogatz haben ausgerechnet, dass
+lauter gleiche Blinker, die einander nur ein bisschen antreiben, am Ende zusammen blinken, egal wie viele es sind. Die anderen
+drei haben es in den Smoky Mountains mit zwei Kameras gefilmt. Sind es wenige, blinkt es durcheinander. Ab einer bestimmten Dichte
+blinken sie gemeinsam und hören gemeinsam wieder auf.
+*Gebaut:* der dunkle Wald. Jedes Glühwürmchen rechnet wirklich für sich und rückt nur vor, wenn es ein anderes sieht.
+
+**Huizinga (1938) und Aihara u. a. (2014), Spielen und Rufen.** Huizinga fängt sein Buch damit an, dass Spiel älter ist als
+Kultur, weil Tiere längst spielen. Aihara und die anderen stellten kleine Lampen ins Reisfeld, die aufleuchten, wenn neben ihnen
+ein Laubfrosch ruft. Nachbarn riefen meistens abwechselnd, dann übertönt keiner den anderen.
+*Gebaut:* die Rohre an der Hütte.
+
+**Das Gleichnis vom Floß (Alagaddupama Sutta, Majjhima Nikaya 22) und Adams u. a. (2021), etwas weglassen.** Einer baut sich ein
+Floß und kommt damit ans andere Ufer. Der Buddha fragt, ob er es nun mit sich herumtragen soll. Bei Adams wackelte ein Dach aus
+Legosteinen, das auf einem einzigen Stein saß. Am einfachsten nimmt man den Stein weg. Darauf kamen 40 von 98 Leuten, und 60 von
+99, wenn man ihnen vorher sagte, dass Wegnehmen nichts kostet. Fischer und andere fanden an dem Versuch einiges auszusetzen.
+*Gebaut:* Floß und Planke, gleich hintereinander. Das eine lässt er liegen, das andere muss er mitnehmen.
+
+**Winnicott (1960) und Esposito u. a. (2013), getragen werden.** Winnicott meint mit Halten mehr als die Arme: auch, dass jemand
+merkt, was das Kind gerade braucht. Bei Esposito wurden Babys unter sechs Monaten ruhig, sobald die Mutter mit ihnen herumging,
+und ihr Herz schlug langsamer. Im Sitzen klappte es schlechter. Mäuse werden dabei genauso still.
+*Gebaut:* der Rücken des alten Tiers. Er muss dort nichts tun.
+
+**Keltner und Haidt (2003) und Blood und Zatorre (2001), Ehrfurcht und Gänsehaut.** Für Ehrfurcht braucht es laut Keltner und
+Haidt zwei Dinge: Etwas ist sehr groß, und es passt nicht in das, was man bisher kannte. Blood und Zatorre legten zehn Leute, die
+alle Musik machten, mit ihrem eigenen Gänsehautstück in den Scanner. In 77 Prozent der Durchgänge kam sie, und dabei arbeiteten
+Teile des Gehirns, die auch bei Belohnung arbeiten.
+*Gebaut:* der Moment mitten auf dem See. Erst sieht man lange gar nichts, dann reißt der Nebel auf.
+
 ## Wie viel ich gelesen habe
 
 | Umfang | Texte |
 |---|---|
 | ganz | Kleist, Young, Schütz über den Heimkehrer, Nietzsche (341), Schopenhauer (§ 396), Kafka, Zhuangzi (die Stelle), Ariely |
 | fast ganz | Freud (Das Unheimliche), Caspar 2016, Wilkinson, Testoni, Todres und Galvin, Gazey |
-| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste) |
-| nur die Zusammenfassung | Ono |
+| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste) |
+| nur die Zusammenfassung | Ono, Esposito, Mirollo und Strogatz |
 | nur über andere | Frankfurt (bei Young und im Lexikon), Pettit, Camus, Zenon, Heraklit, Libet und Schurger (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin), Kierkegaard (in einem Buch über ihn) |
-| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli |
+| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt |
 
 Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die kurzen Sätze dazu im Menübuch.
 
@@ -360,3 +397,13 @@ Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die 
 - Ariely, Kamenica und Prelec 2008: [Man's search for meaning: The case of Legos](https://people.duke.edu/~dandan/webfiles/PapersUpside/Legos.pdf),
   Journal of Economic Behavior & Organization 67, S. 671 bis 677
 - [Bridge und Paller 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3459586/)
+- [Leitch und Catania 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC4074209/), dort steht auch, was Soares gefunden hat
+- [Sarfati u. a. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8262802/) und
+  [Mirollo und Strogatz 1990](https://www.iasi.cnr.it/~vbonifaci/semcn/Mirollo1990.pdf)
+- Aihara u. a. 2014: [Spatio-Temporal Dynamics in Collective Frog Choruses](https://www.nature.com/articles/srep03891), und
+  ein späterer Aufsatz [über dieselben Frösche](https://pmc.ncbi.nlm.nih.gov/articles/PMC5384602/)
+- [Blood und Zatorre 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC58814/)
+- Adams u. a. 2021: [Bericht im Scientific American](https://www.scientificamerican.com/article/our-brain-typically-overlooks-this-brilliant-problem-solving-strategy/),
+  die Einwände bei [Fischer u. a. 2021](https://dx.doi.org/10.3389/fpsyg.2021.720616)
+- Esposito u. a. 2013: [Zusammenfassung beim RIKEN](https://www.riken.jp/en/news_pubs/research_news/rr/7347/)
+- Das Gleichnis vom Floß: [Majjhima Nikaya 22](https://www.accesstoinsight.org/tipitaka/mn/mn.022.than.html), englisch
