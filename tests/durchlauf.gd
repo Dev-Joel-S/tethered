@@ -175,15 +175,15 @@ func _process(delta: float) -> void:
 			print("FEHLER: Land, ein Pferd kam: %s, nicht entdeckt: %s" % [_vertraut, _uebrig])
 			_ende(1)
 			return
-		if _letzte_szene == "sumpf" and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
-			print("FEHLER: Sumpf, nicht entdeckt: ", _uebrig)
+		if _letzte_szene in ["sumpf", "versunken"] and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
+			print("FEHLER: %s, nicht entdeckt: %s" % [_letzte_szene, _uebrig])
 			_ende(1)
 			return
 		_auftritte_neubau = 0
 		_letzte_szene = _haupt.aktueller_name
 		if _letzte_szene in ["stadt", "treppe"]:
 			(_haupt.aktuell.get_node("Stoerungen") as Stoerungen).passiert.connect(_bei_stoerung)
-		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land", "sumpf"]:
+		if _letzte_szene in ["stadt", "daheim", "treppe", "neubau", "land", "sumpf", "versunken"]:
 			_uebrig.clear()
 			_hier_gebummelt = _bummelt
 			for n in get_tree().get_nodes_in_group("entdeckung"):

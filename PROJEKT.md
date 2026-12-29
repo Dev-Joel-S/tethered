@@ -47,6 +47,7 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 13 | Neubauviertel | Alles ist fertig und frisch gestrichen, und noch nie hat jemand hier gewohnt. Kein Faden. Die Hauptperson hinterlässt Spuren im Staub, schaltet das Licht ein, fährt mit einem Bauaufzug auf den Rohbau und auf der Last am Kran hinüber zum nächsten Dach. Der Verrückte kommt einmal vorbei. Unterwegs wird es Nacht. Wo das Pflaster aufhört, geht die Sonne auf, und man hört nur Vögel. | am kräftigsten |
 | 14 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
 | 15 | Sumpf | Hinter dem See liegt ein Boot, und dahinter flaches Wasser im Nebel. Was wie Steine aussieht, sind Tiere, und sie spüren jede Welle. Er watet, geht über morsche Stege, schläft in einer Hütte auf Pfählen, stakt ein Floß durch einen Kanal und trägt eine Planke von Lücke zu Lücke. Unter den Bäumen ist es dunkel, bis die Glühwürmchen anfangen. Über den tiefen See trägt ihn ein altes Tier. Drüben schauen Dächer aus dem Wasser. | tiefes Grün und Türkis |
+| 16 | Versunkene Stadt | Dächer, die aus hellem Wasser schauen. Er klettert über sie, taucht durch ein Amt, ein Kino und ein Wasserwerk und holt unter den Decken Luft. Unten kreist ein langer Fisch. In der Markthalle schwimmt er mitten in einem Schwarm an ihm vorbei. Dahinter liegt seine eigene Straße, viel älter und unter Wasser, und das Gitter an der Treppe geht nur mit dem Schlüssel aus dem Zimmer auf. | helles Blau, Licht von unten, nachts leuchtet das Wasser |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
@@ -321,6 +322,22 @@ andere im Spiel ist dafür gemacht. `werkzeuge/gaensehaut.py` schneidet sie zu u
 Gebaut wird die Szene von `werkzeuge/szenen/sumpf.py`. Wer etwas verschiebt, tut das am besten dort und lässt das Skript
 noch einmal laufen, denn `gebiete/sumpf.tscn` wird dabei überschrieben.
 
+## Die versunkene Stadt
+
+**Schwimmen** (`rust/src/figuren/schwimmen.rs`). Die Luft reicht für 24 Sekunden, danach bleiben noch ein paar, bis er am
+letzten Schlafplatz aufwacht. Eine Anzeige gibt es nicht. Man sieht es an den Blasen und hört es am Herz. Unter einer Decke mit
+`Luftblase` holt er Atem.
+
+**Der lange Fisch** (`LangerFisch`) zählt, was wie lange im Wasser ist, und holt sich das Älteste. Ein schwimmendes Ding
+(`Wurfding`) ist ihm so recht wie ein Mensch. In `schutz` kommt er nicht hinein, also unter Marktstände und zwischen Rohre.
+
+**Der Schwarm** (`Schwarm`) wird nirgends gesteuert. Jeder Fisch achtet nur auf seine sieben nächsten Nachbarn. Mit `zieht`
+wandert er hin und her, und wer genug von ihnen um sich hat, den sieht der lange Fisch nicht.
+
+**Meeresleuchten** (`Meeresleuchten`). Nachts glimmt das Wasser um alles, was sich bewegt, auch um den Fisch. Man sieht ihn also kommen.
+
+Gebaut wird die Szene von `werkzeuge/szenen/versunken.py`, die Häuser und ihre Maße stehen in `PLAN` in `werkzeuge/versunken.py`.
+
 ## Dialoge
 
 - Sprechblasen, während man läuft
@@ -440,7 +457,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau, Land oder Sumpf)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau, Land, Sumpf oder Versunken)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
@@ -502,7 +519,7 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
   gleich etwas besser. Ganz gut wird es erst, wenn er einmal an einem Schlafplatz geschlafen hat.
-- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es im Verfallsviertel, in den Häusern, in seinem Zimmer und im Sumpf.
+- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es im Verfallsviertel, in den Häusern, in seinem Zimmer, im Sumpf und in der versunkenen Stadt.
   Startmenü und Pause mit „Zu zweit“, „Steuerung“ und „Einstellungen“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
@@ -532,8 +549,8 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 6 | Leere | ´ | der erste Titel |
 | Rücktaste | Zeitraffer, wieder Abend | | |
 
-Das Neubauviertel, das offene Land und den Sumpf startest du über den Durchlauf unten mit `--start=neubau`, `--start=land`
-oder `--start=sumpf`.
+Das Neubauviertel, das offene Land, den Sumpf und die versunkene Stadt startest du über den Durchlauf unten mit
+`--start=neubau`, `--start=land`, `--start=sumpf` oder `--start=versunken`.
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.

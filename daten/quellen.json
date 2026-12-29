@@ -413,6 +413,71 @@
 				"was": "Zehn Leute hörten ihr Lieblingsstück. Gänsehaut kam in gut drei von vier Durchgängen, und das Herz schlug schneller."
 			},
 			"spiel": "Erst wird es ganz still. Dann siehst du, wie groß manche von ihnen werden."
+		},
+		{
+			"bild": "grundriss",
+			"ort": "Dein Zimmer unter Wasser",
+			"links": {
+				"wer": "Gaston Bachelard, 1957",
+				"was": "Das Haus, in dem man aufgewachsen ist, steckt einem im Körper. Die alte Treppe findet man noch nach Jahren im Dunkeln."
+			},
+			"rechts": {
+				"wer": "Hugo Spiers u. a., 2015",
+				"was": "Ratten liefen durch vier gleiche Kammern. Ihre Ortszellen meldeten in jeder fast denselben Platz. Das blieb auch mit der Zeit so."
+			},
+			"spiel": "Diese Stadt hat denselben Grundriss wie deine. Du weißt also, wo der Schlüssel hängt."
+		},
+		{
+			"bild": "licht",
+			"ort": "Das Licht von unten",
+			"links": {
+				"wer": "Dorothy Kleffner und V. S. Ramachandran, 1992",
+				"was": "Das Auge nimmt an, dass Licht von oben kommt. Daran liegt es, ob ein grauer Kreis wie eine Beule aussieht oder wie eine Delle."
+			},
+			"rechts": {
+				"wer": "Yaniv Morgenstern u. a., 2011",
+				"was": "So fest ist die Annahme nicht. Sieht man, woher das Licht wirklich kommt, gilt schnell das."
+			},
+			"spiel": "Hier kommt es vom hellen Sand am Grund. Nach einer Weile fällt dir das nicht mehr auf."
+		},
+		{
+			"bild": "luft",
+			"ort": "Wenn die Luft knapp wird",
+			"links": {
+				"wer": "William James, 1884",
+				"was": "Wir zittern nicht, weil wir Angst haben. Wir haben Angst, weil wir zittern. Erst kommt der Körper."
+			},
+			"rechts": {
+				"wer": "Justin Feinstein u. a., 2013",
+				"was": "Drei Leuten fehlt ein Teil des Gehirns, ohne den man kaum Angst hat. Nach einem Atemzug voll Kohlendioxid bekamen alle drei Panik."
+			},
+			"spiel": "Du siehst keine Anzeige. Du hörst sein Herz und siehst, wie die Blasen weniger werden."
+		},
+		{
+			"bild": "schwarm",
+			"ort": "Mitten im Schwarm",
+			"links": {
+				"wer": "Lukrez, 1. Jh. v. Chr.",
+				"was": "Von Weitem ist eine Herde nur ein weißer Fleck, der stillsteht. Dass darin alles springt und läuft, sieht man nicht."
+			},
+			"rechts": {
+				"wer": "Christos Ioannou u. a., 2008",
+				"was": "Stichlinge jagten Wasserflöhe. Je mehr es waren, desto öfter stießen sie daneben."
+			},
+			"spiel": "Zieh in seiner Mitte mit, dann findet dich der lange Fisch nicht heraus."
+		},
+		{
+			"bild": "kanal",
+			"ort": "Der Kanal",
+			"links": {
+				"wer": "Zhuangzi, um 300 v. Chr.",
+				"was": "Ein Mann schwimmt, wo kein Fisch es schafft. Er sagt, er richtet sich nach dem Wasser und verlangt nichts von ihm."
+			},
+			"rechts": {
+				"wer": "R. Jak McCarroll u. a., 2014",
+				"was": "Zieht eine Strömung einen hinaus, passt kein Rat für jeden Fall. Mal hilft Treibenlassen, mal quer hinausschwimmen."
+			},
+			"spiel": "Oben kommst du nicht dagegen an. Weiter unten zieht es in deine Richtung."
 		}
 	]
 }

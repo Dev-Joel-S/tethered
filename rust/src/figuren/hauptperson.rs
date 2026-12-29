@@ -240,6 +240,10 @@ impl ICharacterBody2D for Hauptperson {
 
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
+        self.haenge_sperre = (self.haenge_sperre - delta).max(0.0);
+        if self.zustand != Zustand::Schwimmt {
+            self.luft = (self.luft.max(0.0) + delta / schwimmen::ATMEN).min(1.0);
+        }
         if self.faden_bremst
             && let Some(faden) = &self.faden
         {
@@ -434,7 +438,6 @@ impl Hauptperson {
         let verletzung = spielstand::verletzung();
 
         self.luftzeit = if am_boden { 0.0 } else { self.luftzeit + delta };
-        self.haenge_sperre = (self.haenge_sperre - delta).max(0.0);
         self.sprungwunsch = (self.sprungwunsch - delta).max(0.0);
         if frei_waehlbar && self.wunsch.springt {
             self.sprungwunsch = VORLAUF;
@@ -829,7 +832,9 @@ impl Hauptperson {
             };
             let (fuss, oben) = (leiter.get_global_position(), leiter.bind().oben());
             let weg = (ort.x - fuss.x).abs();
-            let von_unten = hinauf && weg < 7.0 && ort.y > oben + 12.0 && ort.y < fuss.y + 9.0;
+            // Im Wasser schaukelt er, da darf es weiter daneben sein.
+            let reicht = if self.zustand == Zustand::Schwimmt { 12.0 } else { 7.0 };
+            let von_unten = hinauf && weg < reicht && ort.y > oben + 12.0 && ort.y < fuss.y + 9.0;
             let von_oben = hinunter && weg < 17.0 && (ort.y - oben).abs() < 6.0;
             if !(von_unten || von_oben) {
                 continue;

@@ -1,7 +1,7 @@
 # Ausbau
 
 Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Jäger, Schlafplatz und Speichern,
-**und der Sumpf**. Danach kommen versunkene Stadt, Gebirge und das grüne Tal. Zusammen sollen sie so lang werden wie
+**der Sumpf und die versunkene Stadt**. Danach kommen das Gebirge und das grüne Tal. Zusammen sollen sie so lang werden wie
 alles davor, und nach jedem Gebiet gibt es eine spielbare Fassung.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
@@ -62,6 +62,11 @@ Planke kommt er über drei Lücken. Über den tiefen See trägt ihn ein altes Ti
 Dächer und Obergeschosse ragen aus dem Wasser. Er klettert, schwimmt kurze Stücke und taucht durch überflutete Zimmer,
 in denen noch Luft steht. Unten zieht ein langer Fisch seine Runden und frisst, was am längsten im Wasser ist. Farbe:
 helles Blau, Sonnenlicht von unten.
+
+Gebaut ist das so: Er hat für gut zwanzig Sekunden Luft und findet unter Decken und Dächern neue. Der lange Fisch lässt sich mit
+etwas Schwimmendem ablenken, und mitten in einem Schwarm sieht er ihn nicht. Im Kino vertreibt sein eigener großer Schatten
+einen Aal, im Wasserwerk stellen zwei Räder das Wasser um. Am Ende steht seine Straße noch einmal da, nur unter Wasser, und
+der Schlüssel hängt dort, wo er auch bei ihm hängt. Nachts leuchtet das Wasser, wo sich etwas bewegt. Fünf Schlafplätze liegen auf dem Weg.
 
 ### Gebirge
 
@@ -140,4 +145,4 @@ Gut spielt es sich, wenn
 - jedes Erwischtwerden vorher zu sehen oder zu hören war,
 - und du nach dem Spielen Lust hast weiterzugehen.
 
-Als Nächstes kommt die versunkene Stadt.
+Als Nächstes kommt das Gebirge.

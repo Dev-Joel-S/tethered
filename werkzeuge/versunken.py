@@ -9,7 +9,7 @@ from PIL import Image
 
 import gebaeude
 from gebaeude import BAYER, Blatt, c, schattieren
-from gemeinsam import GRAFIK, speichern
+from gemeinsam import GRAFIK, entroeten, speichern
 from innen import Haus, LEER
 from landschaft import BODEN, Ebene
 
@@ -22,13 +22,24 @@ def lege(bl, name):
     speichern(bl.im if isinstance(bl, Blatt) else bl, ZIEL / f"{name}.png")
 
 
+def decke():
+    """Eine alte Decke, zusammengeschoben am Fußende. Zum Schlafen zieht er sie hoch."""
+    bl = Blatt(30, 8)
+    bl.flaeche([(0, 8), (2, 4), (7, 2), (13, 3), (19, 1), (25, 2), (29, 5), (30, 8)], c("#6f8f97"))
+    bl.linie([(2, 4), (7, 2), (13, 3), (19, 1), (25, 2)], c("#97b3b4"))
+    for x in (6, 12, 18, 24):
+        bl.linie([(x, 3), (x + 2, 7)], c("#4f6f7a"))
+    bl.kasten(0, 7, 30, 1, c("#46636e"))
+    lege(bl, "decke")
+
+
 def streifen(name, b, h, bilder):
     aus = Image.new("RGBA", (b * len(bilder), h), LEER)
     for i, malen in enumerate(bilder):
         bl = Blatt(b, h)
         malen(bl)
         aus.paste(bl.im, (i * b, 0))
-    speichern(aus, ZIEL / f"{name}.png")
+    speichern(entroeten(aus), ZIEL / f"{name}.png")
 
 
 def farbe(h):
@@ -263,13 +274,16 @@ def ebenen():
     e = Ebene(1700, 700)
     for x in (160, 700, 1190, 1480):
         for k in range(z.randint(5, 9)):
-            xx, hh = x + z.uniform(-34, 34), z.uniform(70, 170)
-            w = z.uniform(0, 6)
-            p = [(xx + math.sin(q * .7 + w) * 7 * q / 9, BODEN + 300 - hh * q / 9) for q in range(10)]
-            e.linie(p, c("#0c3f56"), 4)
-            for q in range(1, 9):
-                s = 1 if q % 2 else -1
-                e.flaeche([p[q], (p[q][0] + s * 11, p[q][1] - 5), (p[q][0] + s * 3, p[q][1] - 9)], c("#0c3f56"))
+            xx, hh = x + z.uniform(-34, 34), z.uniform(80, 170)
+            w, f = z.uniform(0, 6), z.choice(("#175a72", "#1c6679", "#134f69"))
+            weg = lambda t: xx + math.sin(t * 5.5 + w) * 9 * t
+            n = int(hh)
+            for q in range(n):                                  # ein breites Band, das nach oben schmal wird und sich wellt
+                t = q / n
+                b = (3.4 + 1.6 * math.sin(t * 21 + w)) * (1 - t) ** .45 + .6
+                e.linie([(weg(t) - b, BODEN + 300 - q), (weg(t) + b, BODEN + 300 - q)], c(f))
+                if q % 3 == 0 and t < .9:
+                    e.linie([(weg(t), BODEN + 300 - q), (weg(t), BODEN + 299 - q)], c(f, 1.22))
     speichern(e.fertig(), ZIEL / "vorn.png")
 
 
@@ -932,3 +946,4 @@ if __name__ == "__main__":
     halle()
     dinge()
     kleinigkeiten()
+    decke()

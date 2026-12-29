@@ -4,7 +4,7 @@ Was hinter der Geschichte steckt. Nur für uns: Im Spiel spricht das nie jemand 
 Widerspricht etwas im Spiel dem hier, kommt es nach [OFFEN.md](OFFEN.md).
 
 Was der [Ausbau](AUSBAU.md) dazubringt, ist entschieden und steht unten in eigenen Abschnitten. Gebaut sind davon das
-Verfallsviertel, die verlassenen Häuser und der Sumpf.
+Verfallsviertel, die verlassenen Häuser, der Sumpf und die versunkene Stadt.
 
 ## Grundlogik
 
@@ -111,7 +111,7 @@ dem, was hier steht.
 | Was ist die versunkene Stadt? | Der allererste Ort, nach dem alle anderen gebaut wurden. „Noch nie gebaut“ gilt nur für das Land bis zum See. |
 | Was ist Eden? | Ein Ort, an dem man bleiben kann. Bleibt er, ist das ein Ende. Der Name fällt im Spiel nie. |
 | Was ist das Fadenmeer? | Der Ort über den Wolken, zu dem alle Fäden hinaufführen. |
-| Wo endet das Spiel? | Hinter dem Sumpf, wo die ersten Dächer aus dem Wasser schauen, bis die versunkene Stadt gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
+| Wo endet das Spiel? | Hinter der versunkenen Stadt, oben an ihrer Treppe, bis das Gebirge gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
 
 ## Der Sumpf
 
@@ -123,6 +123,18 @@ dem, was hier steht.
 | Von wem sind Hütte, Stege, Floß und Planken? | Von den Leuten aus dem allerersten Ort, der gleich dahinter liegt. Sie haben hier gefischt, bis sie an ihren Fäden weggeholt wurden. Das ist lange her, darum ist alles morsch. |
 | Wer antwortet auf die Rohre? | Frösche. |
 | Wer gibt den Glühwürmchen den Takt? | Keiner. Jedes richtet sich nach denen, die es sieht. |
+
+## Die versunkene Stadt
+
+| Frage | Antwort |
+|---|---|
+| Warum kennt er sich hier aus? | Seine Stadt ist nach diesem Plan gebaut, mit denselben Häusern in derselben Reihenfolge. |
+| Wessen Zimmer ist das? | Irgendwer hat hier gewohnt. Es sieht aus wie seins, weil auch die Möbel nach dem Plan verteilt werden. |
+| Warum steht alles unter Wasser? | Der See war schon immer höher als die Straßen. Das Wasserwerk hat ihn draußen gehalten. Als die Leute weggeholt wurden, hat es niemand mehr bedient. |
+| Warum kommt das Licht von unten? | Der Sand am Grund ist fast weiß und wirft die Sonne zurück. |
+| Warum läuft im Kino noch etwas? | Es läuft nichts. Durch das Loch, vor dem früher der Projektor stand, fällt Licht, und was davor schwimmt, ist auf der Leinwand groß. |
+| Was ist der lange Fisch? | Ein Tier. Er frisst, was lange genug im Wasser treibt. Einen in einem Schwarm findet er nicht heraus. |
+| Warum leuchtet nachts das Wasser? | Darin leben winzige Tiere, die aufleuchten, wenn man sie anstößt. |
 
 Jedes neue Rätsel bekommt hier eine Antwort, bevor es gebaut wird. Im Spiel bleibt es unerklärt.
 

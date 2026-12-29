@@ -5,9 +5,9 @@ extends RefCounted
 ## Wie er zu einem Punkt kommt: "lauf" (nur x zählt), "tauch" (x und y), "dreh" (hinstellen und zugreifen),
 ## "wirf" (etwas ins Wasser werfen), "warte" (bis der Fisch beschäftigt ist), "rad0" (bis das Wasser umgelaufen ist).
 const WEG: Array = [
-	["lauf", 640.0, 0.0], ["lauf", 1030.0, 0.0], ["lauf", 1330.0, 0.0], ["leiter", 1520.0, 100.0], ["lauf", 1600.0, 0.0],
+	["lauf", 640.0, 0.0], ["lauf", 1030.0, 0.0], ["greif", 1118.0, 0.0], ["lauf", 1330.0, 0.0], ["leiter", 1520.0, 100.0], ["lauf", 1600.0, 0.0],
 	["lauf", 1700.0, 0.0], ["lauf", 2040.0, 0.0], ["tauch", 2140.0, 332.0], ["tauch", 2320.0, 332.0], ["tauch", 2350.0, 219.0],
-	["lauf", 2460.0, 0.0],
+	["lauf", 2460.0, 0.0], ["tauch", 2600.0, 300.0], ["tauch", 2484.0, 330.0],
 	# Das Amt: unten hinein, einmal quer durch und oben wieder heraus
 	["tauch", 2676.0, 338.0], ["tauch", 2805.0, 338.0], ["tauch", 2805.0, 262.0], ["tauch", 2742.0, 262.0], ["tauch", 2805.0, 262.0], ["tauch", 2805.0, 336.0],
 	["tauch", 3092.0, 336.0], ["tauch", 3092.0, 266.0], ["tauch", 2958.0, 264.0], ["tauch", 2940.0, 219.0], ["lauf", 3066.0, 0.0],
@@ -27,7 +27,7 @@ const WEG: Array = [
 	["tauch", 6896.0, 400.0], ["tauch", 6896.0, 270.0], ["atme", 0.0, 0.0], ["schwarm", 7420.0, 0.0], ["tauch", 7420.0, 270.0], ["atme", 0.0, 0.0],
 	["schwarm", 7944.0, 0.0], ["tauch", 7944.0, 270.0], ["atme", 0.0, 0.0], ["tauch", 7950.0, 410.0], ["tauch", 8060.0, 410.0], ["tauch", 8130.0, 219.0],
 	# Zu Hause
-	["tauch", 8390.0, 219.0], ["tauch", 8400.0, 330.0], ["schluessel", 8444.0, 334.0], ["tauch", 8450.0, 300.0], ["tauch", 8830.0, 219.0], ["lauf", 9850.0, 0.0],
+	["tauch", 8390.0, 219.0], ["tauch", 8400.0, 330.0], ["schluessel", 8444.0, 334.0], ["tauch", 8506.0, 332.0], ["tauch", 8450.0, 300.0], ["tauch", 8800.0, 290.0], ["tauch", 8830.0, 219.0], ["lauf", 9850.0, 0.0],
 ]
 
 ## Zum Ausprobieren: Bei diesem Punkt fängt er an.
@@ -38,6 +38,7 @@ var _i := 0
 var _noch := 0
 var _letzter := Vector2.INF
 var _steht := 0
+var _unten_durch := 0
 ## Wo die Schwärme eben noch waren.
 var _zug := {}
 
@@ -98,6 +99,11 @@ func spiele(gebiet: Gebiet, er: Hauptperson) -> void:
 			var da := absf(ziel.x - ort.x) < 6.0
 			_bot._drueck(0 if da else int(signf(ziel.x - ort.x)), false, false, da and _bot._takt % 40 < 3 and werk.welcher != int(ziel.y))
 			fertig = werk.wie_voll(int(ziel.y)) > 0.99
+		"greif":
+			var da := absf(ziel.x - ort.x) < 7.0
+			_bot._drueck(0 if da else int(signf(ziel.x - ort.x)), false, false, da and _noch % 30 == 10)
+			_noch += int(da)
+			fertig = _noch > 34
 		"schwarm":
 			_mit_dem_schwarm(gebiet, er)
 			fertig = absf(ort.x - ziel.x) < 12.0
@@ -153,7 +159,11 @@ func _hin(er: Hauptperson, x: float, y: float) -> void:
 		_steht = _steht + 1 if richtung != 0 and absf(er.velocity.x) < 6.0 else 0
 		var tiefer := y != INF and ort.y < y - 1.0
 		var hoeher := y != INF and ort.y > y + 3.0
-		_bot._drueck(richtung, false, tiefer, hoeher or y == INF and ort.y > 230.0)
+		# Hält ihn eine Traufe auf, taucht er ein Stück unter ihr durch.
+		if y == INF and _steht > 50:
+			_unten_durch = 70
+		_unten_durch -= 1
+		_bot._drueck(richtung, false, tiefer or _unten_durch > 0, _unten_durch <= 0 and (hoeher or y == INF and ort.y > 230.0))
 		return
 	if er.zustand != Hauptperson.FREI:
 		_bot._drueck(0, false, false, er.zustand in [Hauptperson.HAENGT, Hauptperson.KLETTERT])

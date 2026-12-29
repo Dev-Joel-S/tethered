@@ -22,7 +22,7 @@ const TEMPO: f32 = 52.0;
 const TAUCHT: f32 = 60.0;
 /// Sekunden, bis die Luft knapp ist, und wie schnell sie wiederkommt.
 const LUFT: f32 = 24.0;
-const ATMEN: f32 = 1.8;
+pub(super) const ATMEN: f32 = 1.8;
 /// So lange zieht es ihn danach noch von selbst nach oben.
 const NOT: f32 = 4.0;
 

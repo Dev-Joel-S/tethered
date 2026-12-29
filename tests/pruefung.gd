@@ -8,6 +8,7 @@ var _fehler := 0
 var _anzahl := 0
 var _grundsaat := 0
 var _sumpf: PruefungSumpf
+var _versunken: PruefungVersunken
 
 
 func _ready() -> void:
@@ -31,6 +32,8 @@ func _ready() -> void:
 	}
 	_sumpf = PruefungSumpf.new(self)
 	teile.merge(_sumpf.teile())
+	_versunken = PruefungVersunken.new(self)
+	teile.merge(_versunken.teile())
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="):
@@ -2891,7 +2894,7 @@ func _klang() -> void:
 	var wand: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Umgebung"), 0)
 	pruefe(AudioServer.get_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1) is AudioEffectHardLimiter, "am Ausgang fehlt der Begrenzer")
 	pruefe(not AudioServer.is_bus_effect_enabled(0, 0), "es klingt wie unter Wasser")
-	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf"]:
+	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf", "versunken"]:
 		pruefe(ResourceLoader.exists("res://assets/sounds/musik_%s.ogg" % name), "kein Stück für %s" % name)
 	var gebiet := await _oeffne("aufbruch")
 	await _bilder(40)

@@ -18,7 +18,7 @@ s.n("Mitte","Ebene",H,scroll_scale=V(.2,.5),textur=s.t("versunken/mitte"),rolle=
 s.n("Tiefe","Wasserwand",H,von=200.0,bis=10600.0)
 s.n("TiefeFern","Ebene",H,scroll_scale=V(.3,1),textur=s.t("versunken/tiefe_fern"),rolle=0)
 s.n("TiefeMitte","Ebene",H,scroll_scale=V(.55,1),textur=s.t("versunken/tiefe_mitte"),rolle=0)
-s.n("Vorn","Ebene","Vordergrund",scroll_scale=V(1.3,1),textur=s.t("versunken/vorn"),rolle=4)
+s.n("Vorn","Ebene","Vordergrund",scroll_scale=V(1.3,1),textur=s.t("versunken/vorn"),rolle=0)
 s.n("Schweben","Schwebeteilchen","Vordergrund",anzahl=20,drift=V(-3,-2),farbe=F("#f4fff4",.36))
 
 # ---------------------------------------------------------------- Boden
@@ -40,6 +40,8 @@ def dach(x,b,art):
     o=G+2-194
     if art=="giebel":
         s.n("Dach#","Dach",position=V(x,o),linie=P((-1,38),(b/2,1),(b/2,1),(b+1,38)),dicke=TRAUFE)
+        # Unter dem Giebel ist zu, sonst tauchte er mitten im Haus auf und säße fest.
+        s.n("Dach#","Dach",position=V(x,o),linie=P((3,38),(b-3,38)),dicke=TRAUFE)
     else:
         s.n("Dach#","Dach",position=V(x,o),linie=P((-1,37),(b+1,37)),dicke=TRAUFE)
         s.n("Dach#","Dach",position=V(x,o),linie=P((13,7),(b-13,7)),dicke=30.0)
@@ -56,9 +58,9 @@ def bohle(x,y,morsch=False):
 def fest(name,x,y,*formen): s.n(name,"Hindernis",position=V(x,y),formen=R(*formen),tonung=F("#ffffff",0))
 
 def bett(nr,x,y):
-    s.n(f"Bett{nr}","Schlafplatz",position=V(x,y),polster=5,breite=32,tuer_offen=54,tuer_zu=0)
-    s.bild("Tuer","sumpf/matte",54,1,-3,eltern=f"Welt/Bett{nr}")
-    s.bild(f"Lager{nr}","versunken/lager",x,y+1,-1)
+    s.n(f"Bett{nr}","Schlafplatz",position=V(x,y),polster=5,breite=32,tuer_offen=-14,tuer_zu=-5)
+    s.bild("Tuer","versunken/decke",-14,1,-1,eltern=f"Welt/Bett{nr}")
+    s.bild(f"Lager{nr}","versunken/lager",x,y+1,-1,flip_h=True)
 
 def aufriss(name,raum=None,z=12,zeile=None):
     """Ein Haus, in das man hineinkommt: innen das Bild, vorn die Wand, die aufgeht, dazwischen, was fest ist."""
@@ -192,7 +194,7 @@ def klein(name,tex,bilder,x,y,z=4,**k):
     s.n(name,"Kleinigkeit",position=V(x,y),z_index=z,texture=s.t(tex),centered=False,offset=V(-(b//2),-h),hframes=bilder,**k)
 klein("Moewe1","versunken/moewe",16,884,158,weite=46.0,tempo=13.0,weg=V(96,-84),ton="moewe",ton_db=-20.0,bleibt=True,fern=300.0)
 klein("Fahne","versunken/fahne",10,1118,158,2,anlass=2,weite=12.0,tempo=9.0,ton="knarren_brett",ton_db=-20.0,ton_hoehe=1.7)
-klein("Krake","versunken/krake",9,1642,173,2,weite=26.0,tempo=12.0,bleibt=True)
+klein("Krake","versunken/krake",9,2470,G+2,2,weite=32.0,tempo=12.0,bleibt=True)
 klein("Moewe2","versunken/moewe",16,2042,158,weite=40.0,tempo=13.0,weg=V(90,-90),ton="moewe",ton_db=-22.0,ton_hoehe=1.1,bleibt=True,fern=300.0)
 klein("Krebs1","versunken/krebs",10,2246,G+2,weite=30.0,tempo=12.0,weg=V(34,0),mit_ihm=True)
 klein("Muschel1","versunken/muschel",8,2616,G+2,weite=30.0,tempo=9.0,ton="stein",ton_db=-30.0,ton_hoehe=1.6,bleibt=True)

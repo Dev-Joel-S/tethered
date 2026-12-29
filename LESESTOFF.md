@@ -331,16 +331,46 @@ alle Musik machten, mit ihrem eigenen Gänsehautstück in den Scanner. In 77 Pro
 Teile des Gehirns, die auch bei Belohnung arbeiten.
 *Gebaut:* der Moment mitten auf dem See. Erst sieht man lange gar nichts, dann reißt der Nebel auf.
 
+### Für die versunkene Stadt
+
+**Bachelard (1957) und Spiers u. a. (2015), derselbe Grundriss.** Bachelard schreibt, das Haus, in dem man geboren ist, sei uns in
+den Körper geschrieben. Über die erste Treppe stolpert man auch nach Jahren nicht. Spiers und die anderen ließen Ratten durch vier
+gleiche Kammern laufen und hörten dabei einzelne Zellen ab, die sonst nur an einem bestimmten Ort feuern. Hier feuerten sie in jeder
+Kammer an derselben Stelle, und das blieb auch mit mehr Übung so.
+*Gebaut:* seine Straße unter Wasser. Das Haus steht, wo es stehen muss, und der Schlüssel hängt, wo er immer hängt.
+
+**Kleffner und Ramachandran (1992) und Morgenstern, Murray und Harris (2011), Licht von oben.** Ein grauer Kreis, der oben heller
+ist, sieht wie eine Beule aus. Dreht man ihn um, wird daraus eine Delle. Das Auge geht also davon aus, dass Licht von oben kommt.
+Laut Morgenstern gibt es diese Annahme aber schnell auf, wenn das Bild selbst zeigt, wo das Licht herkommt.
+*Gebaut:* der helle Sand am Grund, der die Sonne zurückwirft. Häuser und Leute sind dort von unten beleuchtet.
+
+**James (1884) und Feinstein u. a. (2013), wenn die Luft knapp wird.** James dreht die Reihenfolge um: Man zittert nicht aus Angst,
+man hat Angst, weil man zittert. Feinstein untersuchte drei Leute ohne Mandelkerne. Eine von ihnen hatte bis dahin fast nichts
+erschreckt. Nach einem Atemzug mit 35 Prozent Kohlendioxid bekamen alle drei eine Panikattacke, von zwölf anderen nur drei.
+*Gebaut:* der Atem. Eine Anzeige gibt es nicht, nur weniger Blasen und sein Herz.
+
+**Lukrez (zweites Buch) und Ioannou u. a. (2008), einer von vielen.** Bei Lukrez fressen Schafe an einem Hang, die Lämmer springen
+und stoßen sich, und von Weitem sieht man nur einen weißen Fleck, der stillsteht. Ioannou setzte Stichlinge vor Wasserflöhe. Je
+mehr Flöhe es waren, desto schlechter zielten sie. Wie so ein Schwarm zusammenhält, haben Ballerini und andere (2008) an Staren
+gemessen: Jeder richtet sich nach den sechs oder sieben nächsten.
+*Gebaut:* die Markthalle. Jeder kleine Fisch achtet auf seine sieben Nachbarn, und wer mitten in ihnen schwimmt, wird nicht gefunden.
+
+**Zhuangzi (Kapitel 19) und McCarroll u. a. (2014), gegen die Strömung.** Konfuzius sieht einen Alten in einen Wasserfall steigen
+und hält ihn für verloren. Der kommt weiter unten singend heraus. Er geht mit dem Wirbel hinein und mit dem nächsten wieder hinaus
+und passt sich dem Wasser an. McCarroll schickte Schwimmer mit Messgeräten in Strömungen, die vom Strand wegziehen. Weder
+Treibenlassen noch Querschwimmen half jedes Mal.
+*Gebaut:* der Kanal. An der Oberfläche schiebt es ihn zurück, darunter nimmt es ihn mit.
+
 ## Wie viel ich gelesen habe
 
 | Umfang | Texte |
 |---|---|
 | ganz | Kleist, Young, Schütz über den Heimkehrer, Nietzsche (341), Schopenhauer (§ 396), Kafka, Zhuangzi (die Stelle), Ariely |
 | fast ganz | Freud (Das Unheimliche), Caspar 2016, Wilkinson, Testoni, Todres und Galvin, Gazey |
-| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste) |
-| nur die Zusammenfassung | Ono, Esposito, Mirollo und Strogatz |
+| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste), Lukrez (die Stelle) |
+| nur die Zusammenfassung | Ono, Esposito, Mirollo und Strogatz, Spiers, Feinstein, Ioannou, Ballerini, McCarroll |
 | nur über andere | Frankfurt (bei Young und im Lexikon), Pettit, Camus, Zenon, Heraklit, Libet und Schurger (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin), Kierkegaard (in einem Buch über ihn) |
-| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt |
+| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt, Bachelard, Kleffner und Ramachandran, Morgenstern, James über die Angst |
 
 Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die kurzen Sätze dazu im Menübuch.
 
@@ -407,3 +437,11 @@ Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die 
   die Einwände bei [Fischer u. a. 2021](https://dx.doi.org/10.3389/fpsyg.2021.720616)
 - Esposito u. a. 2013: [Zusammenfassung beim RIKEN](https://www.riken.jp/en/news_pubs/research_news/rr/7347/)
 - Das Gleichnis vom Floß: [Majjhima Nikaya 22](https://www.accesstoinsight.org/tipitaka/mn/mn.022.than.html), englisch
+- Lukrez: [Of the Nature of Things](https://www.gutenberg.org/ebooks/785), englische Übersetzung, zweites Buch
+- Zhuangzi über den Schwimmer: [Chuang Tzŭ, übersetzt von Herbert Giles](https://www.gutenberg.org/ebooks/59709), Kapitel 19
+- [Spiers u. a. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4400414/)
+- [Feinstein u. a. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3739474/)
+- [Morgenstern, Murray und Harris 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3066057/)
+- Ioannou u. a. 2008: [The confusion effect, from neural networks to reduced predation risk](https://ideas.repec.org/a/oup/beheco/v19y2008i1p126-130.html)
+- [Ballerini u. a. 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2234121/)
+- McCarroll u. a. 2014: [Evaluation of swimmer-based rip current escape strategies](https://www.doi.org/10.1007/S11069-013-0979-1)

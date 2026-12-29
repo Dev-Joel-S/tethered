@@ -55,6 +55,8 @@ der Heimweg wird länger als gedacht.
 | ![Eine Hütte auf Pfählen über dem Wasser, davor hängt ein Kessel](doku/huette.png) | ![Jemand kauert auf einem Floß und treibt unter einem querliegenden Baumstamm hindurch](doku/floss.png) |
 | ![Dunkler Wald im Wasser, Glühwürmchen leuchten zwischen dem Schilf](doku/wuermchen.png) | ![Der Stein, auf dem er steht, hebt sich aus dem Wasser und hat einen Kopf](doku/stein.png) |
 | ![Auf dem See: Ein riesiges Tier mit einem Wald auf dem Rücken geht über jemanden hinweg, der auf einem kleineren sitzt](doku/seefahrt.png) | ![Dasselbe von nah, er sitzt auf dem bemoosten Panzer und schaut nach oben](doku/seefahrt_nah.png) |
+| ![Dächer schauen aus hellblauem Wasser, eine Möwe fliegt auf, dahinter stehen Türme und Berge](doku/daecher.png) | ![Unter Wasser in einem alten Kino, auf der Leinwand sieht man die Schatten von Fischen und von jemandem, der davor schwimmt](doku/lichtspiel.png) |
+| ![Unter Wasser in einer Markthalle aus Eisen und Glas, jemand schwimmt neben einem Schwarm kleiner Fische, unten zieht ein langer Fisch vorbei](doku/markthalle.png) | ![Nachts unter Wasser, um den Schwimmenden herum leuchtet es grün](doku/leuchten.png) |
 
 ### Das Menü
 
@@ -64,8 +66,8 @@ der Heimweg wird länger als gedacht.
 
 ## Wie lang
 
-Das hier ist der spielbare Anfang, gut eine halbe Stunde, wenn man sich ein bisschen umsieht, und
-länger, wenn man sich Zeit lässt. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
+Das hier ist der spielbare Anfang. Wer geradeaus durchgeht, braucht eine halbe Stunde, und wer sich umsieht, deutlich
+länger. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik, Sounds und Musik sind noch Platzhalter und lassen sich Datei für Datei austauschen.
 
@@ -129,7 +131,7 @@ sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe 
 
 Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
 Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause.
-Schlafplätze gibt es im Verfallsviertel, bei den verlassenen Häusern, in seinem Zimmer und im Sumpf.
+Schlafplätze gibt es im Verfallsviertel, bei den verlassenen Häusern, in seinem Zimmer, im Sumpf und in der versunkenen Stadt.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.
 

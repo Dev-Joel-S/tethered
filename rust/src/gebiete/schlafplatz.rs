@@ -88,23 +88,39 @@ impl Schlafplatz {
         self.base().get_global_position() - Vector2::new(0.0, self.polster)
     }
 
+    /// Statt einer Tür liegt hier nur eine Decke am Fußende, die er hochzieht.
+    fn ist_decke(&self) -> bool {
+        self.tuer.get_texture().is_some_and(|t| t.get_height() < 16)
+    }
+
+    fn hinten(&self) -> i32 {
+        if self.ist_decke() { 0 } else { HINTEN }
+    }
+
     pub fn stelle_tuer(&mut self, zu: bool) {
         let x = if zu { self.tuer_zu } else { self.tuer_offen };
         let mut ort = self.tuer.get_position();
         ort.x = x;
         self.tuer.set_position(ort);
-        self.tuer.set_z_index(if zu { VORN } else { HINTEN });
+        let hinten = self.hinten();
+        self.tuer.set_z_index(if zu { VORN } else { hinten });
     }
 
     pub fn schiebe_tuer(&mut self, zu: bool, dauer: f64) {
         let x = if zu { self.tuer_zu } else { self.tuer_offen };
         let tuer = self.tuer.clone();
+        let hinten = self.hinten();
         let mut t = self.base_mut().create_tween();
         self.tuer.set_z_index(VORN);
         t.tween_property(&tuer, "position:x", &x.to_variant(), dauer).set_trans(TransitionType::SINE);
         if !zu {
-            t.tween_property(&tuer, "z_index", &HINTEN.to_variant(), 0.0);
+            t.tween_property(&tuer, "z_index", &hinten.to_variant(), 0.0);
         }
-        klang::spiele(if zu { "tuer_zu" } else { "tuer_auf" }, -10.0, 0.85, 0.0);
+        // Eine Decke macht kein Geräusch wie eine Tür.
+        if self.ist_decke() {
+            klang::spiele("schilfrohr", -24.0, 0.7, 0.1);
+        } else {
+            klang::spiele(if zu { "tuer_zu" } else { "tuer_auf" }, -10.0, 0.85, 0.0);
+        }
     }
 }
