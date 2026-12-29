@@ -205,9 +205,24 @@ def essbares():
     streifen([kraut(True), kraut(False)], "kraut")
 
 
+def scheit():
+    for n, (b, saat) in enumerate(((22, 3), (18, 7))):
+        z = random.Random(saat)
+        bl = Blatt(b, 6)
+        bl.kasten(1, 1, b - 2, 4, c("#6a5c40"))
+        bl.kasten(1, 1, b - 2, 1, c("#6a5c40", 1.35))
+        bl.kasten(1, 4, b - 2, 1, c("#6a5c40", .65))
+        bl.kasten(0, 1, 2, 4, c("#a8976a"))
+        for _ in range(4):
+            bl.kasten(z.randrange(3, b - 5), z.randrange(2, 4), z.randrange(2, 5), 1, c("#6a5c40", .8))
+        bl.kasten(z.randrange(6, b - 5), 0, 1, 1, c("#6a5c40", 1.1))
+        speichern(bl.im, ZIEL / f"scheit{n + 1}.png")
+
+
 if __name__ == "__main__":
     feuerstelle()
     lagerplatz()
     hochsitz()
     hohler_baum()
     essbares()
+    scheit()

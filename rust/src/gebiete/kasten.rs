@@ -21,6 +21,9 @@ pub struct Kasten {
     /// Er spielt weiter, auch wenn niemand drückt. Und wer falsch drückt, merkt nichts davon.
     #[export]
     pub von_allein: bool,
+    /// Er leuchtet und blinkt nicht. In der Stadt zieht nichts den Blick auf sich.
+    #[export]
+    pub dunkel: bool,
     /// Was ihm danach durch den Kopf geht.
     #[export]
     pub gedanke: GString,
@@ -46,6 +49,11 @@ impl INode2D for Kasten {
         let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
         self.hauptperson.init(hauptperson);
         self.base_mut().add_to_group("kasten");
+        if self.dunkel
+            && let Some(mut schein) = self.base().try_get_node_as::<Node>("Schein")
+        {
+            schein.queue_free();
+        }
         if spielstand::gemerkt(&self.to_gd().upcast()).is_some() {
             self.auswerfen();
         }
@@ -54,7 +62,8 @@ impl INode2D for Kasten {
     fn physics_process(&mut self, delta: f64) {
         let delta = delta as f32;
         self.zeit += delta;
-        self.bild.set_frame(1 + (self.zeit * 2.2) as i32 % 2);
+        let blinkt = if self.dunkel { 0 } else { (self.zeit * 2.2) as i32 % 2 };
+        self.bild.set_frame(1 + blinkt);
         if self.geht_hin {
             self.hingehen(delta);
             return;

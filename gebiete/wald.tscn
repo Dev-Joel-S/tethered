@@ -590,4 +590,8 @@ scheu = 110
 spiegeln = true
 ruft = true
 
+[node name="Hauptperson" parent="Figuren" index="0"]
+geht_weiter = true
+ausreden = PackedStringArray("Weiter. Wie ich gesagt habe.", "Ich geh ja schon.")
+
 [node name="Ablauf" type="Wald" parent="."]

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://figuren/vogel.tscn" id="31"]
 [ext_resource type="PackedScene" path="res://figuren/hase.tscn" id="32"]
 [ext_resource type="PackedScene" path="res://figuren/katze.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://gebiete/kasten.tscn" id="kasten"]
 
 [node name="Aufbruch" instance=ExtResource("1")]
 musik = "musik_aufbruch"
@@ -474,7 +475,13 @@ naehe = 120
 position = Vector2(212, 200)
 weg = NodePath("../Katzenweg")
 
+[node name="Kasten" parent="Welt" instance=ExtResource("kasten")]
+position = Vector2(706, 200)
+von_allein = true
+
 [node name="Hauptperson" parent="Figuren" index="0"]
+geht_weiter = true
+ausreden = PackedStringArray("Ich geh mal weiter.", "Wollte ich ja gerade.")
 position = Vector2(188, 200)
 
 [node name="Kamera" parent="." index="5"]

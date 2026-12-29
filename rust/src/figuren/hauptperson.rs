@@ -18,6 +18,7 @@ use crate::gebiete::tritt;
 use crate::gebiete::versteck::Versteck;
 use crate::hilfe::{self, Treffer, Weg, hin_zu, lerp, sanft, vorzeichen, zufall};
 use crate::spiel::{klang, spielstand};
+use crate::ui::gedanken;
 
 #[derive(GodotConvert, Var, Clone, Copy, PartialEq, Eq, Default, Debug)]
 #[godot(via = i32)]
@@ -64,6 +65,9 @@ const SCHWEBEN: f32 = 0.7;
 const FALLEN: f32 = 1.3;
 /// Streift er beim Springen nur knapp eine Ecke, rutscht er so weit zur Seite und kommt daran vorbei.
 const ECKE: i32 = 6;
+/// Am Faden: So lange kann man ihn stehen lassen, bevor er allein weitergeht, und so langsam geht er zurück.
+const WARTET: f32 = 4.5;
+const ZURUECK: f32 = 0.72;
 /// Steht er lange still, tut er irgendwann eine Kleinigkeit.
 const GESTEN: [&str; 2] = ["umsehen", "kragen_richten"];
 
@@ -89,6 +93,15 @@ pub struct Hauptperson {
     /// Die Spannung des Fadens bestimmt die Zähigkeit.
     #[export]
     pub faden_bremst: bool,
+
+    /// Hängt er noch am Faden, geht er nach einer Weile auch weiter, wenn niemand etwas drückt.
+    #[export]
+    pub geht_weiter: bool,
+    /// Was er sich dann denkt. Er hält es jedes Mal für seine Idee.
+    #[export]
+    pub ausreden: PackedStringArray,
+    /// So lange hat schon niemand etwas gedrückt.
+    ungelenkt: f32,
 
     /// Er jagt etwas hinterher und rennt auch, solange der Faden noch dran ist.
     #[var]
@@ -209,6 +222,9 @@ impl ICharacterBody2D for Hauptperson {
         }
         self.laut.1 -= delta;
         self.wollen();
+        if self.geht_weiter {
+            self.von_selbst(delta);
+        }
         match self.zustand {
             Zustand::Frei => self.bewegen(delta),
             Zustand::Haengt => self.haengen(),
@@ -264,7 +280,40 @@ impl Hauptperson {
         if !self.steuerbar {
             return 0.0;
         }
-        self.wunsch.x
+        if self.geht_von_selbst() { 0.62 } else { self.wunsch.x }
+    }
+
+    /// Geht er gerade, obwohl niemand etwas drückt?
+    #[func]
+    pub fn geht_von_selbst(&self) -> bool {
+        self.ungelenkt > WARTET
+    }
+
+    /// Lässt man ihn stehen, geht er irgendwann von selbst los. Vor einem Loch bleibt er stehen.
+    fn von_selbst(&mut self, delta: f32) {
+        let input = Input::singleton();
+        let etwas = ["links", "rechts", "springen", "ducken", "hochziehen"].iter().any(|a| input.is_action_pressed(*a));
+        let kann = self.geht_weiter
+            && self.faden.is_some()
+            && self.steuerbar
+            && self.zustand == Zustand::Frei
+            && !self.auswahl_offen
+            && !self.jagt
+            && self.base().is_on_floor()
+            && self.strahl(Vector2::new(12.0, -10.0), Vector2::new(12.0, 14.0)).is_some();
+        if etwas || !kann {
+            self.ungelenkt = 0.0;
+            return;
+        }
+        let vorher = self.ungelenkt;
+        self.ungelenkt += delta;
+        if vorher <= WARTET && self.ungelenkt > WARTET && !self.ausreden.is_empty() {
+            let text = self.ausreden[0].clone();
+            self.ausreden.remove(0);
+            let ich = self.to_gd().upcast();
+            let _frei = self.base_mut();
+            gedanken::denke(&ich, &text);
+        }
     }
 
     /// Hängt er noch? Dann vergeht zwischen Wollen und Tun ein Augenblick mehr.
@@ -377,6 +426,10 @@ impl Hauptperson {
             if !am_boden {
                 ziel -= 74.0 * wind;
             }
+        }
+        if self.geht_weiter && self.faden.is_some() && x < 0.0 {
+            // Zurück geht es schwerer. Er merkt es kaum.
+            ziel *= ZURUECK;
         }
         let mut kraft = if ziel.abs() > 1.0 { BESCHLEUNIGUNG } else { BREMSE };
         kraft *= lerp(1.0, 0.42, self.zaehigkeit);

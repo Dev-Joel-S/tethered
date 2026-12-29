@@ -35,6 +35,8 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/fels.png" id="33"]
 [ext_resource type="Texture2D" path="res://assets/grafik/wald/pilze.png" id="34"]
 [ext_resource type="Shader" path="res://gebiete/shader/regen.gdshader" id="35"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/scheit1.png" id="s1"]
+[ext_resource type="Texture2D" path="res://assets/grafik/lager/scheit2.png" id="s2"]
 
 [sub_resource type="ShaderMaterial" id="regen"]
 resource_local_to_scene = true
@@ -507,6 +509,7 @@ offset = Vector2(-12, -17)
 [node name="Kochstelle" parent="Welt" instance=ExtResource("26")]
 position = Vector2(2098, 200)
 z_index = 1
+holz = 0.0
 
 [node name="Sitz" type="Sprite2D" parent="Welt"]
 position = Vector2(2064, 201)
@@ -605,6 +608,60 @@ material = SubResource("regen")
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
+
+[node name="Scheit1" type="Wurfding" parent="Welt"]
+position = Vector2(1880, 197)
+z_index = 2
+textur = ExtResource("s1")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Scheit2" type="Wurfding" parent="Welt"]
+position = Vector2(1935, 197)
+z_index = 2
+textur = ExtResource("s2")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Scheit3" type="Wurfding" parent="Welt"]
+position = Vector2(2170, 197)
+z_index = 2
+textur = ExtResource("s1")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Scheit4" type="Wurfding" parent="Welt"]
+position = Vector2(2192, 197)
+z_index = 2
+textur = ExtResource("s2")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Scheit5" type="Wurfding" parent="Welt"]
+position = Vector2(2262, 197)
+z_index = 2
+textur = ExtResource("s1")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Scheit6" type="Wurfding" parent="Welt"]
+position = Vector2(2345, 197)
+z_index = 2
+textur = ExtResource("s2")
+ton = "schritt_holz"
+weite = 90.0
+brennholz = true
+
+[node name="Lagernacht" type="Lagernacht" parent="." node_paths=PackedStringArray("feuer")]
+z_index = 20
+ab = 1890.0
+hell = Vector2(2750, 3350)
+feuer = NodePath("../Welt/Kochstelle")
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(40, 200)

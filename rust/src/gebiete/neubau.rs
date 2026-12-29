@@ -10,6 +10,7 @@ use crate::figuren::verrueckter::Verrueckter;
 use crate::gebiete::aufzug::Aufzug;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::kleinigkeit::Kleinigkeit;
+use crate::gebiete::moebel;
 use crate::gebiete::strassenlampe::Strassenlampe;
 use crate::gebiete::tageszeit::AUFGANG;
 use crate::hilfe::{Weg, lade_szene, lebt, lerp, mit_alpha, sanft, warte, wurf, zufall};
@@ -180,6 +181,12 @@ impl Neubau {
             if staerke > 0.0 && (-150.0..630.0).contains(&ort.x) {
                 lampen.push(Vector4::new(ort.x, ort.y, 122.0, staerke));
             }
+        }
+        let drinnen = moebel::lampenlicht(&self.to_gd().upcast());
+        lampen.truncate(10 - drinnen.len());
+        for (ort, weit, hell) in drinnen {
+            let ort = bild * ort;
+            lampen.push(Vector4::new(ort.x, ort.y, weit, hell));
         }
         let mut gebiet = self.gebiet.bind_mut();
         let auf = if zeit < 0.9 { (zeit - AUFGANG) / (MORGEN - AUFGANG) } else { 3.0 };

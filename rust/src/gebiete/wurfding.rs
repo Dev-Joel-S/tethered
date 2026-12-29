@@ -36,6 +36,9 @@ pub struct Wurfding {
     #[init(val = 300.0)]
     pub weite: f32,
 
+    /// Es brennt gut, siehe kochstelle.rs.
+    #[export]
+    pub brennholz: bool,
     /// Hunde fressen es.
     #[export]
     pub futter: bool,
@@ -72,6 +75,9 @@ impl INode2D for Wurfding {
         let mut bild = Sprite2D::new_alloc();
         bild.set_texture(&textur);
         self.base_mut().add_to_group("wurfding");
+        if self.brennholz {
+            self.base_mut().add_to_group("brennholz");
+        }
         self.base_mut().add_child(&bild);
         self.bild = Some(bild);
         self.base_mut().set_physics_process_priority(20);

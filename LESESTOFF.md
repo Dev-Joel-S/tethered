@@ -47,6 +47,8 @@ er erfährt nie davon. Frankfurt fragt, ob Jones trotzdem verantwortlich ist. Ga
 wenn er in einer Welt mit echter Wahl dasselbe getan hätte.
 *Im Spiel:* Den Faden spürt niemand, solange er dorthin will, wohin er darf.
 *Gebaut:* Im Wald zieht es immer stärker, je weiter er der Katze folgt. Dreht er um, lässt der Zug sofort nach.
+Lässt man ihn am Anfang einfach stehen, geht er nach ein paar Sekunden allein weiter und hält es für seine Idee. Und
+der Spielkasten in der Stadt spielt sich selbst: Drückt man richtig, sieht es aus, als hätte man es getan.
 
 **Philip Pettit, Freiheit als Nicht-Beherrschung.** Unfrei ist, wer der Willkür eines anderen ausgesetzt
 ist, auch wenn der sie nie benutzt. Ein Sklave mit einem gutmütigen Herrn bleibt ein Sklave. Im selben
@@ -58,6 +60,9 @@ was er will.
 **Alfred Schütz, der Fremde.** Wer in eine Gruppe kommt, hat ihre Selbstverständlichkeiten nicht. Was für die
 anderen Schutz ist, ist für ihn ein Labyrinth.
 *Im Spiel:* Für die Hauptperson ist es sogar die eigene Stadt.
+*Gebaut:* Man kann den Leuten in der Stadt aus der Hand nehmen, was sie tragen, und sie machen mit leeren Händen weiter.
+Im neuen Viertel steht dagegen eine Wohnung leer, in der noch nichts selbstverständlich ist. Er stellt hinein, was er
+will, und es bleibt da.
 
 **Alfred Schütz, „The Homecomer“ (1945).** Der Fremde weiß, dass ihn Unbekanntes erwartet. Der Heimkehrer
 glaubt, alles zu kennen, und erschrickt gerade deshalb. Schütz beginnt mit Odysseus, der schlafend an Land
@@ -101,7 +106,8 @@ wird das Gegenteil: dass man etwas bewirken kann. Das stammt vor allem aus Tierv
 für Menschen nennen sie selbst Spekulation.
 *Im Spiel:* der Heimweg, auf dem das Humpeln nach und nach heilt.
 *Gebaut:* Bekommt er etwas aus eigener Kraft hin (das Kabel, den Wagen, die Leiter, die Tür), heilt das Bein ein
-Stück schneller.
+Stück schneller. In der Nacht am Lager sitzen Augen am Rand des Lichts. Er kann Holz nachlegen, dann bleiben sie weg.
+Lässt er es, kommen sie her und tun nichts, und beides darf er selbst herausfinden.
 
 **Wilkinson (2016), warum man jemanden nicht wiedererkennt.** Beim Capgras-Syndrom sieht jemand einen
 vertrauten Menschen ganz genau und ist trotzdem sicher, dass es ein anderer ist. Wilkinson schlägt vor:

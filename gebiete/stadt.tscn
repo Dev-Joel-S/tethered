@@ -1326,6 +1326,7 @@ spiegeln = false
 [node name="Kasten" parent="Welt" instance=ExtResource("kasten")]
 position = Vector2(62, 200)
 von_allein = true
+dunkel = true
 gedanke = "das war ich … doch nicht"
 
 [node name="Hauptperson" parent="Figuren" index="0"]

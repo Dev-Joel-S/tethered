@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from gebaeude import Blatt, c, haus, schattieren
-from gemeinsam import GRAFIK, speichern
+from gemeinsam import GRAFIK, entroeten, speichern
 from landschaft import BODEN, Ebene, busch, g, huegel
 
 ZIEL = GRAFIK / "neubau"
@@ -24,7 +24,7 @@ def streifen(name, b, h, bilder, schatten=False):
         bl = Blatt(b, h)
         malen(bl)
         aus.paste(schattieren(bl.im, 1.04, .86) if schatten else bl.im, (i * b, 0))
-    speichern(aus, ZIEL / f"{name}.png")
+    speichern(entroeten(aus), ZIEL / f"{name}.png")
 
 
 def bild(name, b, h, malen, schatten=True):
@@ -443,7 +443,69 @@ def baustelle():
     bild("gras", 46, 17, gras, False)
 
 
+def wohnung():
+    """Das Zimmer hinter der gelben Tür, und was man hineinstellen kann."""
+    def zimmer(bl):
+        bl.kasten(0, 0, 118, 74, c("#8d9896"))
+        bl.kasten(5, 4, 108, 64, c("#c9c3a6"))
+        for x in range(9, 113, 9):
+            bl.kasten(x, 4, 1, 55, c("#c9c3a6", .95))
+        bl.kasten(5, 59, 108, 9, c("#e2ddc6"))
+        bl.kasten(5, 58, 108, 1, c("#a59f84"))
+        bl.kasten(0, 68, 118, 4, c("#a5814d"))
+        bl.kasten(0, 68, 118, 1, c("#a5814d", 1.3))
+        for x in range(7, 118, 16):
+            bl.kasten(x, 69, 1, 3, c("#a5814d", .75))
+        bl.kasten(0, 72, 118, 2, c("#59655f"))
+        for x in (0, 111):                                          # Türen zu beiden Seiten
+            bl.kasten(x, 32, 7, 36, c("#2b3440"))
+            bl.kasten(x, 30, 7, 2, c("#e2ddc6"))
+        bl.kasten(48, 14, 22, 26, c("#e2ddc6"))                     # Fenster nach hinten
+        bl.kasten(50, 16, 18, 22, c("#31455f"))
+        bl.kasten(58, 16, 2, 22, c("#e2ddc6")), bl.kasten(50, 26, 18, 1, c("#e2ddc6"))
+        bl.kasten(46, 40, 26, 2, c("#a59f84"))
+        for x, y in ((52, 19), (63, 22), (54, 33)):
+            bl.kasten(x, y, 1, 1, c("#c8d6d8"))
+        bl.kasten(86, 4, 1, 9, c("#4a4f4c")), bl.kasten(85, 13, 3, 3, c("#e9e4c8"))      # Fassung ohne Schirm
+        bl.kasten(26, 50, 4, 5, c("#e2ddc6")), bl.kasten(27, 52, 1, 1, c("#59655f"))        # Steckdose
+
+    def stuhl(bl):
+        bl.kasten(1, 0, 2, 21, c("#c08f45")), bl.kasten(1, 2, 3, 6, c("#c08f45", 1.15))
+        bl.kasten(1, 11, 12, 2, c("#c08f45", 1.2)), bl.kasten(11, 13, 2, 8, c("#c08f45", .85)), bl.kasten(5, 13, 1, 8, c("#c08f45", .7))
+
+    def tisch(bl):
+        bl.kasten(0, 0, 28, 2, c("#b8934f", 1.15)), bl.kasten(1, 2, 26, 2, c("#b8934f", .75))
+        for x in (2, 24):
+            bl.kasten(x, 4, 2, 11, c("#b8934f", .9))
+
+    def lampe(bl):
+        bl.flaeche([(3, 0), (10, 0), (13, 9), (0, 9)], c("#e4d08a"))
+        bl.kasten(1, 8, 12, 1, c("#e4d08a", .8)), bl.kasten(6, 9, 1, 24, c("#5d6a70")), bl.kasten(3, 32, 8, 2, c("#5d6a70", .8))
+
+    def pflanze(bl):
+        bl.flaeche([(4, 13), (12, 13), (11, 20), (5, 20)], c("#5f8ea4")), bl.kasten(3, 12, 10, 2, c("#5f8ea4", 1.2))
+        for x1, y1, h in ((2, 4, 1), (5, 0, 1.2), (9, 1, .9), (14, 5, 1.05), (12, 8, .8), (1, 9, .85)):
+            bl.linie([(8, 12), ((8 + x1) // 2, min(11, y1 + 2)), (x1, y1)], c("#4f9a56", h), 2)
+
+    def radio(bl):
+        bl.kasten(0, 3, 15, 8, c("#3f8a86")), bl.kasten(0, 3, 15, 1, c("#3f8a86", 1.3)), bl.kasten(1, 5, 6, 5, c("#d9d3b4"))
+        for y in (6, 8):
+            bl.kasten(1, y, 6, 1, c("#8f8b74"))
+        bl.kasten(9, 5, 5, 2, c("#ecd27c")), bl.kasten(9, 8, 2, 2, c("#26343a")), bl.kasten(12, 8, 2, 2, c("#26343a"))
+        bl.linie([(12, 3), (14, 0)], c("#a9b7b8"), 1)
+
+    def gemaelde(bl):
+        """Ein Weg, der irgendwohin führt."""
+        bl.kasten(0, 0, 20, 15, c("#8a6d3a")), bl.kasten(1, 1, 18, 13, c("#a9cfe0")), bl.kasten(1, 8, 18, 6, c("#6fa65a"))
+        bl.flaeche([(8, 13), (13, 13), (11, 8), (10, 8)], c("#e2d6a4")), bl.kasten(14, 3, 3, 3, c("#f4e6a0"))
+
+    for name, b, h, malen in (("zimmer", 118, 74, zimmer), ("stuhl", 14, 21, stuhl), ("tisch", 28, 15, tisch), ("stehlampe", 14, 34, lampe),
+                              ("pflanze", 16, 20, pflanze), ("radio", 15, 11, radio), ("gemaelde", 20, 15, gemaelde)):
+        bild(name, b, h, malen, name != "zimmer")
+
+
 if __name__ == "__main__":
+    wohnung()
     ebenen()
     haeuser()
     moebel()

@@ -8,6 +8,7 @@ use godot::prelude::*;
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::koerper::Koerper;
 use crate::gebiete::licht::Licht;
+use crate::gebiete::wurfding::Wurfding;
 use crate::hilfe::{self, hin_zu, lerp, mit_alpha, sanft, vorzeichen};
 use crate::spiel::{klang, spielstand};
 
@@ -23,6 +24,12 @@ const GAR: f32 = 9.0;
 const WAERME: f32 = 5.0;
 /// Und so viel bringt eine warme Mahlzeit.
 const MAHLZEIT: f32 = 0.35;
+
+/// So lange brennt ein Scheit, und so lange die Reste, wenn er nur hineinpustet.
+const SCHEIT: f32 = 34.0;
+const REST: f32 = 24.0;
+/// Ist weniger Holz da, wird die Flamme kleiner.
+const KLEIN: f32 = 22.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
 enum Tut {
@@ -47,6 +54,10 @@ pub struct Kochstelle {
     #[var]
     pub feuer: f32,
     brennt: bool,
+    /// So viele Sekunden brennt es noch. Unter 0 geht es nicht aus.
+    #[export]
+    #[init(val = -1.0)]
+    pub holz: f32,
     /// Was gerade im Topf ist.
     #[var]
     pub drin: i32,
@@ -57,6 +68,8 @@ pub struct Kochstelle {
     seit: f32,
     zeit: f32,
     deckel_hoch: f32,
+    /// Gerade ist Holz hineingefallen.
+    zischt: f32,
 
     #[init(node = "Glut")]
     glut: OnReady<Gd<Sprite2D>>,
@@ -122,6 +135,38 @@ impl Kochstelle {
         self.gar >= GAR
     }
 
+    /// Er sitzt nur da und tut nichts.
+    pub fn ruhig(&self) -> bool {
+        self.tut == Tut::Sitzt
+    }
+
+    /// So hell ist die Glut, wenn kein Feuer brennt.
+    pub fn glimmen(&self) -> f32 {
+        if self.tut == Tut::Pustet { 0.8 } else { 0.42 }
+    }
+
+    /// Über Nacht ist es heruntergebrannt.
+    pub fn ausgebrannt(&mut self) {
+        self.brennt = false;
+        self.holz = self.holz.min(0.0);
+    }
+
+    /// Trägt er Holz, legt er es ins Feuer. Das geht von beiden Seiten.
+    fn nachlegen(&mut self) -> bool {
+        let gruppe = self.base().get_tree().get_nodes_in_group("brennholz");
+        let traegt = gruppe.iter_shared().filter_map(|w| w.try_cast::<Wurfding>().ok()).find(|w| w.bind().getragen());
+        let Some(mut scheit) = traegt else {
+            return false;
+        };
+        scheit.bind_mut().gib_ab();
+        scheit.queue_free();
+        self.holz = self.holz.max(0.0) + SCHEIT;
+        self.zischt = 1.0;
+        klang::spiele("feuer_an", -15.0, 1.15, 0.05);
+        klang::spiele("schritt_holz", -14.0, 0.9, 0.05);
+        true
+    }
+
     fn druckt() -> bool {
         Input::singleton().is_action_just_pressed("hochziehen")
     }
@@ -146,6 +191,9 @@ impl Kochstelle {
     fn warten(&mut self) {
         let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
         if weg.x < NAH[0] || weg.x > NAH[1] || weg.y.abs() > 12.0 || !Self::druckt() {
+            return;
+        }
+        if self.hauptperson.bind().steuerbar && self.nachlegen() {
             return;
         }
         let kann = {
@@ -186,6 +234,9 @@ impl Kochstelle {
         }
         if self.seit > 1.75 && !self.brennt {
             self.brennt = true;
+            if self.holz >= 0.0 {
+                self.holz = self.holz.max(REST);
+            }
             klang::spiele("feuer_an", -11.0, 1.0, 0.04);
             spielstand::geschafft(&self.to_gd().upcast());
         }
@@ -252,7 +303,14 @@ impl Kochstelle {
     // ------------------------------------------------------------ Feuer und Topf
 
     fn brennen(&mut self, delta: f32) {
-        self.feuer = hin_zu(self.feuer, self.brennt as i32 as f32, 0.8 * delta);
+        if self.brennt && self.holz >= 0.0 {
+            self.holz = (self.holz - delta).max(0.0);
+            self.brennt = self.holz > 0.0;
+        }
+        self.zischt = (self.zischt - 1.4 * delta).max(0.0);
+        // Je weniger Holz noch da ist, desto kleiner die Flamme.
+        let flamme = if self.holz >= 0.0 { lerp(0.3, 1.0, sanft(0.0, KLEIN, self.holz)) } else { 1.0 };
+        self.feuer = hin_zu(self.feuer, if self.brennt { flamme } else { 0.0 }, 0.8 * delta);
         if self.brennt && self.drin > 0 {
             let vorher = self.fertig();
             self.gar = (self.gar + delta).min(GAR);
@@ -279,9 +337,9 @@ impl Kochstelle {
         let flackern = 1.0 + 0.07 * (self.zeit * 9.0).sin() + 0.05 * (self.zeit * 23.0).sin();
         let schein = (0.09 + 0.06 * atmen + 0.2 * puster).max(0.34 * self.feuer * flackern);
         self.schein.set_self_modulate(mit_alpha(Color::from_rgb(1.0, 0.87, 0.44), schein));
-        self.funken.set_emitting(self.feuer > 0.4);
+        self.funken.set_emitting(self.feuer > 0.4 || self.zischt > 0.0);
         self.rauch.set_emitting(self.feuer < 0.6);
-        self.dampf.set_emitting(self.feuer > 0.9 && (self.drin > 0 || self.gegessen > 0));
+        self.dampf.set_emitting(self.feuer > 0.6 && (self.drin > 0 || self.gegessen > 0));
         // Er zieht den Topf beim Rühren ein wenig hin und her.
         let schwingt =
             if self.tut == Tut::Ruehrt { 0.05 * (self.zeit * 7.0).sin() } else { 0.012 * (self.zeit * 1.7).sin() };

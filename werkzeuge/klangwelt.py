@@ -864,7 +864,7 @@ KURZ = {
     "schritt_laub": (schritt_laub, 5, .5), "schritt_holz": (schritt_holz, 6, .5), "schritt_oben": (schritt_oben, 3, .6), "waten": (waten, 4, .5),
     "knarren_brett": (knarren_brett, 4, .55), "scherben": (scherben, 5, .5), "sprung": (sprung, 3, .32), "landung": (landung, 4, .6), "greifen": (greifen, 3, .45),
     "ast_knarren": (ast_knarren, 4, .55), "ast_bruch": (ast_bruch, 2, .85), "holz_splittern": (holz_splittern, 3, .7), "blech": (blech, 3, .7), "stein": (stein, 4, .65),
-    "glas": (glas, 2, .45), "platsch": (platsch, 3, .48), "fluegel": (fluegel, 3, .36), "kraehe": (kraehe, 4, .32), "huf": (huf, 4, .6),
+    "glas": (glas, 2, .45), "platsch": (platsch, 3, .48), "fluegel": (fluegel, 3, .36), "kraehe": (kraehe, 4, .32), "kauz": (kauz, 2, .3), "huf": (huf, 4, .6),
     "tuer_auf": (tuer_auf, 2, .4), "tuer_zu": (tuer_zu, 2, .6), "bellen_tief": (bellen_tief, 4, .5), "bellen_hell": (bellen_hell, 4, .5), "bellen_jung": (bellen_jung, 3, .5),
     "knurren": (knurren, 3, .5), "winseln": (winseln, 3, .22), "stimme_tief": (stimme(104), 6, .3), "stimme_mittel": (stimme(150), 6, .3), "stimme_hoch": (stimme(205), 6, .3),
     "stimme_kind": (stimme(290), 6, .3), "verrueckter_schrei": (verrueckter_schrei, 3, .5), "verrueckter_atem": (verrueckter_atem, 3, .5), "verrueckter_lachen": (verrueckter_lachen, 3, .5),

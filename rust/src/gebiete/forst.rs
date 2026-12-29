@@ -4,6 +4,7 @@ use godot::classes::{ColorRect, INode, Node, ShaderMaterial};
 use godot::prelude::*;
 
 use crate::gebiete::gebiet::Gebiet;
+use crate::gebiete::lagernacht::Lagernacht;
 use crate::hilfe::sanft;
 use crate::spiel::klang;
 
@@ -23,6 +24,8 @@ pub struct Forst {
     #[init(node = "../Regen/Flaeche")]
     regen: OnReady<Gd<ColorRect>>,
     hell: bool,
+    #[init(val = 1.0)]
+    nass: f32,
 
     base: Base<Node>,
 }
@@ -31,7 +34,10 @@ pub struct Forst {
 impl INode for Forst {
     fn process(&mut self, _delta: f64) {
         let mitte = self.gebiet.bind().kamera.get_screen_center_position().x;
-        let staerke = 1.0 - sanft(self.trocken.x, self.trocken.y, mitte);
+        // Wird es am Lager Nacht, hört der Regen auf.
+        let nacht = self.gebiet.try_get_node_as::<Lagernacht>("Lagernacht").map_or(0.0, |n| n.bind().dunkel);
+        self.nass = self.nass.min(1.0 - sanft(0.05, 0.6, nacht));
+        let staerke = (1.0 - sanft(self.trocken.x, self.trocken.y, mitte)) * self.nass;
         self.regen.set_visible(staerke > 0.0);
         let hell = staerke < if self.hell { 0.5 } else { 0.25 };
         if hell != self.hell {

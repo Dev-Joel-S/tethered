@@ -241,6 +241,13 @@ impl Gebiet {
         }
     }
 
+    /// Damit wird alles malgenommen, was kein Licht abbekommt.
+    pub fn toene(&mut self, ton: Vector3) {
+        if let Some(nach) = &mut self.nach {
+            nach.set_shader_parameter("ton", &ton.to_variant());
+        }
+    }
+
     /// Verschiebt den hellen Fleck am Himmel.
     pub fn lichtfleck(&mut self, ort: Vector2) {
         if let Some(himmel) = &mut self.himmel {

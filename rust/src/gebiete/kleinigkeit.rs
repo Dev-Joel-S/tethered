@@ -147,8 +147,11 @@ impl Kleinigkeit {
 
     fn passiert(&mut self, delta: f32, abstand: Vector2) -> bool {
         let hauptperson = self.hauptperson.bind();
-        let da = abstand.x.abs() < self.weite && abstand.y.abs() < 24.0;
-        if !da || hauptperson.zustand != Zustand::Frei || !self.hauptperson.is_on_floor() {
+        let da =
+            abstand.x.abs() < self.weite && abstand.y.abs() < if self.anlass == Anlass::Vorbei { 40.0 } else { 24.0 };
+        // Woran er nur vorbeikommt, das merkt ihn auch im Sprung.
+        let springt = !self.hauptperson.is_on_floor() && self.anlass != Anlass::Vorbei;
+        if !da || hauptperson.zustand != Zustand::Frei || springt {
             self.steht = 0.0;
             return false;
         }

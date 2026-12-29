@@ -111,6 +111,9 @@ deshalb prüft `--nur=gefuehl` sie mit.
   der JSON-Datei der Figur.
 - **Stehen.** Steht er lange still, sieht er sich um oder richtet den Kragen. Nach oben schaut er dabei nie.
 
+**Am Faden** geht er auch weiter, wenn viereinhalb Sekunden lang niemand etwas drückt (`geht_weiter` an der
+Hauptperson, nur in `aufbruch` und `wald`). Er denkt sich dazu einen Grund aus. Zurück geht es etwas langsamer.
+
 ## Unterwegs
 
 Alles läuft über E oder W, dieselbe Taste wie das Hochziehen. An jeder Stelle geht es um eine Sache, davor und
@@ -123,6 +126,10 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Drei Stellen im Wald | Etwas hält ihn auf. Geht er weiter, gibt es nach einer guten Sekunde nach. | `Zerren` |
 | Pilze, Kräuter, Beutel im Wald | E nimmt sie mit. Wer nichts sammelt, dem fehlt nichts. | `Sammelbar` |
 | Kochstelle | E pustet in die Glut, setzt sich ans Feuer, rührt um und isst, wenn der Deckel klappert. Wärme und Essen helfen dem Bein. Loslaufen steht jederzeit wieder auf. | `Kochstelle` |
+| Nacht am Lager | Am Feuer wird es dunkel, und am Rand des Lichts sitzt jemand. Holz liegt herum, E nimmt es und legt es nach. Ohne Feuer kommen sie her und tun nichts. Bleibt er sitzen, nickt er ein. Weitergehen darf er auch, hinten wird es von allein hell. | `Lagernacht`, `Kochstelle` |
+| Spielkasten | Ein Automat mit Blechmann: springen, ducken, drei Runden. Der bei den Häusern lässt sich gewinnen, die am Anfang und in der Stadt spielen sich selbst. Links oder rechts halten geht weg. | `Kasten`, `Kastenspiel` |
+| Leute in der Stadt | E nimmt ihnen aus der Hand, was sie tragen. Sie machen ohne weiter. | `Npc` |
+| Leere Wohnung im Neubau | Neue Möbel stehen im Viertel herum. Er trägt sie hinter die gelbe Tür und stellt sie hin, wo er will. Lampe und Radio gehen dort an, auf den Stuhl setzt er sich mit der Taste nach unten. | `Moebel`, `Wohnung` |
 | Stamm am Seil | Er schwingt über einem Schlammloch. Mitfahren geht, durch den Schlamm waten auch. | `Pendel` |
 | Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
 | Hunderudel | Sie schlafen, streunen, fressen und streiten auch ohne ihn. Bemerkt ihn einer, schaut er erst, dann knurrt er, dann rennt er. Klettern können sie nicht. Steine erschrecken sie, Futter lenkt sie ab, Dosen locken sie weg. | `Rudel`, `Rudelhund`, `Versteck`, `Dach` |
@@ -241,6 +248,10 @@ einem Sprung an die Kante, und eine leere Bühne holt er von unten zurück.
 
 **Der Morgen.** Die Zeit hängt am Weg, stehen bleiben hält sie an, umkehren dreht sie nicht zurück. Die
 Werte stehen in `gebiete/neubau.tscn` am Knoten `Ablauf`. Ist die Sonne da, geht es nach rechts weiter.
+
+**Die Wohnung.** Sechs Möbel stehen zwischen den Häusern, die Wohnung liegt im lila Haus hinter der gelben Tür. Wo er
+etwas hinstellt, merkt sich der Spielstand. Radio und Pflanze passen auf den Tisch, das Bild hängt sich an die Wand.
+Steht die Lampe drin, sieht man von draußen zwei helle Fenster.
 
 ## Das offene Land
 

@@ -7,7 +7,7 @@ import random
 from PIL import Image
 
 from gebaeude import Blatt, c
-from gemeinsam import GRAFIK, speichern
+from gemeinsam import GRAFIK, entroeten, speichern
 
 ZIEL = GRAFIK / "kasten"
 HOLZ, HOLZ_TIEF, MESSING, EISEN = "#3f5a57", "#26393a", "#c9a24a", "#22292d"
@@ -19,7 +19,7 @@ def streifen(bilder, name):
     aus = Image.new("RGBA", (b * len(bilder), h))
     for i, bild in enumerate(bilder):
         aus.paste(bild, (i * b, 0))
-    speichern(aus, ZIEL / f"{name}.png")
+    speichern(entroeten(aus), ZIEL / f"{name}.png")
 
 
 def auf_der_strasse():
@@ -91,7 +91,7 @@ def front():
     bl.kasten(200, 246, 80, 1, c(MESSING, .8))
     im = bl.im
     im.paste((0, 0, 0, 0), (84, 40, 396, 184))
-    speichern(im, ZIEL / "front.png")
+    speichern(entroeten(im), ZIEL / "front.png")
 
 
 def hebel():
@@ -181,7 +181,7 @@ def hindernisse():
     bl.kasten(2, 61, 26, 15, c(PETROL))
     bl.oval(14.5, 68, 5, 5, c(CREME))
     bl.oval(14.5, 68, 3, 3, c(PETROL))
-    speichern(bl.im, ZIEL / "schild.png")
+    speichern(entroeten(bl.im), ZIEL / "schild.png")
     bilder = []                                                     # Münze
     for b in (9, 6, 2, 6):
         bl = Blatt(12, 12)
@@ -206,7 +206,7 @@ def hindernisse():
         bilder.append(bl.im)
     streifen(bilder, "haus")
     klein = Image.open(ZIEL / "kasten.png").crop((34, 0, 68, 50)).resize((20, 29), Image.NEAREST)
-    speichern(klein, ZIEL / "klein.png")
+    speichern(entroeten(klein), ZIEL / "klein.png")
 
 
 ZIFFERN = ("01110 10001 10011 10101 11001 10001 01110", "00100 01100 00100 00100 00100 00100 01110",
@@ -230,7 +230,7 @@ def ziffern():
         bilder.append(bl.im)
     streifen(bilder, "ziffern")
     figur = mann(1, -1, 1).crop((7, 0, 23, 37))
-    speichern(figur.resize((10, 23), Image.NEAREST), ZIEL / "blechmann.png")
+    speichern(entroeten(figur.resize((10, 23), Image.NEAREST)), ZIEL / "blechmann.png")
 
 
 def kulissen():
@@ -252,7 +252,7 @@ def kulissen():
                 for fy in range(118 - h, 98, 17):
                     bl.kasten(fx, fy, 5, 8, c(farbe, 1.35 if z.random() < .5 else .72))
             x += b + (z.randrange(0, luecke) if luecke else 0)
-        speichern(bl.im, ZIEL / f"{name}.png")
+        speichern(entroeten(bl.im), ZIEL / f"{name}.png")
     bl = Blatt(48, 26)                                              # Straße aus Blechplatten
     bl.kasten(0, 0, 48, 26, c("#46585c"))
     bl.kasten(0, 0, 48, 2, c("#8ba0a2"))
@@ -261,7 +261,7 @@ def kulissen():
         bl.kasten(x + 3, 5, 1, 1, c("#8ba0a2"))
         bl.kasten(x + 21, 5, 1, 1, c("#8ba0a2"))
     bl.kasten(0, 13, 48, 3, c("#141b1e"))
-    speichern(bl.im, ZIEL / "strasse.png")
+    speichern(entroeten(bl.im), ZIEL / "strasse.png")
 
 
 if __name__ == "__main__":

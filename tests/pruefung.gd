@@ -24,7 +24,7 @@ func _ready() -> void:
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
 		"klang": _klang, "menue": _menue, "gedanken": _gedanken,
-		"kasten": _kasten, "haende": _haende,
+		"kasten": _kasten, "haende": _haende, "lager": _lager, "wohnung": _wohnung, "von_selbst": _von_selbst,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -2472,6 +2472,143 @@ func _haende() -> void:
 		tritt += int(is_equal_approx(x, frau.global_position.x) and frau.koerper.animation == &"laufen" and absf(x - hauptperson.global_position.x) < 14.0)
 		vorbei = vorbei or (tritt > 0 and absf(x - hauptperson.global_position.x) > 40.0)
 	pruefe(tritt > 150 and tritt < 1000 and vorbei, "im Weg stehen: %d Bilder auf der Stelle, vorbei %s" % [tritt, vorbei])
+	await _zu(gebiet)
+
+
+## Am Lager wird es Nacht. Das Feuer hält sie fern, ohne Feuer kommen sie her und tun nichts, im Sitzen wird es Morgen.
+func _lager() -> void:
+	var gebiet := await _oeffne("forst")
+	var hauptperson := gebiet.hauptperson
+	var nacht: Lagernacht = gebiet.get_node("Lagernacht")
+	var feuer: Kochstelle = gebiet.get_node("Welt/Kochstelle")
+	await _stelle(hauptperson, 1500.0, 206.0)
+	await _bilder(60)
+	pruefe(nacht.was() == "Tag" and nacht.dunkel == 0.0, "es ist schon vor dem Lager dunkel")
+	await _stelle(hauptperson, 2072.0, 200.0)
+	await _bilder(60 * 17)
+	pruefe(nacht.was() == "Nacht" and nacht.dunkel > 0.98, "am Lager wird es nicht Nacht")
+	await _druck("hochziehen")
+	await _bilder(60 * 5)
+	pruefe(feuer.feuer > 0.6 and feuer.holz > 10.0, "das Feuer brennt nicht")
+	await _bilder(60 * 8)
+	pruefe(nacht.naechster() > 80.0, "am Feuer kommen sie ihm zu nah: %.0f" % nacht.naechster())
+	await _druck("springen")
+	await _bilder(20)
+	# Holz holen und nachlegen.
+	await _stelle(hauptperson, 2168.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(10)
+	pruefe(hauptperson.haende_voll, "er nimmt das Holz nicht")
+	await _stelle(hauptperson, 2135.0, 200.0)
+	var vorher := feuer.holz
+	await _druck("hochziehen")
+	await _bilder(10)
+	pruefe(feuer.holz > vorher + 25.0 and not hauptperson.haende_voll, "das Holz kommt nicht ins Feuer")
+	pruefe(get_tree().get_nodes_in_group("brennholz").size() == 5, "der Scheit ist noch da")
+	# Ohne Feuer.
+	feuer.holz = 0.5
+	var lag := false
+	var nah := 9999.0
+	for i in 60 * 40:
+		await get_tree().physics_frame
+		lag = lag or hauptperson.zustand == Hauptperson.GESTOSSEN
+		nah = minf(nah, nacht.naechster())
+	pruefe(feuer.feuer == 0.0 and nah < 60.0 and nah > 20.0 and not lag, "im Dunkeln: %.0f nah, gestoßen %s" % [nah, lag])
+	# Wieder anpusten, dasitzen, einnicken.
+	await _stelle(hauptperson, 2072.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(60 * 4)
+	await _druck("hochziehen")
+	var kam: Array[String] = []
+	for i in 60 * 45:
+		await get_tree().physics_frame
+		if kam.is_empty() or kam.back() != nacht.was():
+			kam.append(nacht.was())
+	pruefe(kam == (["Nacht", "Nickt", "Morgen"] as Array[String]) and nacht.dunkel == 0.0, "er nickt nicht ein: %s, dunkel %.2f" % [kam, nacht.dunkel])
+	await _halte("rechts", 60)
+	pruefe(hauptperson.zustand == Hauptperson.FREI and hauptperson.global_position.x > 2080.0, "er kommt vom Feuer nicht weg")
+	await _zu(gebiet)
+	# Wer nicht bleibt, kommt auch durch.
+	gebiet = await _oeffne("forst")
+	nacht = gebiet.get_node("Lagernacht")
+	await _stelle(gebiet.hauptperson, 1900.0, 200.0)
+	await _bilder(60 * 18)
+	await _stelle(gebiet.hauptperson, 3400.0, 201.0)
+	await _bilder(10)
+	pruefe(nacht.was() == "Morgen", "hinten bleibt es Nacht")
+	await _zu(gebiet)
+
+
+## In die leere Wohnung kann er tragen, was er will. Es bleibt, wo er es hinstellt.
+func _wohnung() -> void:
+	var gebiet := await _oeffne("neubau")
+	gebiet.hauptperson.steuerbar = true
+	(gebiet.get_node("Ablauf") as Neubau).ueberfall = Vector2(90000, 90001)
+	var hauptperson := gebiet.hauptperson
+	var wohnung: Wohnung = gebiet.get_node("Welt/Wohnung")
+	await _bilder(80)
+	var ziele := {"Tisch": 1266.0, "Stuhl": 1246.0, "Radio": 1268.0, "Gemaelde": 1310.0, "Stehlampe": 1326.0}
+	for name: String in ziele:
+		var m: Moebel = gebiet.get_node("Welt/" + name)
+		await _stelle(hauptperson, m.global_position.x, 201.0)
+		await _druck("hochziehen")
+		await _bilder(5)
+		pruefe(m.getragen and hauptperson.haende_voll, name + " lässt sich nicht heben")
+		await _stelle(hauptperson, ziele[name] - 7.0, 201.0)
+		hauptperson.blick = 1.0
+		await _druck("hochziehen")
+		await _bilder(5)
+		pruefe(m.drin and not m.getragen and not hauptperson.haende_voll and absf(m.global_position.x - ziele[name]) < 2.0, name + " steht nicht in der Wohnung: %s" % m.global_position)
+	pruefe((gebiet.get_node("Welt/Radio") as Moebel).global_position.y < 190.0, "das Radio steht nicht auf dem Tisch")
+	await _stelle(hauptperson, 1290.0, 201.0)
+	await _druck("hochziehen")
+	await _bilder(40)
+	pruefe(wohnung.drin, "die Tür geht nicht auf")
+	await _stelle(hauptperson, 1248.0, 201.0)
+	await _druck("ducken")
+	await _bilder(60)
+	pruefe(wohnung.sitzt and hauptperson.zustand == Hauptperson.GEFUEHRT, "er setzt sich nicht")
+	await _druck("rechts")
+	await _bilder(5)
+	pruefe(not wohnung.sitzt and hauptperson.zustand == Hauptperson.FREI, "er steht nicht wieder auf")
+	await _stelle(hauptperson, 1380.0, 201.0)
+	await _bilder(40)
+	pruefe(not wohnung.drin, "draußen bleibt das Haus offen")
+	gebiet.queue_free()
+	await _bilder(3)
+	gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+	add_child(gebiet)
+	await _bilder(5)
+	for name: String in ziele:
+		pruefe(absf((gebiet.get_node("Welt/" + name) as Moebel).global_position.x - ziele[name]) < 2.0 and (gebiet.get_node("Welt/" + name) as Moebel).drin, name + " ist beim nächsten Mal wieder weg")
+	await _zu(gebiet)
+
+
+## Solange der Faden hält, geht er weiter, auch wenn niemand drückt. Danach steht er einfach da.
+func _von_selbst() -> void:
+	var gebiet := await _oeffne("aufbruch")
+	Spielstand.frei = false
+	var hauptperson := gebiet.hauptperson
+	var gedanken: Gedanken = gebiet.get_node("Gedanken")
+	await _halte("rechts", 2)
+	await _stelle(hauptperson, 480.0, 200.0)
+	await _bilder(60 * 3)
+	pruefe(absf(hauptperson.global_position.x - 480.0) < 2.0, "er läuft zu früh los")
+	var dachte := ""
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		if not gedanken.jetzt.is_empty():
+			dachte = gedanken.jetzt
+	pruefe(hauptperson.global_position.x > 560.0 and dachte == "Ich geh mal weiter.", "er geht nicht von selbst: x %.0f, denkt „%s“" % [hauptperson.global_position.x, dachte])
+	await _halte("links", 60)
+	var x := hauptperson.global_position.x
+	await _halte("links", 60)
+	pruefe(x - hauptperson.global_position.x > 30.0 and x - hauptperson.global_position.x < 65.0, "zurück geht es nicht schwerer: %.0f" % (x - hauptperson.global_position.x))
+	await _zu(gebiet)
+	gebiet = await _oeffne("forst")
+	await _stelle(gebiet.hauptperson, 300.0, 200.0)
+	await _bilder(60 * 8)
+	pruefe(absf(gebiet.hauptperson.global_position.x - 300.0) < 2.0, "ohne Faden geht er von selbst")
 	await _zu(gebiet)
 
 

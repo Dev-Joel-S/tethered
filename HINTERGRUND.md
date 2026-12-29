@@ -131,6 +131,14 @@ horcht dauernd und schlägt nach allem, was sich bewegt. Das kennt man von Mensc
 Schrecken auf Alarm bleibt. Ein warnendes Beispiel dafür, wie Freiheit ausgeht, ist er nicht. Bei der
 Hauptperson lief es anders, mehr sagt das Spiel dazu nicht.
 
+**Warum er am Anfang von selbst weitergeht und trotzdem „Wollte ich ja gerade.“ denkt.** Menschen finden für das, was
+sie getan haben, fast immer einen Grund, auch wenn er nicht stimmt, und merken es nicht. Er lügt sich also nichts vor,
+er weiß es nicht besser.
+
+**Warum die Augen am Lager nichts tun.** Ein Tier, das nachts am Feuer sitzt, ist neugierig oder hungrig und meistens
+vorsichtig. Dass sie nichts tun, sagt ihm keiner. Man merkt es erst, wenn man es aushält oder am Morgen die Abdrücke
+neben dem eigenen Platz sieht.
+
 **Warum er eine Bank hinstellt und nie darauf sitzt.** Wer nicht zur Ruhe kommt, kann trotzdem wissen, wie ein Platz
 dafür aussieht.
 

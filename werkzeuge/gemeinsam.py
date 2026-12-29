@@ -34,6 +34,13 @@ def speichern(bild: Image.Image, pfad: Path) -> None:
         print("erzeugt:", pfad.relative_to(WURZEL), bild.size)
 
 
+def entroeten(bild: Image.Image, hoechstens: int = 30) -> Image.Image:
+    """Rot gehört dem Faden. Was zu weit ins Rote geht, wird gelber."""
+    bild = bild.convert("RGBA")
+    bild.putdata([(r, max(g, r - hoechstens), b, a) if r - max(g, b) > hoechstens else (r, g, b, a) for r, g, b, a in bild.getdata()])
+    return bild
+
+
 def speichern_json(daten, pfad: Path) -> None:
     if darf(pfad):
         pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
