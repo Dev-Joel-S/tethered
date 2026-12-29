@@ -332,7 +332,7 @@ impl INode2D for Ratespiel {
                 continue;
             }
             let farbe = if self.streifen[i] == self.zettel[i] {
-                Color::from_rgb(0.93, 0.7, 0.24)
+                Color::from_rgb(0.88, 0.76, 0.34)
             } else {
                 Color::from_rgb(0.36, 0.72, 0.66)
             };

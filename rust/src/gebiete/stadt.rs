@@ -148,6 +148,10 @@ impl INode for Stadt {
 impl Stadt {
     fn bereit(&mut self) {
         let einstieg = self.gebiet.bind().einstieg.to_string();
+        // Nach dem ersten Abend macht das Törchen keiner mehr zu.
+        if spielstand::spielstand().bind().abende > 0 {
+            self.treppe.bind_mut().offen = true;
+        }
         match einstieg.as_str() {
             "treppe" => self.an_der_treppe(),
             "wieder" => {
@@ -197,11 +201,7 @@ impl Stadt {
             return;
         }
         self.katzenbesuch.bind_mut().beginnen();
-        // Als er in die Stadt kam, war es schon spät, und der alte Mann war längst wieder unten. An jedem Abend danach ist
-        // er von Anfang an da und sieht ihn gehen.
-        if spielstand::spielstand().bind().abende > 0 {
-            self.abendgang.bind_mut().beginnen();
-        }
+        self.abendgang.bind_mut().beginnen();
     }
 
     #[func]

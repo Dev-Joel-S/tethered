@@ -253,7 +253,7 @@ aufheben und wieder ablegen. Liegt er neben dem Kind, schaut es ihn kurz an und 
 Darauf weist im Spiel nichts hin.
 
 **Die Treppe.** Nach dem Gespräch mit der Nachbarin geht der alte Mann vom Brunnen zur Treppe und öffnet
-das Törchen, vorher ist es zu. Er steigt bis zur 17. Stufe, dort wird sein Faden straff, und er dreht um.
+das Törchen, vorher ist es zu, und die Hauptperson rüttelt nur daran. Ab dem zweiten Abend steht es von Anfang an offen. Er steigt bis zur 17. Stufe, dort wird sein Faden straff, und er dreht um.
 Das wiederholt er für immer. Bis zu dieser Stufe ist die Treppe ausgetreten, darüber ist sie wie neu.
 Auf die Hauptperson wartet er nicht. Oben setzt sich die Hauptperson mit derselben Taste auf die Bank, aber nur, wenn
 man es will.

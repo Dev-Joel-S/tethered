@@ -546,7 +546,7 @@ func _stadt(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 		_laufe(1)
 		_setze("hochziehen", false)
 		if x > 2950.0:
-			_abschnitt = 2 if Spielstand.abende > 0 or treppe.offen else 3
+			_abschnitt = 2 if Spielstand.abende > 0 else 3
 	elif _abschnitt == 3 or _abschnitt == 4:
 		# Der erste Abend: nach Hause, zur Tür und ins Bett.
 		var zimmer := gebiet.get_node("Welt/Daheim/Zimmer") as Wohnung

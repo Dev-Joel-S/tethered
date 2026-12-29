@@ -9,6 +9,7 @@ use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::spiel::klang;
+use crate::ui::gedanken;
 
 /// Kollisionsebene 4, siehe Projekteinstellungen.
 pub const EBENE: i32 = 4;
@@ -82,6 +83,7 @@ impl IStaticBody2D for Treppe {
 
     fn physics_process(&mut self, _delta: f64) {
         self.tor.set_frame(self.offen as i32);
+        self.ruetteln();
         let vorher = self.drauf;
         self.drauf = self.offen && self.traegt();
         if self.drauf != vorher {
@@ -123,9 +125,13 @@ impl Treppe {
     /// Steht die Hauptperson unten so, dass „hoch“ sie auf die Treppe bringt?
     #[func]
     pub fn am_fuss(&self) -> bool {
+        self.offen && !self.drauf && self.davor()
+    }
+
+    fn davor(&self) -> bool {
         let hier = self.base().get_global_position();
         let ort = self.hauptperson.get_global_position();
-        self.offen && !self.drauf && (ort.x - hier.x).abs() < GRIFF && ort.y > hier.y - 14.0
+        (ort.x - hier.x).abs() < GRIFF && ort.y > hier.y - 14.0
     }
 
     #[func]
@@ -134,6 +140,20 @@ impl Treppe {
             self.offen = true;
             klang::spiele_bei(&self.to_gd().upcast(), "tor", -13.0, 420.0, 0.0);
         }
+    }
+
+    /// Solange das Törchen zu ist, rüttelt er daran. So merkt man, dass hier später etwas geht.
+    fn ruetteln(&mut self) {
+        if self.offen || !self.davor() || !Input::singleton().is_action_just_pressed("hochziehen") {
+            return;
+        }
+        let h = self.hauptperson.bind();
+        if !h.steuerbar || h.auswahl_offen || h.zustand != Zustand::Frei {
+            return;
+        }
+        drop(h);
+        klang::spiele_bei(&self.to_gd().upcast(), "tor", -17.0, 420.0, 0.1);
+        gedanken::denke(&self.to_gd().upcast(), &"zu … noch".into());
     }
 
     fn traegt(&mut self) -> bool {
