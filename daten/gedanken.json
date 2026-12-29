@@ -48,7 +48,19 @@
    {"folgt": true, "text": "ich hatte doch … auch"},
    {"folgt": true, "text": "aber der … der nicht. oder"},
    {"x": 1500, "text": "hört mich … einer"},
-   {"x": 2250, "text": "ich wohn doch … hier"}
+   {"x": 2250, "text": "ich wohn doch … hier"},
+   {"x": 2410, "bis": 0, "text": "zu. war das … immer zu"}
+  ],
+  "daheim": [
+   {"x": 1838, "bis": 1, "text": "den Satz … kenn ich"},
+   {"x": 2330, "bis": 1, "text": "der war doch … gestern auch"},
+   {"x": 1180, "bis": 1, "text": "Seite drei. immer … Seite drei"},
+   {"x": 1000, "text": "da oben war doch … der Topf"},
+   {"x": 2074, "text": "immer noch … so spät"},
+   {"x": -215, "text": "die werfen … immer noch"},
+   {"x": 1838, "ab": 2, "text": "jetzt sagt sie … jetzt"},
+   {"x": 1500, "ab": 2, "text": "wie oft … war ich schon"},
+   {"x": 2330, "ab": 2, "text": "fünf Stufen … dann dreht er um"}
   ],
   "wieder": [
    {"x": -400, "text": "das hatten wir … schon"},

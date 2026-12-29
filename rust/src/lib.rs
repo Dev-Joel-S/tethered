@@ -8,6 +8,7 @@ mod gebiete;
 mod hilfe;
 mod kamera;
 mod spiel;
+mod traeume;
 mod ui;
 
 use godot::init::{InitLevel, InitStage};

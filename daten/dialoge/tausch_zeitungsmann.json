@@ -1,0 +1,19 @@
+{
+ "person": "Mann mit Zeitung auf der Bank",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 1.2,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Steht wieder nichts drin.", "Nichts Neues. Wie immer."],
+   "antworten": [
+    {"text": "Das ist keine Zeitung.", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Sag ich doch. Steht ja auch nichts drin.", "Die les ich jeden Abend. Ich werd das ja wohl wissen."]},
+  "danke": {"saetze": ["Kann man nicht meckern.", "Na eben."]}
+ }
+}

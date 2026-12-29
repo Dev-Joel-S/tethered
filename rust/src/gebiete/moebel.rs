@@ -1,10 +1,11 @@
 //! Ein paar neue Möbel, die noch keiner benutzt hat, und eine leere Wohnung. Mit E hebt er etwas hoch und stellt es
 //! wieder hin, wo er will. Niemand sagt, wohin es gehört, und nichts passiert, wenn man es lässt.
 
-use godot::classes::{AudioStreamPlayer2D, ISprite2D, Input, Sprite2D};
+use godot::classes::{AudioStreamPlayer2D, ISprite2D, Input, Sprite2D, Texture2D};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
+use crate::gebiete::wurfding::Wurfding;
 use crate::hilfe::{self, hin_zu, mit_alpha, vorzeichen};
 use crate::spiel::{klang, spielstand};
 use crate::ui::gedanken;
@@ -26,6 +27,10 @@ pub enum Sorte {
     Radio,
     /// Hängt dort an der Wand.
     Bild,
+    /// Ein Wecker. In der Stadt zuckt der Zeiger nur, hinter der Grenze geht er.
+    Uhr,
+    /// Ausgebreitet kann er darauf schlafen.
+    Decke,
 }
 
 /// Steht am Boden, der Ursprung ist unten in der Mitte.
@@ -34,6 +39,15 @@ pub enum Sorte {
 pub struct Moebel {
     #[export]
     pub sorte: Sorte,
+    /// Gehört in die Stadt. Am nächsten Abend steht es wieder da, wo es immer steht.
+    #[export]
+    pub jeden_abend: bool,
+    /// So sieht es aus, wenn es in der neuen Wohnung liegt.
+    #[export]
+    pub ausgebreitet: Option<Gd<Texture2D>>,
+    zusammen: Option<Gd<Texture2D>>,
+    takt: f32,
+    ticks: i32,
     #[var]
     pub getragen: bool,
     /// Es steht in der Wohnung.
@@ -54,9 +68,14 @@ impl ISprite2D for Moebel {
     fn ready(&mut self) {
         let hauptperson = hilfe::finde_hauptperson(&self.to_gd().upcast()).expect("Die Hauptperson fehlt im Gebiet.");
         self.hauptperson.init(hauptperson);
-        let groesse = self.base().get_texture().map_or(Vector2::ONE, |t| t.get_size());
+        self.zusammen = self.base().get_texture();
+        if self.jeden_abend && spielstand::war_heute(&format!("weg/{}", self.base().get_name())) {
+            // Das hat er heute schon nach drüben getragen.
+            self.base_mut().queue_free();
+        }
+        let groesse = self.groesse();
         self.boden = self.base().get_position().y;
-        let gemerkt = spielstand::gemerkt(&self.to_gd().upcast());
+        let gemerkt = spielstand::gemerkt(&self.to_gd().upcast()).filter(|_| !self.jeden_abend);
         let mut ich = self.base_mut();
         ich.set_centered(false);
         ich.set_offset(Vector2::new(-(groesse.x / 2.0).floor(), -groesse.y));
@@ -72,7 +91,10 @@ impl ISprite2D for Moebel {
         self.base_mut().call_deferred("hinstellen", &[]);
     }
 
-    fn physics_process(&mut self, _delta: f64) {
+    fn physics_process(&mut self, delta: f64) {
+        if self.sorte == Sorte::Uhr {
+            self.ticken(delta as f32);
+        }
         let (hier, drueckt, voll) = {
             let er = self.hauptperson.bind();
             let kann = er.steuerbar && er.zustand == Zustand::Frei && self.hauptperson.is_on_floor();
@@ -84,10 +106,12 @@ impl ISprite2D for Moebel {
                 let er = self.hauptperson.bind();
                 (er.koerper.get_position() + er.koerper.bind().hand(), er.blick)
             };
-            let hoch = self.base().get_texture().map_or(0, |t| t.get_height()) as f32;
+            let hoch = self.groesse().y;
             let ort = hier + Vector2::new(blick * 6.0, hand.y + (hoch * 0.45).min(10.0));
             self.base_mut().set_global_position(ort);
-            if drueckt && !std::mem::take(&mut self.gerade) {
+            // Vor der Tür geht erst die Tür auf.
+            let tuer_zuerst = self.wohnung().is_some_and(|w| w.bind().an_der_tuer());
+            if drueckt && !std::mem::take(&mut self.gerade) && !tuer_zuerst {
                 self.abstellen(hier.x + blick * 7.0);
             }
             self.gerade = false;
@@ -98,6 +122,7 @@ impl ISprite2D for Moebel {
             && !voll
             && weg.abs() < GREIFWEITE
             && (self.boden - hier.y).abs() < 12.0
+            && (!self.drin || self.wohnung().is_some_and(|w| w.bind().ganz_offen()))
             && self.bin_der_naechste(hier.x)
         {
             self.heben();
@@ -107,6 +132,41 @@ impl ISprite2D for Moebel {
 
 #[godot_api]
 impl Moebel {
+    fn groesse(&self) -> Vector2 {
+        let ganz = self.base().get_texture().map_or(Vector2::ONE, |t| t.get_size());
+        Vector2::new(ganz.x / self.base().get_hframes() as f32, ganz.y)
+    }
+
+    fn wohnung(&self) -> Option<Gd<Wohnung>> {
+        self.base().get_tree().get_first_node_in_group("wohnung").and_then(|w| w.try_cast::<Wohnung>().ok())
+    }
+
+    /// Jede Sekunde ein Tick. Wo der Abend nicht vergeht, springt der Zeiger vor und gleich wieder zurück.
+    fn ticken(&mut self, delta: f32) {
+        self.takt += delta;
+        if self.takt < 1.0 {
+            return;
+        }
+        self.takt -= 1.0;
+        self.ticks += 1;
+        let bilder = self.base().get_hframes();
+        let bild = if self.jeden_abend { self.ticks % 2 } else { (self.ticks / 20 + 1) % bilder };
+        self.base_mut().set_frame(bild);
+        klang::spiele_bei(&self.to_gd().upcast(), "uhr", -27.0, 90.0, 0.02);
+    }
+
+    /// Was man braucht, um es woanders wieder hinzustellen, siehe mitbringen().
+    pub fn beschreibung(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        d.set("bild", &self.zusammen.as_ref().map(|t| t.get_path()).unwrap_or_default());
+        d.set("bilder", self.base().get_hframes());
+        d.set("sorte", self.sorte as i32);
+        if let Some(a) = &self.ausgebreitet {
+            d.set("ausgebreitet", &a.get_path());
+        }
+        d
+    }
+
     fn bin_der_naechste(&self, x: f32) -> bool {
         let mein = (self.base().get_global_position().x - x).abs();
         let ich = self.to_gd();
@@ -117,9 +177,10 @@ impl Moebel {
         })
     }
 
-    fn heben(&mut self) {
+    pub fn heben(&mut self) {
         self.getragen = true;
         self.gerade = true;
+        self.ausbreiten(false);
         self.wirken(false);
         self.base_mut().set_z_index(12);
         let mut er = self.hauptperson.bind_mut();
@@ -144,9 +205,11 @@ impl Moebel {
         self.base_mut().set_global_position(ort);
         klang::spiele("landung", -17.0, 1.2, 0.05);
         let x = self.base().get_position().x;
-        spielstand::merke(&self.to_gd().upcast(), x as f64);
+        if !self.jeden_abend {
+            spielstand::merke(&self.to_gd().upcast(), x as f64);
+        }
         self.hinstellen();
-        if self.drin {
+        if self.drin && !self.jeden_abend {
             spielstand::geschafft(&self.to_gd().upcast());
         }
     }
@@ -154,13 +217,14 @@ impl Moebel {
     /// Sucht sich die Höhe: am Boden, auf dem Tisch oder an der Wand.
     #[func]
     fn hinstellen(&mut self) {
+        if self.getragen {
+            return;
+        }
         let x = self.base().get_global_position().x;
-        let wohnung = self.base().get_tree().get_first_node_in_group("wohnung");
-        let wohnung = wohnung.and_then(|w| w.try_cast::<Wohnung>().ok());
-        self.drin = wohnung.is_some_and(|w| w.bind().innen(x));
+        self.drin = self.wohnung().is_some_and(|w| w.bind().innen(x));
         let mut hoch = 0.0;
         if self.drin {
-            let klein = matches!(self.sorte, Sorte::Radio | Sorte::Ding);
+            let klein = matches!(self.sorte, Sorte::Radio | Sorte::Ding | Sorte::Uhr);
             let auf_tisch = klein
                 && alle(&self.to_gd().upcast()).into_iter().any(|m| {
                     m != self.to_gd()
@@ -169,7 +233,18 @@ impl Moebel {
                         && (m.get_global_position().x - x).abs() < 14.0
                 });
             hoch = if self.sorte == Sorte::Bild { 30.0 } else { auf_tisch as i32 as f32 * 15.0 };
+            // Was zum Zimmer gehört, trägt auch etwas.
+            let feste = self.base().get_tree().get_nodes_in_group("ablage");
+            if let Some(a) = feste
+                .iter_shared()
+                .filter_map(|a| a.try_cast::<Node2D>().ok())
+                .find(|a| (a.get_global_position().x - x).abs() < 11.0)
+            {
+                hoch = self.boden - a.get_position().y;
+            }
         }
+        let flach = self.drin && !self.jeden_abend;
+        self.ausbreiten(flach);
         let boden = self.boden;
         let z = if self.sorte == Sorte::Bild && self.drin { -3 } else { 1 + (hoch > 0.0) as i32 };
         let da = self.base().get_position().x;
@@ -178,6 +253,18 @@ impl Moebel {
         ich.set_z_index(z);
         drop(ich);
         self.wirken(self.drin);
+    }
+
+    fn ausbreiten(&mut self, flach: bool) {
+        let Some(weit) = self.ausgebreitet.clone() else {
+            return;
+        };
+        let bild = if flach { Some(weit) } else { self.zusammen.clone() };
+        if let Some(bild) = bild {
+            let groesse = bild.get_size();
+            self.base_mut().set_texture(&bild);
+            self.base_mut().set_offset(Vector2::new(-(groesse.x / 2.0).floor(), -groesse.y));
+        }
     }
 
     /// Die Lampe leuchtet, das Radio spielt.
@@ -210,6 +297,87 @@ fn alle(knoten: &Gd<Node>) -> Vec<Gd<Moebel>> {
     gruppe.iter_shared().filter_map(|m| m.try_cast::<Moebel>().ok()).collect()
 }
 
+/// Trägt er beim Weggehen etwas aus der Stadt? Dann hat er es auf der anderen Seite noch in der Hand.
+pub fn einpacken(knoten: &Gd<Node>) {
+    let moebel = alle(knoten).into_iter().find(|m| m.bind().getragen);
+    if let Some(m) = &moebel {
+        spielstand::heute(&format!("weg/{}", m.get_name()));
+    }
+    let mut was = moebel.map(|m| m.bind().beschreibung());
+    if was.is_none() {
+        let gruppe = knoten.get_tree().get_nodes_in_group("wurfding");
+        let ding = gruppe.iter_shared().filter_map(|d| d.try_cast::<Wurfding>().ok()).find(|d| d.bind().getragen());
+        was = ding.and_then(|d| d.bind().textur.clone()).map(|t| {
+            let mut d = VarDictionary::new();
+            d.set("bild", &t.get_path());
+            d.set("bilder", 1);
+            d.set("sorte", Sorte::Ding as i32);
+            d
+        });
+    }
+    let Some(mut was) = was else {
+        return;
+    };
+    was.set("in_der_hand", true);
+    let mut stand = spielstand::spielstand();
+    let mut stand = stand.bind_mut();
+    let mut alles: VarArray = stand.welt.get(MITGEBRACHT).and_then(|w| w.try_to().ok()).unwrap_or_default();
+    alles.push(&was.to_variant());
+    stand.welt.set(MITGEBRACHT, &alles);
+}
+
+/// Was er schon alles herübergetragen hat. Es bleibt, wo er es hingestellt hat.
+pub fn auspacken(welt: &Gd<Node2D>, boden: f32) {
+    let alles: VarArray =
+        spielstand::spielstand().bind().welt.get(MITGEBRACHT).and_then(|w| w.try_to().ok()).unwrap_or_default();
+    for (nr, was) in alles.iter_shared().enumerate() {
+        let Ok(mut was) = was.try_to::<VarDictionary>() else {
+            continue;
+        };
+        let wort = |name: &str| was.get(name).map(|w| w.to_string()).unwrap_or_default();
+        let bild = wort("bild");
+        if !hilfe::gibt_es(&bild) {
+            continue;
+        }
+        let mut m = Moebel::new_alloc();
+        m.set_name(&format!("Mitgebracht{nr}"));
+        m.set_texture(&load::<Texture2D>(&bild));
+        m.set_hframes(was.get("bilder").map_or(1, |b| hilfe::zahl(&b) as i32).max(1));
+        {
+            let mut m = m.bind_mut();
+            m.sorte = match was.get("sorte").map_or(0, |s| hilfe::zahl(&s) as i32) {
+                s if s == Sorte::Uhr as i32 => Sorte::Uhr,
+                s if s == Sorte::Decke as i32 => Sorte::Decke,
+                _ => Sorte::Ding,
+            };
+            let weit = wort("ausgebreitet");
+            m.ausgebreitet = hilfe::gibt_es(&weit).then(|| load::<Texture2D>(&weit));
+        }
+        m.set_z_index(1);
+        // Wo er es zuletzt hatte, falls er es nie abgestellt hat.
+        m.set_position(Vector2::new(60.0 + 12.0 * nr as f32, boden));
+        welt.clone().add_child(&m);
+        if was.get("in_der_hand").is_some_and(|w| w.booleanize()) {
+            was.set("in_der_hand", false);
+            m.bind_mut().heben();
+        }
+    }
+}
+
+/// Liegt die Decke dort, wo daheim das Bett steht, und steht der Wecker dort, wo er immer steht?
+pub fn wie_daheim(knoten: &Gd<Node>, mitte: f32) -> bool {
+    let da = |sorte: Sorte, wo: f32| {
+        alle(knoten).iter().any(|m| {
+            let m_ = m.bind();
+            m_.sorte == sorte && m_.drin && !m_.getragen && (m.get_global_position().x - mitte - wo).abs() < 17.0
+        })
+    };
+    da(Sorte::Decke, 38.0) && da(Sorte::Uhr, 4.0)
+}
+
+/// Unter diesem Namen steht es im Spielstand.
+const MITGEBRACHT: &str = "mitgebracht";
+
 /// Die Wohnung hinter einer Tür. Drückt er davor E, geht das Haus auf wie ein Schnitt. Geht er zur Seite hinaus, ist es
 /// wieder zu.
 #[derive(GodotClass)]
@@ -224,6 +392,9 @@ pub struct Wohnung {
     pub fenster: Array<Rect2>,
     #[export]
     pub gedanke: GString,
+    /// Wo die Tür ist, von der Mitte aus.
+    #[export]
+    pub tuer: f32,
 
     #[var]
     pub drin: bool,
@@ -271,7 +442,7 @@ impl ISprite2D for Wohnung {
             } else {
                 self.stuhl_suchen();
             }
-        } else if weg.x.abs() < 13.0 && weg.y.abs() < 12.0 && Input::singleton().is_action_just_pressed("hochziehen") {
+        } else if self.vor_der_tuer() && Input::singleton().is_action_just_pressed("hochziehen") {
             let kann = {
                 let er = self.hauptperson.bind();
                 er.steuerbar && er.zustand == Zustand::Frei && self.hauptperson.is_on_floor()
@@ -279,6 +450,7 @@ impl ISprite2D for Wohnung {
             if kann {
                 self.drin = true;
                 klang::spiele("tuer_auf", -11.0, 1.0, 0.03);
+                self.signals().betreten().emit();
             }
         }
         let vorher = self.offen;
@@ -293,6 +465,39 @@ impl ISprite2D for Wohnung {
 impl Wohnung {
     #[signal]
     pub fn hingesetzt();
+    /// Er will auf der Decke schlafen (x).
+    #[signal]
+    pub fn hingelegt(x: f32);
+    #[signal]
+    pub fn betreten();
+
+    /// Erst wenn man alles sieht, kann er drinnen etwas anfassen.
+    #[func]
+    pub fn ganz_offen(&self) -> bool {
+        self.drin && self.offen >= 1.0
+    }
+
+    fn vor_der_tuer(&self) -> bool {
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
+        (weg.x - self.tuer).abs() < 13.0 && weg.y.abs() < 12.0
+    }
+
+    /// Hier heißt E noch: hinein.
+    fn an_der_tuer(&self) -> bool {
+        self.offen < 1.0 && self.vor_der_tuer()
+    }
+
+    #[func]
+    pub fn wie_offen(&self) -> f32 {
+        self.offen
+    }
+
+    /// Er ist schon drin, zum Beispiel weil er hier aufwacht.
+    pub fn gleich_offen(&mut self) {
+        self.drin = true;
+        self.offen = 1.0;
+        self.zeigen();
+    }
 
     pub fn innen(&self, x: f32) -> bool {
         (x - self.base().get_global_position().x).abs() < self.halb - 4.0
@@ -331,6 +536,15 @@ impl Wohnung {
             m.bind().sorte == Sorte::Stuhl && m.bind().drin && (m.get_global_position().x - hier).abs() < 14.0
         });
         let Some(stuhl) = stuhl else {
+            let decke = alle(&self.to_gd().upcast()).into_iter().find(|m| {
+                let m_ = m.bind();
+                m_.sorte == Sorte::Decke && m_.drin && !m_.getragen && (m.get_global_position().x - hier).abs() < 18.0
+            });
+            if let Some(decke) = decke
+                && self.ganz_offen()
+            {
+                self.signals().hingelegt().emit(decke.get_global_position().x);
+            }
             return;
         };
         self.sitzt = true;

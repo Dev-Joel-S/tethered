@@ -62,9 +62,10 @@ var _noch := 0
 var _bilder_davor := 0
 ## Welche Aktionen er gerade drückt.
 var _gedrueckt := {}
+var _traumspieler := Traumspieler.new()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_takt += 1
 	if zu_zweit:
 		_katze_spielen()
@@ -72,6 +73,12 @@ func _physics_process(_delta: float) -> void:
 	if hauptperson == null or not aktiv:
 		alles_los()
 		return
+	var traum := get_tree().get_first_node_in_group("traum") as Node2D
+	if traum != null:
+		_setze("springen", false)
+		_traumspieler.spiele(traum, delta, _setze)
+		return
+	_traumspieler = Traumspieler.new()
 	if bummelt and _bummeln(hauptperson):
 		return
 	if Dialog.laeuft() and not Dialog.pausiert:
@@ -492,6 +499,10 @@ func _drueck(richtung: int, springen := false, ducken := false, hochziehen := fa
 ## Erst nach links bis ans Wasser, dann nach rechts bis hinter die Fundstücke, dann die Treppe hoch zur Bank.
 func _stadt(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 	var x := hauptperson.global_position.x
+	if gebiet.einstieg == "daheim" and _abschnitt < 10:
+		_abschnitt = 10
+	elif gebiet.einstieg != "daheim" and _abschnitt >= 10:
+		_abschnitt = 0
 	var treppe := gebiet.get_node("Welt/Treppe") as Treppe
 	var bank := gebiet.get_node("Welt/BankOben") as Node2D
 	var vor := _etwas_vor_ihm(hauptperson)
@@ -508,7 +519,24 @@ func _stadt(gebiet: Gebiet, hauptperson: Hauptperson) -> void:
 		_laufe(1)
 		_setze("hochziehen", false)
 		if x > 2950.0:
-			_abschnitt = 2
+			_abschnitt = 2 if Spielstand.abende > 0 or treppe.offen else 3
+	elif _abschnitt == 3 or _abschnitt == 4:
+		# Der erste Abend: nach Hause, zur Tür und ins Bett.
+		var zimmer := gebiet.get_node("Welt/Daheim/Zimmer") as Wohnung
+		var ziel := 1951.0 if _abschnitt == 3 else 2016.0
+		var da := absf(ziel - x) < 6.0
+		_laufe(0 if da else (1 if ziel > x else -1))
+		_setze("hochziehen", da and _takt % 40 < 2)
+		if _abschnitt == 3 and zimmer.ganz_offen():
+			_abschnitt = 4
+		elif _abschnitt == 4 and not zimmer.drin:
+			_abschnitt = 3
+	elif _abschnitt == 10:
+		# Am nächsten Abend erst zur Nachbarin, dann wartet er, bis der alte Mann oben war.
+		_laufe(-1)
+		_setze("hochziehen", false)
+		if x < 1770.0:
+			_abschnitt = 11
 	elif treppe.drauf:
 		var da := hauptperson.global_position.distance_to(bank.global_position) < 12.0
 		_laufe(0 if da else 1)

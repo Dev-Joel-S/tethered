@@ -26,6 +26,7 @@
    "saetze": ["Halt mal kurz die Klammern.", "Kannst du mal die Klammern halten?"],
    "antworten": [
     {"text": "Ich bin gestürzt.", "weiter": "sturz"},
+    {"text": "Die aus Holz. Die anderen brechen.", "weiter": "klar", "kennt": "klar", "statt": "Klar."},
     {"text": "Klar.", "weiter": "klar"},
     {"text": "Haben Sie meine Katze gesehen?", "weiter": "katze"}
    ],
@@ -56,7 +57,8 @@
    "saetze": ["So, jetzt noch die Hemden. Heute ist Waschtag.", "Ich mach nur schnell fertig. Ist ja Waschtag heute."],
    "antworten": [
     {"text": "Was ist denn heute für ein Tag?", "weiter": "tag"},
-    {"text": "Soll ich helfen?", "weiter": "helfen"}
+    {"text": "Soll ich helfen?", "weiter": "helfen"},
+    {"text": "Seit dreißig Jahren.", "weiter": "helfen", "kennt": "helfen", "statt": "Soll ich helfen?"}
    ],
    "schweigen": {"weiter": "helfen_still"}
   },
@@ -175,7 +177,8 @@
    "saetze": ["So, das war das letzte Laken. Bei dir brennt übrigens noch Licht.", "So, fertig. Du hast übrigens dein Licht angelassen."],
    "antworten": [
     {"text": "Ich hab kein Licht angemacht.", "weiter": "licht"},
-    {"text": "Bis morgen.", "weiter": "bis_morgen"}
+    {"text": "Bis morgen.", "weiter": "bis_morgen"},
+    {"text": "Bis morgen. Da ist Waschtag.", "weiter": "bis_morgen", "kennt": "bis_morgen", "statt": "Bis morgen."}
    ],
    "schweigen": {"weiter": "bis_morgen"}
   },

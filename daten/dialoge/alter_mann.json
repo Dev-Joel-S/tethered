@@ -9,7 +9,8 @@
    "saetze": ["Na, Junge. Wo kommst du denn jetzt her?", "Abend, Junge. Von wo kommst du denn, so spät?"],
    "antworten": [
     {"text": "Von drüben. Aus den Hütten.", "weiter": "huetten"},
-    {"text": "Aus dem Wald.", "weiter": "wald"}
+    {"text": "Aus dem Wald.", "weiter": "wald"},
+    {"text": "Fünf Tauben. Es sind immer fünf.", "weiter": "leute", "kennt": "leute"}
    ],
    "schweigen": {"weiter": "still"}
   },

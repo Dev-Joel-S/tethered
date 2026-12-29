@@ -79,6 +79,8 @@ pub struct KlangKnoten {
     /// Die dünnen Saiten darüber, erst wenn es ernst wird.
     gefahr: Option<Gd<AudioStreamPlayer>>,
     bang: f32,
+    /// Im Traum ist alles, was draußen klingt, weit weg.
+    fern: f32,
 
     musik: Option<Gd<AudioStreamPlayer>>,
     /// Welches Stück hierher gehört, und welches gerade läuft.
@@ -189,6 +191,9 @@ impl KlangKnoten {
     }
 
     fn spiele_dort(&mut self, name: &str, ort: Vector2, lautstaerke_db: f32, streuung: f32) {
+        if self.fern > 0.5 {
+            return;
+        }
         let Some(ton) = self.hole(name) else {
             return;
         };
@@ -216,7 +221,7 @@ impl KlangKnoten {
         let mut server = AudioServer::singleton();
         let umgebung = server.get_bus_index("Umgebung");
         let stiller = 11.0 * self.bang.powf(1.4);
-        server.set_bus_volume_db(umgebung, self.raum[4] - stiller);
+        server.set_bus_volume_db(umgebung, self.raum[4] - stiller - 50.0 * self.fern);
         if self.raum_steht {
             return;
         }
@@ -493,6 +498,11 @@ pub fn musik_haelt_an(dauer: f32) {
 /// Wo man jetzt ist.
 pub fn raum(wo: Raum, sofort: bool) {
     klang().bind_mut().raum(wo, sofort);
+}
+
+/// Wie weit weg alles ist, was draußen klingt. 0 ist wach, 1 ist mitten im Traum.
+pub fn entfernt(wert: f32) {
+    klang().bind_mut().fern = wert;
 }
 
 pub fn hole(name: &str) -> Option<Gd<AudioStream>> {

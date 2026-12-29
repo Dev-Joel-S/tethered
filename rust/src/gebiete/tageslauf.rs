@@ -2,6 +2,7 @@
 //! beim Schlafen passiert, und wie es weitergeht, wenn ihn die Hunde oder der Jäger hatten. Die Welt bleibt dabei, wie
 //! sie ist, nur ein Tag ist vergangen.
 
+use godot::classes::node::ProcessMode;
 use godot::classes::{CanvasLayer, ColorRect, INode, Node};
 use godot::prelude::*;
 
@@ -10,11 +11,15 @@ use crate::figuren::rudel::Rudel;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::schlafplatz::Schlafplatz;
 use crate::gebiete::tageszeit::{Stimmung, stimmung_um};
-use crate::hilfe::{Weg, blende, lerp, sanft, warte};
+use crate::hilfe::{Weg, blende, lerp, noch_da, sanft, warte};
 use crate::spiel::{klang, spielstand};
+use crate::traeume;
 
 /// So viele Sekunden dauert ein Tag.
 const TAG: f32 = 900.0;
+/// So weit um die Stelle herum wird ihm mulmig, und wie sehr höchstens. Gefahr fühlt sich deutlich stärker an.
+const ANGST_WEIT: f32 = 190.0;
+const ANGST: f32 = 0.29;
 
 #[derive(GodotClass)]
 #[class(init, base = Node)]
@@ -43,6 +48,10 @@ pub struct Tageslauf {
     jaeger: Option<Gd<Jaeger>>,
     dunkel: Option<Gd<ColorRect>>,
     palette: Option<[Color; 3]>,
+    /// Wo es ihn schon einmal erwischt hat (x), und wie sehr ihm das noch im Bauch sitzt.
+    angst: Vec<Vector2>,
+    /// Auf welcher Seite davon er zuletzt weit genug weg war.
+    seiten: Vec<f32>,
 
     base: Base<Node>,
 }
@@ -88,6 +97,12 @@ impl INode for Tageslauf {
         if spielstand::spielstand().bind().tag > 1 {
             self.erkalten();
         }
+        let gemerkt = spielstand::spielstand().bind().welt.get(self.angst_name());
+        self.angst = gemerkt
+            .and_then(|a| a.try_to::<Array<Vector2>>().ok())
+            .map(|a| a.iter_shared().collect())
+            .unwrap_or_default();
+        self.seiten = vec![0.0; self.angst.len()];
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -106,7 +121,9 @@ impl INode for Tageslauf {
         let gespannt: f32 = if hinter_ihm { 0.6 } else { 0.0 };
         let jaeger = self.jaeger.as_ref().map_or(0.0, |j| j.bind().gefahr());
         if hier {
-            self.gebiet.bind_mut().spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger) };
+            let mulmig = self.mulmig();
+            let spannung = if self.schlaeft { 0.0 } else { gespannt.max(jaeger).max(mulmig) };
+            self.gebiet.bind_mut().spannung = spannung;
         }
     }
 }
@@ -219,7 +236,22 @@ impl Tageslauf {
         let dunkel = ich.bind().dunkel.clone().ok_or(Weg)?;
         blende(&ich, &dunkel, "color:a", 1.0.to_variant(), 1.4).await?;
         ich.clone().bind_mut().vergessen_wo(&platz);
+        let ort = ich.bind().szenenname.to_string();
+        ich.clone().bind_mut().tiere_ruhen(true);
+        let getraeumt = traeume::traeumen(&ich.clone().upcast(), &ort).await;
+        noch_da(&ich)?;
+        ich.clone().bind_mut().tiere_ruhen(false);
+        getraeumt?;
         Self::nacht_vorbei(ich).await
+    }
+
+    /// Solange er träumt, passiert draußen nichts, was er verschlafen könnte.
+    fn tiere_ruhen(&mut self, ruhen: bool) {
+        let wie = if ruhen { ProcessMode::DISABLED } else { ProcessMode::INHERIT };
+        self.rudel.set_process_mode(wie);
+        if let Some(j) = &mut self.jaeger {
+            j.set_process_mode(wie);
+        }
     }
 
     /// Ein Hund hat ihn. Es wird schwarz, noch bevor er richtig liegt.
@@ -228,7 +260,66 @@ impl Tageslauf {
             return;
         }
         self.gebiet.bind().hauptperson.clone().bind_mut().stossen(richtung, 120.0);
+        self.erschrecken();
         self.ausgehen(0.45);
+    }
+
+    // ------------------------------------------------------------ Was ihm im Bauch sitzt
+
+    fn angst_name(&self) -> String {
+        format!("angst/{}", self.szenenname)
+    }
+
+    /// Hier war es. Der Schreck bleibt an der Stelle, nicht am Tier.
+    fn erschrecken(&mut self) {
+        let x = self.gebiet.bind().hauptperson.get_global_position().x;
+        if let Some(a) = self.angst.iter_mut().find(|a| (a.x - x).abs() < ANGST_WEIT / 2.0) {
+            a.y = 1.0;
+        } else {
+            self.angst.push(Vector2::new(x, 1.0));
+            self.seiten.push(0.0);
+        }
+        self.angst_merken();
+    }
+
+    /// Wie mulmig ihm hier ist. Kommt er heil vorbei, wird es jedes Mal weniger.
+    fn mulmig(&mut self) -> f32 {
+        if self.angst.is_empty() || self.schlaeft {
+            return 0.0;
+        }
+        let x = self.gebiet.bind().hauptperson.get_global_position().x;
+        let mut wert: f32 = 0.0;
+        let mut anders = false;
+        for (a, seite) in self.angst.iter_mut().zip(&mut self.seiten) {
+            let weg = x - a.x;
+            wert = wert.max(ANGST * a.y * (1.0 - weg.abs() / ANGST_WEIT).max(0.0).sqrt());
+            if weg.abs() > ANGST_WEIT {
+                if *seite * weg < 0.0 {
+                    a.y -= 0.34;
+                    anders = true;
+                }
+                *seite = weg.signum();
+            }
+        }
+        if anders {
+            let bleibt: Vec<bool> = self.angst.iter().map(|a| a.y > 0.05).collect();
+            let mut b = bleibt.iter();
+            self.angst.retain(|_| *b.next().unwrap_or(&true));
+            let mut b = bleibt.iter();
+            self.seiten.retain(|_| *b.next().unwrap_or(&true));
+            self.angst_merken();
+        }
+        wert
+    }
+
+    fn angst_merken(&self) {
+        let alle: Array<Vector2> = self.angst.iter().copied().collect();
+        spielstand::spielstand().bind_mut().welt.set(self.angst_name(), &alle);
+    }
+
+    #[func]
+    fn wie_mulmig(&mut self) -> f32 {
+        self.mulmig()
     }
 
     fn ausgehen(&mut self, dauer: f64) {
@@ -340,9 +431,12 @@ impl Tageslauf {
             }
         }
         ich.bind_mut().schlaeft = false;
-        let mut er = er.bind_mut();
-        er.freigeben();
-        er.steuerbar = true;
+        {
+            let mut er = er.bind_mut();
+            er.freigeben();
+            er.steuerbar = true;
+        }
+        traeume::nachhall(&ich.upcast());
         Ok(())
     }
 

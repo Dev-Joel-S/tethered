@@ -189,6 +189,108 @@ def kasten_schleife(z):
     return raum(leiern(x, z, .5), z, .7, .16), -24
 
 
+def rauschen(z, s, tief, hoch, wellen):
+    """Wind oder Wasser, das an- und abschwillt und ohne Naht von vorne anfängt."""
+    x = leer(s)
+    n = x.shape[1]
+    roh = band(z.z.standard_normal(n), tief, hoch)
+    roh = norm(roh) * (.35 + .65 * (.5 - .5 * np.cos(2 * np.pi * wellen * np.arange(n) / n)) ** 1.5)
+    rand = int(R * .5)
+    roh[:rand] *= np.linspace(0, 1, rand)
+    roh[-rand:] *= np.linspace(1, 0, rand)
+    x[0] += roh
+    x[1] += np.roll(roh, int(R * .013))
+    return x
+
+
+def traum_falter_schleife(z):
+    """Er weiß nichts davon, dass er sonst etwas anderes ist."""
+    s = .62
+    x = leer(48 * s)
+    for i, a in enumerate((["C3", "G3", "D4"], ["D3", "A3", "F#4"], ["E3", "B3", "G4"], ["C3", "G3", "F#4"])):
+        streuen(x, flaeche(z, a, 12 * s + 3, hell=900, an=2.4, aus=3.2), i * 12 * s, .42)
+    folge(x, z, klavier, s, "G4 B4 F#5 - E5 - D5 - B4 G4 - - A4 D5 F#5 - A5 - G5 F#5 D5 - - - B4 E5 G5 - F#5 - E5 B4 - G4 - - F#4 B4 D5 - E5 - D5 - - B4 - -", .3, 0, dumpf=.8)
+    for wann, note in ((5, "B5"), (17, "D6"), (29, "F#6"), (41, "B5")):
+        streuen(x, glas(z, note, 5, .16), wann * s, .8, z(-.7, .7))
+    return raum(leiern(x, z, .6), z, 3.2, .5, hoch=6000), -27
+
+
+def traum_stachel_schleife(z):
+    """Zwei Töne, die sich zu nah kommen und wieder auseinandergehen."""
+    s = 30.0
+    x = leer(s) + .5 * rauschen(z, s, 300, 1500, 3)
+    for i, a in enumerate((["A2", "E3"], ["F2", "C3"], ["D2", "A2"], ["E2", "B2"])):
+        streuen(x, flaeche(z, a, 10, hell=360, an=3, aus=3.5), i * 7.5, .7)
+    for wann, a, b in ((1, "E4", "F4"), (8.5, "C4", "G4"), (16, "A3", "Bb3"), (23.5, "B3", "E4")):
+        streuen(x, streicher(z, a, 5.4, .4, an=1.6, aus=2, hell=800), wann, .5, -.35)
+        streuen(x, streicher(z, b, 4.8, .4, an=1.8, aus=2, hell=800), wann + .5, .5, .35)
+    for wann, note in ((4.5, "E6"), (13, "C6"), (21, "A5"), (27.5, "B5")):
+        streuen(x, glas(z, note, 4, .13), wann, .8, z(-.8, .8))
+    return raum(x, z, 3.0, .45, hoch=4200), -29
+
+
+def traum_stein_schleife(z):
+    """Schwer hinauf, und dann geht es von vorne los."""
+    s = .84
+    x = leer(40 * s)
+    for i in range(20):
+        streuen(x, zupfer(z, ("D2", "A2")[i % 2], .5, .5), i * 2 * s + z(0, .02), 1, 0)
+        if i % 2:
+            streuen(x, zupfer(z, "D3", .26, .3), i * 2 * s + s, 1, .25)
+    folge(x, z, pfeife, s, "D3:2 E3:2 F3:2 G3:2 A3:2 C4:2 D4:4 -:4 D3:2 F3:2 G3:2 A3:2 C4:2 E4:2 F4:3 E4:1 D4:4", .34, 0)
+    for i, a in enumerate((["D2", "A2"], ["F2", "C3"], ["G2", "D3"], ["D2", "A2"])):
+        streuen(x, flaeche(z, a, 10 * s + 2.5, hell=420, an=2, aus=2.6), i * 10 * s, .5)
+    return raum(leiern(x, z, .7), z, 2.4, .35, hoch=4200), -27
+
+
+def traum_flur_schleife(z):
+    """Jeder Ton kommt nach der Hälfte der Zeit, die noch bleibt. Der letzte kommt nie."""
+    halb = 15.0
+    x = leer(2 * halb)
+    for runde, noten in enumerate(("E3 B3 E4 F#4 G4 B4 C5 D#5 E5", "E3 A3 C4 E4 F#4 A4 B4 C5 D#5")):
+        rest = halb
+        for k, note in enumerate(noten.split()):
+            streuen(x, klavier(z, note, max(1.2, rest * .6), .42 - .03 * k, dumpf=1.5), runde * halb + halb - rest, .9, -.3 + .07 * k)
+            rest /= 2
+    for i, a in enumerate((["E2", "B2"], ["C2", "G2"])):
+        streuen(x, flaeche(z, a, halb + 4, hell=260, an=5, aus=5.5), i * halb, .7)
+    return raum(x, z, 4.4, .6, hoch=3400), -30
+
+
+def traum_boot_schleife(z):
+    """Sieben Töne. In jeder Runde wird einer ausgetauscht, bis keiner mehr von vorhin da ist."""
+    s = .52
+    alt, neu = "D4 F#4 A4 B4 A4 F#4 E4".split(), "B3 E4 G4 A4 F#4 D4 D4".split()
+    folge_ = (3, 1, 5, 0, 6, 2, 4)
+    x = leer(8 * 9 * s) + .55 * rauschen(z, 8 * 9 * s, 180, 900, 8)
+    lied = list(alt)
+    for runde in range(8):
+        von = runde * 9 * s
+        for k, note in enumerate(lied):
+            streuen(x, klavier(z, note, 2.2, z(.3, .38)), von + k * s + z(0, .02), .9, -.2 + .06 * k)
+        for k, note in enumerate(("D3", "A3", "D3") if runde % 2 == 0 else ("G2", "D3", "A2")):
+            streuen(x, zupfer(z, note, .3, .5), von + 3 * k * s, 1, .2)
+        if runde < 7:
+            lied[folge_[runde]] = neu[folge_[runde]]
+    return raum(leiern(x, z, .5), z, 2.6, .4, hoch=4600), -27
+
+
+def traum_baer_schleife(z):
+    """Einer fragt, der andere hat schon geantwortet."""
+    s = .7
+    x = leer(48 * s)
+    fragen = ("E4 G4 B4", "A4 B4 E5", "D5 B4 G4", "F#4 A4 D4")
+    for i, frage in enumerate(fragen):
+        von = i * 12 * s
+        streuen(x, pfeife(z, ("E2", "C2", "G2", "B1")[i].replace("1", "2"), 11 * s, .3), von)
+        for k, note in enumerate(frage.split()):
+            streuen(x, zupfer(z, note, .4, .3), von + (2 + k) * s, 1, -.4)
+            tief = note[:-1] + str(int(note[-1]) - 1)
+            streuen(x, zupfer(z, tief, .44, .5), von + (1.75 + k) * s, 1, .4)
+        streuen(x, zupfer(z, ("B2", "G2", "D2", "F#2")[i], .5, .7), von + 6.5 * s, 1, .3)
+    return raum(x, z, 1.8, .3, hoch=4600), -27
+
+
 def schluss(z):
     """Nach dem letzten Bild. Ein Akkord, der stehen bleibt."""
     x = leer(14)
@@ -202,7 +304,8 @@ def schluss(z):
     return y, -27
 
 
-STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, kasten_schleife, schluss]
+STUECKE = [musik_aufbruch, musik_wald, musik_leere, musik_forst, musik_verfall, musik_haeuser, musik_stadt, musik_neubau, musik_land, kasten_schleife, schluss,
+           traum_falter_schleife, traum_stachel_schleife, traum_stein_schleife, traum_flur_schleife, traum_boot_schleife, traum_baer_schleife]
 
 
 def eins(i):

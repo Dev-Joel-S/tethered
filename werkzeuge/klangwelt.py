@@ -858,6 +858,45 @@ def gewaehlt(z):
     return (np.sin(2 * np.pi * 294 * t) + .5 * np.sin(2 * np.pi * 440 * t) + .12 * np.sin(2 * np.pi * 882 * t)) * huelle(len(t), .004, .055)
 
 
+def schluessel(z):
+    """Ein kleiner Bund in der Hand."""
+    x = np.zeros(int(R * .75))
+    for k in range(9):
+        ab, t = int(R * (.02 + .05 * k + z(0, .03))), zeit(.16)
+        grund = z(2900, 4600)
+        y = sum(a * np.sin(2 * np.pi * grund * f * t + z(0, 6)) for f, a in ((1, 1), (1.52, .6), (2.31, .35)))
+        y *= huelle(len(t), .0008, z(.012, .04)) * z(.35, 1)
+        x[ab:ab + len(y)] += y[:len(x) - ab]
+    return band(x + .15 * z.rausch(.75) * huelle(len(x), .05, .12), 900, 9000)
+
+
+def uhr(z):
+    """Ein Tick vom Wecker."""
+    t = zeit(.07)
+    y = np.sin(2 * np.pi * z(2300, 2500) * t) * huelle(len(t), .0006, .006) + .5 * z.rausch(.07) * huelle(len(t), .0006, .004)
+    y[int(R * .018):] += .3 * y[:len(y) - int(R * .018)]
+    return band(y, 700, 6500)
+
+
+def blaettern(z):
+    """Eine alte Seite wird umgeschlagen."""
+    t = zeit(.34)
+    y = band(z.rausch(.34), 1500, 7500) * np.interp(t, [0, .05, .16, .24, .34], [0, .5, .22, 1, 0]) ** 1.3
+    for wann in (.05, .11, .22, .26):
+        k = int(R * wann * z(.9, 1.1))
+        y[k:] += z(.3, .6) * z.rausch(.34)[:len(y) - k] * huelle(len(y) - k, .0008, .007)
+    return band(y, 700, 8000)
+
+
+def klinge(z):
+    """Eine dünne Klinge wird zur Seite geschlagen."""
+    t = zeit(.55)
+    grund = z(1650, 1800)
+    y = sum(a * np.sin(2 * np.pi * grund * v * t) * np.exp(-t * d) for v, a, d in ((1, .7, 9), (1.47, .5, 12), (2.09, .4, 16), (2.93, .22, 22)))
+    y += 1.4 * z.rausch(.55) * huelle(len(t), .0005, .012)
+    return band(y, 500, 8000) * huelle(len(t), .0006, .22)
+
+
 # Name: (Funktion, Fassungen, Spitze)
 KURZ = {
     "schritt_stein": (schritt_stein, 5, .45), "schritt_erde": (schritt_erde, 5, .5), "schritt_gras": (schritt_gras, 5, .42), "schritt_kies": (schritt_kies, 5, .5),
@@ -870,6 +909,8 @@ KURZ = {
     "stimme_kind": (stimme(290), 6, .3), "verrueckter_schrei": (verrueckter_schrei, 3, .5), "verrueckter_atem": (verrueckter_atem, 3, .5), "verrueckter_lachen": (verrueckter_lachen, 3, .5),
     "jaeger_klick": (jaeger_klick, 4, .5), "jaeger_atem": (jaeger_atem, 3, .5), "jaeger_faucht": (jaeger_faucht, 2, .5), "jaeger_wittert": (jaeger_wittert, 3, .45),
     "zischen": (zischen, 2, .45), "stadt_glocke": (stadt_glocke, 1, .4), "glocke_fern": (glocke_fern, 1, .45), "auswahl": (auswahl, 1, .28), "gewaehlt": (gewaehlt, 1, .28),
+    "schluessel": (schluessel, 2, .4), "uhr": (uhr, 2, .35),
+    "blaettern": (blaettern, 3, .4), "klinge": (klinge, 3, .45),
 }
 
 

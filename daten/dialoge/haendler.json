@@ -9,7 +9,8 @@
    "saetze": ["Ach, du! Zwei Äpfel, wie immer?", "Abend! Zwei Äpfel, oder?"],
    "antworten": [
     {"text": "Heute nicht.", "weiter": "nicht"},
-    {"text": "Kennen wir uns?", "weiter": "kennen"}
+    {"text": "Kennen wir uns?", "weiter": "kennen"},
+    {"text": "Dann legst du mir zwei zurück.", "weiter": "nicht", "kennt": "nicht"}
    ],
    "schweigen": {"weiter": "still"}
   },

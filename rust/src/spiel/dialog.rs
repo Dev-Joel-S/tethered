@@ -10,6 +10,8 @@
 //!       straff:     wahr, wenn sich beim Zögern der Faden der Figur strafft
 //!       weicht_aus: wahr, wenn die Figur sich dabei abwendet und ein paar Schritte weggeht
 //!       antworten:  [{ text, weiter }]   und dazu immer   schweigen: { weiter }
+//!                   Mit kennt: Name eines Knotens. Steht erst zur Wahl, wenn er ihn an einem früheren Abend gehört hat.
+//!                   Mit statt: Text der Antwort, die dafür wegfällt.
 //!       weiter:     nächster Knoten, wenn es keine Antworten gibt
 //!   } }
 //!   Ohne antworten und ohne weiter endet das Gespräch.
@@ -21,7 +23,7 @@ use godot::prelude::*;
 use godot::tools::{get_autoload_by_name, try_get_autoload_by_name};
 
 use crate::figuren::hauptperson::Hauptperson;
-use crate::hilfe::{self, lebt, zahl, zufallszahl};
+use crate::hilfe::{self, lebt, zahl};
 use crate::spiel::{klang, spielstand};
 use crate::ui::antworten::Antworten;
 use crate::ui::sprechblase::Sprechblase;
@@ -59,6 +61,7 @@ struct Gespraech {
 #[derive(Default)]
 struct Knoten {
     saetze: Vec<String>,
+    fest: bool,
     zoegern: f32,
     straff: bool,
     weicht_aus: bool,
@@ -70,6 +73,8 @@ struct Knoten {
 struct Antwort {
     text: String,
     weiter: String,
+    kennt: String,
+    statt: String,
 }
 
 fn text(d: &VarDictionary, schluessel: &str) -> String {
@@ -104,13 +109,19 @@ impl Knoten {
         let schweigen = d.get("schweigen").and_then(|v| v.try_to::<VarDictionary>().ok()).unwrap_or_default();
         Knoten {
             saetze: saetze(d, "saetze"),
+            fest: d.get("fest").is_some_and(|v| v.booleanize()),
             zoegern: d.get("zoegern").map_or(0.0, |v| zahl(&v)),
             straff: d.get("straff").is_some_and(|v| v.booleanize()),
             weicht_aus: d.get("weicht_aus").is_some_and(|v| v.booleanize()),
             antworten: antworten
                 .iter_shared()
                 .filter_map(|a| a.try_to::<VarDictionary>().ok())
-                .map(|a| Antwort { text: text(&a, "text"), weiter: text(&a, "weiter") })
+                .map(|a| Antwort {
+                    text: text(&a, "text"),
+                    weiter: text(&a, "weiter"),
+                    kennt: text(&a, "kennt"),
+                    statt: text(&a, "statt"),
+                })
                 .collect(),
             schweigen: text(&schweigen, "weiter"),
             weiter: text(d, "weiter"),
@@ -140,6 +151,8 @@ pub struct DialogKnoten {
     zeit: f32,
     dauer: f32,
     naechster: String,
+    /// Was er gerade sagen kann, und wohin es führt.
+    angebot: Vec<(String, String)>,
     nach_luft: String,
     sperre: bool,
 
@@ -312,6 +325,12 @@ impl DialogKnoten {
         }
     }
 
+    /// Was gerade zur Auswahl steht.
+    #[func]
+    pub fn auswahl(&self) -> PackedStringArray {
+        self.angebot.iter().map(|a| GString::from(&a.0)).collect()
+    }
+
     /// Für Prüfungen und den Bot: die Einträge, die gerade zur Wahl stehen.
     #[func]
     pub fn offene_antworten(&self) -> i32 {
@@ -363,7 +382,14 @@ impl DialogKnoten {
             return;
         };
         let weicht_aus = k.weicht_aus;
-        let satz = waehle(format!("{}/{}", self.gespraech, self.knoten), &k.saetze);
+        let wo = format!("{}/{}", self.gespraech, self.knoten);
+        let mut satz = waehle(wo.clone(), &k.saetze);
+        // Zu oft gehört, dann sind es nur noch Laute.
+        let oft = spielstand::spielstand().bind().kennt(wo.as_str().into());
+        if oft >= 2 && !k.fest {
+            satz = zerfallen(&satz, oft as usize - 1);
+        }
+        spielstand::spielstand().bind_mut().hoeren(&wo);
         if weicht_aus {
             self.an_person("ausweichen", 24.0.to_variant());
         }
@@ -413,7 +439,8 @@ impl DialogKnoten {
             return;
         };
         if !k.antworten.is_empty() {
-            let mut eintraege: Vec<String> = k.antworten.iter().map(|a| a.text.clone()).collect();
+            self.angebot = self.anbieten(k);
+            let mut eintraege: Vec<String> = self.angebot.iter().map(|a| a.0.clone()).collect();
             eintraege.push(SCHWEIGEN.to_string());
             self.neue_phase(Phase::Wahl, 0.0);
             self.antworten.bind_mut().zeige(eintraege);
@@ -422,6 +449,19 @@ impl DialogKnoten {
         } else {
             self.schluss(true);
         }
+    }
+
+    /// Wer einen Abend schon kennt, kann mehr sagen.
+    fn anbieten(&self, k: &Knoten) -> Vec<(String, String)> {
+        let stand = spielstand::spielstand();
+        let stand = stand.bind();
+        let geht = |a: &&Antwort| {
+            let wo = format!("{}/{}", self.gespraech, a.kennt);
+            a.kennt.is_empty() || stand.kennt(wo.as_str().into()) > 0
+        };
+        let da: Vec<&Antwort> = k.antworten.iter().filter(geht).collect();
+        let bleibt = |a: &&&Antwort| !da.iter().any(|b| b.statt == a.text);
+        da.iter().filter(bleibt).map(|a| (a.text.clone(), a.weiter.clone())).collect()
     }
 
     fn wahl(&mut self, druck: bool) {
@@ -441,7 +481,7 @@ impl DialogKnoten {
             let Some(k) = self.hier() else {
                 return;
             };
-            match k.antworten.get(nummer).map(|a| (a.text.clone(), a.weiter.clone())) {
+            match self.angebot.get(nummer).cloned() {
                 Some((text, weiter)) => {
                     self.naechster = weiter;
                     self.neue_phase(Phase::HauptpersonSpricht, 0.5 + text.chars().count() as f32 * 0.028);
@@ -511,18 +551,30 @@ impl DialogKnoten {
     }
 }
 
-/// Nimmt eine Fassung, aber nie dieselbe zweimal hintereinander.
+/// Nimmt eine Fassung nach der anderen. Fängt der Abend von vorn an, kommen dieselben Sätze in derselben Reihenfolge.
 fn waehle(schluessel: String, saetze: &[String]) -> String {
     let mut stand = spielstand::spielstand();
     let mut stand = stand.bind_mut();
-    let letzte = stand.letzte_saetze.get(&schluessel);
-    let offen: Vec<&String> = saetze.iter().filter(|s| Some(*s) != letzte).collect();
-    let satz = match offen.len() {
-        0 => saetze.first().cloned().unwrap_or_default(),
-        n => offen[zufallszahl(n)].clone(),
-    };
-    stand.letzte_saetze.insert(schluessel, satz.clone());
-    satz
+    let mal = stand.gesagt_heute.entry(schluessel).or_insert(0);
+    *mal += 1;
+    saetze.get((*mal - 1) % saetze.len().max(1)).cloned().unwrap_or_default()
+}
+
+/// In jedem längeren Wort fehlen ein paar Buchstaben, immer dieselben.
+fn zerfallen(satz: &str, wieviele: usize) -> String {
+    let mut zeichen: Vec<char> = satz.chars().collect();
+    let mut von = 0;
+    while von < zeichen.len() {
+        let bis = (von..zeichen.len()).find(|i| !zeichen[*i].is_alphabetic()).unwrap_or(zeichen.len());
+        let lang = bis - von;
+        if lang >= 4 {
+            for k in 0..wieviele.min(lang / 3) {
+                zeichen[von + 1 + (von * 5 + lang * 3 + k * 4) % (lang - 1)] = ' ';
+            }
+        }
+        von = bis + 1;
+    }
+    zeichen.into_iter().collect()
 }
 
 // ------------------------------------------------------------ Für alle anderen

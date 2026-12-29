@@ -1,0 +1,19 @@
+{
+ "person": "Mann mit Koffer",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 1.02,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Alles drin, was ich brauche.", "Ich pack ja immer selber. Da fehlt nie was."],
+   "antworten": [
+    {"text": "Wo ist denn Ihr Koffer?", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["In der Hand. Wo sonst.", "Den hast du doch gerade vor der Nase."]},
+  "danke": {"saetze": ["Muss ja auch ein Jahr halten.", "Das will ich hoffen."]}
+ }
+}

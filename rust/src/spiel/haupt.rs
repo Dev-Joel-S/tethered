@@ -21,7 +21,7 @@ const fn eintrag(name: &'static str, pfad: &'static str, einstieg: &'static str)
 }
 
 /// Reihenfolge des Abschnitts. In Testversionen springen die Zifferntasten hierher.
-const SZENEN: [Eintrag; 19] = [
+const SZENEN: [Eintrag; 21] = [
     eintrag("aufbruch", "res://gebiete/aufbruch.tscn", ""),
     eintrag("wald", "res://gebiete/wald.tscn", ""),
     eintrag("klippe", "res://gebiete/wald.tscn", "klippe"),
@@ -40,6 +40,8 @@ const SZENEN: [Eintrag; 19] = [
     eintrag("ende", "res://ui/ende.tscn", ""),
     eintrag("terrasse", "res://gebiete/stadt.tscn", "terrasse"),
     eintrag("zurueck", "res://gebiete/neubau.tscn", "zurueck"),
+    eintrag("daheim", "res://gebiete/stadt.tscn", "daheim"),
+    eintrag("wohnung", "res://gebiete/neubau.tscn", "wohnung"),
     eintrag(TITELBILD, "res://ui/titelbild.tscn", ""),
 ];
 /// Davor liegt das Menü.

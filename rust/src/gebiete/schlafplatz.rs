@@ -6,6 +6,7 @@ use godot::classes::{Input, Sprite2D};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
+use crate::gebiete::moebel::Wohnung;
 use crate::hilfe;
 use crate::spiel::klang;
 
@@ -29,6 +30,10 @@ pub struct Schlafplatz {
     pub tuer_offen: f32,
     #[export]
     pub tuer_zu: f32,
+
+    /// Er steht in einem Haus. Solange das zu ist, kommt er nicht heran.
+    #[export]
+    pub im_haus: bool,
 
     #[init(node = "Tuer")]
     tuer: OnReady<Gd<Sprite2D>>,
@@ -60,7 +65,7 @@ impl INode2D for Schlafplatz {
                 && er.zustand == Zustand::Frei
                 && self.hauptperson.is_on_floor()
         };
-        if kann && Input::singleton().is_action_just_pressed("hochziehen") {
+        if kann && Input::singleton().is_action_just_pressed("hochziehen") && (!self.im_haus || self.haus_offen()) {
             let ich = self.to_gd();
             self.signals().gewaehlt().emit(&ich);
         }
@@ -69,6 +74,11 @@ impl INode2D for Schlafplatz {
 
 #[godot_api]
 impl Schlafplatz {
+    fn haus_offen(&self) -> bool {
+        let haus = self.base().get_tree().get_first_node_in_group("wohnung");
+        haus.and_then(|w| w.try_cast::<Wohnung>().ok()).is_some_and(|w| w.bind().ganz_offen())
+    }
+
     /// Er will sich hier hinlegen.
     #[signal]
     pub fn gewaehlt(platz: Gd<Schlafplatz>);

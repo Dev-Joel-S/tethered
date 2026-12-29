@@ -17,7 +17,7 @@ pub const HUMPELT: f32 = 0.6;
 /// Ändert sich, was in der Datei steht, steigt die Zahl. Ältere Dateien werden dann nicht mehr gelesen.
 const FASSUNG: i64 = 1;
 /// Gehört zu keinem Knoten: So heißen in der Datei die Werte, die immer gelten.
-const EIGENE: [&str; 3] = ["vogel_frei", "katze_war_da", "geschlafen"];
+const EIGENE: [&str; 4] = ["vogel_frei", "katze_war_da", "geschlafen", "titel_da"];
 
 #[derive(Clone, Copy)]
 pub struct ImLand {
@@ -39,9 +39,12 @@ pub struct SpielstandKnoten {
     /// 1 = frisch verletzt, 0 = vollständig geheilt.
     #[var]
     pub verletzung: f32,
-    /// So oft hat er oben auf der Bank gesessen. Der Titel kommt nur beim ersten Mal.
+    /// So oft hat in der Stadt schon derselbe Abend von vorn angefangen.
     #[var]
     pub abende: i32,
+    /// Hat er oben auf der Bank gesessen und den Titel gesehen? Der kommt nur einmal.
+    #[var]
+    pub titel_da: bool,
     /// Hat er dem Vogel den Käfig aufgemacht?
     #[var]
     pub vogel_frei: bool,
@@ -84,8 +87,12 @@ pub struct SpielstandKnoten {
     pub stoerungen_heute: HashSet<String>,
     /// Was er schon hinbekommen hat. Jedes zählt nur einmal.
     geschafft: HashSet<String>,
-    /// Zuletzt gesagte Sätze, damit sich niemand direkt wiederholt.
-    pub letzte_saetze: HashMap<String, String>,
+    /// Wie oft jemand an diesem Abend schon zu diesem Satz kam. Derselbe Abend bringt dieselben Sätze.
+    pub gesagt_heute: HashMap<String, usize>,
+    /// Was heute schon passiert ist. Kommt er am selben Abend noch einmal her, ist es noch so.
+    pub heute: HashSet<String>,
+    /// Was er von den Leuten schon kennt: an welchem Abend zuletzt gehört, und an wie vielen.
+    gehoert: HashMap<String, (i32, i32)>,
 
     base: Base<Node>,
 }
@@ -100,6 +107,7 @@ impl SpielstandKnoten {
         self.frei = false;
         self.verletzung = 0.0;
         self.abende = 0;
+        self.titel_da = false;
         self.vogel_frei = false;
         self.katze_war_da = false;
         self.zutaten = 0;
@@ -114,7 +122,9 @@ impl SpielstandKnoten {
         self.stoerungen_bei.clear();
         self.stoerungen_heute.clear();
         self.geschafft.clear();
-        self.letzte_saetze.clear();
+        self.gesagt_heute.clear();
+        self.heute.clear();
+        self.gehoert.clear();
     }
 
     #[func]
@@ -133,6 +143,31 @@ impl SpielstandKnoten {
         self.uhr = MORGEN;
     }
 
+    /// In der Stadt fängt derselbe Abend noch einmal an. Nur er weiß noch etwas davon.
+    #[func]
+    pub fn neuer_abend(&mut self) {
+        self.abende += 1;
+        self.gesagt_heute.clear();
+        self.heute.clear();
+        self.stoerungen_heute.clear();
+    }
+
+    /// Jemand sagt das gerade.
+    pub fn hoeren(&mut self, was: &str) {
+        let heute = self.abende;
+        let e = self.gehoert.entry(was.to_string()).or_insert((heute, 0));
+        if e.0 != heute || e.1 == 0 {
+            *e = (heute, e.1 + 1);
+        }
+    }
+
+    /// An so vielen früheren Abenden hat er das schon gehört.
+    #[func]
+    pub fn kennt(&self, was: GString) -> i32 {
+        let heute = self.abende;
+        self.gehoert.get(&was.to_string()).map_or(0, |(wann, zahl)| zahl - (*wann == heute) as i32)
+    }
+
     #[func]
     pub fn speichern(&mut self) -> bool {
         if self.datei.is_empty() {
@@ -146,9 +181,15 @@ impl SpielstandKnoten {
         d.set("uhr", self.uhr);
         d.set("verletzung", self.verletzung);
         d.set("zutaten", self.zutaten);
-        for (name, wert) in EIGENE.iter().zip([self.vogel_frei, self.katze_war_da, self.geschlafen]) {
+        d.set("abende", self.abende);
+        for (name, wert) in EIGENE.iter().zip([self.vogel_frei, self.katze_war_da, self.geschlafen, self.titel_da]) {
             d.set(*name, wert);
         }
+        let mut gehoert = VarDictionary::new();
+        for (was, (_, zahl)) in &self.gehoert {
+            gehoert.set(was.as_str(), *zahl);
+        }
+        d.set("gehoert", &gehoert);
         let geschafft: VarArray = self.geschafft.iter().map(|g| g.to_variant()).collect();
         d.set("geschafft", &geschafft);
         d.set("welt", &self.welt);
@@ -191,7 +232,17 @@ impl SpielstandKnoten {
         self.uhr = zahl("uhr").clamp(0.0, 1.0);
         self.verletzung = zahl("verletzung").clamp(0.0, 1.0);
         self.zutaten = zahl("zutaten") as i32;
-        (self.vogel_frei, self.katze_war_da, self.geschlafen) = (ja(EIGENE[0]), ja(EIGENE[1]), ja(EIGENE[2]));
+        self.abende = (zahl("abende") as i32).max(0);
+        (self.vogel_frei, self.katze_war_da) = (ja(EIGENE[0]), ja(EIGENE[1]));
+        (self.geschlafen, self.titel_da) = (ja(EIGENE[2]), ja(EIGENE[3]));
+        if let Some(Ok(liste)) = d.get("gehoert").map(|w| w.try_to::<VarDictionary>()) {
+            // Der Abend, an dem gespeichert wurde, ist vorbei.
+            let vorbei = self.abende - 1;
+            self.gehoert = liste
+                .iter_shared()
+                .map(|(was, zahl)| (was.to_string(), (vorbei, crate::hilfe::zahl(&zahl) as i32)))
+                .collect();
+        }
         if let Some(Ok(liste)) = d.get("geschafft").map(|w| w.try_to::<VarArray>()) {
             self.geschafft = liste.iter_shared().map(|g| g.to_string()).collect();
         }
@@ -264,4 +315,18 @@ pub fn geschafft(was: &Gd<Node>) {
     if stand.geschafft.insert(wo) {
         stand.heiler(GESCHAFFT);
     }
+}
+
+/// Ist das heute schon passiert?
+pub fn war_heute(was: &str) -> bool {
+    spielstand().bind().heute.contains(was)
+}
+
+pub fn heute(was: &str) {
+    spielstand().bind_mut().heute.insert(was.to_string());
+}
+
+/// Die Nacht hinter der Grenze ist um. In der Stadt ist es dann wieder derselbe Abend.
+pub fn nacht_drueben() {
+    spielstand().bind_mut().welt.set("nacht_drueben", true);
 }

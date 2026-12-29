@@ -127,6 +127,9 @@ pub struct Npc {
     haelt: Option<Gd<Wurfding>>,
     /// So lange liegt schon etwas vor ihm, das er gleich nimmt.
     liegt: f32,
+    /// So lange hat er schon etwas in der Hand, das nicht seins ist. Dann erzählt er, warum er es ausgesucht hat.
+    fremd: f32,
+    erklaert: bool,
     /// So lange steht ihm schon jemand im Weg.
     stau: f32,
 
@@ -186,7 +189,10 @@ impl INode2D for Npc {
             // Ort und Bewegung kommen von außen.
         } else if self.im_gespraech {
             self.sprechen(delta);
-        } else if self.will_reden() && self.ansprechen() {
+        } else if self.will_erklaeren(delta) && self.ansprechen(format!("tausch_{}", self.blattname)) {
+            self.erklaert = true;
+            self.im_gespraech = true;
+        } else if self.will_reden() && self.ansprechen(self.gespraech.to_string()) {
             self.gesprochen = true;
             self.im_gespraech = true;
         } else if self.geht() {
@@ -293,12 +299,27 @@ impl Npc {
         weg.abs() < self.ansprechweite && !hat_zu_tun && self.hauptperson.is_on_floor()
     }
 
+    /// Man hat ihm etwas anderes in die Hand gegeben. Er hat es sich so ausgesucht, meint er.
+    fn will_erklaeren(&mut self, delta: f32) -> bool {
+        if self.haelt.is_none() {
+            self.fremd = 0.0;
+            return false;
+        }
+        self.fremd += delta;
+        let weg = self.hauptperson.get_global_position() - self.base().get_global_position();
+        !self.erklaert
+            && self.fremd > 0.9
+            && weg.x.abs() < 60.0
+            && weg.y.abs() < 14.0
+            && self.hauptperson.bind().zustand != Zustand::Gefuehrt
+            && hilfe::gibt_es(&format!("res://daten/dialoge/tausch_{}.json", self.blattname))
+    }
+
     /// Das Gespräch ruft sofort zurück (rede, anspannen), deshalb gibt sich die Figur so lange frei.
-    fn ansprechen(&mut self) -> bool {
-        let name = self.gespraech.clone();
+    fn ansprechen(&mut self, name: String) -> bool {
         let ich = self.to_gd();
         let _frei = self.base_mut();
-        dialog::dialog().bind_mut().beginne(name, ich.upcast())
+        dialog::dialog().bind_mut().beginne(name.as_str().into(), ich.upcast())
     }
 
     fn sprechen(&mut self, delta: f32) {

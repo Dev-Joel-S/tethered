@@ -24,7 +24,8 @@ func _ready() -> void:
 		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
 		"klang": _klang, "menue": _menue, "gedanken": _gedanken,
-		"kasten": _kasten, "haende": _haende, "lager": _lager, "wohnung": _wohnung, "von_selbst": _von_selbst,
+		"kasten": _kasten, "haende": _haende, "lager": _lager, "wohnung": _wohnung, "daheim": _daheim, "zuwerfen": _zuwerfen, "stadthund": _stadthund, "blumentopf": _blumentopf, "ball_halten": _ball_halten, "mitnehmen": _mitnehmen, "wissen": _wissen, "mulmig": _mulmig, "von_selbst": _von_selbst,
+		"traeume": _traeume, "traeume_faul": _traeume_faul, "traumregeln": _traumregeln, "traumort": _traumort, "buch": _buch,
 	}
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
@@ -139,7 +140,15 @@ func _dialoge() -> void:
 			texte.append_array(n["saetze"])
 			if n.has("antworten"):
 				var antworten: Array = n["antworten"]
-				pruefe(antworten.size() >= 2 and antworten.size() <= 3, wo + ": zwei oder drei Antworten erwartet")
+				# Was er erst weiß, wenn er schon einmal da war, steht an der Stelle einer anderen Antwort.
+				var immer := antworten.filter(func(a: Dictionary) -> bool: return not a.has("kennt"))
+				var dazu := antworten.filter(func(a: Dictionary) -> bool: return a.has("kennt") and not a.has("statt"))
+				pruefe(immer.size() >= 2 and immer.size() + dazu.size() <= 3, wo + ": zwei oder drei Antworten erwartet")
+				for a: Dictionary in antworten:
+					if a.has("kennt"):
+						pruefe(knoten.has(a["kennt"]), "%s kennt etwas, das es nicht gibt: %s" % [wo, a["kennt"]])
+						var weicht: String = a.get("statt", "")
+						pruefe(weicht.is_empty() or immer.any(func(b: Dictionary) -> bool: return b["text"] == weicht), "%s ersetzt eine Antwort, die es nicht gibt: %s" % [wo, weicht])
 				pruefe(n.has("schweigen"), wo + " bietet kein Schweigen an")
 				for a: Dictionary in antworten:
 					texte.append(a["text"])
@@ -413,7 +422,7 @@ func _ohne_fuehrung() -> void:
 	var lampen: Array[float] = []
 	var staerken := {}
 	for l: Node in stadt.get_node("Welt").find_children("*", "Licht", true, false):
-		if l.name == "Lichtschacht":
+		if l.name == "Lichtschacht" or l.get_parent().name == "Lampe":
 			continue
 		var licht := l as Licht
 		lampen.append(licht.global_position.x)
@@ -444,6 +453,7 @@ func _ohne_fuehrung() -> void:
 					pruefe(not satz.to_lower().contains(wort), "%s weist einen Weg: %s" % [gespraech, satz])
 	# Der alte Mann geht seinen Weg, auch wenn die Hauptperson nicht kommt.
 	hauptperson.global_position.x = 1700.0
+	Spielstand.abende = 1
 	Dialog.beendet.emit("nachbarin")
 	await _bilder(480)
 	pruefe((stadt.get_node("Figuren/AlterMann") as Node2D).global_position.x > 2450.0, "der alte Mann wartet auf die Hauptperson")
@@ -488,6 +498,11 @@ func _stadtrand() -> void:
 	var weiteste := kind.global_position.x
 	await _gehe(hauptperson, 2430.0, true)
 	pruefe(hauptperson.global_position.y > 199.0 and not treppe.offen, "die Treppe ist schon vor dem Gespräch offen")
+	# Am ersten Abend ist der alte Mann schon wieder unten.
+	Dialog.beendet.emit("nachbarin")
+	await _bilder(60 * 20)
+	pruefe(not treppe.offen, "schon am ersten Abend geht der alte Mann die Treppe hoch")
+	Spielstand.abende = 1
 	Dialog.beendet.emit("nachbarin")
 	var umkehr: Array[float] = []
 	var zuletzt := 0.0
@@ -2091,6 +2106,7 @@ func _schlafen() -> void:
 	var gebiet := await _oeffne("verfall", 0.7)
 	Spielstand.datei = "user://pruefung.json"
 	Spielstand.vergessen()
+	_traumlos()
 	var hauptperson := gebiet.hauptperson
 	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
 	var dose: Wurfding = gebiet.get_node("Welt/Dose1")
@@ -2878,3 +2894,570 @@ func _klang() -> void:
 	await _stelle(gebiet.hauptperson, 2900.0, 200.0)
 	await _bilder(150)
 	pruefe(wand.cutoff_hz < 2500.0 and hall.wet > draussen, "im Haus klingt es wie draußen: %.0f" % wand.cutoff_hz)
+
+
+func _stadt_auf(einstieg := "") -> Gebiet:
+	Spielstand.frei = true
+	var stadt: Gebiet = (load("res://gebiete/stadt.tscn") as PackedScene).instantiate()
+	stadt.einstieg = einstieg
+	add_child(stadt)
+	for b in get_tree().get_nodes_in_group("bewohner"):
+		(b as Npc).gesprochen = true
+	await _bilder(20)
+	return stadt
+
+
+## Sein Zimmer: Licht aus, hinlegen, und es ist wieder derselbe Abend, mit Licht.
+func _daheim() -> void:
+	Spielstand.neu_beginnen()
+	_traumlos()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var zimmer: Wohnung = stadt.get_node("Welt/Daheim/Zimmer")
+	var daheim: Daheim = stadt.get_node("Welt/Daheim")
+	var haus: Sprite2D = stadt.get_node("Welt/Haus11")
+	var spinne: Spinne = stadt.get_node("Welt/Daheim/Spinne")
+	var weiter: Array[String] = []
+	stadt.weiter.connect(func(wohin: String, _a: Color, _b: float, _c: float) -> void: weiter.append(wohin))
+	# Solange zu ist, kann er drinnen nichts anfassen, auch nicht das Bett.
+	await _stelle(er, 2016.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(20)
+	pruefe(er.zustand == Hauptperson.FREI and not zimmer.drin, "er kommt durch die Wand ins Bett")
+	pruefe(not spinne.visible, "die Spinne ist von draußen zu sehen")
+	await _stelle(er, 1951.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(50)
+	pruefe(zimmer.ganz_offen(), "seine Tür geht nicht auf")
+	pruefe(daheim.licht and spinne.visible, "daheim brennt kein Licht, oder die Spinne fehlt")
+	var hell := haus.texture
+	await _stelle(er, 1932.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(30)
+	pruefe(not daheim.licht and haus.texture != hell, "das Licht geht nicht aus")
+	# Decke, Wecker und Tasse stehen auf Stuhl und Tisch.
+	for name: String in ["Decke", "Wecker", "Tasse"]:
+		var m: Moebel = stadt.get_node("Welt/" + name)
+		pruefe(m.drin and m.global_position.y < 190.0, name + " liegt am Boden: %s" % m.global_position)
+	await _stelle(er, 2016.0, 200.0)
+	await _druck("hochziehen")
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if not weiter.is_empty():
+			break
+	pruefe(weiter == (["daheim"] as Array[String]), "nach dem Einschlafen kommt: %s" % [weiter])
+	pruefe(Spielstand.schlaf_szene == "daheim", "der Schlafplatz ist nicht gemerkt: " + String(Spielstand.schlaf_szene))
+	stadt.queue_free()
+	await _bilder(3)
+	var vorher: int = Spielstand.abende
+	stadt = await _stadt_auf("daheim")
+	er = stadt.hauptperson
+	daheim = stadt.get_node("Welt/Daheim")
+	pruefe(Spielstand.abende == vorher + 1, "es ist kein neuer Abend")
+	pruefe(daheim.licht, "am nächsten Abend ist das Licht noch aus")
+	pruefe(er.zustand == Hauptperson.GEFUEHRT and er.global_position.y < 190.0, "er liegt nicht im Bett: %s" % er.global_position)
+	for i in 60 * 12:
+		await get_tree().physics_frame
+		if er.steuerbar and er.zustand == Hauptperson.FREI:
+			break
+	pruefe(er.steuerbar and absf(er.global_position.y - 200.0) < 2.0, "er steht nicht auf: %s" % er.global_position)
+	await _bilder(60 * 3)
+	pruefe((stadt.get_node("Gedanken") as Gedanken).jetzt == "das hab ich doch … aus. gemacht", "er wundert sich nicht über das Licht")
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Zweimal bekommt er den Ball, dann nie wieder. Nimmt er ihn mit, werfen sie ohne Ball weiter.
+func _zuwerfen() -> void:
+	Spielstand.neu_beginnen()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var spiel: Zuwerfen = stadt.get_node("Figuren/Zuwerfen")
+	var ball: Wurfding = stadt.get_node("Figuren/Wurfball")
+	await _bilder(60 * 4)
+	pruefe(spiel.bekommen == 0 and not er.haende_voll, "er bekommt den Ball, ohne dazustehen")
+	await _stelle(er, -215.0, 200.0)
+	for mal in 2:
+		for i in 60 * 8:
+			await get_tree().physics_frame
+			if spiel.er_hat_ihn():
+				break
+		pruefe(spiel.er_hat_ihn() and er.haende_voll, "beim %d. Mal bekommt er den Ball nicht" % (mal + 1))
+		er.blick = 1.0 if mal == 0 else -1.0
+		await _bilder(20)
+		await _druck("hochziehen")
+		await _bilder(70)
+		pruefe(not er.haende_voll and not ball.liegt() and not spiel.ohne_ball, "sein Wurf kommt nicht an")
+	await _bilder(60 * 14)
+	pruefe(spiel.bekommen == 2 and not er.haende_voll, "er bekommt den Ball öfter als zweimal")
+	stadt.queue_free()
+	await _bilder(3)
+	# Am nächsten Abend genauso. Diesmal läuft er mit dem Ball weg.
+	Spielstand.neuer_abend()
+	stadt = await _stadt_auf()
+	er = stadt.hauptperson
+	spiel = stadt.get_node("Figuren/Zuwerfen")
+	ball = stadt.get_node("Figuren/Wurfball")
+	pruefe(spiel.bekommen == 0, "am nächsten Abend zählen die Würfe von gestern")
+	await _stelle(er, -215.0, 200.0)
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if spiel.er_hat_ihn():
+			break
+	await _gehe(er, 60.0)
+	await _bilder(60)
+	pruefe(spiel.ohne_ball and er.haende_voll and ball.getragen(), "sie werfen nicht ohne Ball weiter")
+	var kind: Npc = stadt.get_node("Figuren/KindZopf")
+	var warf := false
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		warf = warf or kind.koerper.animation == &"zuwerfen"
+	pruefe(warf, "ohne Ball hört das Kind auf zu werfen")
+	# Legt er ihn wieder hin, holt ihn eins der beiden.
+	await _stelle(er, -200.0, 200.0)
+	await _halte("ducken", 6)
+	Input.action_press("ducken")
+	await _druck("hochziehen")
+	Input.action_release("ducken")
+	await _bilder(60 * 8)
+	pruefe(not spiel.ohne_ball and not ball.liegt(), "den zurückgelegten Ball holt niemand")
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Der Hund bringt den Stock zurück, so oft man will.
+func _stadthund() -> void:
+	Spielstand.neu_beginnen()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var hund: Stadthund = stadt.get_node("Welt/Entdeckungen/Hund")
+	var stock: Wurfding = stadt.get_node("Welt/Entdeckungen/Stoeckchen")
+	for mal in 5:
+		await _stelle(er, stock.global_position.x, 200.0)
+		await _druck("hochziehen")
+		await _bilder(4)
+		pruefe(stock.getragen(), "der Stock lässt sich beim %d. Mal nicht aufheben" % (mal + 1))
+		er.blick = 1.0 if mal % 2 == 0 else -1.0
+		await _druck("hochziehen")
+		for i in 60 * 9:
+			await get_tree().physics_frame
+			if hund.gebracht == mal + 1 and stock.liegt():
+				break
+		pruefe(hund.gebracht == mal + 1, "beim %d. Mal bringt der Hund den Stock nicht" % (mal + 1))
+		pruefe(absf(stock.global_position.x - er.global_position.x) < 40.0, "der Stock liegt weit weg: %s" % stock.global_position)
+	# Hingelegt ist nicht geworfen.
+	await _stelle(er, stock.global_position.x, 200.0)
+	await _druck("hochziehen")
+	await _halte("ducken", 6)
+	Input.action_press("ducken")
+	await _druck("hochziehen")
+	Input.action_release("ducken")
+	await _bilder(60)
+	pruefe(not hund.bringt_gerade() and hund.gebracht == 5, "der Hund holt auch, was nur hingelegt ist")
+	await _bilder(60 * 16)
+	pruefe(hund.liegt() and absf(hund.global_position.x - 1742.0) < 3.0, "der Hund legt sich nicht wieder hin: %s" % hund.global_position)
+	await _zu(stadt)
+
+
+## Der Topf fällt jeden Abend an derselben Stelle. Wer darunter steht, hat ihn.
+func _blumentopf() -> void:
+	Spielstand.neu_beginnen()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var topf: Blumentopf = stadt.get_node("Welt/Entdeckungen/Blumentopf")
+	await _bilder(60)
+	pruefe(not topf.zerbrochen, "der Topf fällt, ohne dass jemand da ist")
+	await _stelle(er, 1120.0, 200.0)
+	await _bilder(60 * 3)
+	pruefe(topf.zerbrochen and not er.haende_voll and topf.global_position.y == 200.0, "der Topf liegt nicht zerbrochen am Boden")
+	stadt.queue_free()
+	await _bilder(3)
+	stadt = await _stadt_auf("terrasse")
+	pruefe((stadt.get_node("Welt/Entdeckungen/Blumentopf") as Blumentopf).zerbrochen, "am selben Abend ist der Topf wieder ganz")
+	stadt.queue_free()
+	await _bilder(3)
+	Spielstand.neuer_abend()
+	stadt = await _stadt_auf()
+	er = stadt.hauptperson
+	topf = stadt.get_node("Welt/Entdeckungen/Blumentopf")
+	pruefe(not topf.zerbrochen and topf.visible, "am nächsten Abend steht kein Topf da")
+	await _stelle(er, 1149.0, 200.0)
+	await _bilder(60 * 3)
+	pruefe(topf.gefangen and er.haende_voll and not topf.zerbrochen, "er fängt den Topf nicht")
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Fängt er den Ball vor der Grenze ab, ist es für das Kind noch derselbe.
+func _ball_halten() -> void:
+	Spielstand.neu_beginnen()
+	Spielstand.abende = 1
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var ball: Ball = stadt.get_node("Figuren/Ball")
+	var spiel: Ballspiel = stadt.get_node("Ballspiel")
+	await _stelle(er, 2300.0, 200.0)
+	for i in 60 * 12:
+		await get_tree().physics_frame
+		if i % 6 == 0:
+			await _druck("hochziehen")
+		if ball.getragen():
+			break
+	pruefe(ball.getragen(), "er bekommt den Ball nicht zu fassen")
+	await _gehe(er, 2262.0, true)
+	await _bilder(60 * 4)
+	pruefe(spiel.gerettet and not ball.getragen(), "das Kind nimmt den Ball nicht")
+	await _stelle(er, 2340.0, 200.0)
+	await _bilder(60 * 8)
+	pruefe(ball.global_position.x < 2280.0 and not spiel.spielt_ohne_ball(), "der Ball fliegt am selben Abend noch einmal weg: %s" % ball.global_position)
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Was er in der Hand hat, kommt mit hinüber. Dort bleibt es, daheim ist es am nächsten Abend trotzdem wieder da.
+func _mitnehmen() -> void:
+	Spielstand.neu_beginnen()
+	_traumlos()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	await _stelle(er, 1951.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(50)
+	await _stelle(er, 1966.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe((stadt.get_node("Welt/Decke") as Moebel).getragen, "die Decke lässt sich nicht nehmen")
+	stadt.weiter.emit("neubau", Color.BLACK, 0.1, 0.1)
+	stadt.queue_free()
+	await _bilder(3)
+	var neubau: Gebiet = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+	(neubau.get_node("Ablauf") as Neubau).ueberfall = Vector2(90000, 90001)
+	add_child(neubau)
+	await _bilder(60)
+	er = neubau.hauptperson
+	er.steuerbar = true
+	var decke: Moebel = neubau.get_node("Welt/Mitgebracht0")
+	pruefe(decke.getragen and er.haende_voll, "drüben hat er die Decke nicht mehr in der Hand")
+	var weiter: Array[String] = []
+	neubau.weiter.connect(func(wohin: String, _a: Color, _b: float, _c: float) -> void: weiter.append(wohin))
+	var wohnung: Wohnung = neubau.get_node("Welt/Wohnung")
+	await _bilder(80)
+	await _stelle(er, 1290.0, 201.0)
+	await _druck("hochziehen")
+	await _bilder(50)
+	pruefe(wohnung.ganz_offen() and decke.getragen, "mit vollen Händen geht die Tür nicht auf")
+	await _stelle(er, 1320.0, 201.0)
+	er.blick = 1.0
+	await _druck("hochziehen")
+	await _bilder(5)
+	pruefe(not decke.getragen and decke.drin and decke.texture.get_width() > 20, "die Decke liegt nicht ausgebreitet da")
+	await _druck("ducken")
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if not weiter.is_empty():
+			break
+	pruefe(weiter == (["wohnung"] as Array[String]), "auf der Decke schläft er nicht ein: %s" % [weiter])
+	neubau.queue_free()
+	await _bilder(3)
+	neubau = (load("res://gebiete/neubau.tscn") as PackedScene).instantiate()
+	neubau.einstieg = "wohnung"
+	add_child(neubau)
+	er = neubau.hauptperson
+	await _bilder(60)
+	for i in 60 * 12:
+		await get_tree().physics_frame
+		if er.steuerbar and er.zustand == Hauptperson.FREI:
+			break
+	pruefe(er.steuerbar and absf(er.global_position.x - 1327.0) < 4.0, "er wacht nicht auf der Decke auf: %s" % er.global_position)
+	pruefe((neubau.get_node("Welt/Mitgebracht0") as Moebel).drin, "die Decke liegt nicht mehr in der Wohnung")
+	neubau.queue_free()
+	await _bilder(3)
+	# Drüben ist eine Nacht vergangen, in der Stadt ist es wieder derselbe Abend.
+	stadt = await _stadt_auf("terrasse")
+	pruefe(Spielstand.abende == 1 and stadt.has_node("Welt/Decke"), "nach der Nacht drüben fehlt daheim die Decke: %d %s" % [Spielstand.abende, stadt.has_node("Welt/Decke")])
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Wer etwas schon einmal gehört hat, kann es beim nächsten Mal selbst sagen. Am selben Abend noch nicht.
+func _wissen() -> void:
+	Spielstand.neu_beginnen()
+	for datei in DirAccess.get_files_at("res://daten/dialoge"):
+		var name := datei.get_basename()
+		var knoten: Dictionary = Dialog.lies(name)["knoten"]
+		for k: String in knoten:
+			for a: Dictionary in knoten[k].get("antworten", []):
+				if a.has("kennt"):
+					pruefe(Spielstand.kennt("%s/%s" % [name, a["kennt"]]) == 0, "%s ist schon am Anfang bekannt" % a["kennt"])
+	var stadt := await _stadt_auf()
+	var frau: Npc = stadt.get_node("Figuren/Nachbarin")
+	var gewaehlt: Array = []
+	await _stelle(stadt.hauptperson, frau.global_position.x - 24.0, 200.0)
+	for abend in 3:
+		frau.gesprochen = true
+		pruefe(Dialog.beginne("nachbarin", frau), "am %d. Abend beginnt kein Gespräch" % (abend + 1))
+		var texte: Array = []
+		for i in 60 * 90:
+			await get_tree().physics_frame
+			if Dialog.offene_antworten() > 0:
+				var da := Array(Dialog.auswahl())
+				if texte.is_empty() or texte[-1] != da:
+					texte.append(da)
+				# Am ersten Abend hält er die Klammern, danach kennt er sie.
+				var will := maxi(da.find("Klar."), 0)
+				await _druck("bestaetigen" if Dialog.gewaehlte_zeile() == will else "auswahl_runter")
+				await _bilder(8)
+			if not Dialog.laeuft():
+				break
+		gewaehlt.append(texte)
+		Spielstand.neuer_abend()
+	pruefe(gewaehlt[0] != gewaehlt[1], "am zweiten Abend weiß er nicht mehr als am ersten: %s" % [gewaehlt])
+	Spielstand.neu_beginnen()
+	await _zu(stadt)
+
+
+## Wo es ihn erwischt hat, wird ihm mulmig. Mit jedem Mal, das er heil vorbeikommt, weniger.
+func _mulmig() -> void:
+	Spielstand.neu_beginnen()
+	var gebiet := await _oeffne("verfall")
+	var er := gebiet.hauptperson
+	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+	pruefe(lauf.wie_mulmig() == 0.0, "ihm ist mulmig, bevor etwas war")
+	Spielstand.welt["angst/verfall"] = [Vector2(900.0, 1.0)] as Array[Vector2]
+	gebiet.queue_free()
+	await _bilder(3)
+	gebiet = (load("res://gebiete/verfall.tscn") as PackedScene).instantiate()
+	add_child(gebiet)
+	await _bilder(30)
+	er = gebiet.hauptperson
+	lauf = gebiet.get_node("Tageslauf")
+	gebiet.set_process_mode(Node.PROCESS_MODE_DISABLED)
+	lauf.steht = true
+	(gebiet.get_node("Figuren/Rudel") as Rudel).pause = true
+	var werte: Array[float] = []
+	for mal in 4:
+		er.global_position = Vector2(900.0, er.global_position.y)
+		werte.append(lauf.wie_mulmig())
+		for x: float in [600.0, 1200.0]:
+			er.global_position = Vector2(x, er.global_position.y)
+			lauf.wie_mulmig()
+	pruefe(werte[0] > 0.2 and werte[0] < 0.3, "an der Stelle ist ihm nicht mulmig: %s" % [werte])
+	for i in range(1, 4):
+		pruefe(werte[i] < werte[i - 1] or werte[i] == 0.0, "es wird nicht weniger: %s" % [werte])
+	pruefe(werte[3] == 0.0 and not (Spielstand.welt["angst/verfall"] as Array).size() > 0, "es hört nie auf: %s" % [werte])
+	Spielstand.neu_beginnen()
+	await _zu(gebiet)
+
+
+const TRAEUME := ["falter", "stachel", "stein", "flur", "boot", "baer"]
+
+
+## Als hätte er sie alle schon gehabt. Dann ist eine Nacht wieder nur schwarz.
+func _traumlos() -> void:
+	for n: String in TRAEUME:
+		Spielstand.welt["getraeumt/" + n] = true
+
+
+func _traum(name: String) -> Node2D:
+	var traum := ClassDB.instantiate("Traum") as Node2D
+	traum.set("name", name)
+	add_child(traum)
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		if traum.call("laeuft"):
+			break
+	pruefe(traum.call("laeuft"), name + ": er fängt nicht an")
+	return traum
+
+
+## Spielt, bis er vorbei ist, und gibt die Sekunden zurück. Ohne Spieler tut niemand etwas.
+func _austraeumen(traum: Node2D, spieler: Traumspieler, hoechstens: float) -> float:
+	var ende := [false]
+	traum.connect("vorbei", func() -> void: ende[0] = true)
+	var seit := 0.0
+	while not ende[0] and seit < hoechstens:
+		await get_tree().physics_frame
+		seit += 1.0 / 60.0
+		if spieler != null:
+			spieler.spiele(traum, 1.0 / 60.0, _taste)
+	for t: String in Traumspieler.TASTEN:
+		_taste(t, false)
+	pruefe(ende[0], "%s: nach %.0f Sekunden noch nicht vorbei, %s" % [traum.get("name"), seit, traum.call("stand")])
+	return seit
+
+
+## Jeder Traum lässt sich zu Ende spielen, und danach ist passiert, worum es ging.
+func _traeume() -> void:
+	for name: String in TRAEUME:
+		var traum := await _traum(name)
+		var seit := await _austraeumen(traum, Traumspieler.new(), 120.0)
+		var s: PackedFloat32Array = traum.call("stand")
+		pruefe(seit > 12.0 and seit < 100.0, "%s: dauert %.0f Sekunden" % [name, seit])
+		var gut := false
+		match name:
+			"falter": gut = s[0] >= 4.0 and s[3] > 0.0
+			"stachel": gut = s[4] > 0.0 and s[1] < 0.2 and s[0] > 27.0
+			"stein": gut = s[0] == 3.0 and s[3] > 0.0 and s[2] < 120.0
+			"flur": gut = s[3] > 0.0
+			"boot": gut = s[0] == 7.0 and s[4] > 0.0
+			"baer": gut = s[0] >= 2.0 and s[3] > 0.0
+		pruefe(gut, "%s endet anders: %s" % [name, s])
+		traum.queue_free()
+		await _bilder(2)
+
+
+## Wer nichts drückt, sitzt in keinem Traum fest.
+func _traeume_faul() -> void:
+	for name: String in TRAEUME:
+		var traum := await _traum(name)
+		await _austraeumen(traum, null, 130.0)
+		traum.queue_free()
+		await _bilder(2)
+
+
+## Die Texte stimmen als Regeln: Zu nah sticht, zu weit friert, wer geht, kommt nicht an, und der Bär weiß Bescheid.
+func _traumregeln() -> void:
+	var traum := await _traum("stachel")
+	var gestochen := false
+	var kalt_vorher: float = traum.call("stand")[1]
+	await _bilder(60 * 2)
+	pruefe(traum.call("stand")[1] > kalt_vorher, "stachel: abseits wird ihm nicht kälter")
+	Input.action_press("links")
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if traum.call("stand")[3] > 0.0:
+			gestochen = true
+			break
+	Input.action_release("links")
+	pruefe(gestochen, "stachel: ganz nah sticht nichts")
+	await _bilder(30)
+	pruefe(traum.call("stand")[0] > 30.0, "stachel: danach sitzt er immer noch drauf")
+	traum.queue_free()
+	traum = await _traum("flur")
+	Input.action_press("rechts")
+	await _bilder(60 * 20)
+	Input.action_release("rechts")
+	var s: PackedFloat32Array = traum.call("stand")
+	pruefe(s[0] > 1.0 and s[0] < 30.0 and s[3] == 0.0, "flur: wer immer weitergeht, kommt doch an: %s" % s)
+	await _bilder(60 * 6)
+	pruefe(traum.call("stand")[3] > 0.0, "flur: wer stehen bleibt, zu dem kommt die Tür nicht")
+	traum.queue_free()
+	traum = await _traum("baer")
+	await _halte("rechts", 60 * 3)
+	for i in 6:
+		var vorher: PackedFloat32Array = traum.call("stand")
+		var ernst := i % 2 == 0
+		Input.action_press("hochziehen")
+		await _bilder(18 if ernst else 3)
+		var tatze: float = traum.call("stand")[4]
+		Input.action_release("hochziehen")
+		await _bilder(50)
+		s = traum.call("stand")
+		if ernst:
+			pruefe(tatze == 1.0 and s[0] == vorher[0] + 1.0, "baer: der Stoß geht durch: %s" % s)
+		else:
+			pruefe(tatze == 0.0 and s[1] == vorher[1] + 1.0, "baer: er fällt auf die Finte herein: %s" % s)
+	traum.queue_free()
+	traum = await _traum("stein")
+	# Lässt er am Hang los, rollt der Stein zurück.
+	await _halte("rechts", 60 * 5)
+	var hoch: float = traum.call("stand")[2]
+	await _halte("links", 60 * 4)
+	pruefe(hoch > 150.0 and traum.call("stand")[2] < 100.0, "stein: er bleibt am Hang liegen, erst %.0f, dann %.0f" % [hoch, traum.call("stand")[2]])
+	traum.queue_free()
+	await _bilder(2)
+
+
+## Draußen im Viertel: Er legt sich hin, träumt, und danach ist es der nächste Morgen. Beim nächsten Mal kommt ein anderer.
+func _traumort() -> void:
+	Spielstand.neu_beginnen()
+	var gebiet := await _oeffne("verfall", 0.6)
+	var er := gebiet.hauptperson
+	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+	var bett: Schlafplatz = gebiet.get_node("Welt/Bett2")
+	for erwartet: String in ["stachel", "baer"]:
+		var tag: int = Spielstand.tag
+		await _stelle(er, bett.global_position.x - 20.0, bett.global_position.y)
+		await _druck("hochziehen")
+		var traum: Node2D = null
+		for i in 60 * 14:
+			await get_tree().physics_frame
+			traum = get_tree().get_first_node_in_group("traum") as Node2D
+			if traum != null and traum.call("laeuft"):
+				break
+		pruefe(traum != null and String(traum.get("name")) == erwartet, "im Viertel träumt er nicht von %s" % erwartet)
+		if traum == null:
+			break
+		pruefe(gebiet.get_node("Figuren/Rudel").process_mode == Node.PROCESS_MODE_DISABLED, "während er träumt, laufen die Hunde weiter")
+		var spieler := Traumspieler.new()
+		for i in 60 * 100:
+			if not is_instance_valid(traum) or not traum.is_inside_tree():
+				break
+			spieler.spiele(traum, 1.0 / 60.0, _taste)
+			await get_tree().physics_frame
+		for t: String in Traumspieler.TASTEN:
+			_taste(t, false)
+		var dachte := false
+		var gedanken := gebiet.get_node("Gedanken") as Gedanken
+		var soll := "nicht so nah … und nicht so weit weg" if erwartet == "stachel" else "der wusste das … vor mir"
+		for i in 60 * 20:
+			await get_tree().physics_frame
+			dachte = dachte or gedanken.jetzt == soll
+			if dachte and not lauf.schlaeft:
+				break
+		pruefe(Spielstand.tag == tag + 1 and er.zustand == Hauptperson.FREI, "nach dem Traum ist nicht der nächste Morgen")
+		pruefe(dachte, "nach dem Aufwachen ist nichts mehr davon da: " + erwartet)
+		pruefe(gebiet.get_node("Figuren/Rudel").process_mode == Node.PROCESS_MODE_INHERIT, "nach dem Aufwachen stehen die Hunde noch still")
+	Spielstand.neu_beginnen()
+	await _zu(gebiet)
+
+
+## Das Buch daheim: E schlägt es auf, er blättert, und die letzte Seite träumt er.
+func _buch() -> void:
+	var roh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/buch.json"))
+	for seite: Dictionary in roh.seiten:
+		for wort in TABU:
+			pruefe(not String(seite.text).to_lower().contains(wort), "im Buch steht „%s“ auf %s" % [wort, seite.name])
+		pruefe(ResourceLoader.exists("res://assets/grafik/traum/seite_%s.png" % seite.name), "die Zeichnung fehlt: " + seite.name)
+	Spielstand.neu_beginnen()
+	var stadt := await _stadt_auf()
+	var er := stadt.hauptperson
+	var buch: Sprite2D = stadt.get_node("Welt/Daheim/Buch")
+	await _stelle(er, buch.global_position.x, 200.0)
+	await _bilder(3)
+	pruefe(buch.self_modulate.a == 0.0, "das Buch ist von draußen zu sehen")
+	await _stelle(er, 1951.0, 200.0)
+	await _druck("hochziehen")
+	await _bilder(50)
+	await _stelle(er, buch.global_position.x, 200.0)
+	await _druck("hochziehen")
+	await _bilder(40)
+	var offen: Node2D = buch.get("offen")
+	pruefe(offen != null and er.zustand == Hauptperson.GEFUEHRT, "das Buch geht nicht auf")
+	pruefe(not (stadt.get_node("Welt/Decke") as Moebel).getragen and (stadt.get_node("Welt/Daheim") as Daheim).licht, "beim Lesen nimmt er noch etwas anderes in die Hand")
+	var gesehen: Array[String] = [String(offen.call("name"))]
+	for i in 10:
+		await _druck("rechts")
+		await _bilder(40)
+		if not String(offen.call("name")) in gesehen:
+			gesehen.append(String(offen.call("name")))
+	pruefe(gesehen.size() == (roh.seiten as Array).size(), "man sieht nicht alle Seiten: %s" % [gesehen])
+	for i in 10:
+		if String(offen.call("name")) == "boot":
+			break
+		await _druck("links")
+		await _bilder(40)
+	await _druck("hochziehen")
+	await _bilder(50)
+	pruefe(buch.get("offen") == null and er.zustand == Hauptperson.FREI, "das Buch geht nicht mehr zu")
+	await _stelle(er, 2016.0, 200.0)
+	await _druck("hochziehen")
+	var traum: Node2D = null
+	for i in 60 * 12:
+		await get_tree().physics_frame
+		traum = get_tree().get_first_node_in_group("traum") as Node2D
+		if traum != null:
+			break
+	pruefe(traum != null and String(traum.get("name")) == "boot", "er träumt nicht, was er gelesen hat")
+	Spielstand.neu_beginnen()
+	await _zu(stadt)

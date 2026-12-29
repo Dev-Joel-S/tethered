@@ -1,0 +1,19 @@
+{
+ "person": "Straßenkehrer",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 0.92,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Damit kehrt es sich am besten.", "Den hab ich mir selber ausgesucht."],
+   "antworten": [
+    {"text": "Das ist nicht Ihrer.", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Freilich ist das meiner. Schau, wie der in der Hand liegt.", "Doch, doch. Nie einen anderen gehabt."]},
+  "danke": {"saetze": ["Eben.", "So soll es sein."]}
+ }
+}

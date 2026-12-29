@@ -1,0 +1,19 @@
+{
+ "person": "Frau mit Tasche",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_hoch",
+ "stimmhoehe": 0.94,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Da passt alles rein. Darum hab ich sie ja genommen.", "Schön, oder? Hab ich mir selbst ausgesucht."],
+   "antworten": [
+    {"text": "Das ist nicht Ihre.", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Na hör mal. Ich kenn doch meine Tasche.", "Wem denn sonst? Ich trag sie ja."]},
+  "danke": {"saetze": ["Find ich auch.", "Nicht wahr?"]}
+ }
+}

@@ -2,22 +2,35 @@
 //! wird es Nacht und wieder Morgen. Am Ende hört die Straße auf, und die Sonne geht auf. Danach geht es weiter ins
 //! offene Land.
 
-use godot::classes::{INode, Node};
+use godot::classes::{INode, Input, Node};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::Hauptperson;
 use crate::figuren::verrueckter::Verrueckter;
 use crate::gebiete::aufzug::Aufzug;
+use crate::gebiete::daheim;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::kleinigkeit::Kleinigkeit;
-use crate::gebiete::moebel;
+use crate::gebiete::moebel::{self, Wohnung};
 use crate::gebiete::strassenlampe::Strassenlampe;
 use crate::gebiete::tageszeit::AUFGANG;
-use crate::hilfe::{Weg, lade_szene, lebt, lerp, mit_alpha, sanft, warte, wurf, zufall};
+use crate::hilfe::{self, Weg, blende, lade_szene, lebt, lerp, mit_alpha, sanft, warte, wurf, zufall};
 use crate::spiel::{klang, spielstand};
+use crate::traeume;
+use crate::ui::gedanken;
 
 /// So weit ist der Tag am Schluss.
 const MORGEN: f32 = 0.775;
+/// So dick ist die Decke, wenn er darauf liegt.
+const LIEGT: f32 = 3.0;
+
+fn merkmal(name: &str) -> bool {
+    spielstand::spielstand().bind().welt.get(format!("neubau/{name}")).is_some_and(|w| w.booleanize())
+}
+
+fn merken(name: &str, wert: bool) {
+    spielstand::spielstand().bind_mut().welt.set(format!("neubau/{name}"), wert);
+}
 
 #[derive(GodotClass)]
 #[class(init, base = Node)]
@@ -55,6 +68,9 @@ pub struct Neubau {
     ueberfall_bei: f32,
     er: Option<Gd<Verrueckter>>,
     schluss: Option<f32>,
+    schlaeft: bool,
+    /// So lange sagt der Kopf nichts mehr.
+    pause: f32,
     /// So spät ist es, wenn die Sonne da ist. Kommt er später noch einmal her, ist es so spät wie im offenen Land.
     #[init(val = MORGEN)]
     morgen_um: f32,
@@ -63,6 +79,8 @@ pub struct Neubau {
     gebiet: OnReady<Gd<Gebiet>>,
     #[init(node = "../Welt/Schaltkasten")]
     kasten: OnReady<Gd<Kleinigkeit>>,
+    #[init(node = "../Welt/Wohnung")]
+    wohnung: OnReady<Gd<Wohnung>>,
     #[init(node = "../Welt/Aufzug")]
     aufzug: OnReady<Gd<Aufzug>>,
 
@@ -72,12 +90,23 @@ pub struct Neubau {
 #[godot_api]
 impl INode for Neubau {
     fn ready(&mut self) {
-        if self.gebiet.bind().einstieg == "zurueck" {
-            self.zurueck();
-        } else {
-            self.ueberfall_bei = zufall(self.ueberfall.x, self.ueberfall.y);
+        let einstieg = self.gebiet.bind().einstieg.to_string();
+        match einstieg.as_str() {
+            "zurueck" => {
+                let x = self.gebiet.bind().breite - 30.0;
+                self.spaeter(x);
+            }
+            "wohnung" => self.in_der_wohnung(),
+            _ => self.ueberfall_bei = zufall(self.ueberfall.x, self.ueberfall.y),
         }
-        self.kasten.signals().bemerkt().connect_other(&*self, |ich: &mut Self| ich.strom = Some(0.0));
+        let welt = self.gebiet.get_node_as::<Node2D>("Welt");
+        moebel::auspacken(&welt, 200.0);
+        self.wohnung.signals().betreten().connect_other(&*self, Self::betreten);
+        self.wohnung.signals().hingelegt().connect_other(&*self, Self::hinlegen);
+        self.kasten.signals().bemerkt().connect_other(&*self, |ich: &mut Self| {
+            ich.strom = Some(0.0);
+            merken("strom", true);
+        });
         self.gebiet.signals().bereit().connect_other(&*self, Self::licht);
         // Nach der Kamera, sonst hinken die Lichtkreise der Laternen hinterher.
         self.base_mut().set_physics_process_priority(110);
@@ -117,6 +146,7 @@ impl INode for Neubau {
                 let _ = Self::morgen(ich).await;
             });
         }
+        self.zuhause_suchen(delta);
         self.licht();
         let frei = sanft(self.weite.x, self.weite.y, x);
         for (name, a) in [
@@ -137,7 +167,7 @@ impl INode for Neubau {
 #[godot_api]
 impl Neubau {
     /// Er kommt aus dem offenen Land zurück. Der Strom ist an, und es ist so spät wie dort.
-    fn zurueck(&mut self) {
+    fn spaeter(&mut self, x: f32) {
         let zeit = spielstand::spielstand().bind().im_land.map_or(MORGEN, |l| l.zeit);
         self.morgen_um = if zeit > 1.0 { zeit - 1.0 } else { zeit };
         self.weit = self.ende;
@@ -147,12 +177,162 @@ impl Neubau {
         gebiet.umgebungston = "land_schleife".into();
         gebiet.umgebung_db = -6.0;
         gebiet.musik = GString::new();
-        let x = gebiet.breite - 30.0;
         drop(gebiet);
         let mut hauptperson = self.gebiet.get_node_as::<Hauptperson>("Figuren/Hauptperson");
         let y = hauptperson.get_position().y;
         hauptperson.set_position(Vector2::new(x, y));
         hauptperson.bind_mut().blick = -1.0;
+    }
+
+    // ------------------------------------------------------------ Die Wohnung
+
+    /// Er hat auf der Decke geschlafen und wacht dort auf. Hier vergeht die Zeit, aber nur so weit, wie er schon war.
+    fn in_der_wohnung(&mut self) {
+        spielstand::spielstand().bind_mut().wacht_auf = false;
+        let mitte = self.wohnung.get_global_position().x;
+        let x = spielstand::spielstand().bind().welt.get("neubau/bett").map_or(mitte, |x| hilfe::zahl(&x));
+        if merkmal("morgen") {
+            self.spaeter(x);
+        } else {
+            self.gebiet.bind_mut().hereinlaufen = false;
+            self.weit = x;
+            self.strom = merkmal("strom").then_some(60.0);
+        }
+        self.schlaeft = true;
+        self.gebiet.bind_mut().verlassen = true;
+        let ich = self.to_gd();
+        godot::task::spawn(async move {
+            let _ = Self::aufwachen(ich, x).await;
+        });
+    }
+
+    async fn aufwachen(mut ich: Gd<Self>, x: f32) -> Result<(), Weg> {
+        warte(&ich, 0.02).await?;
+        let gebiet = ich.bind().gebiet.clone();
+        let mut er = gebiet.bind().hauptperson.clone();
+        ich.bind().wohnung.clone().bind_mut().gleich_offen();
+        er.set_global_position(Vector2::new(x, 200.0 - LIEGT));
+        er.reset_physics_interpolation();
+        {
+            let mut er = er.bind_mut();
+            er.steuerbar = false;
+            er.fuehren();
+            er.blick = 1.0;
+            er.koerper.bind_mut().zeige("liegen", 1.0);
+        }
+        gebiet.bind().kamera.clone().bind_mut().springen();
+        warte(&ich, 2.4).await?;
+        let mut koerper = er.bind().koerper.clone();
+        for bewegung in ["aufwachen", "aufstehen"] {
+            koerper.bind_mut().spiele_neu(bewegung, 1.0);
+            while koerper.is_playing() {
+                warte(&ich, 0.05).await?;
+            }
+        }
+        er.set_global_position(Vector2::new(x, 200.0));
+        er.bind_mut().freigeben();
+        er.bind_mut().steuerbar = true;
+        ich.bind_mut().schlaeft = false;
+        gebiet.clone().bind_mut().verlassen = false;
+        traeume::nachhall(&ich.upcast());
+        Ok(())
+    }
+
+    fn hinlegen(&mut self, x: f32) {
+        if std::mem::replace(&mut self.schlaeft, true) {
+            return;
+        }
+        self.gebiet.bind_mut().verlassen = true;
+        let ich = self.to_gd();
+        godot::task::spawn(async move {
+            let _ = Self::einschlafen(ich, x).await;
+        });
+    }
+
+    async fn einschlafen(ich: Gd<Self>, x: f32) -> Result<(), Weg> {
+        warte(&ich, 0.02).await?;
+        let gebiet = ich.bind().gebiet.clone();
+        let mut er = gebiet.bind().hauptperson.clone();
+        er.bind_mut().steuerbar = false;
+        er.bind_mut().fuehren();
+        let mut koerper = er.bind().koerper.clone();
+        let weg = x - er.get_global_position().x;
+        if weg.abs() > 2.0 {
+            er.bind_mut().blick = weg.signum();
+            koerper.bind_mut().zeige("laufen", 0.6);
+            blende(&ich, &er, "global_position:x", x.to_variant(), (weg.abs() / 42.0) as f64).await?;
+        }
+        er.bind_mut().blick = 1.0;
+        koerper.bind_mut().rueckwaerts("aufstehen");
+        blende(&ich, &er, "global_position:y", (200.0 - LIEGT).to_variant(), 0.5).await?;
+        warte(&ich, 0.7).await?;
+        koerper.bind_mut().rueckwaerts("aufwachen");
+        warte(&ich, 1.6).await?;
+        {
+            let mut stand = spielstand::spielstand();
+            let mut stand = stand.bind_mut();
+            stand.welt.set("neubau/bett", x);
+            stand.ausgeschlafen("wohnung".into(), "Decke".into());
+            stand.welt.set("nacht_drueben", true);
+            // Draußen ist inzwischen ein neuer Tag.
+            if let Some(land) = &mut stand.im_land {
+                land.zeit = MORGEN;
+            }
+            stand.speichern();
+        }
+        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "neubau").await?;
+        let dauer = if schon_dunkel { 0.3 } else { 1.6 };
+        gebiet.signals().weiter().emit("wohnung", Color::from_rgb(0.0, 0.0, 0.0), dauer, 1.8);
+        Ok(())
+    }
+
+    /// Die Tür ist an derselben Stelle wie seine, und die Hand macht, was sie immer macht.
+    fn betreten(&mut self) {
+        if !daheim::merkmal("daheim") || merkmal("schluessel") {
+            return;
+        }
+        merken("schluessel", true);
+        klang::spiele("schluessel", -15.0, 1.0, 0.03);
+        self.hauptperson().bind_mut().zugreifen();
+        gedanken::denke(&self.to_gd().upcast(), &"wieso hab ich … den Schlüssel in der Hand".into());
+        self.pause = 7.0;
+    }
+
+    fn hauptperson(&self) -> Gd<Hauptperson> {
+        self.gebiet.bind().hauptperson.clone()
+    }
+
+    /// Das Zimmer ist gebaut wie seins. Wo daheim etwas steht, sucht er es hier auch, einmal.
+    fn zuhause_suchen(&mut self, delta: f32) {
+        self.pause = (self.pause - delta).max(0.0);
+        if self.pause > 0.0 || self.schlaeft || !self.wohnung.bind().ganz_offen() || !daheim::merkmal("daheim") {
+            return;
+        }
+        let mitte = self.wohnung.get_global_position().x;
+        let er = self.hauptperson();
+        let weg = er.get_global_position().x - mitte;
+        let frei = er.bind().steuerbar && !er.bind().haende_voll;
+        let an_der_wand = (weg + 46.0).abs() < 7.0;
+        let was = if moebel::wie_daheim(&self.to_gd().upcast(), mitte) {
+            ("eingerichtet", "wie daheim … nur dass sie geht")
+        } else if an_der_wand && frei && Input::singleton().is_action_just_pressed("hochziehen") {
+            // Die Hand weiß noch, wo die Lampe steht.
+            ("lampe", "da war doch … immer die Lampe")
+        } else if (weg - 38.0).abs() < 8.0 && er.get_velocity().x.abs() < 5.0 {
+            ("bett", "hier steht … mein Bett. nicht")
+        } else {
+            return;
+        };
+        if merkmal(was.0) {
+            return;
+        }
+        merken(was.0, true);
+        if was.0 == "lampe" {
+            self.hauptperson().bind_mut().zugreifen();
+            klang::spiele("greifen", -20.0, 1.2, 0.05);
+        }
+        gedanken::denke(&self.to_gd().upcast(), &was.1.into());
+        self.pause = 7.0;
     }
 
     fn lampen(&self) -> Vec<Gd<Strassenlampe>> {
@@ -228,6 +408,8 @@ impl Neubau {
         kamera.bind_mut().schaue_zurueck(3.5);
         hauptperson.bind_mut().steuerbar = true;
         gebiet.clone().bind_mut().verlassen = false;
+        merken("morgen", true);
+        spielstand::nacht_drueben();
         Ok(())
     }
 }

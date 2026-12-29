@@ -50,6 +50,8 @@ pub struct Wurfding {
     /// Gerade erst genommen: Derselbe Druck wirft es nicht gleich wieder.
     gerade: bool,
     v: Vector2,
+    /// Er hat es geworfen und nicht nur hingelegt.
+    wurf: bool,
     pub halb: f32,
     bild: Option<Gd<Sprite2D>>,
     #[init(val = OnReady::manual())]
@@ -111,6 +113,7 @@ impl Wurfding {
 
     /// Die Hauptperson hat es ab jetzt in der Hand.
     pub fn nimm(&mut self) {
+        self.wurf = false;
         self.wo = Wo::Getragen;
         self.gerade = true;
         self.hauptperson.bind_mut().haende_voll = true;
@@ -123,6 +126,7 @@ impl Wurfding {
             self.hauptperson.set_deferred("haende_voll", &false.to_variant());
         }
         self.wo = Wo::Vergeben;
+        self.wurf = false;
         if let Some(b) = &mut self.bild {
             b.set_rotation(0.0);
         }
@@ -146,6 +150,14 @@ impl Wurfding {
     #[func]
     pub fn fliegt(&self) -> bool {
         self.wo == Wo::Fliegt
+    }
+
+    pub fn geworfen(&self) -> bool {
+        self.wurf
+    }
+
+    pub fn tempo(&self) -> Vector2 {
+        self.v
     }
 
     pub fn drehung(&self) -> f32 {
@@ -190,6 +202,7 @@ impl Wurfding {
                 let schwung = self.hauptperson.get_velocity().x * 0.4;
                 let v = self.gezielt(blick).unwrap_or(Vector2::new(blick * 215.0 + schwung, -185.0));
                 self.loslassen(v);
+                self.wurf = true;
                 klang::spiele("schwung", -13.0, 1.2, 0.08);
             }
         }

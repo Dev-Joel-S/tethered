@@ -1,0 +1,19 @@
+{
+ "person": "Händler am Obststand",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 1.08,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Genau so was wollte ich immer haben.", "Schau, das hab ich mir extra zurückgelegt."],
+   "antworten": [
+    {"text": "Das hab ich dir gegeben.", "weiter": "doch"},
+    {"text": "Passt zu dir.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Du? Nein. Das steht hier schon immer.", "Ach was. Das hab ich heute früh ausgesucht."]},
+  "danke": {"saetze": ["Sag ich ja.", "Gell?"]}
+ }
+}

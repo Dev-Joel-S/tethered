@@ -37,6 +37,8 @@ struct Stelle {
     folgt: bool,
     text: String,
     gedacht: bool,
+    /// In der Stadt: vom wievielten Abend an, und bis zu welchem.
+    abende: [i32; 2],
 }
 
 /// Ein Buchstabe, wann er kommt und geht, und wie deutlich er ist.
@@ -101,6 +103,8 @@ impl INode2D for Gedanken {
                         x: s.get("x").map(|x| zahl(&x)),
                         bei: s.get("bei").map(|b| b.to_string()).unwrap_or_default(),
                         folgt: s.contains_key("folgt"),
+                        abende: [("ab", 0.0), ("bis", 9999.0)]
+                            .map(|(k, sonst)| s.get(k).map_or(sonst, |w| zahl(&w)) as i32),
                         text: s.at("text").to_string(),
                         gedacht: false,
                     }
@@ -246,6 +250,10 @@ impl Gedanken {
     }
 
     fn dran(&self, s: &Stelle, ort: Vector2) -> bool {
+        let abend = spielstand::spielstand().bind().abende;
+        if abend < s.abende[0] || abend > s.abende[1] {
+            return false;
+        }
         if s.folgt {
             let i = self.stellen.iter().position(|t| std::ptr::eq(t, s)).unwrap_or(0);
             return i > 0 && self.stellen[i - 1].gedacht;

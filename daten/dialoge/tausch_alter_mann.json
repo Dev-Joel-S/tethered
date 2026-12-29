@@ -1,0 +1,19 @@
+{
+ "person": "Alter Mann am Brunnen",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_tief",
+ "stimmhoehe": 0.84,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Ohne den wär ich längst mal hingefallen.", "Den hab ich länger als meine Schuhe."],
+   "antworten": [
+    {"text": "Das ist gar kein Stock.", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Was soll es denn sonst sein, Junge.", "Er hat mich immer gut getragen."]},
+  "danke": {"saetze": ["Hm. Schon.", "Will ich meinen."]}
+ }
+}

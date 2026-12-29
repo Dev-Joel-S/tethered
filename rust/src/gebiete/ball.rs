@@ -104,6 +104,15 @@ impl Ball {
         self.lage == Lage::Getragen
     }
 
+    /// Das Kind hat ihn wieder.
+    pub fn binden(&mut self) {
+        if self.lage == Lage::Getragen {
+            self.hauptperson.bind_mut().zugreifen();
+        }
+        self.lage = Lage::Gebunden;
+        self.tempo = Vector2::ZERO;
+    }
+
     /// Fliegt und rollt los und bleibt ungefähr bei `ziel` liegen.
     pub fn los(&mut self, tempo: Vector2, ziel: f32) {
         self.lage = Lage::Frei;

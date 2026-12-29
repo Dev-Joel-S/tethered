@@ -769,6 +769,21 @@ def am_kanal():
                          "reden": (reden(lean=2), 6, True)})
 
 
+def vor_dem_amt():
+    """Vier Leute, die vor einer Tür anstehen. Jeder rüttelt einmal daran und stellt sich wieder hinten an."""
+    ran = pose(lean=9, kopf=-2, tv=9, th=-9, kv=8, kh=5, av=62, ah=4, ev=16, eh=12)
+    zieht = pose(lean=-3, kopf=2, tv=14, th=-6, kv=12, kh=8, av=58, ah=6, ev=42, eh=14)
+    ruetteln = folge([pose(lean=2, tv=5, th=-5, av=8, ah=-6, ev=12, eh=12), ran, zieht, ran, zieht, ran, ran, pose(lean=2, tv=5, th=-5, av=8, ah=-6, ev=12, eh=12)], 16)
+    warten = [pose(lean=2 + .8 * math.sin(i * math.pi / 3), kopf=(0, 0, 8, 14, 8, 0)[i], tv=5, th=-6, kv=4, kh=3, av=6, ah=-4, ev=14, eh=12) for i in range(6)]
+    for name, f, groesse, art, mehr in (
+            ("amt_hut", farben("#6d6a58", "#7a7764", "#524f42", "#414750", "#31363e", "#4a4238", hut="#59604a", krempe="#454b3a"), 1.05, ("mantel", "kurz"), dict(mantel=8)),
+            ("amt_tuch", farben("#8a7398", "#987fa6", "#675572", "#454a58", "#353a46", "#8f8d86", tuch="#c9bd8e", rock="#5d6b7d"), .94, ("rock", "dutt"), dict(mantel=8.5)),
+            ("amt_jacke", farben("#5b86a0", "#6894ae", "#446578", "#4a4a3e", "#393a31", "#57482f"), 1.0, ("jacke", "glatze"), dict(dicke=1.1)),
+            ("amt_tasche", farben("#7f9460", "#8ca26c", "#5f7048", "#4b4d62", "#3a3c4e", "#3a322a", tasche="#6e5c3c"), .98, ("jacke", "zopf"), dict(extra=tasche))):
+        blatt(name, Puppe(f, groesse, *art, **mehr), {"stehen": (warten, 2.4, True), "laufen": (gehzyklus(lean=6, weite=24), 10.5, True),
+                                                      "reden": (reden(lean=3), 6, True), "ruetteln": (ruetteln, 9, False)})
+
+
 def ballkind():
     """Wirft einen Ball hoch und fängt ihn. Ohne Ball sieht es genauso aus."""
     f = farben("#5f9a78", "#6da987", "#437257", "#5b6378", "#474e60", "#3f3427")
@@ -787,6 +802,24 @@ def ballkind():
                           "reden": (reden(), 6, True), "werfen": (werfen, 8, True),
                           "rennen": (gehzyklus(weite=42, knie=62, lean=15, arme=38, armknick=40, kopf=-6, flug=1.2, beugen=16), 21, True),
                           "strecken": (strecken, 7, True), "schauen": (schauen, 6, False)})
+
+
+def werferkinder():
+    """Zwei, die sich einen Ball zuwerfen."""
+    bereit = pose(lean=5, kopf=-4, tv=10, th=-9, kv=10, kh=6, av=58, ah=48, ev=40, eh=44)
+    wippen = pose(lean=7, kopf=-4, tv=13, th=-7, kv=17, kh=12, av=54, ah=44, ev=42, eh=46)
+    ausholen = pose(lean=-7, kopf=-8, tv=16, th=-6, kv=10, kh=12, av=128, ah=112, ev=52, eh=50)
+    wurf = pose(lean=15, kopf=-12, tv=24, th=-16, kv=14, kh=4, av=98, ah=88, ev=6, eh=10)
+    fang = pose(lean=-2, kopf=-10, tv=9, th=-10, kv=12, kh=8, av=92, ah=82, ev=34, eh=38)
+    for name, f, art in (
+            ("kind_zopf", farben("#c2a24a", "#d0b05a", "#94793a", "#4a5f7a", "#394b62", "#6b4f33"), ("jacke", "zopf")),
+            ("kind_muetze", farben("#5b6f9a", "#6a7eaa", "#465678", "#6a6350", "#544e3f", "#a08a58", hut="#4f7f86"), ("jacke", "kurz"))):
+        p = Puppe(f, .72 if name == "kind_zopf" else .66, *art, dicke=.88)
+        blatt(name, p, {"stehen": (stehen(av=14, ev=20), 4, True), "laufen": (gehzyklus(weite=30), 13.5, True),
+                        "reden": (reden(), 6, True), "bereit": (folge([bereit, wippen], 3), 5, True),
+                        "zuwerfen": ([bereit, misch(bereit, ausholen, .6), ausholen, misch(ausholen, wurf, .6), wurf, wurf,
+                                      misch(wurf, bereit, .6)], 9, False),
+                        "fangen": ([fang, misch(fang, wippen, .6), wippen, bereit], 9, False)})
 
 
 def verrueckter():
@@ -814,4 +847,6 @@ def verrueckter():
 if __name__ == "__main__":
     hauptperson()
     npcs()
+    werferkinder()
+    vor_dem_amt()
     verrueckter()

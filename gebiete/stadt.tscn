@@ -75,7 +75,6 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/automat.png" id="k33"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/schiene.png" id="k34"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/zug.png" id="k35"]
-[ext_resource type="PackedScene" path="res://figuren/hund.tscn" id="k36"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/napf.png" id="k37"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/klein/uhren.png" id="k38"]
 [ext_resource type="PackedScene" path="res://gebiete/kasten.tscn" id="kasten"]
@@ -87,6 +86,21 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/zeitung.png" id="d_zeitung"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/koffer.png" id="d_koffer"]
 [ext_resource type="Texture2D" path="res://assets/grafik/stadt/ding/korb.png" id="d_korb"]
+
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/zimmer.png" id="h_zimmer"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/dunkel.png" id="h_dunkel"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/lampe.png" id="h_lampe"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/spinne.png" id="h_spinne"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/wecker.png" id="h_wecker"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/tasse.png" id="h_tasse"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/buch.png" id="h_buch"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/decke.png" id="h_decke"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/decke_flach.png" id="h_decke_flach"]
+[ext_resource type="Texture2D" path="res://assets/grafik/stadt/heim_aus.png" id="h_aus"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/topf.png" id="h_topf"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/scherben.png" id="h_scherben"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/stoeckchen.png" id="h_stoeckchen"]
+[ext_resource type="Texture2D" path="res://assets/grafik/daheim/wurfball.png" id="h_wurfball"]
 
 [sub_resource type="RectangleShape2D" id="gelaender"]
 size = Vector2(8, 108)
@@ -1003,12 +1017,14 @@ tempo = 0.9
 bleibt = true
 fern = 280.0
 
-[node name="Blumentopf" type="Sprite2D" parent="Welt/Entdeckungen"]
+[node name="Blumentopf" type="Blumentopf" parent="Welt/Entdeckungen"]
 position = Vector2(1147, 156)
 z_index = -4
 texture = ExtResource("k30")
 centered = false
 offset = Vector2(-6, -14)
+topf = ExtResource("h_topf")
+scherben = ExtResource("h_scherben")
 
 [node name="Falter1" type="Kleinigkeit" parent="Welt/Entdeckungen"]
 position = Vector2(1147, 143)
@@ -1074,11 +1090,19 @@ tempo = 2.4
 ton = "pfiff"
 ton_db = -23.0
 
-[node name="Hund" parent="Welt/Entdeckungen" groups=["entdeckung"] instance=ExtResource("k36")]
+[node name="Hund" type="Stadthund" parent="Welt/Entdeckungen" groups=["entdeckung"]]
 position = Vector2(1742, 200)
-naehe = 54.0
-spiegeln = true
-modulate = Color(1.7, 1.6, 1.45, 1)
+z_index = 9
+
+[node name="Koerper" type="Koerper" parent="Welt/Entdeckungen/Hund"]
+blattname = "hund_stadt"
+
+[node name="Stoeckchen" type="Wurfding" parent="Welt/Entdeckungen"]
+position = Vector2(1716, 199)
+z_index = 9
+textur = ExtResource("h_stoeckchen")
+ton = "schritt_holz"
+weite = 120.0
 
 [node name="Napf" type="Kleinigkeit" parent="Welt/Entdeckungen"]
 position = Vector2(1968, 201)
@@ -1282,6 +1306,24 @@ weg_bis = -60
 tempo = 36
 pause_am_ende = 2
 
+[node name="KindZopf" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(-258, 200)
+blattname = "kind_zopf"
+
+[node name="KindMuetze" parent="Figuren" instance=ExtResource("26")]
+position = Vector2(-172, 200)
+blattname = "kind_muetze"
+spiegeln = true
+
+[node name="Wurfball" type="Wurfding" parent="Figuren"]
+position = Vector2(-250, 180)
+z_index = 9
+textur = ExtResource("h_wurfball")
+ton = "ball"
+weite = 120.0
+
+[node name="Zuwerfen" type="Zuwerfen" parent="Figuren"]
+
 [node name="Ballkind" parent="Figuren" instance=ExtResource("26")]
 position = Vector2(2240, 200)
 blattname = "ballkind"
@@ -1328,6 +1370,84 @@ position = Vector2(62, 200)
 von_allein = true
 dunkel = true
 gedanke = "das war ich … doch nicht"
+
+[node name="Daheim" type="Daheim" parent="Welt"]
+position = Vector2(1978, 202)
+haus_aus = ExtResource("h_aus")
+
+[node name="Zimmer" type="Wohnung" parent="Welt/Daheim"]
+z_index = -4
+texture = ExtResource("h_zimmer")
+centered = false
+offset = Vector2(-59, -74)
+tuer = -27.0
+
+[node name="Dunkel" type="Sprite2D" parent="Welt/Daheim"]
+z_index = -3
+texture = ExtResource("h_dunkel")
+centered = false
+offset = Vector2(-59, -74)
+
+[node name="Spinne" type="Spinne" parent="Welt/Daheim"]
+position = Vector2(6, -58)
+z_index = -2
+bild = ExtResource("h_spinne")
+
+[node name="Lampe" type="Sprite2D" parent="Welt/Daheim"]
+position = Vector2(-46, -4)
+z_index = -2
+texture = ExtResource("h_lampe")
+centered = false
+offset = Vector2(-7, -34)
+hframes = 2
+
+[node name="Licht" parent="Welt/Daheim/Lampe" instance=ExtResource("25")]
+position = Vector2(0, -28)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(1, 0.88, 0.5, 0.34)
+farbe = Color(1, 0.88, 0.5, 0.34)
+
+[node name="Buch" type="Buch" parent="Welt/Daheim"]
+position = Vector2(-28, -4)
+z_index = -2
+texture = ExtResource("h_buch")
+offset = Vector2(0, -9)
+
+[node name="Tisch" type="Node2D" parent="Welt" groups=["ablage"]]
+position = Vector2(1989, 181)
+
+[node name="Stuhl" type="Node2D" parent="Welt" groups=["ablage"]]
+position = Vector2(1964, 187)
+
+[node name="Wecker" type="Moebel" parent="Welt"]
+position = Vector2(1982, 200)
+z_index = 1
+texture = ExtResource("h_wecker")
+hframes = 12
+sorte = 6
+jeden_abend = true
+
+[node name="Tasse" type="Moebel" parent="Welt"]
+position = Vector2(1996, 200)
+z_index = 1
+texture = ExtResource("h_tasse")
+jeden_abend = true
+
+[node name="Decke" type="Moebel" parent="Welt"]
+position = Vector2(1964, 200)
+z_index = 1
+texture = ExtResource("h_decke")
+sorte = 7
+ausgebreitet = ExtResource("h_decke_flach")
+jeden_abend = true
+
+[node name="Bett" type="Schlafplatz" parent="Welt"]
+position = Vector2(2016, 200)
+breite = 13.0
+polster = 16.0
+im_haus = true
+
+[node name="Tuer" type="Sprite2D" parent="Welt/Bett"]
 
 [node name="Hauptperson" parent="Figuren" index="0"]
 position = Vector2(90, 200)

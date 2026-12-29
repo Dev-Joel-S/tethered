@@ -9,7 +9,8 @@
    "saetze": ["Abend. Hier hab ich gerade gekehrt.", "Abend. Füße hoch, bitte."],
    "antworten": [
     {"text": "Guten Abend.", "weiter": "abend"},
-    {"text": "Hier liegt doch gar nichts.", "weiter": "nichts"}
+    {"text": "Hier liegt doch gar nichts.", "weiter": "nichts"},
+    {"text": "Und das bleibt so.", "weiter": "nichts", "kennt": "nichts"}
    ],
    "schweigen": {"weiter": "abend"}
   },

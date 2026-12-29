@@ -9,7 +9,8 @@ use crate::figuren::npc::Npc;
 use crate::gebiete::ball::Ball;
 use crate::gebiete::katzenbesuch::Katzenbesuch;
 use crate::hilfe::{sanft, vorzeichen};
-use crate::spiel::{dialog, klang};
+use crate::spiel::{dialog, klang, spielstand};
+use crate::ui::gedanken;
 
 /// Bilder der Bewegung „werfen“, in denen der Ball die Hand verlässt und wieder ankommt.
 const WURF: f32 = 4.0;
@@ -27,6 +28,8 @@ enum Phase {
     Steht,
     GibtAuf,
     Zurueck,
+    /// Mit dem Ball zurück an seinen Platz.
+    Heim,
     OhneBall,
     Schaut,
 }
@@ -57,6 +60,11 @@ pub struct Ballspiel {
 
     phase: Phase,
     zeit: f32,
+    /// So weit war der Ball schon (x). Was einmal hinter der Grenze lag, erkennt es nicht mehr.
+    weiteste: f32,
+    /// Heute fliegt er ihm nicht noch einmal davon.
+    #[var]
+    pub gerettet: bool,
     /// Diesen Ball hat es sich schon angeschaut.
     gesehen: bool,
 
@@ -85,6 +93,10 @@ impl INode for Ballspiel {
         }
         let delta = delta as f32;
         self.zeit += delta;
+        if self.phase != Phase::MitBall {
+            self.weiteste = self.weiteste.max(self.ball.get_global_position().x);
+            self.zuruecknehmen();
+        }
         match self.phase {
             Phase::MitBall => self.werfen(),
             // Es schaut noch nach oben, da springt der Ball schon weiter.
@@ -122,6 +134,7 @@ impl INode for Ballspiel {
                     self.kind.bind().koerper.clone().set_flip_h(false);
                 }
             }
+            Phase::Heim => self.heimgehen(delta),
             Phase::OhneBall => self.ball_bemerken(),
             Phase::Schaut => self.anschauen(),
         }
@@ -152,6 +165,21 @@ impl Ballspiel {
     #[func]
     fn streckt_den_arm(&self) -> bool {
         self.phase == Phase::Steht
+    }
+
+    /// Hat er den Ball vor der Grenze aufgehalten, ist es noch derselbe. Das Kind nimmt ihn und spielt weiter.
+    fn zuruecknehmen(&mut self) {
+        let weg = self.ball.get_global_position() - self.kind.get_global_position();
+        let ruht = self.ball.bind().ruht() || self.ball.bind().getragen();
+        if self.weiteste > self.grenze + 26.0 || !ruht || weg.x.abs() > 22.0 || weg.y.abs() > 34.0 {
+            return;
+        }
+        self.ball.bind_mut().binden();
+        self.gerettet = true;
+        self.weiter(Phase::Heim, "laufen");
+        klang::spiele_bei(&self.kind.clone().upcast(), "greifen", -18.0, 300.0, 0.08);
+        let was = if spielstand::spielstand().bind().abende > 0 { "diesmal … nicht" } else { "hab ihn" };
+        gedanken::denke(&self.to_gd().upcast(), &was.into());
     }
 
     fn weiter(&mut self, phase: Phase, bewegung: &str) {
@@ -188,11 +216,28 @@ impl Ballspiel {
         };
         self.ball.set_global_position(fuss + ort + Vector2::new(1.0, -3.0));
         let hat_zeit = (!dialog::im_gespraech() || dialog::pausiert()) && !self.katzenbesuch.bind().bei_ihm();
-        if fliegt && t < WURF + 0.6 && hat_zeit && self.hauptperson.get_global_position().x > self.ab {
+        if fliegt && t < WURF + 0.6 && hat_zeit && !self.gerettet && self.hauptperson.get_global_position().x > self.ab
+        {
             let ziel = self.fundort;
             self.ball.bind_mut().los(Vector2::new(74.0, -190.0), ziel);
             self.phase = Phase::Verfehlt;
             self.zeit = 0.0;
+        }
+    }
+
+    fn heimgehen(&mut self, delta: f32) {
+        let weg = self.platz - self.x();
+        self.gehe(weg.clamp(-GEHEN * delta, GEHEN * delta));
+        let hand = {
+            let kind = self.kind.bind();
+            kind.koerper.clone().set_flip_h(weg < 0.0);
+            kind.koerper.bind().hand()
+        };
+        let fuss = self.kind.get_global_position();
+        self.ball.set_global_position(fuss + hand + Vector2::new(1.0, -3.0));
+        if weg.abs() < 1.0 {
+            self.weiter(Phase::MitBall, "werfen");
+            self.kind.bind().koerper.clone().set_flip_h(false);
         }
     }
 

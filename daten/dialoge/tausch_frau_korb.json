@@ -1,0 +1,19 @@
+{
+ "person": "Frau mit Korb",
+ "haltung": "Was in der Hand ist, war auch so gewollt.",
+ "stimme": "stimme_hoch",
+ "stimmhoehe": 1.02,
+ "start": "gruss",
+ "knoten": {
+  "gruss": {
+   "saetze": ["Den nehm ich immer. Der ist so leicht.", "Mir hat gleich der hier gefallen."],
+   "antworten": [
+    {"text": "Vorhin war das ein Korb.", "weiter": "doch"},
+    {"text": "Passt zu Ihnen.", "weiter": "danke"}
+   ],
+   "schweigen": {"weiter": "danke"}
+  },
+  "doch": {"saetze": ["Ist es doch auch.", "Eben. Und ein guter."]},
+  "danke": {"saetze": ["Gell?", "Find ich auch."]}
+ }
+}

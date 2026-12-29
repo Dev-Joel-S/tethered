@@ -8,6 +8,7 @@
   "gruss": {
    "saetze": ["Abend. Steht wieder nichts drin.", "Ah, guten Abend. Nichts Neues heute."],
    "antworten": [
+    {"text": "Die ist von heute. Immer von heute.", "weiter": "wann", "kennt": "wann", "statt": "Von wann ist die?"},
     {"text": "Von wann ist die?", "weiter": "wann"},
     {"text": "Na dann.", "weiter": "dann"}
    ],

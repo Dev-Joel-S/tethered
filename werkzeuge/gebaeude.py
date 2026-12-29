@@ -756,7 +756,8 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
                 continue
             if unterste and laden_unten:
                 continue
-            fenster(bl, z, fx, fy, 12, min(17, int(rh - 11)), "licht" if licht_in == (s, r) else z.choice(arten), rahmen, laden)
+            art = z.choice(arten)
+            fenster(bl, z, fx, fy, 12, min(17, int(rh - 11)), "licht" if licht_in == (s, r) else art, rahmen, laden)
     if laden_unten:
         mf, licht = laden_unten
         tx0 = m + 5
@@ -938,7 +939,8 @@ def stadt():
     haus("stadt/haus4", 124, 200, "#cfc49a", "#56656f", 13, 2, 3, A, "giebel", "#6b8a63", (0, "#5b7a52"), rahmen="#a7a88f")
     haus("stadt/haus5", 156, 190, "#7c86a8", "#474f63", 19, 3, 3, A, "walm", None, (2, "#c2a552"), 0, ("#3f8f8a", True), rahmen="#d2d4d2")
     haus("stadt/haus6", 132, 178, "#6fa396", "#4b5a5e", 23, 3, 2, A, "walm", "#c4b06a", (1, "#46557a"), rahmen="#d8d6c0")
-    haus("stadt/heim", 120, 172, "#a9b4b0", "#465562", 29, 2, 2, ("dunkel",), "giebel", "#4f6f86", (0, "#34506b"), rahmen="#dcdcd0", licht_in=(1, 0))
+    for name, licht in (("heim", (1, 1)), ("heim_aus", None)):      # Unten brennt noch Licht
+        haus(f"stadt/{name}", 120, 172, "#a9b4b0", "#465562", 29, 2, 2, ("dunkel",), "giebel", "#4f6f86", (0, "#34506b"), rahmen="#dcdcd0", licht_in=licht)
 
     bl = Blatt(46, 24)
     for y in (6, 11):

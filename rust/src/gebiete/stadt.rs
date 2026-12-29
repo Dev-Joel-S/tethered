@@ -9,14 +9,18 @@ use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::figuren::npc::Npc;
 use crate::gebiete::abendgang::Abendgang;
 use crate::gebiete::ball::Ball;
+use crate::gebiete::daheim::Daheim;
 use crate::gebiete::gebiet::Gebiet;
 use crate::gebiete::katzenbesuch::Katzenbesuch;
+use crate::gebiete::moebel;
 use crate::gebiete::panorama::Fernfaeden;
+use crate::gebiete::schlafplatz::Schlafplatz;
 use crate::gebiete::stoerungen::Stoerungen;
 use crate::gebiete::tageszeit::sonne_um;
 use crate::gebiete::treppe::Treppe;
 use crate::hilfe::{self, Weg, blende, vorzeichen, warte};
 use crate::spiel::{dialog, klang, spielstand};
+use crate::traeume;
 
 /// So nah an der Bank kann er sich setzen.
 const SITZWEITE: f32 = 17.0;
@@ -58,6 +62,8 @@ pub struct Stadt {
     #[init(val = 9.0)]
     pub raffer_rueckweg: f32,
 
+    /// Er liegt im Bett, oder gleich.
+    schlaeft: bool,
     sitzt: bool,
     /// Er darf aufstehen, sobald er will.
     wach: bool,
@@ -83,15 +89,40 @@ pub struct Stadt {
     ferne: OnReady<Gd<Fernfaeden>>,
     #[init(node = "../Katzenbesuch")]
     katzenbesuch: OnReady<Gd<Katzenbesuch>>,
+    #[init(node = "../Welt/Daheim")]
+    daheim: OnReady<Gd<Daheim>>,
+    #[init(node = "../Welt/Bett")]
+    bett: OnReady<Gd<Schlafplatz>>,
 
     base: Base<Node>,
 }
 
 #[godot_api]
 impl INode for Stadt {
+    /// Noch bevor irgendetwas auf der Straße nachsieht, was heute schon war.
+    fn enter_tree(&mut self) {
+        let Some(gebiet) = self.base().get_parent().and_then(|p| p.try_cast::<Gebiet>().ok()) else {
+            return;
+        };
+        let einstieg = gebiet.bind().einstieg.to_string();
+        // Von der Bank, aus dem Bett oder nach einer Nacht drüben: Es ist derselbe Abend noch einmal.
+        let mut stand = spielstand::spielstand();
+        let nacht = stand.bind_mut().welt.remove("nacht_drueben").is_some();
+        if ["wieder", "daheim", "treppe"].contains(&einstieg.as_str()) || (nacht && einstieg == "terrasse") {
+            stand.bind_mut().neuer_abend();
+        }
+    }
+
     fn ready(&mut self) {
         dialog::dialog().signals().beendet().connect_other(&*self, Self::nach_gespraech);
         self.gebiet.signals().bereit().connect_other(&*self, Self::bereit);
+        self.bett.signals().gewaehlt().connect_other(&*self, |ich: &mut Self, _| ich.schlafen());
+        // Was er in der Hand hat, kommt mit über die Grenze.
+        self.gebiet.signals().weiter().connect_other(&*self, |ich: &mut Self, wohin, _, _, _| {
+            if wohin == "neubau" {
+                moebel::einpacken(&ich.to_gd().upcast());
+            }
+        });
     }
 
     fn exit_tree(&mut self) {
@@ -120,10 +151,15 @@ impl Stadt {
         match einstieg.as_str() {
             "treppe" => self.an_der_treppe(),
             "wieder" => {
-                spielstand::spielstand().bind_mut().stoerungen_heute.clear();
                 self.stoerungen.bind_mut().wiederholen();
                 self.auf_der_bank();
                 self.starte(Self::nacht_und_tag(self.to_gd()));
+            }
+            "daheim" => {
+                spielstand::spielstand().bind_mut().wacht_auf = false;
+                self.stoerungen.bind_mut().wiederholen();
+                self.im_bett();
+                self.starte(Self::aufwachen(self.to_gd()));
             }
             "terrasse" => {
                 self.stoerungen.bind_mut().wiederholen();
@@ -157,9 +193,14 @@ impl Stadt {
     }
 
     fn nach_gespraech(&mut self, welches: GString) {
-        if welches == self.letztes_gespraech {
+        if welches != self.letztes_gespraech {
+            return;
+        }
+        self.katzenbesuch.bind_mut().beginnen();
+        // Als er in die Stadt kam, war es schon spät, und der alte Mann war längst wieder unten. An jedem Abend danach ist
+        // er von Anfang an da und sieht ihn gehen.
+        if spielstand::spielstand().bind().abende > 0 {
             self.abendgang.bind_mut().beginnen();
-            self.katzenbesuch.bind_mut().beginnen();
         }
     }
 
@@ -219,6 +260,95 @@ impl Stadt {
         drop(hauptperson);
         self.gebiet.bind_mut().verlassen = true;
         self.gebiet.bind().kamera.clone().bind_mut().springen();
+    }
+
+    // ------------------------------------------------------------ Daheim
+
+    /// Er liegt da, als hätte er die ganze Zeit gelegen.
+    fn im_bett(&mut self) {
+        self.schlaeft = true;
+        self.daheim.bind_mut().aufwachen();
+        let ort = self.bett.bind().bett();
+        self.hauptperson.set_global_position(ort);
+        self.hauptperson.reset_physics_interpolation();
+        let mut er = self.hauptperson.bind_mut();
+        er.steuerbar = false;
+        er.fuehren();
+        // Der Kopf liegt auf dem Kissen.
+        er.blick = 1.0;
+        er.koerper.bind_mut().zeige("liegen", 1.0);
+        drop(er);
+        self.gebiet.bind_mut().verlassen = true;
+        self.gebiet.bind().kamera.clone().bind_mut().springen();
+    }
+
+    fn schlafen(&mut self) {
+        if !std::mem::replace(&mut self.schlaeft, true) {
+            self.gebiet.bind_mut().verlassen = true;
+            self.starte(Self::einschlafen(self.to_gd()));
+        }
+    }
+
+    /// Er schläft ein, und es wird nicht morgen.
+    async fn einschlafen(ich: Gd<Self>) -> Result<(), Weg> {
+        warte(&ich, 0.02).await?;
+        let (gebiet, mut er) = (ich.bind().gebiet.clone(), ich.bind().hauptperson.clone());
+        let bett = ich.bind().bett.bind().bett();
+        er.bind_mut().steuerbar = false;
+        er.bind_mut().fuehren();
+        let mut koerper = er.bind().koerper.clone();
+        let weg = bett.x - er.get_global_position().x;
+        if weg.abs() > 2.0 {
+            er.bind_mut().blick = vorzeichen(weg);
+            koerper.bind_mut().zeige("laufen", 0.6);
+            blende(&ich, &er, "global_position:x", bett.x.to_variant(), (weg.abs() / 42.0) as f64).await?;
+        }
+        er.bind_mut().blick = 1.0;
+        koerper.bind_mut().rueckwaerts("aufstehen");
+        blende(&ich, &er, "global_position:y", bett.y.to_variant(), 0.5).await?;
+        warte(&ich, 0.7).await?;
+        koerper.bind_mut().rueckwaerts("aufwachen");
+        warte(&ich, 1.6).await?;
+        {
+            let mut stand = spielstand::spielstand();
+            let mut stand = stand.bind_mut();
+            stand.ausgeschlafen("daheim".into(), "Bett".into());
+            stand.speichern();
+        }
+        // Auch wer hier träumt, wacht am selben Abend auf.
+        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "stadt").await?;
+        let dauer = if schon_dunkel { 0.3 } else { 1.6 };
+        gebiet.signals().weiter().emit("daheim", Color::from_rgb(0.0, 0.0, 0.0), dauer, 1.8);
+        Ok(())
+    }
+
+    async fn aufwachen(ich: Gd<Self>) -> Result<(), Weg> {
+        warte(&ich, 2.6).await?;
+        ich.clone().bind_mut().schlagen();
+        warte(&ich, 1.6).await?;
+        let mut er = ich.bind().hauptperson.clone();
+        let mut koerper = er.bind().koerper.clone();
+        let boden = ich.bind().bett.get_global_position().y;
+        for bewegung in ["aufwachen", "aufstehen"] {
+            koerper.bind_mut().spiele_neu(bewegung, 1.0);
+            if bewegung == "aufstehen" {
+                blende(&ich, &er, "global_position:y", boden.to_variant(), 0.6).await?;
+            }
+            while koerper.is_playing() {
+                warte(&ich, 0.05).await?;
+            }
+        }
+        er.bind_mut().freigeben();
+        er.bind_mut().steuerbar = true;
+        {
+            let mut stadt = ich.clone();
+            let mut stadt = stadt.bind_mut();
+            stadt.schlaeft = false;
+            stadt.gebiet.bind_mut().verlassen = false;
+        }
+        warte(&ich, 5.0).await?;
+        traeume::nachhall(&ich.upcast());
+        Ok(())
     }
 
     /// Himmel und Licht laufen einmal durch, alles darunter beeilt sich.
@@ -324,8 +454,7 @@ impl Stadt {
         klang::musik("", 0.0, 0.0);
         warte(&ich, (dauer + stille) as f64).await?;
         let mut stand = spielstand::spielstand();
-        let erstes_mal = stand.bind().abende == 0;
-        stand.bind_mut().abende += 1;
+        let erstes_mal = !std::mem::replace(&mut stand.bind_mut().titel_da, true);
         let wohin = if erstes_mal { "titel" } else { "wieder" };
         gebiet.signals().weiter().emit(wohin, Color::from_rgb(0.03, 0.035, 0.045), 3.5, 1.6);
         Ok(())

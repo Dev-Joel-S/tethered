@@ -84,7 +84,7 @@ func _ready() -> void:
 	_haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	if not _start.is_empty():
 		_haupt.start = _start
-	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "titel", "wieder", "neubau", "land", "terrasse"]:
+	if _start in ["aufprall", "leere", "forst", "verfall", "haeuser", "stadt", "treppe", "daheim", "titel", "wieder", "neubau", "wohnung", "land", "terrasse"]:
 		Spielstand.frei = true
 		Spielstand.verletzung = {"forst": 0.95, "verfall": 0.62, "haeuser": 0.45, "stadt": 0.1, "titel": 0.0, "wieder": 0.0, "neubau": 0.0, "land": 0.0}.get(_start, 1.0)
 	_bot = Bot.new()
@@ -143,11 +143,15 @@ func _process(delta: float) -> void:
 			print("FEHLER: Der Verrückte war nicht genau einmal da")
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "titel" and _stoerungen != (["fenster", "stillstand", "takt"] as Array[String]):
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "titel":
+			print("FEHLER: Er war oben, ohne daheim geschlafen zu haben")
+			_ende(1)
+			return
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "daheim" and _stoerungen != (["fenster", "stillstand", "takt"] as Array[String]):
 			print("FEHLER: Störungen unvollständig: ", _stoerungen)
 			_ende(1)
 			return
-		if _letzte_szene == "stadt" and _haupt.aktueller_name == "titel" and not _uebrig.is_empty() and not _bummelt:
+		if _letzte_szene == "stadt" and _haupt.aktueller_name == "daheim" and not _uebrig.is_empty() and not _bummelt:
 			print("FEHLER: nicht entdeckt: ", _uebrig)
 			_ende(1)
 			return
@@ -220,7 +224,7 @@ func _process(delta: float) -> void:
 		_bummelt = false
 		_bot.bummelt = false
 		print("[%6.1f s] Schluss mit Bummeln in %s" % [_zeit, _letzte_szene])
-	if _bummelt and _letzte_szene in ["stadt", "wieder", "terrasse", "neubau", "land", "zurueck"] and hauptperson != null:
+	if _bummelt and _letzte_szene in ["stadt", "daheim", "wieder", "terrasse", "neubau", "land", "zurueck"] and hauptperson != null:
 		_von = minf(_von, hauptperson.global_position.x)
 		_weit = maxf(_weit, hauptperson.global_position.x)
 		if hauptperson.global_position.y > 215.0:
