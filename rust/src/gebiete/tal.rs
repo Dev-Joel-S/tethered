@@ -32,9 +32,15 @@ const ERHOLT: f32 = 0.5;
 #[derive(GodotClass)]
 #[class(init, base = Node)]
 pub struct Tal {
-    /// Zwischen diesen Stellen (x) geht der Weg in die Wolken.
+    /// Zwischen diesen Stellen (x) geht der Weg durch die Wolken: hinein bis zur zweiten, heraus ab der dritten.
     #[export]
-    pub wolken: Vector2,
+    pub wolken: Vector4,
+    /// Hier oben im Baum schaut er übers ganze Tal: von, bis (x) und höher als (y).
+    #[export]
+    pub ausguck: Vector4,
+    /// Ab hier (x) ist er nicht mehr im Tal. Schläft er dort, ist er weitergegangen.
+    #[export]
+    pub oben_ab: f32,
     /// Wo er sich hinsetzt, wenn er bleibt (x).
     #[export]
     pub sitzplatz: f32,
@@ -50,6 +56,9 @@ pub struct Tal {
     #[var]
     pub bleibt: bool,
     gegessen: i32,
+    /// So lange steht er schon oben im Baum.
+    schaut: f32,
+    schaut_weit: bool,
     begonnen: bool,
     ton: String,
     farbe: Color,
@@ -122,13 +131,15 @@ impl INode for Tal {
         if let Some(g) = &mut self.glanz {
             g.set_color(Color::from_rgba(farbe.r, farbe.g, farbe.b, 0.3 * kraft));
         }
-        let oben = 0.86 * sanft(self.wolken.x, self.wolken.y, x);
+        let oben = 0.86 * sanft(self.wolken.x, self.wolken.y, x) * (1.0 - sanft(self.wolken.z, self.wolken.w, x));
         if let Some(d) = &mut self.dunst {
             if !self.bleibt {
                 d.set_color(Color::from_rgba(0.93, 0.96, 0.95, oben));
             }
         }
-        self.klingen();
+        self.klingen(x);
+        self.schauen(delta);
+        self.ueber_den_wolken(x);
         beleuchten(&self.gebiet);
     }
 }
@@ -139,6 +150,7 @@ impl Tal {
         self.begonnen = true;
         self.ton = self.gebiet.bind().umgebungston.to_string();
         self.gebiet.bind().kamera.clone().bind_mut().grenze_oben = -1500.0;
+        self.gebiet.bind().kamera.clone().bind_mut().grenze_unten = 446.0;
         {
             let mut stand = spielstand::spielstand();
             let mut stand = stand.bind_mut();
@@ -150,12 +162,53 @@ impl Tal {
         self.wachsen();
     }
 
-    fn klingen(&mut self) {
+    /// Von oben sieht man auf einmal, wie klein alles ist.
+    fn schauen(&mut self, delta: f32) {
+        if self.bleibt {
+            return;
+        }
+        let er = self.gebiet.bind().hauptperson.clone();
+        let ort = er.get_global_position();
+        let a = self.ausguck;
+        let oben = ort.x > a.x && ort.x < a.y && ort.y < a.z && er.is_on_floor();
+        self.schaut = if oben { self.schaut + delta } else { 0.0 };
+        let mut kamera = self.gebiet.bind().kamera.clone();
+        if self.schaut > 0.9 && !self.schaut_weit {
+            self.schaut_weit = true;
+            kamera.bind_mut().fahre_zurueck(Vector2::new((a.x + a.y) / 2.0, a.z + 72.0), 0.6, 5.0);
+            spielstand::geschafft(&self.to_gd().upcast());
+        } else if self.schaut_weit && ort.y > a.z + 20.0 {
+            self.schaut_weit = false;
+            kamera.bind_mut().fahre_heran(1.2);
+        }
+    }
+
+    /// Hinter ihm liegt jetzt alles unter Wolken. Sie ziehen mit dem Blick mit, die fernen mehr als die nahen.
+    fn ueber_den_wolken(&mut self, x: f32) {
+        let da = sanft(self.wolken.x, self.wolken.y, x);
+        let mitte = self.gebiet.bind().kamera.get_global_position();
+        for (i, w) in self.base().get_tree().get_nodes_in_group("wolkenmeer").iter_shared().enumerate() {
+            let Ok(mut w) = w.try_cast::<Sprite2D>() else {
+                continue;
+            };
+            w.set_visible(da > 0.01);
+            w.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, da));
+            let (nah, tiefer) = if i == 0 { (0.16, -22.0) } else { (0.42, 22.0) };
+            let versetzt = (mitte.x * nah).rem_euclid(720.0);
+            w.set_global_position(Vector2::new(mitte.x - 720.0 - versetzt, mitte.y + tiefer).round());
+        }
+    }
+
+    fn klingen(&mut self, x: f32) {
         let nacht = {
             let u = spielstand::spielstand().bind().uhr;
             u > 0.1 && u < 0.64
         };
-        let ton = if nacht { "tal_nacht_schleife" } else { "tal_schleife" };
+        let ton = match nacht {
+            _ if x > self.wolken.y => "wind_schleife",
+            true => "tal_nacht_schleife",
+            false => "tal_schleife",
+        };
         if self.ton != ton {
             self.ton = ton.to_string();
             klang::umgebung(ton, 6.0, -5.0);
@@ -216,12 +269,16 @@ impl Tal {
     }
 
     fn noch_eine_nacht(&mut self) {
-        self.naechte += 1;
         self.satt *= 1.0 - ERHOLT;
+        if let Some(k) = self.base().get_tree().get_first_node_in_group("kitz") {
+            k.cast::<Kitz>().bind_mut().neuer_tag();
+        }
+        let x = self.gebiet.bind().hauptperson.get_global_position().x;
+        self.naechte = if x > self.oben_ab { 0 } else { self.naechte + 1 };
         spielstand::spielstand().bind_mut().welt.set("tal/naechte", self.naechte);
         self.wachsen();
         match self.naechte {
-            1 => self.denke("gut geschlafen … hier"),
+            1 if x < self.oben_ab => self.denke("gut geschlafen … hier"),
             2 => self.denke("wieder schön"),
             _ => {}
         }
@@ -241,12 +298,12 @@ impl Tal {
         let mut kamera = ich.bind().gebiet.bind().kamera.clone();
         // Erst wach werden lassen, das macht der Tageslauf.
         while ich.bind().tageslauf.bind().schlaeft {
-            warte(&ich, 0.1).await?;
+            warte(&ich, 0.016).await?;
         }
+        er.bind_mut().steuerbar = false;
         spielstand::spielstand().bind_mut().welt.set("tal/naechte", 0);
         klang::musik("musik_bleiben", -4.0, 0.0);
         warte(&ich, 1.0).await?;
-        er.bind_mut().steuerbar = false;
         er.bind_mut().fuehren();
         let koerper = er.bind().koerper.clone();
         let ziel = ich.bind().sitzplatz;
@@ -267,9 +324,11 @@ impl Tal {
             warte(&ich, 0.016).await?;
             let schritt = ich.get_physics_process_delta_time() as f32;
             seit += schritt;
-            let tempo = 0.16 * sanft(1.0, 6.0, seit) * (1.0 - 0.6 * sanft(22.0, 30.0, seit));
             let mut stand = spielstand::spielstand();
             let uhr = stand.bind().uhr;
+            // Der letzte Tag bleibt hell, da hält die Zeit fast an.
+            let hell = seit > 21.0 && uhr > 0.76 && uhr < 0.94;
+            let tempo = if hell { 0.012 } else { 0.16 * sanft(1.0, 6.0, seit) };
             stand.bind_mut().uhr = (uhr + tempo * schritt).rem_euclid(1.0);
         }
         let dunst = ich.bind().dunst.clone().ok_or(Weg)?;

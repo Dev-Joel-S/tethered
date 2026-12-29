@@ -111,7 +111,7 @@ def hoehle(n, x, licht=None):
 
 def bett(n, x):
     s.n(f"Bett{n}", "Schlafplatz", position=V(x, h(x)), polster=5, breite=32, tuer_offen=48, tuer_zu=0)
-    s.bild("Tuer", "sumpf/matte", 48, 1, -3, eltern=f"Welt/Bett{n}")
+    s.bild("Tuer", "sumpf/matte", 48, 1, -3, eltern=f"Welt/Bett{n}", visible=False)
     s.bild(f"Lager{n}", "sumpf/schilfbett", x, h(x) + 1, -1)
 
 

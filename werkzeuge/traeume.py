@@ -671,7 +671,7 @@ def buch():
     lese.kasten(0, 0, 9, 56, c("#3f7f86")), lese.flaeche([(0, 56), (4, 51), (8, 56), (8, 59), (0, 59)], c("#3f7f86")), lese.kasten(1, 0, 1, 56, c("#6fb0b5"))
     ab(lese.im, "lesezeichen")
     for name, malen in (("bahn", bild_bahn), ("schirme", bild_schirme), ("band", bild_band), ("nummer", bild_nummer),
-                        ("zimmer", bild_zimmer), ("knopf", bild_knopf), ("wahl", bild_wahl)):
+                        ("zimmer", bild_zimmer), ("knopf", bild_knopf), ("wahl", bild_wahl), ("treppe", bild_treppe), ("koffer", bild_koffer)):
         s = 4
         g = Image.new("RGBA", (136 * s, 104 * s), (0, 0, 0, 0))
         malen(Tinte(ImageDraw.Draw(g), s))
@@ -818,6 +818,30 @@ def bild_wahl(t):
         a = math.pi / 2 - .5 - i * .42
         t.strich([(68 + 44 * math.cos(a), 50 + 30 * math.sin(a)), (68 + 44 * math.cos(a - .16), 50 + 30 * math.sin(a - .16))], .6)
     t.strich([(60, 94), (52, 97)], .8), t.strich([(76, 94), (84, 97)], .8)
+
+
+def bild_treppe(t):
+    t.boden(94)
+    stufen = []
+    for i in range(9):                                             # Stufen, und oben steht etwas
+        stufen += [(20 + i * 9, 92 - i * 7), (20 + i * 9, 85 - i * 7)]
+    t.strich(stufen + [(101, 29), (128, 29)], 1.6), t.strich([(24, 66), (96, 10), (110, 10)], 1)
+    t.schraffur(30, 72, 60, 20, 6, .5, .4)
+    t.strich([(108, 28), (108, 20), (124, 20), (124, 28)], 1), t.rund(116, 14, 5, 4.4, 1)
+    for a in range(0, 360, 45):
+        t.strich([(116 + 8 * math.cos(math.radians(a)), 14 + 7.6 * math.sin(math.radians(a))), (116 + 11 * math.cos(math.radians(a)), 14 + 10 * math.sin(math.radians(a)))], .5)
+    mann(t, 58, 57, 26, .12)
+    t.strich([(120, 48), (104, 60)], 1.2), t.strich([(110, 60), (104, 60), (106, 54)], 1.2)
+
+
+def bild_koffer(t):
+    t.boden(92)
+    t.strich([(30, 62), (100, 62), (100, 88), (30, 88), (30, 62)], 1.6), t.strich([(30, 62), (36, 34), (94, 34), (100, 62)], 1.2)
+    t.strich([(56, 75), (74, 75), (74, 80), (56, 80), (56, 75)], 1), t.schraffur(33, 65, 60, 20, 7, .6, .4)
+    t.strich([(42, 61), (42, 50), (56, 50), (56, 61)], 1), t.rund(66, 54, 6, 6, 1), t.strich([(66, 54), (66, 50)], .7), t.strich([(66, 54), (69, 55)], .7)
+    t.strich([(78, 61), (80, 48), (90, 48), (92, 61)], 1)
+    for x in (10, 112):                                            # was nicht mehr hineinpasst
+        t.strich([(x, 80), (x + 2, 90), (x + 12, 90), (x + 14, 80), (x, 80)], .9), t.strich([(x + 14, 82), (x + 18, 85), (x + 13, 88)], .7)
 
 
 if __name__ == "__main__":

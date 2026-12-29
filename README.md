@@ -44,6 +44,7 @@ der Heimweg wird länger als gedacht.
 |---|---|
 | ![Ein Traum: ein nasser Platz von oben, bunte Schirme laufen durcheinander](doku/schirme.png) | ![Ein Traum: ein Warteraum, drei Leute auf einer Bank, an der Tafel steht seine Nummer noch nicht](doku/nummer.png) |
 | ![Ein Traum: zwei Leute auf einer Holzbank in der letzten Bahn, ihr Kopf liegt auf seiner Schulter](doku/bahn.png) | ![Ein Traum: nachts in einer Werkstatt, er trägt ein kleines grünes Haus, am Fenster leuchtet schon ein fertiges](doku/band.png) |
+| ![Ein Traum: er läuft eine Rolltreppe hinauf, die nach unten fährt, oben leuchten Schuhe](doku/rolltreppe.png) | ![Ein Traum: vor einem Regal voller grauer Sachen liegt ein offener Koffer auf dem Bett, darin sind sie bunt](doku/koffer.png) |
 
 ### Weiter draußen
 
@@ -58,6 +59,15 @@ der Heimweg wird länger als gedacht.
 | ![Dächer schauen aus hellblauem Wasser, eine Möwe fliegt auf, dahinter stehen Türme und Berge](doku/daecher.png) | ![Unter Wasser in einem alten Kino, auf der Leinwand sieht man die Schatten von Fischen und von jemandem, der davor schwimmt](doku/lichtspiel.png) |
 | ![Unter Wasser in einer Markthalle aus Eisen und Glas, jemand schwimmt neben einem Schwarm kleiner Fische, unten zieht ein langer Fisch vorbei](doku/markthalle.png) | ![Nachts unter Wasser, um den Schwimmenden herum leuchtet es grün](doku/leuchten.png) |
 
+### Die Berge und das Tal dahinter
+
+| | |
+|---|---|
+| ![Jemand schiebt eine große Schneekugel einen verschneiten Hang hinauf](doku/gebirge.png) | ![Eine Höhle mit Eiszapfen, in einem Ring aus Steinen brennt ein Feuer](doku/feuer.png) |
+| ![Ein verschneiter Grat, darüber kreist ein großer dunkler Vogel](doku/grat.png) | ![Eine Halle aus blauem Eis mit Säulen und langen Zapfen](doku/eishalle.png) |
+| ![Eine blühende Wiese vor weißen Bergen, neben jemandem steht ein Zicklein](doku/tal.png) | ![Jemand steht ganz oben auf einem riesigen Baum und schaut über das Tal](doku/baum.png) |
+| ![Jemand taucht in einem klaren grünen See](doku/bergsee.png) | ![Ein Weg über den Wolken, nur noch Gipfel schauen heraus](doku/wolken.png) |
+
 ### Das Menü
 
 | | |
@@ -66,8 +76,8 @@ der Heimweg wird länger als gedacht.
 
 ## Wie lang
 
-Das hier ist der spielbare Anfang. Wer geradeaus durchgeht, braucht eine halbe Stunde, und wer sich umsieht, deutlich
-länger. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
+Wer geradeaus durchgeht, braucht ungefähr 40 Minuten, und wer sich umsieht, deutlich länger. Zwei Enden gibt es schon,
+eins davon ist vorläufig. Was es mit den Fäden auf sich hat, sagt das Spiel nicht. Diese Seite auch nicht.
 
 Grafik, Sounds und Musik sind noch Platzhalter und lassen sich Datei für Datei austauschen.
 

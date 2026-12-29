@@ -264,7 +264,7 @@ Erinnerung. Und ein sichtbares Zeichen, dass jemand reden mag, macht es leichter
 ### Für die Träume
 
 **Horton (2017), wie Erlebtes in Träume kommt.** Selten als ganze Szene, meistens als Bruchstücke, neu gemischt.
-*Gebaut:* Alle fünf Träume nehmen etwas aus seinem Tag und seinem Heft. Keiner wiederholt eine Stelle aus dem Spiel.
+*Gebaut:* Alle sieben Träume nehmen etwas aus seinem Tag und seinem Heft. Keiner wiederholt eine Stelle aus dem Spiel.
 
 **Schroeder, Lyons und Epley (2022) sowie Coan und Sbarra (2015), nebeneinander sitzen.** Pendler erwarten, dass ein Gespräch
 mit einem Fremden unangenehm wird, und liegen damit meistens falsch. Coan und Sbarra vermuten, dass das Gehirn mit der Nähe
@@ -293,6 +293,16 @@ Platz.
 ansteigen. Schurger zeigt mit einem Modell, dass dieser Anstieg auch zufälliges Rauschen sein kann, das irgendwann hoch genug
 steht.
 *Gebaut:* die Seite in seinem Heft über den Weg links um den Brunnen.
+
+**Schopenhauer (1819) sowie Brickman und Campbell (1971), immer dieselbe Höhe.** Bei Schopenhauer schwingt das Leben wie ein
+Pendel zwischen Schmerz und Langeweile hin und her. Brickman und Campbell beschreiben, dass man sich an alles Gute gewöhnt und
+danach wieder dort steht, wo man vorher war. Spätere Arbeiten finden auch Leute, bei denen das nicht stimmt.
+*Gebaut:* die Rolltreppe. Was oben leuchtet, wird grau, sobald er es hat.
+
+**James (1890) sowie Kahneman, Knetsch und Thaler (1990), was mir gehört.** James zählt zum eigenen Ich alles, was man sein nennen
+kann, auch Kleider, Haus und Konto. Kahneman und die anderen verteilten Tassen, wer eine bekam, war Zufall. Die Besitzer wollten
+dann mehr als doppelt so viel dafür, wie die anderen zahlen wollten.
+*Gebaut:* der Koffer. Farbe bekommt ein Ding erst, wenn er es angefasst hat, und danach fällt das Zurücklassen schwerer.
 
 ### Für den Sumpf
 
@@ -361,16 +371,65 @@ und passt sich dem Wasser an. McCarroll schickte Schwimmer mit Messgeräten in S
 Treibenlassen noch Querschwimmen half jedes Mal.
 *Gebaut:* der Kanal. An der Oberfläche schiebt es ihn zurück, darunter nimmt es ihn mit.
 
+### Für das Gebirge
+
+**Proffitt u. a. (1995) und Durgin u. a. (2009), steile Hänge.** Einen Hang von 5 Grad schätzten die Leute bei Proffitt auf etwa
+20, und müde noch steiler. Bei Durgin trugen sie einen schweren Rucksack und bekamen eine harmlose Erklärung dafür, es seien
+Messgeräte darin. Da machte er keinen Unterschied mehr. Vielleicht haben vorher viele nur erraten, was herauskommen soll.
+*Gebaut:* Oben im tiefen Schnee und in der Kälte geht er langsamer. Der Hang bleibt gleich, weil das eben umstritten ist.
+
+**Camus (1942) und noch einmal Ariely (2008), der Stein.** Camus lässt Sisyphos seinen Stein ewig hinaufrollen und stellt ihn sich
+dabei glücklich vor. Bei Ariely hörten die Leute früher auf, wenn ihre Arbeit gleich wieder zerlegt wurde.
+*Gebaut:* die Schneekugel. Sie geht am Ende auch verloren, aber sie füllt die Spalte.
+
+**Shackleton (1919) und Souman u. a. (2009), im Weißen.** Shackleton ging zu dritt über Südgeorgien und hatte dabei oft das Gefühl,
+sie seien vier. Worsley sagte ihm später dasselbe. Souman ließ Leute durch einen Wald und durch die Wüste laufen. Ohne Sonne oder
+Mond liefen sie Bögen und kreuzten ihre eigene Spur, mit verbundenen Augen waren die Kreise oft kleiner als 20 Meter.
+*Gebaut:* der Schneesturm. Er kommt an seinen eigenen Tritten vorbei und hört jemanden neben sich gehen.
+
+**Bachelard (1938) und Lynn (2014), Feuer.** Bachelard schreibt über das Träumen vor dem Feuer. Lynn zeigte 226 Erwachsenen einen
+Kamin auf dem Bildschirm. Mit Knistern sank der Blutdruck, je länger, desto mehr. Ohne Ton nicht.
+*Gebaut:* die Feuerstelle in der Höhle.
+
+**Kant (1790) und Piff u. a. (2015), sehr groß.** Bei Kant macht das Erhabene einen klein und zeigt zugleich, dass man es denken
+kann. Piff ließ Leute eine Minute an hohen Eukalyptusbäumen hochschauen, andere an einem Gebäude. Danach fielen jemandem Stifte
+herunter. Die Leute von den Bäumen hoben mehr davon auf.
+*Gebaut:* der Gipfel. Dort gibt es nichts zu tun.
+
+### Für das grüne Tal
+
+**Epikur und Rolls u. a. (1981), satt.** Im Brief an Menoikeus machen Brot und Wasser die größte Freude, wenn man sie wirklich
+braucht. Bei Rolls aßen 32 Leute eine von acht Speisen. Danach gefiel ihnen genau die weniger, die anderen kaum.
+*Gebaut:* das Obst. Der zweite Bissen vom selben Baum leuchtet schwächer, eine andere Frucht hilft ein bisschen.
+
+**Montaigne und Reinhold u. a. (2019), spielen.** Montaigne fragt sich, ob seine Katze nicht eher mit ihm die Zeit vertreibt.
+Reinhold brachte Ratten Verstecken und Suchen bei. Sie hüpften, wenn sie jemanden fanden, und bekamen dafür nur Kitzeln.
+*Gebaut:* das Zicklein, das sich irgendwann versteckt und wartet.
+
+**Rosa (2016) und Savage u. a. (2015), Antwort.** Rosa nennt es Resonanz, wenn einem die Welt antwortet, und sagt, dass man sie nicht
+erzwingen kann. Savage verglich 304 Aufnahmen aus der ganzen Welt. Ohne Ausnahme gilt nichts, aber fast überall kommen die
+Tonleitern mit höchstens sieben Tönen aus.
+*Gebaut:* die Klangsteine im Bach und ihr Echo.
+
+**Mark Aurel und Yaden u. a. (2016), von oben.** Mark Aurel empfiehlt, die Dinge der Menschen wie von weit oben anzusehen. Yaden
+sammelt, was Astronauten über den Blick auf die Erde erzählt haben.
+*Gebaut:* der große Baum, von dem aus man alles auf einmal sieht.
+
+**Nozick (1974) und De Brigard (2010), bleiben.** Nozick fragt, ob man sich an eine Maschine anschließen würde, die einem jedes schöne
+Leben vorspielt, und erwartet ein Nein. De Brigard dreht es um: Du bist schon angeschlossen, willst du raus? Da wollten viele
+bleiben. Man hängt also auch an dem, was gerade ist.
+*Gebaut:* das Tal. Es ist echt, und niemand fragt. Schläft er dreimal hintereinander hier, bleibt er.
+
 ## Wie viel ich gelesen habe
 
 | Umfang | Texte |
 |---|---|
 | ganz | Kleist, Young, Schütz über den Heimkehrer, Nietzsche (341), Schopenhauer (§ 396), Kafka, Zhuangzi (die Stelle), Ariely |
 | fast ganz | Freud (Das Unheimliche), Caspar 2016, Wilkinson, Testoni, Todres und Galvin, Gazey |
-| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste), Lukrez (die Stelle) |
+| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, Blood und Zatorre, Sarfati, Aihara, Leitch und Catania, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste), Lukrez (die Stelle), Shackleton, Mark Aurel und Montaigne (jeweils die Stelle) |
 | nur die Zusammenfassung | Ono, Esposito, Mirollo und Strogatz, Spiers, Feinstein, Ioannou, Ballerini, McCarroll |
 | nur über andere | Frankfurt (bei Young und im Lexikon), Pettit, Camus, Zenon, Heraklit, Libet und Schurger (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin), Kierkegaard (in einem Buch über ihn) |
-| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt, Bachelard, Kleffner und Ramachandran, Morgenstern, James über die Angst |
+| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli, Uexküll, Soares, Huizinga, das Gleichnis vom Floß, Adams, Winnicott, Keltner und Haidt, Bachelard, Kleffner und Ramachandran, Morgenstern, James über die Angst, Proffitt, Durgin, Souman, Lynn, Kant, Piff, Epikur, Rolls, Reinhold, Rosa, Savage, Nozick, De Brigard, Yaden, Brickman und Campbell, Kahneman |
 
 Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die kurzen Sätze dazu im Menübuch.
 
@@ -437,6 +496,7 @@ Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die 
   die Einwände bei [Fischer u. a. 2021](https://dx.doi.org/10.3389/fpsyg.2021.720616)
 - Esposito u. a. 2013: [Zusammenfassung beim RIKEN](https://www.riken.jp/en/news_pubs/research_news/rr/7347/)
 - Das Gleichnis vom Floß: [Majjhima Nikaya 22](https://www.accesstoinsight.org/tipitaka/mn/mn.022.than.html), englisch
+- Shackleton: [South!](https://www.gutenberg.org/ebooks/5199), das Kapitel über Südgeorgien
 - Lukrez: [Of the Nature of Things](https://www.gutenberg.org/ebooks/785), englische Übersetzung, zweites Buch
 - Zhuangzi über den Schwimmer: [Chuang Tzŭ, übersetzt von Herbert Giles](https://www.gutenberg.org/ebooks/59709), Kapitel 19
 - [Spiers u. a. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4400414/)

@@ -1,6 +1,6 @@
 # Tethered
 
-Der spielbare Anfang eines atmosphärischen 2D-Pixel-Spiels in Godot 4, geschrieben in Rust.
+Ein atmosphärisches 2D-Pixel-Spiel in Godot 4, geschrieben in Rust.
 Der Arbeitstitel war „Roter Faden“. Der Titel ist Englisch, alles andere im Spiel ist Deutsch.
 
 ## Konzept
@@ -48,6 +48,8 @@ greift plötzlich alles an und haut wieder ab. Nebenrolle, kein Verbündeter, ke
 | 14 | Offenes Land | Hier hat noch nie jemand etwas gebaut. Er geht einen ganzen Tag lang: morgens durch hohes Gras und einen Bach, mittags zu wilden Pferden, dann durch ein Gewitter auf dem Höhenrücken. Abends setzt er sich an einen See, es wird Nacht und wieder Morgen. | am kräftigsten, im Gewitter grau |
 | 15 | Sumpf | Hinter dem See liegt ein Boot, und dahinter flaches Wasser im Nebel. Was wie Steine aussieht, sind Tiere, und sie spüren jede Welle. Er watet, geht über morsche Stege, schläft in einer Hütte auf Pfählen, stakt ein Floß durch einen Kanal und trägt eine Planke von Lücke zu Lücke. Unter den Bäumen ist es dunkel, bis die Glühwürmchen anfangen. Über den tiefen See trägt ihn ein altes Tier. Drüben schauen Dächer aus dem Wasser. | tiefes Grün und Türkis |
 | 16 | Versunkene Stadt | Dächer, die aus hellem Wasser schauen. Er klettert über sie, taucht durch ein Amt, ein Kino und ein Wasserwerk und holt unter den Decken Luft. Unten kreist ein langer Fisch. In der Markthalle schwimmt er mitten in einem Schwarm an ihm vorbei. Dahinter liegt seine eigene Straße, viel älter und unter Wasser, und das Gitter an der Treppe geht nur mit dem Schlüssel aus dem Zimmer auf. | helles Blau, Licht von unten, nachts leuchtet das Wasser |
+| 17 | Gebirge | Oben an der Treppe fängt der Schnee an. Im Wind wird ihm kalt, und er geht langsamer, bis er hinter einem Felsen, in einer Höhle oder an einem Feuer sitzt. Eine Schneekugel füllt eine Spalte. Im Schneesturm kommt er an seinen eigenen Tritten wieder vorbei. Danach geht es durch eine Halle aus Eis, den Ziegen hinterher über schmale Vorsprünge und über den Grat, auf dem ein großer Vogel jagt. | Weiß und kräftiges Blau, abends Gold |
+| 18 | Grünes Tal | Nichts jagt hier. Es gibt Obstbäume, einen Bach mit klingenden Steinen, einen riesigen Baum zum Klettern und einen warmen See. Ein Zicklein läuft ihm nach, wenn er ihm aus einer Kuhle hilft. Der Weg nach oben steht offen und führt durch die Wolken. Schläft er stattdessen dreimal hintereinander im Tal, bleibt er dort. | alle Farben |
 
 Das Humpeln heilt nach wenigen Minuten vollständig, ohne Narbe. Ohne Faden und mit heilem Bein rennt er von
 selbst los, wenn er eine Weile in dieselbe Richtung läuft.
@@ -371,6 +373,36 @@ Faden der Figur straff, danach kehrt sie zu ihrer Haltung zurück.
 Ein Prüfskript kontrolliert: Alle Sprünge existieren, jede Frage bietet Schweigen an, und
 Wörter wie „Faden“ oder „Gott“ kommen nicht vor.
 
+## Das Gebirge
+
+**Kälte** (`Kaelte`). Sie steigt im Wind und fällt im Windschatten, in Höhlen und am Feuer. Man sieht es am Atem, am Gang und am
+weißen Rand im Bild. Wird es zu viel, setzt er sich kurz hin, mehr passiert nicht.
+
+**Feuer** (`Feuerplatz`). Holz liegt unter dem Schnee. Er trägt es zum Steinring, legt es hin und schlägt Funken.
+
+**Der Sturm** (`Gebirge`). Wer weiterläuft, kommt nach einer Weile wieder an derselben Stelle an und sieht dort die eigenen Tritte.
+Bleibt er stehen, reißt es kurz auf, und er sieht, wo es weitergeht. Die Schritte neben ihm gehören niemandem.
+
+**Ziegen und Vogel** (`Ziege`, `GrosserVogel`). Die Ziege geht nur dort, wo der Schnee hält. Der Vogel kündigt sich mit Schatten
+und Schrei an, und unter einem Fels findet er nichts. Die Murmeltiere (`Murmeltiere`) pfeifen noch etwas früher.
+
+Gebaut wird die Szene von `werkzeuge/szenen/gebirge.py`, die Eishalle darin von `werkzeuge/szenen/eishalle.py`.
+
+## Das grüne Tal
+
+**Obst** (`Obstbaum`). Beim ersten Bissen werden die Farben kräftiger. Vom selben Baum noch einmal hilft es weniger, und am nächsten
+Tag ist es nie ganz wie beim ersten Mal.
+
+**Das Zicklein** (`Kitz`) läuft ihm nach, auch auf den Baum und durch den See. Auf der Wiese dahinter versteckt es sich und wartet,
+bis er es findet. Den Berg hinauf geht es nicht mit.
+
+**Klangsteine** (`Klangsteine`). Acht Steine, acht Töne. Hört er auf zu spielen, kommt es als Echo zurück.
+
+**Bleiben** (`Tal`). Gezählt werden die Nächte hintereinander. Wer über den Wolken schläft, fängt unten wieder bei null an. Nach der
+dritten setzt er sich an den Baum, die Tage laufen vorbei, und es kommt ein eigenes Ende (`bleiben` in `haupt.rs`).
+
+Gebaut wird die Szene von `werkzeuge/szenen/tal.py`.
+
 ## Gedanken
 
 Manchmal geht ihm etwas durch den Kopf (`rust/src/ui/gedanken.rs`, Texte in `daten/gedanken.json`). Es steht klein
@@ -397,6 +429,8 @@ Alltag. Verlieren kann man in keinem, und jeder hört auch von selbst auf. Beim 
 | Das Band | Aus drei Teilen ein Haus bauen. Hinten wird es wieder zerlegt, außer man stellt es ans Fenster. |
 | Die Nummer | Auf die 48 warten. Oder klopfen, eine neue ziehen, die Tür aufmachen. |
 | Sein Zimmer | Jedes Mal, wenn das Licht angeht, ist etwas verrückt. Zurechtrücken, sechsmal. |
+| Die Rolltreppe | Gegen die Treppe nach oben laufen, die nach unten fährt. Was oben leuchtet, wird grau, sobald er es hat. Er kann auch umdrehen und hinausgehen. |
+| Der Koffer | Dinge aus dem Regal einpacken. Mit mehr als dreien geht er nicht zu, also muss etwas wieder hinaus. |
 
 Welcher kommt, hängt davon ab, wo er schläft, und davon, was er abends in seinem **Heft** aufgeschlagen hat
 (`daten/buch.json`, die Zeichnungen heißen `assets/grafik/traum/seite_*.png`). Die Hintergründe stehen in
@@ -433,7 +467,8 @@ spiel/       haupt.tscn (Einstieg, Gebietswechsel), Autoloads Bild, Eingabe, Spi
 faden/       faden.tscn, der wiederverwendbare Faden
 figuren/     hauptperson, katze, spielkatze (zu zweit), vogel, hund, rudelhund, hase, pferd, npc, verrueckter
 kamera/      kamera.tscn
-gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land, sumpf
+gebiete/     gebiet.tscn (Grundlage), aufbruch, wald, klippe, leere (mit Aufprall), forst, verfall, haeuser, stadt, neubau, land, sumpf,
+             versunken, gebirge, tal
 cutscenes/   cutscene.tscn (Grundlage), sturz.tscn
 ui/          menue (Start und Pause), titelbild, ende, thema.tres
 daten/       gedanken.json, buch.json (sein Heft), quellen.json (das Buch im Menü), dialoge/*.json, farben/*.tres
@@ -457,7 +492,7 @@ Gebiet
 ├─ Vordergrund   Parallax2D
 ├─ Kamera
 ├─ Nachbearbeitung   Farbkraft und Vignette; nimmt allem die Farbe, nur dem Rot des Fadens nicht
-└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau, Land, Sumpf oder Versunken)
+└─ Ablauf        was nur in diesem Gebiet passiert (Typ Aufbruch, Wald, Leere, Forst, Verfall, Haeuser, Stadt, Neubau, Land, Sumpf, Versunken, Gebirge oder Tal)
 ```
 
 Lichter (`gebiete/licht.tscn`) sind addierte Lichtscheine statt echter 2D-Lichter, das kostet
@@ -549,8 +584,8 @@ Beim Start aus Godot springen die Zifferntasten direkt zu einer Stelle:
 | 6 | Leere | ´ | der erste Titel |
 | Rücktaste | Zeitraffer, wieder Abend | | |
 
-Das Neubauviertel, das offene Land, den Sumpf und die versunkene Stadt startest du über den Durchlauf unten mit
-`--start=neubau`, `--start=land`, `--start=sumpf` oder `--start=versunken`.
+Alles ab dem Neubauviertel startest du über den Durchlauf unten mit `--start=neubau`, `land`, `sumpf`, `versunken`, `gebirge`
+oder `tal`.
 
 Die Testräume in `tests/` startest du mit F6: `testraum_bewegung`, `testraum_faden`,
 `testraum_dialog`.
@@ -565,6 +600,8 @@ godot --headless --path . --fixed-fps 60 res://tests/pruefung.tscn -- --nur=dial
 # Ein Bot spielt den ganzen Abschnitt durch und muss in der Stadt alles entdecken
 # Dasselbe mit echten Tasten oder Knöpfen: wasd, pfeile, kreuz (Steuerkreuz) oder stick
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=aufbruch --bis=ende --geraet=stick
+# Das andere Ende: Der Bot schläft dreimal im grünen Tal
+godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=tal --bis=bleiben --bleiben=ja
 # Eine halbe Stunde planlos durch die Stadt bummeln
 godot --headless --path . --fixed-fps 60 res://tests/durchlauf.tscn -- --start=stadt --bis=ende --bummeln=ja --max=1800
 # Vier Minuten planlos durchs Neubauviertel, danach muss der Bot trotzdem ans Ende kommen

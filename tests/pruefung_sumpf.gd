@@ -337,7 +337,7 @@ func _sumpfnacht() -> void:
 		await _stelle(gebiet, bett.global_position.x, bett.global_position.y - 1.0, 40)
 		var tag: int = Spielstand.tag
 		await _p._druck("hochziehen")
-		for i in 2400:
+		for i in 7200:
 			await _p.get_tree().physics_frame
 			if Spielstand.tag > tag and er.zustand == Hauptperson.FREI:
 				break

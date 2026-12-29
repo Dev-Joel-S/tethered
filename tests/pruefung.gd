@@ -9,6 +9,8 @@ var _anzahl := 0
 var _grundsaat := 0
 var _sumpf: PruefungSumpf
 var _versunken: PruefungVersunken
+var _gebirge: PruefungGebirge
+var _tal: PruefungTal
 
 
 func _ready() -> void:
@@ -34,6 +36,10 @@ func _ready() -> void:
 	teile.merge(_sumpf.teile())
 	_versunken = PruefungVersunken.new(self)
 	teile.merge(_versunken.teile())
+	_gebirge = PruefungGebirge.new(self)
+	teile.merge(_gebirge.teile())
+	_tal = PruefungTal.new(self)
+	teile.merge(_tal.teile())
 	var nur: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="):
@@ -2894,7 +2900,7 @@ func _klang() -> void:
 	var wand: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Umgebung"), 0)
 	pruefe(AudioServer.get_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1) is AudioEffectHardLimiter, "am Ausgang fehlt der Begrenzer")
 	pruefe(not AudioServer.is_bus_effect_enabled(0, 0), "es klingt wie unter Wasser")
-	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf", "versunken"]:
+	for name: String in ["aufbruch", "wald", "leere", "forst", "verfall", "haeuser", "stadt", "neubau", "land", "sumpf", "versunken", "gebirge", "tal"]:
 		pruefe(ResourceLoader.exists("res://assets/sounds/musik_%s.ogg" % name), "kein Stück für %s" % name)
 	var gebiet := await _oeffne("aufbruch")
 	await _bilder(40)
@@ -3267,7 +3273,7 @@ func _mulmig() -> void:
 	await _zu(gebiet)
 
 
-const TRAEUME := ["bahn", "schirme", "band", "nummer", "zimmer"]
+const TRAEUME := ["bahn", "schirme", "band", "nummer", "zimmer", "treppe", "koffer"]
 
 
 ## Als hätte er sie alle schon gehabt. Dann ist eine Nacht wieder nur schwarz.
@@ -3317,6 +3323,8 @@ func _traeume() -> void:
 			"schirme": gut = s[0] == 3.0 and s[5] > 0.0
 			"band": gut = s[3] == 2.0 and s[5] > 0.0
 			"nummer": gut = s[3] > 0.0 and s[4] > 0.0
+			"treppe": gut = s[1] == 0.0 and s[2] == 0.0 and s[4] > 0.0
+			"koffer": gut = s[3] <= 3.0 and s[3] > 0.0 and s[4] > 0.0 and s[7] > 0.0
 			"zimmer": gut = s[3] == 6.0 and s[4] == 6.0 and s[5] == 6.0
 		pruefe(gut, "%s endet anders: %s" % [name, s])
 		traum.queue_free()

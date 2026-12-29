@@ -478,6 +478,162 @@
 				"was": "Zieht eine Strömung einen hinaus, passt kein Rat für jeden Fall. Mal hilft Treibenlassen, mal quer hinausschwimmen."
 			},
 			"spiel": "Oben kommst du nicht dagegen an. Weiter unten zieht es in deine Richtung."
+		},
+		{
+			"bild": "hang",
+			"ort": "Am steilen Hang",
+			"links": {
+				"wer": "Dennis Proffitt u. a., 1995",
+				"was": "Einen Hang von 5 Grad schätzen die Leute auf 20. Sind sie müde vom Laufen, sieht er noch steiler aus."
+			},
+			"rechts": {
+				"wer": "Frank Durgin u. a., 2009",
+				"was": "Vielleicht raten die Leute nur, was der Versuchsleiter hören will. Ohne diesen Verdacht machte ein schwerer Rucksack nichts aus."
+			},
+			"spiel": "Oben im Schnee ist er langsamer. Ob der Berg wirklich steiler wird, ist bis heute umstritten."
+		},
+		{
+			"bild": "kugel",
+			"ort": "Die Schneekugel",
+			"links": {
+				"wer": "Albert Camus, 1942",
+				"was": "Sisyphos rollt seinen Stein für immer den Berg hinauf. Camus stellt sich ihn trotzdem glücklich vor. Es ist sein Stein."
+			},
+			"rechts": {
+				"wer": "Dan Ariely u. a., 2008",
+				"was": "Wer sah, wie seine Legofiguren gleich wieder zerlegt wurden, baute 7. Blieben sie stehen, wurden es 10 oder 11."
+			},
+			"spiel": "Du schiebst sie den ganzen Hang hinauf und lässt sie dann fallen. Aber jetzt kommst du drüber."
+		},
+		{
+			"bild": "sturm",
+			"ort": "Im Schneesturm",
+			"links": {
+				"wer": "Ernest Shackleton, 1919",
+				"was": "Zu dritt gingen sie 36 Stunden über das Eis von Südgeorgien. Ihm kam es oft so vor, als wären sie vier."
+			},
+			"rechts": {
+				"wer": "Jan Souman u. a., 2009",
+				"was": "Mit verbundenen Augen läuft man im Kreis, oft keine 20 Meter breit. Zu sehen ist es erst an den Spuren."
+			},
+			"spiel": "Es sind immer nur deine eigenen Tritte. Erst wenn du stehen bleibst, siehst du etwas."
+		},
+		{
+			"bild": "feuer",
+			"ort": "Das Feuer in der Höhle",
+			"links": {
+				"wer": "Gaston Bachelard, 1938",
+				"was": "Vor einem Feuer sitzt keiner nur, um warm zu werden. Man schaut hinein und kommt ins Träumen."
+			},
+			"rechts": {
+				"wer": "Christopher Lynn, 2014",
+				"was": "226 Leute sahen ein Kaminfeuer auf dem Bildschirm. Der Blutdruck sank, aber nur, wenn es dazu auch knisterte."
+			},
+			"spiel": "Holz holen, hinlegen, Funken schlagen. Und dann eine Weile gar nichts."
+		},
+		{
+			"bild": "gipfel",
+			"ort": "Ganz oben",
+			"links": {
+				"wer": "Immanuel Kant, 1790",
+				"was": "Vor etwas riesig Großem kommt man sich winzig vor. Und merkt dabei, dass man es trotzdem denken kann."
+			},
+			"rechts": {
+				"wer": "Paul Piff u. a., 2015",
+				"was": "Eine Minute lang an riesigen Bäumen hochschauen. Danach hoben die Leute mehr Stifte auf, die jemandem heruntergefallen waren."
+			},
+			"spiel": "Du kannst dort oben nichts tun. Nur stehen bleiben."
+		},
+		{
+			"bild": "obst",
+			"ort": "Unter den Obstbäumen",
+			"links": {
+				"wer": "Epikur, um 300 v. Chr.",
+				"was": "Brot und Wasser machen die größte Freude, wenn man wirklich Hunger hat. Mehr davon macht nicht mehr Freude."
+			},
+			"rechts": {
+				"wer": "Barbara Rolls u. a., 1981",
+				"was": "Was man gerade gegessen hat, schmeckt danach schlechter. Alles andere schmeckt fast noch wie vorher."
+			},
+			"spiel": "Der erste Bissen leuchtet. Der zweite schon weniger. Nimm einen anderen Baum."
+		},
+		{
+			"bild": "kitz",
+			"ort": "Das Zicklein",
+			"links": {
+				"wer": "Michel de Montaigne, um 1580",
+				"was": "Wenn ich mit meiner Katze spiele, wer weiß, ob sie sich nicht eher die Zeit mit mir vertreibt."
+			},
+			"rechts": {
+				"wer": "Annika Reinhold u. a., 2019",
+				"was": "Ratten lernen Verstecken und wollen immer weiter spielen. Zu fressen gibt es dafür nichts, nur Kitzeln."
+			},
+			"spiel": "Niemand hat gesagt, dass es ein Spiel ist. Du merkst es, wenn du es zum zweiten Mal findest."
+		},
+		{
+			"bild": "klangsteine",
+			"ort": "Die Steine im Bach",
+			"links": {
+				"wer": "Hartmut Rosa, 2016",
+				"was": "Die Welt antwortet einem manchmal. Erzwingen kann man das nicht, nur zuhören."
+			},
+			"rechts": {
+				"wer": "Patrick Savage u. a., 2015",
+				"was": "304 Aufnahmen aus der ganzen Welt. Fast überall kommen die Lieder mit höchstens sieben Tönen aus."
+			},
+			"spiel": "Spiel etwas und bleib dann stehen. Es kommt zurück, wie du es gespielt hast."
+		},
+		{
+			"bild": "baum",
+			"ort": "Oben im Baum",
+			"links": {
+				"wer": "Mark Aurel, um 175",
+				"was": "Schau von oben auf alles, auf Hochzeiten, Höfe, Märkte, Lärm und Feste. Alles auf einmal, wie ein buntes Durcheinander."
+			},
+			"rechts": {
+				"wer": "David Yaden u. a., 2016",
+				"was": "Astronauten erzählen, wie es war, die Erde von außen zu sehen. Viele kamen sich klein vor und gehörten trotzdem dazu."
+			},
+			"spiel": "Der ganze Weg passt auf ein Bild. Auch das Stück, das noch kommt."
+		},
+		{
+			"bild": "bleiben",
+			"ort": "Noch eine Nacht",
+			"links": {
+				"wer": "Robert Nozick, 1974",
+				"was": "Eine Maschine gibt dir jedes schöne Leben, das du willst. Es ist nur nicht echt. Gehst du hinein?"
+			},
+			"rechts": {
+				"wer": "Felipe De Brigard, 2010",
+				"was": "Er fragte andersherum: Du bist schon drin. Willst du raus? Da wollten auf einmal viele bleiben."
+			},
+			"spiel": "Niemand fragt dich. Schläfst du dreimal hier, hast du trotzdem geantwortet."
+		},
+		{
+			"bild": "treppe",
+			"ort": "Traum von der Rolltreppe",
+			"links": {
+				"wer": "Arthur Schopenhauer, 1819",
+				"was": "Hat man es nicht, tut es weh. Hat man es, wird es langweilig. So geht es hin und her wie ein Pendel."
+			},
+			"rechts": {
+				"wer": "Philip Brickman und Donald Campbell, 1971",
+				"was": "An alles Gute gewöhnt man sich. Man läuft und läuft und bleibt doch auf derselben Höhe."
+			},
+			"spiel": "Was oben leuchtet, wird in der Hand grau. Die Treppe fährt die ganze Zeit nach unten."
+		},
+		{
+			"bild": "koffer",
+			"ort": "Traum vom Koffer",
+			"links": {
+				"wer": "William James, 1890",
+				"was": "Zu einem selbst gehört alles, was man sein nennt. Auch das Haus, die Kleider und das Konto."
+			},
+			"rechts": {
+				"wer": "Daniel Kahneman u. a., 1990",
+				"was": "Eine Tasse geschenkt bekommen, und schon will man mehr als doppelt so viel dafür, wie andere geben würden."
+			},
+			"spiel": "Erst wenn du etwas anfasst, bekommt es Farbe. Zu geht er nur mit dreien."
 		}
 	]
 }

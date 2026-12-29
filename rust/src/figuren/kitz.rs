@@ -22,6 +22,8 @@ enum Tut {
     Unten,
     Klettert(f32),
     Folgt,
+    /// Es will spielen: Es rennt voraus und duckt sich ins Gras, bis er davorsteht. So oft wurde es schon gefunden.
+    Versteckt(usize),
     /// Er ist zu weit oben. Es bleibt, wo es ist, und schaut ihm nach.
     Bleibt,
 }
@@ -38,6 +40,19 @@ pub struct Kitz {
     /// Weiter geht es nicht mit (x).
     #[export]
     pub bis: f32,
+    /// Ein See, durch den es schwimmt: von, bis (x), Höhe.
+    #[export]
+    pub see: Vector4,
+    /// Wo es sich nacheinander versteckt (x), und ab wo es damit anfängt.
+    #[export]
+    pub verstecke: PackedFloat32Array,
+    #[export]
+    pub spielt_ab: f32,
+
+    /// Für heute hat es genug gespielt.
+    #[var]
+    pub gespielt: bool,
+    freut: f32,
 
     tut: Tut,
     #[var]
@@ -92,6 +107,7 @@ impl INode2D for Kitz {
         match self.tut {
             Tut::Unten => self.unten(er, hier, delta),
             Tut::Klettert(t) => self.klettern(t + delta / 1.5),
+            Tut::Versteckt(n) => self.verstecken(n, er, hier, delta),
             Tut::Folgt | Tut::Bleibt => self.folgen(er, hier, delta),
         }
     }
@@ -197,7 +213,81 @@ impl Kitz {
         }
     }
 
+    /// Niemand hat ihm gesagt, dass das ein Spiel ist. Er merkt es, wenn er es zum zweiten Mal findet.
+    fn verstecken(&mut self, n: usize, er: Vector2, hier: Vector2, delta: f32) {
+        let Some(ziel) = self.verstecke.get(n) else {
+            self.aufhoeren();
+            return;
+        };
+        self.freut = (self.freut - delta).max(0.0);
+        let da = (ziel - hier.x).abs() < 2.0;
+        let mut ort = hier;
+        if self.freut > 0.0 {
+            // Gefunden! Erst einmal hüpfen.
+            let welt = self.base().get_world_2d();
+            let y = hilfe::boden_unter(welt, Vector2::new(ort.x, ort.y - 40.0), 100.0).unwrap_or(ort.y);
+            ort.y = y - 11.0 * (self.freut * 7.0).sin().abs();
+            self.koerper.bind_mut().zeige("stehen", 1.0);
+        } else if !da {
+            ort.x = hin_zu(ort.x, ziel, RENNT * 1.25 * delta);
+            let welt = self.base().get_world_2d();
+            ort.y = hilfe::boden_unter(welt, Vector2::new(ort.x, ort.y - 40.0), 100.0).unwrap_or(ort.y);
+            self.koerper.set_flip_h(ziel < hier.x);
+            self.koerper.bind_mut().zeige("rennen", 1.2);
+            self.ruft = 1.6;
+        } else {
+            self.koerper.set_flip_h(er.x < hier.x);
+            self.koerper.bind_mut().zeige("ducken", 1.0);
+            self.ruft -= delta;
+            if self.ruft < 0.0 {
+                self.ruft = zufall(2.2, 3.6);
+                self.rufen(-19.0);
+            }
+            if (er.x - hier.x).abs() < 17.0 {
+                self.freut = 0.9;
+                self.tut = Tut::Versteckt(n + 1);
+                klang::spiele_bei(&self.to_gd().upcast(), "ziege", -9.0, 460.0, 0.12);
+                klang::spiele("schritt_laub", -10.0, 1.2, 0.1);
+            }
+        }
+        // Hinter dem Gras sieht man nur, dass da etwas ist.
+        let tiefe = if da && self.freut <= 0.0 { -5 } else { 1 };
+        self.base_mut().set_z_index(tiefe);
+        self.base_mut().set_global_position(ort);
+        if er.x > self.bis - 60.0 || er.x < self.spielt_ab - 340.0 {
+            self.aufhoeren();
+        }
+    }
+
+    /// Fängt die Suche schon in der Erde an, dann noch einmal von weiter oben.
+    fn boden(&self, x: f32, von: f32) -> Option<f32> {
+        let welt = self.base().get_world_2d();
+        let y = hilfe::boden_unter(welt.clone(), Vector2::new(x, von), 700.0)?;
+        if y > von + 1.0 { Some(y) } else { hilfe::boden_unter(welt, Vector2::new(x, von - 160.0), 700.0) }
+    }
+
+    fn aufhoeren(&mut self) {
+        self.tut = Tut::Folgt;
+        self.gespielt = true;
+        self.base_mut().set_z_index(1);
+    }
+
+    /// Morgen will es wieder.
+    #[func]
+    pub fn neuer_tag(&mut self) {
+        self.gespielt = false;
+        if matches!(self.tut, Tut::Versteckt(_)) {
+            self.tut = Tut::Folgt;
+        }
+    }
+
     fn folgen(&mut self, er: Vector2, hier: Vector2, delta: f32) {
+        let x = hier.x;
+        if self.tut == Tut::Folgt && !self.gespielt && x > self.spielt_ab && x < self.bis - 300.0 {
+            self.tut = Tut::Versteckt(0);
+            self.rufen(-11.0);
+            return;
+        }
         let zu_weit = er.x > self.bis;
         if zu_weit && self.tut == Tut::Folgt && hier.x > self.bis - 40.0 {
             self.tut = Tut::Bleibt;
@@ -226,10 +316,17 @@ impl Kitz {
             ort.x = er.x - 300.0 * weg.signum();
         }
         ort.x = hin_zu(ort.x, ziel, self.tempo * delta);
-        let welt = self.base().get_world_2d();
-        let hoch = if weg.abs() > 420.0 { 300.0 } else { 40.0 };
-        if let Some(y) = hilfe::boden_unter(welt, Vector2::new(ort.x, ort.y - hoch), 2.5 * hoch) {
-            ort.y = if (y - ort.y).abs() > 90.0 { y } else { hin_zu(ort.y, y, 190.0 * delta) };
+        let fern = weg.abs() > 420.0;
+        // Auf den großen Baum klettert es mit, und wieder herunter auch.
+        let von = if er.y > ort.y + 34.0 { er.y - 34.0 } else { ort.y - if fern { 300.0 } else { 40.0 } };
+        if ort.x > self.see.x && ort.x < self.see.y {
+            ort.y = hin_zu(ort.y, self.see.z + 1.2 * (self.seit * 5.0).sin(), 90.0 * delta);
+        } else if ort.x > self.kuhle.x - 3.0 && ort.x < self.kuhle.y + 3.0 {
+            // Über die Kuhle springt es jetzt einfach hinweg.
+            let t = (ort.x - self.kuhle.x) / (self.kuhle.y - self.kuhle.x);
+            ort.y = self.kuhle.z - 16.0 * (std::f32::consts::PI * t.clamp(0.0, 1.0)).sin();
+        } else if let Some(y) = self.boden(ort.x, von) {
+            ort.y = if fern { y } else { hin_zu(ort.y, y, 210.0 * delta) };
         }
         self.base_mut().set_global_position(ort);
         if self.tempo > 6.0 {

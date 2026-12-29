@@ -100,6 +100,30 @@
    {"x": 5745, "text": "wer war denn … zuerst da"},
    {"x": 7424, "text": "einer von … vielen"},
    {"x": 9200, "text": "so oft … hier hoch"}
+  ],
+  "gebirge": [
+   {"x": 1500, "text": "so viel Himmel"},
+   {"x": 2700, "text": "das ist nicht steil. das … doch"},
+   {"x": 3480, "text": "die Ziegen … einfach so"},
+   {"x": 4300, "text": "größer. und größer"},
+   {"x": 4760, "text": "da ist … jemand"},
+   {"x": 5900, "text": "keiner. nur meine … Spuren"},
+   {"x": 6520, "text": "wie lange steht das … Eis"},
+   {"x": 8900, "text": "pfeift der … mich an"},
+   {"x": 11060, "text": "oh"},
+   {"x": 11800, "text": "wie klein ich … egal"},
+   {"x": 14150, "text": "grün. da unten ist … grün"}
+  ],
+  "tal": [
+   {"x": 330, "text": "das gibts doch … nicht"},
+   {"x": 1180, "text": "keiner rennt weg"},
+   {"x": 2290, "text": "da ruft was … da unten"},
+   {"x": 3560, "text": "das war … ich"},
+   {"x": 4560, "text": "hier will ja keiner … was"},
+   {"x": 5920, "text": "wo ist es denn … na warte"},
+   {"x": 6900, "text": "da geht es … noch weiter"},
+   {"x": 7600, "text": "bleibt es da … stehen"},
+   {"x": 9000, "text": "wo ist denn … unten"}
   ]
  },
  "stehen": ["was", "war da … was", "Moment", "wie lange … steh ich", "ich wollte … irgendwas", "hm", "weiter. oder", "wenn … dann jetzt"],

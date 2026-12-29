@@ -80,7 +80,7 @@ def baeume():
     bl = Blatt(*im.size)
     b, h = im.size
     m, holz = b // 2 - 12, "#75664a"
-    bl.flaeche([(m - 66, h), (m - 34, h - 12), (m - 25, h - 44), (m - 20, h - 104), (m - 27, h - 156), (m - 58, h - 192), (m + 74, h - 196), (m + 38, h - 152), (m + 25, h - 104), (m + 27, h - 46), (m + 40, h - 13), (m + 78, h)], c(holz))
+    bl.flaeche([(m - 66, h), (m - 34, h - 12), (m - 25, h - 44), (m - 20, h - 104), (m - 19, h - 156), (m - 16, h - 214), (m - 8, h - 262), (m + 10, h - 262), (m + 18, h - 214), (m + 22, h - 152), (m + 25, h - 104), (m + 27, h - 46), (m + 40, h - 13), (m + 78, h)], c(holz))
     for _ in range(150):
         x, y = z.uniform(-22, 24), z.uniform(4, 176)
         l = z.uniform(7, 24)
@@ -91,8 +91,12 @@ def baeume():
     for y in range(h):
         for x in range(b):
             r, g, bb, a = px[x, y]
-            if a and g > r + 14:
+            if a and g > r + 14 and not (abs(x - m) < 34 and qx[x, y][3]):
                 qx[x, y] = (r, g, bb, a)
+    for _ in range(70):                                             # ein paar Büschel davor
+        x, y = z.gauss(0, 20), z.uniform(134, 268)
+        for _ in range(5):
+            bl.oval(m + x + z.uniform(-7, 7), h - y + z.uniform(-4, 4), z.uniform(2.5, 5), z.uniform(2, 4), c(z.choice(("#4f9d49", "#69b656", "#92d068", "#3d7d42"))))
     ab(bl.im, "riese")
 
 
@@ -194,6 +198,80 @@ def kleines():
     for x in range(0, 82, 2):
         bl.kasten(x, 0, 2, z.randrange(2, 7), c(z.choice(("#5f9a4a", "#4f8542", "#76b356"))))
     ab(bl.im, "kuhle")
+    for name, lang in (("zweig1", 78), ("zweig2", 112), ("ausguck", 150)):   # Äste, auf denen er stehen kann, Stamm links
+        z = random.Random(lang)
+        bl = Blatt(lang, 40)
+        holz = "#6d6045"
+        flach = lang * (.42 if name != "ausguck" else .1)
+        unten = [(lang * k / 12, 12 + max(3, 9 * (1 - k / 12)) + (22 * (1 - min(1, lang * k / 12 / flach)) ** 2 if name != "ausguck" else 0)) for k in range(12, -1, -1)]
+        bl.flaeche([(0, 12), (lang - 4, 12), (lang, 14)] + unten, c(holz))
+        bl.linie([(x, y - 1) for x, y in unten], c(holz, .76))
+        for _ in range(9):
+            x = z.uniform(2, lang * .8)
+            bl.linie([(x, 15), (x + z.uniform(6, 16), 14)], c(holz, z.choice((.84, 1.14))))
+        laub = ("#4f9d49", "#69b656", "#5caa4e", "#3d7d42")
+        for _ in range(60 if lang > 100 else 36):                   # hängt darunter, oben schaut nur wenig über die Kante
+            x = lang * (1 - z.random() ** 1.5 * (.7 if name != "ausguck" else 1))
+            y = 15 + abs(z.gauss(0, 7)) * min(1, (lang - x) / 26 + .15)
+            if x > lang - 7:
+                continue
+            bl.oval(max(4, x), min(35, y), z.uniform(2, 5), z.uniform(1.6, 3.6), c(z.choice(laub + (("#92d068",) if y < 22 else ()))))
+        for x in range(0, lang, 2):
+            if z.random() < .75:
+                bl.kasten(x, 12 - z.randrange(0, 3), 2, 3, c(z.choice(laub + ("#92d068", "#7cc45c"))))
+        ab(bl.im, name)
+        ab(bl.im.transpose(Image.Transpose.FLIP_LEFT_RIGHT), name + "l")
+    b, h = 1232, 230                                                # die Rückwand des Sees
+    z = random.Random(41)
+    bl = Blatt(b, h)
+    for y in range(h):
+        bl.kasten(0, y, b, 1, c("#9fd8c0", 1 - .5 * y / h))
+    for hoch, k in ((70, .84), (44, .7)):
+        x = -20
+        while x < b:
+            r = z.uniform(24, 90)
+            bl.oval(x, h - hoch * .3, r, hoch * z.uniform(.5, 1.2), c("#6fae9c", k))
+            x += r * z.uniform(.8, 1.7)
+    ab(bl.im, "seewand")
+    b, h = 300, 284                                                 # der Felsbogen im See, darunter muss er durch
+    z = random.Random(77)
+    bl = Blatt(b, h)
+    for x0 in (26, 214):                                            # die Stützen stehen weiter hinten
+        bl.flaeche([(x0, 150), (x0 + 60, 150), (x0 + 52, h), (x0 + 4, h)], c("#4f6a6a"))
+        for _ in range(12):
+            y = z.uniform(180, h)
+            bl.linie([(x0 + 8, y), (x0 + 50, y + z.uniform(-9, 9))], c("#4f6a6a", z.choice((.86, 1.12))))
+    oben = [(8, 186), (0, 130), (12, 84), (30, 52), (62, 26), (104, 8), (150, 0), (206, 10), (246, 34), (272, 62), (290, 100), (300, 140), (292, 186), (206, 186), (198, 158), (176, 148), (128, 148), (104, 158), (96, 186)]
+    maske = Blatt(b, h)
+    maske.flaeche(oben, c("#ffffff"))
+    kerne = [(z.uniform(0, b), z.uniform(0, 190)) for _ in range(80)]
+    px, mx = bl.im.load(), maske.im.load()
+    for y in range(190):
+        for x in range(b):
+            if mx[x, y][3]:
+                kx, ky = min(kerne, key=lambda k: (k[0] - x) ** 2 + ((k[1] - y) * 1.3 + (k[0] - x) * .3) ** 2)
+                px[x, y] = c("#87968f", 1.08 - .0016 * y + .12 * math.sin(kx * 5.3 + ky * 1.9))
+                if y < 84 and not (y >= 5 and mx[x, y - 5][3]) and z.random() < .85:
+                    px[x, y] = c("#7dbb58", z.uniform(.88, 1.15))
+    hinten = Blatt(b, h)                                            # die Höhle darin hat eine Rückwand
+    hinten.kasten(94, 140, 116, 48, c("#3d5350"))
+    for _ in range(26):
+        hinten.oval(z.uniform(98, 204), z.uniform(146, 184), z.uniform(3, 11), z.uniform(1.5, 4), c("#3d5350", z.choice((.85, 1.15, 1.3))))
+    hinten.im.alpha_composite(bl.im)
+    bl.im = hinten.im
+    ab(bl.im, "felsbogen")
+    b, h = 720, 190                                                 # Wolken, von oben gesehen
+    z = random.Random(5)
+    bl = Blatt(b, h)
+    bl.kasten(0, 74, b, h, c("#eef3f4"))
+    for reihe, (y0, farbe) in enumerate(((66, "#dfe9ee"), (84, "#e9f0f2"), (112, "#f5f8f6"))):
+        for i in range(34):
+            x, r = z.uniform(0, b), z.uniform(16, 46)
+            for dx in (-b, 0, b):
+                bl.oval(x + dx, y0 + r * .34, r, r * .36, c(farbe))
+                if reihe < 2:
+                    bl.linie([(x + dx - r * .7, y0 + r * .1), (x + dx + r * .2, y0 + r * .1)], c("#fbfcf8"))
+    ab(bl.im, "wolkenmeer")
     # Der Durchgang im Fels, durch den er kommt
     b, h = 190, 230
     z = random.Random(9)

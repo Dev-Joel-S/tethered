@@ -1,8 +1,7 @@
 # Ausbau
 
 Der Plan für das größere Spiel. **Gebaut sind davon das Verfallsviertel und die verlassenen Häuser**, mit Hunden, Jäger, Schlafplatz und Speichern,
-**der Sumpf und die versunkene Stadt**. Danach kommen das Gebirge und das grüne Tal. Zusammen sollen sie so lang werden wie
-alles davor, und nach jedem Gebiet gibt es eine spielbare Fassung.
+**der Sumpf, die versunkene Stadt, das Gebirge und das grüne Tal**. Offen ist nur noch das Fadenmeer.
 
 Das Gefühl kommt von Rain World: Man ist klein, die Welt lebt auch ohne einen, und ein sicherer Platz ist viel wert.
 **Wesen, Orte und Namen sind eigene.** Es bleibt freundlicher als das Vorbild. Wege sind kurz, Gefahr kündigt sich
@@ -74,11 +73,19 @@ Wind, Schnee, schmale Pfade. Kälte ist hier die Gefahr: Er geht langsamer, bis 
 Ziegen zeigen, welche Wege halten. Ein großer Vogel jagt sie und nimmt auch ihn, wenn er lange auf offenem Grat
 steht. Farbe: Weiß und kräftiges Blau, abends Gold.
 
+Gebaut ist das so: Hinter Felsen und in Höhlen wird ihm warm, und in einer davon kann er Feuer machen, wenn er Holz findet. Eine
+Schneekugel füllt eine Spalte. Im Sturm läuft er im Kreis, bis er stehen bleibt. Danach geht es durch eine Eishalle, an einer Wand
+hinter den Ziegen her und über den Grat, auf dem ein Fels nach dem anderen Schutz gibt.
+
 ### Eden
 
 Ein grünes Tal mitten im Gebirge. Kein Tier jagt, nichts senkt sich herab, es gibt Obst und Wasser. **Wer bleibt,
 bekommt hier ein eigenes Ende.** Bleiben heißt: Er schläft hier dreimal hintereinander. Niemand fragt danach, und der
 Weg weiter nach oben steht die ganze Zeit offen. Farbe: alles, was es vorher gab.
+
+Gebaut ist das so: Er isst Obst, holt ein Zicklein aus einer Kuhle, spielt mit ihm Verstecken und macht auf Steinen im Bach Musik.
+Auf einen riesigen Baum kann er klettern, und im See ist es warm. Wer weitergeht, steigt durch die Wolken und schläft noch
+einmal darüber.
 
 ### Fadenmeer
 
@@ -145,4 +152,4 @@ Gut spielt es sich, wenn
 - jedes Erwischtwerden vorher zu sehen oder zu hören war,
 - und du nach dem Spielen Lust hast weiterzugehen.
 
-Als Nächstes kommt das Gebirge.
+Als Nächstes käme das Fadenmeer. Das wartet auf deine Entscheidung, was dort am Ende passiert.

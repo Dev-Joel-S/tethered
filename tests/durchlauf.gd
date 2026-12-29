@@ -127,6 +127,9 @@ func _verrueckte() -> int:
 
 ## Bei welchem Punkt seines Weges der Bot ist.
 func _punkt() -> String:
+	var kitz := get_tree().get_first_node_in_group("kitz") as Kitz
+	if kitz != null:
+		return "%s Zicklein %s %s" % [_bot._gruen.wo() if _bot._gruen != null else "", kitz.was(), kitz.global_position.round()]
 	return _bot._tief.wo() + " " if _bot._tief != null else _bot._oben.wo() + " " if _bot._oben != null else ""
 
 
@@ -181,7 +184,7 @@ func _process(delta: float) -> void:
 			print("FEHLER: Land, ein Pferd kam: %s, nicht entdeckt: %s" % [_vertraut, _uebrig])
 			_ende(1)
 			return
-		if _letzte_szene in ["sumpf", "versunken", "gebirge", "tal"] and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
+		if _letzte_szene in ["sumpf", "versunken", "gebirge", "tal"] and _haupt.aktueller_name != "bleiben" and not _hier_gebummelt and _bot.neugierig and not _uebrig.is_empty():
 			print("FEHLER: %s, nicht entdeckt: %s" % [_letzte_szene, _uebrig])
 			_ende(1)
 			return

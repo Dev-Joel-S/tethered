@@ -28,6 +28,14 @@
 		{
 			"name": "wahl",
 			"text": "Heute links um den Brunnen statt rechts. Einfach so. |Danach überlegt, warum. ~~~~ ~~~ ~~~~~ ~~~~ |Ich glaub, ich war schon drüben, als ich es beschlossen hab."
+		},
+		{
+			"name": "treppe",
+			"text": "Neue Lampe gekauft. Zwei Wochen lang ging ich abends extra durchs Zimmer. |Jetzt ist es ~~~~ ~~~ ~~~~~. |Im Kaufhaus stand eine andere. Die hat geleuchtet."
+		},
+		{
+			"name": "koffer",
+			"text": "Wollte ausmisten. Eine Tasse in die Hand genommen, und schon war sie meine. |Hingestellt, nicht mehr angefasst. ~~~~~ ~~~~. |Wieder nichts weggeworfen."
 		}
 	]
 }

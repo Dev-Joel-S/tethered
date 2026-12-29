@@ -111,7 +111,7 @@ dem, was hier steht.
 | Was ist die versunkene Stadt? | Der allererste Ort, nach dem alle anderen gebaut wurden. „Noch nie gebaut“ gilt nur für das Land bis zum See. |
 | Was ist Eden? | Ein Ort, an dem man bleiben kann. Bleibt er, ist das ein Ende. Der Name fällt im Spiel nie. |
 | Was ist das Fadenmeer? | Der Ort über den Wolken, zu dem alle Fäden hinaufführen. |
-| Wo endet das Spiel? | Hinter der versunkenen Stadt, oben an ihrer Treppe, bis das Gebirge gebaut ist. Später gibt es zwei Enden, eins in Eden und eins im Fadenmeer. |
+| Wo endet das Spiel? | In Eden, wenn er dort dreimal hintereinander schläft. Sonst über den Wolken, wo der Weg vorerst aufhört. Dort beginnt später das Fadenmeer mit dem zweiten Ende. |
 
 ## Der Sumpf
 
@@ -135,6 +135,25 @@ dem, was hier steht.
 | Warum läuft im Kino noch etwas? | Es läuft nichts. Durch das Loch, vor dem früher der Projektor stand, fällt Licht, und was davor schwimmt, ist auf der Leinwand groß. |
 | Was ist der lange Fisch? | Ein Tier. Er frisst, was lange genug im Wasser treibt. Einen in einem Schwarm findet er nicht heraus. |
 | Warum leuchtet nachts das Wasser? | Darin leben winzige Tiere, die aufleuchten, wenn man sie anstößt. |
+
+## Das Gebirge
+
+| Frage | Antwort |
+|---|---|
+| Wer geht im Schneesturm neben ihm? | Niemand. Er ist erschöpft und sieht nichts, da hört man so etwas. Die Spuren im Schnee sind alle von ihm. |
+| Von wem sind der Steinring und das Stroh in den Höhlen? | Von denselben Leuten wie die Hütte im Sumpf. Im Sommer waren sie mit ihren Ziegen hier oben. |
+| Wem gehören die Ziegen heute? | Niemandem mehr. Die Wege kennen sie noch. |
+| Was will der große Vogel? | Fressen. Meistens holt er Ziegen. Wer lange offen auf dem Grat steht, sieht für ihn genauso aus. |
+
+## Das grüne Tal
+
+| Frage | Antwort |
+|---|---|
+| Warum jagt hier nichts? | Es ist genug für alle da, und hinein kommt man nur durch einen Spalt im Fels. Der große Vogel findet drüben leichter etwas. |
+| Wer hat die Obstbäume gepflanzt? | Die Leute mit den Ziegen. Geblieben ist keiner von ihnen, sie wurden wie alle anderen weggeholt. |
+| Wer antwortet auf die Steine im Bach? | Die Felswand gegenüber. Es ist ein Echo. |
+| Warum geht das Zicklein nicht mit hinauf? | Es ist hier zu Hause. |
+| Was ist, wenn er bleibt? | Er wird hier alt. Niemand sucht ihn, und niemand bestraft ihn dafür. Es geht ihm gut. |
 
 Jedes neue Rätsel bekommt hier eine Antwort, bevor es gebaut wird. Im Spiel bleibt es unerklärt.
 
