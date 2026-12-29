@@ -1,18 +1,18 @@
-//! Was er träumt, wenn er sich schlafen legt. Jeder Traum ist ein kleines Spiel nach einem alten Text, und im Buch in
-//! seinem Zimmer stehen sie alle, siehe buch.rs. Nach Freud hängt sich ein Traum an etwas vom selben Tag. Darum kommt am
-//! kalten Lager der von den Stachelschweinen und in den leeren Häusern der Flur.
+//! Was er träumt, wenn er sich schlafen legt. Jeder Traum ist ein kleines Spiel aus Dingen, die er kennt: Schirme, die letzte
+//! Bahn, ein Band, das Amt, sein Zimmer. Dahinter steckt jedes Mal ein alter Gedanke und eine neuere Untersuchung, aber
+//! nichts davon wird nachgespielt oder gesagt. So macht es auch der Kopf: Erlebtes kommt im Traum selten am Stück vor,
+//! sondern in Bruchstücken, neu zusammengesetzt (Horton 2017). Die Quellen stehen in LESESTOFF.md.
 //!
-//! Verlieren kann man in keinem. Jeder hört von selbst auf, wenn man das getan hat, worum es geht, und sonst irgendwann.
+//! Verlieren kann man in keinem. Jeder hört von selbst auf, wenn man getan hat, worum es geht, und sonst irgendwann.
 //! Weder er noch sonst jemand hängt darin an etwas.
 
-pub mod baer;
-pub mod boot;
+pub mod bahn;
+pub mod band;
 pub mod buch;
-pub mod falter;
-pub mod flur;
-pub mod stachel;
-pub mod stein;
+pub mod nummer;
+pub mod schirme;
 pub mod tafel;
+pub mod zimmer;
 
 use godot::classes::{AudioStreamPlayer, CanvasLayer, INode2D, Input, Node2D};
 use godot::prelude::*;
@@ -29,7 +29,6 @@ pub struct Eingabe {
     pub hoch: bool,
     pub hoch_neu: bool,
     pub runter: bool,
-    pub runter_neu: bool,
 }
 
 impl Eingabe {
@@ -40,12 +39,7 @@ impl Eingabe {
             hoch: i.is_action_pressed("springen") || i.is_action_pressed("hochziehen"),
             hoch_neu: i.is_action_just_pressed("springen") || i.is_action_just_pressed("hochziehen"),
             runter: i.is_action_pressed("ducken"),
-            runter_neu: i.is_action_just_pressed("ducken"),
         }
-    }
-
-    pub fn still(&self) -> bool {
-        self.quer.abs() < 0.3 && !self.hoch && !self.runter
     }
 }
 
@@ -60,16 +54,15 @@ pub trait Bild {
     fn stand(&self) -> Vec<f32>;
 }
 
-pub const ALLE: [&str; 6] = ["falter", "stachel", "stein", "flur", "boot", "baer"];
+pub const ALLE: [&str; 5] = ["bahn", "schirme", "band", "nummer", "zimmer"];
 
 fn baue(name: &str) -> Option<Box<dyn Bild>> {
     Some(match name {
-        "falter" => Box::new(falter::Falter::neu()),
-        "stachel" => Box::new(stachel::Stachel::neu()),
-        "stein" => Box::new(stein::Stein::neu()),
-        "flur" => Box::new(flur::Flur::neu()),
-        "boot" => Box::new(boot::Boot::neu()),
-        "baer" => Box::new(baer::Baer::neu()),
+        "bahn" => Box::new(bahn::Bahn::neu()),
+        "schirme" => Box::new(schirme::Schirme::neu()),
+        "band" => Box::new(band::Band::neu()),
+        "nummer" => Box::new(nummer::Nummer::neu()),
+        "zimmer" => Box::new(zimmer::Zimmer::neu()),
         _ => return None,
     })
 }
@@ -77,10 +70,10 @@ fn baue(name: &str) -> Option<Box<dyn Bild>> {
 /// Was an welchem Ort naheliegt, der Reihe nach.
 fn passt_zu(ort: &str) -> &'static [&'static str] {
     match ort {
-        "verfall" => &["stachel", "baer", "stein"],
-        "haeuser" => &["flur", "baer", "stachel"],
-        "stadt" => &["falter", "stein", "baer", "flur", "stachel"],
-        "neubau" => &["boot", "flur", "stein"],
+        "verfall" => &["bahn", "band"],
+        "haeuser" => &["zimmer", "nummer"],
+        "stadt" => &["schirme", "nummer", "bahn", "zimmer", "band"],
+        "neubau" => &["band", "zimmer", "schirme"],
         _ => &[],
     }
 }

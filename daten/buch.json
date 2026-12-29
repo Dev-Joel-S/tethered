@@ -1,37 +1,33 @@
 {
-	"_": "Was in seinem Buch steht. ~~~ ist verwischt, | ist ein Absatz. Quellen stehen in LESESTOFF.md.",
+	"_": "Was in seinem Heft steht. ~~~ ist verwischt, | ist ein Absatz. Was dahintersteckt, steht in LESESTOFF.md.",
 	"seiten": [
 		{
-			"name": "stachel",
-			"text": "Eine Gesellschaft Stachelschweine drängte sich, an einem kalten Wintertage, recht nahe zusammen, um ~~~~~~ ~~~~ ~~~~~~~ |~~~ ~~~~~ bis sie eine mäßige Entfernung von einander herausgefunden hatten, in der sie es am besten aushalten konnten."
+			"name": "bahn",
+			"text": "Letzte Bahn. Alles frei, und sie setzt sich auf meine Bank, ganz an den Rand. |Erst stand die Tasche zwischen uns. Drei Stationen später ~~~~~ ~~~~. |Kein Wort. War aber wärmer so."
 		},
 		{
-			"name": "falter",
-			"text": "Einmal träumte mir, ich sei ein Schmetterling. Ich flog hierhin und dorthin und wusste nichts von ~~~~ ~~~~~~. |Dann wachte ich auf und lag da, wieder ich selbst. |Nun weiß ich nicht: War ich ein Mensch, der träumte, ein Schmetterling zu sein, oder bin ich ~~~ ~~~~~~~"
+			"name": "schirme",
+			"text": "Vom dritten Stock aus: Regen, und unten nur Schirme. |Bei einem dacht ich, bleib stehen. Er blieb stehen. |Dann noch einer. ~~~~~~ ~~~ ~~~~~~~ |Zwei von wie vielen, hab ich nicht gezählt."
 		},
 		{
-			"name": "stein",
-			"text": "Und ich sah Sisyphos, wie er mit beiden Händen seinen riesigen Stein schob. Hände und Füße stemmte er dagegen und ~~~~~ ~~ ~~~~~~. |Doch immer, kurz bevor er drüben war, wurde ihm die Last zu schwer, und der Stein ~~~~ wieder hinunter auf die Ebene. |Und er fing von vorne an."
+			"name": "band",
+			"text": "Abgewaschen. Am Abend steht alles wieder da. |Schuhe geputzt. Am Morgen ~~~ ~~~~~~~. |Heute eine Tasse genommen, ganz nach hinten gestellt, und da bleibt sie. |Die zählt."
 		},
 		{
-			"name": "flur",
-			"text": "Es gibt keine Bewegung. Denn was sich bewegt, muss erst bis zur Hälfte kommen, ehe es ans Ende kommt. |Und vorher bis zur Hälfte ~~~ ~~~~~~. |Und vorher ~~~~ |~~~~~~ ~~~ ~~~~~"
+			"name": "nummer",
+			"text": "Auf dem Amt. Nummer 48 gezogen. Dran war 47. |Um vier war immer noch 47. Keiner hat ~~~~ ~~~~~~. Ich auch nicht. |Es sah die ganze Zeit so aus, als wär ich gleich dran."
 		},
 		{
-			"name": "boot",
-			"text": "Das Schiff, mit dem er zurückgekommen war, hoben sie auf. Die morschen Planken nahmen sie heraus und setzten neue, feste ein, |bis die Gelehrten darüber ~~~~~~~~: Die einen sagten, es sei dasselbe geblieben, die anderen, ~~ ~~~ ~~ ~~~~~."
+			"name": "zimmer",
+			"text": "Wollte die Küche von früher aufzeichnen. Fenster links. Oder ~~~~~~. |Beim dritten Mal war der Tisch rund. |Jetzt weiß ich nur noch die Zeichnung."
 		},
 		{
-			"name": "tuer",
-			"text": "Vor dem Gesetz steht ein Türhüter. Zu diesem Türhüter kommt ein Mann vom Lande und bittet um Eintritt ~~~ ~~~ ~~~~~~. |Der Mann überlegt und fragt dann, ob er also später werde eintreten dürfen. |„Es ist möglich,“ sagt der Türhüter, „jetzt aber nicht.“"
+			"name": "knopf",
+			"text": "An der Ampel drücken alle zweimal. Ich auch. |Heute mal gar nicht. Wurde trotzdem ~~~~. |Morgen drück ich wieder. Sicher ist sicher."
 		},
 		{
-			"name": "baer",
-			"text": "~~~~ ~~~~~ alle meine Stöße parierte ~~~ ~~~~~~ ~~~~ |Aug in Auge, als ob er meine Seele darin lesen könnte, stand er, die Tatze schlagfertig erhoben, und wenn meine Stöße nicht ernsthaft gemeint waren, so rührte er sich nicht."
-		},
-		{
-			"name": "fluss",
-			"text": "Wer in denselben Fluss steigt, dem fließt anderes und wieder anderes Wasser zu. |~~~ ~~~~~~~~~ ~~~~ |In dieselben Flüsse steigen wir und steigen wir nicht. Wir sind es, und ~~~ ~~~~ ~~ ~~~~~."
+			"name": "wahl",
+			"text": "Heute links um den Brunnen statt rechts. Einfach so. |Danach überlegt, warum. ~~~~ ~~~ ~~~~~ ~~~~ |Ich glaub, ich war schon drüben, als ich es beschlossen hab."
 		}
 	]
 }

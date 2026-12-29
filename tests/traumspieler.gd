@@ -5,55 +5,43 @@ extends RefCounted
 const TASTEN := ["links", "rechts", "hochziehen", "ducken"]
 
 var _zeit := 0.0
-var _halten := 0.0
-var _was := ""
-var _stoss := 0
+var _schritt := 0
 
 
 ## Einen Schritt weiter. tasten ist, was der Bot sonst zum Drücken benutzt: tasten.call(name, an).
 func spiele(traum: Node2D, delta: float, tasten: Callable) -> void:
 	_zeit += delta
-	_halten -= delta
 	var s: PackedFloat32Array = traum.call("stand")
 	var an := {}
 	match String(traum.get("name")):
-		"falter":
-			if s[3] == 0.0:
-				_nach(an, s[4] - s[1], 5.0)
-				# Kurz antippen, sooft er zu tief ist.
-				if s[2] > s[5] - 3.0 and fmod(_zeit, 0.36) < 0.1:
-					an["hochziehen"] = true
-		"stachel":
-			if s[0] > 47.0:
+		"schirme":
+			if s[5] == 0.0:
+				if absf(s[3]) > 0.35:
+					an["rechts" if s[3] > 0.0 else "links"] = true
+				if absf(s[4]) > 0.35:
+					an["ducken" if s[4] > 0.0 else "hochziehen"] = true
+		"bahn":
+			# Näher heran, aber nur so weit, wie sie es schon zulässt.
+			if s[0] > maxf(30.0, s[5] + 11.0):
 				an["links"] = true
-			elif s[0] < 34.0:
-				an["rechts"] = true
-		"stein":
-			var oben := s[1] > 374.0
-			if s[4] == 1.0 and s[0] < 3.0:
-				an["rechts" if s[1] < s[2] - 18.0 or (s[1] < s[2] and s[2] < 400.0) else "links"] = true
-			elif not oben:
-				an["rechts"] = true
-		"flur":
-			if s[1] < 5.5:
-				an["rechts"] = true
-		"boot":
+		"band":
+			_nach(an, s[1] - s[0], 7.0)
+			if s[2] > 0.0 and an.is_empty() and fmod(_zeit, 0.4) < 0.1:
+				an["hochziehen"] = true
+		"nummer":
+			# Erst klopft er am Schalter, dann rüttelt er an der Tür, dann wirft er sie weg.
+			var ziele := [324.0, 419.0, 232.0, 419.0]
+			var ziel: float = ziele[mini(_schritt, 3)]
+			_nach(an, ziel - s[0], 8.0)
+			if an.is_empty() and s[4] == 0.0 and fmod(_zeit, 0.4) < 0.1:
+				an["hochziehen"] = true
+			if [s[5] > 0.0, s[6] > 0.0, s[3] > 0.0, false][mini(_schritt, 3)]:
+				_schritt += 1
+		"zimmer":
 			if s[2] > 0.0:
-				_nach(an, s[2] - s[1], 9.0)
-				if absf(s[2] - s[1]) < 12.0 and fmod(_zeit, 0.5) < 0.1:
+				_nach(an, s[1] - s[0], 6.0)
+				if an.is_empty() and fmod(_zeit, 0.5) < 0.1:
 					an["hochziehen"] = true
-			elif s[3] > 1.0:
-				an["links"] = true
-		"baer":
-			if s[2] < 226.0 and _halten < 0.0:
-				an["rechts"] = true
-			elif s[0] + s[1] < 6.0:
-				if _halten < -0.7:
-					_stoss += 1
-					_was = "hochziehen" if _stoss % 2 == 0 else "ducken"
-					_halten = 0.3 if _stoss % 3 != 0 else 0.05
-				if _halten > 0.0:
-					an[_was] = true
 	for t: String in TASTEN:
 		tasten.call(t, an.has(t))
 

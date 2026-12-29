@@ -48,8 +48,9 @@ def eimer(bl, voll):
         bl.kasten(1, 4, 9, 1, c("#8fc0cc")), bl.kasten(4, 4, 3, 1, c("#d2ecef"))
 
 
-def korn(bl):
-    bl.kasten(0, 1, 3, 1, c("#e3c777")), bl.kasten(1, 0, 1, 3, c("#e3c777", 1.1))
+def kugel(bl):
+    """Aus Kaugummi, türkis."""
+    bl.kasten(0, 0, 3, 3, c("#4fb0a4")), bl.kasten(0, 0, 1, 1, c("#bfe8df")), bl.kasten(2, 2, 1, 1, c("#2f7a73"))
 
 
 def schild(bl):
@@ -91,7 +92,7 @@ def vorn():
     z = random.Random(5)
     for _ in range(150):                                           # Maserung
         x, y = z.randrange(70, 400), z.randrange(22, 266)
-        bl.kasten(x, y, z.randrange(6, 34), 1, c(HOLZ, z.choice([.88, .93, 1.07])))
+        bl.kasten(x, y, min(z.randrange(6, 34), 412 - x), 1, c(HOLZ, z.choice([.88, .93, 1.07])))
     bl.kasten(90, 34, 300, 62, c("#2b2519")), bl.kasten(92, 36, 296, 58, c("#1d2224"))
     for i in range(12):
         for y in (50, 80):
@@ -147,6 +148,6 @@ if __name__ == "__main__":
     streifen("raten_klein", 28, 42, [lambda b: klein(b, False), lambda b: klein(b, True)])
     streifen("raten_knopf", 41, 42, [lambda b: knopf(b, False), lambda b: knopf(b, True)])
     streifen("raten_lampe", 13, 13, [lambda b, a=a: lampe(b, a) for a in range(3)])
-    for name, b, h, malen in (("korn", 3, 3, korn), ("schild", 13, 19, schild), ("raten_pfeil", 64, 48, pfeil), ("raten_klappe", 64, 48, klappe)):
+    for name, b, h, malen in (("kugel", 3, 3, kugel), ("schild", 13, 19, schild), ("raten_pfeil", 64, 48, pfeil), ("raten_klappe", 64, 48, klappe)):
         bild(name, b, h, malen, False)
     vorn()

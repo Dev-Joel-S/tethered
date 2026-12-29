@@ -101,6 +101,11 @@
 [ext_resource type="Texture2D" path="res://assets/grafik/daheim/scherben.png" id="h_scherben"]
 [ext_resource type="Texture2D" path="res://assets/grafik/daheim/stoeckchen.png" id="h_stoeckchen"]
 [ext_resource type="Texture2D" path="res://assets/grafik/daheim/wurfball.png" id="h_wurfball"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versuche/kugel.png" id="v_kugel"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versuche/schild.png" id="v_schild"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versuche/tonne.png" id="v_tonne"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versuche/rauch.png" id="v_rauch"]
+[ext_resource type="Texture2D" path="res://assets/grafik/versuche/eimer.png" id="v_eimer"]
 
 [sub_resource type="RectangleShape2D" id="gelaender"]
 size = Vector2(8, 108)
@@ -1053,19 +1058,60 @@ ton = "platsch"
 ton_db = -19.0
 ton_hoehe = 1.2
 
-[node name="Automat" type="Kleinigkeit" parent="Welt/Entdeckungen"]
+[node name="Automat" type="Automat" parent="Welt/Entdeckungen"]
 position = Vector2(1404, 176)
 z_index = -4
 texture = ExtResource("k33")
 centered = false
 offset = Vector2(-6, -22)
 hframes = 5
-anlass = 2
-weite = 16.0
-stelle = Vector2(0, 24)
-tempo = 5.0
-ton = "automat"
-ton_db = -17.0
+kugel = ExtResource("v_kugel")
+
+[node name="Mann" parent="Welt/Entdeckungen/Automat" instance=ExtResource("26")]
+position = Vector2(17, 24)
+blattname = "automat_mann"
+
+[node name="AmtSchild" type="Sprite2D" parent="Welt/Entdeckungen"]
+position = Vector2(-306, 176)
+z_index = -4
+texture = ExtResource("v_schild")
+
+[node name="Schlange" type="Schlange" parent="Welt/Entdeckungen"]
+position = Vector2(-335, 200)
+
+[node name="Hut" parent="Welt/Entdeckungen/Schlange" instance=ExtResource("26")]
+z_index = 0
+blattname = "amt_hut"
+
+[node name="Tuch" parent="Welt/Entdeckungen/Schlange" instance=ExtResource("26")]
+z_index = 0
+blattname = "amt_tuch"
+
+[node name="Jacke" parent="Welt/Entdeckungen/Schlange" instance=ExtResource("26")]
+z_index = 0
+blattname = "amt_jacke"
+
+[node name="Tasche" parent="Welt/Entdeckungen/Schlange" instance=ExtResource("26")]
+z_index = 0
+blattname = "amt_tasche"
+
+[node name="Rauch" type="Rauch" parent="Welt/Entdeckungen"]
+position = Vector2(1076, 200)
+z_index = -2
+texture = ExtResource("v_tonne")
+centered = false
+offset = Vector2(-7, -24)
+hframes = 2
+wolke = ExtResource("v_rauch")
+
+[node name="Eimer" type="Eimer" parent="Welt/Entdeckungen"]
+position = Vector2(968, 200)
+z_index = 1
+texture = ExtResource("v_eimer")
+centered = false
+offset = Vector2(-5, -13)
+hframes = 2
+brunnen = 905.0
 
 [node name="Schiene" type="Sprite2D" parent="Welt/Entdeckungen"]
 position = Vector2(1520, 180)

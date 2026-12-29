@@ -1,17 +1,19 @@
 //! Das Menü, am Anfang vor dem Titelbild und im Spiel als Pause. Hier steht auch die Steuerung, im Spiel selbst nicht.
 //! Und hier kommt die zweite Person dazu: Sie meldet sich mit einem Druck auf ihrem Gerät und spielt von da an die Katze.
+//! Oben rechts liegt ein Buch, in dem steht, woher die Ideen kommen.
 
 use godot::classes::input::MouseMode;
 use godot::classes::node::ProcessMode;
 use godot::classes::{
     CanvasLayer, ColorRect, Control, GridContainer, ICanvasLayer, Input, InputEvent, InputEventMouseButton,
-    InputEventMouseMotion, Label, VBoxContainer,
+    InputEventMouseMotion, Label, Sprite2D, VBoxContainer,
 };
 use godot::global::{HorizontalAlignment, MouseButton};
 use godot::prelude::*;
 
 use crate::spiel::einstellungen::{self, VOLL};
 use crate::spiel::{eingabe, klang};
+use crate::ui::quellen::Quellen;
 
 const HELL: Color = Color::from_rgb(0.92, 0.95, 0.97);
 const MATT: Color = Color::from_rgb(0.5, 0.55, 0.6);
@@ -44,6 +46,8 @@ enum Seite {
     Frage,
     Steuerung,
     Einstellungen,
+    /// Woher die Ideen kommen.
+    Buch,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -80,6 +84,14 @@ pub struct Menue {
     paar: OnReady<Gd<Label>>,
     #[init(node = "Steuerung")]
     steuerung: OnReady<Gd<GridContainer>>,
+    #[init(node = "Buch")]
+    buch: OnReady<Gd<Quellen>>,
+    #[init(node = "Zeichen")]
+    zeichen: OnReady<Gd<Sprite2D>>,
+    #[init(node = "Zeichen/Name")]
+    zeichenname: OnReady<Gd<Label>>,
+    /// Die Zeile, von der aus er zum Buch gegangen ist.
+    zuletzt: usize,
 
     base: Base<CanvasLayer>,
 }
@@ -126,25 +138,26 @@ impl ICanvasLayer for Menue {
             if let Some(i) = self.unter(maus.get_position())
                 && i != self.wahl
             {
-                self.wahl = i;
-                self.zeigen();
+                self.waehle(i);
             }
         } else if let Ok(maus) = event.clone().try_cast::<InputEventMouseButton>() {
-            if maus.is_pressed()
-                && maus.get_button_index() == MouseButton::LEFT
-                && let Some(i) = self.unter(maus.get_position())
-            {
-                self.wahl = i;
-                self.nimm(1);
+            if maus.is_pressed() && maus.get_button_index() == MouseButton::LEFT {
+                let ort = maus.get_position();
+                if let Some(i) = self.unter(ort) {
+                    self.waehle(i);
+                    self.nimm(1);
+                } else if self.seite == Seite::Buch {
+                    self.buch.bind_mut().blaettern(if ort.x < 240.0 { -1 } else { 1 });
+                }
             }
         } else if event.is_action_pressed("menue_hoch") {
-            self.blaettern(self.punkte().len() - 1);
+            self.blaettern(-1);
         } else if event.is_action_pressed("menue_runter") {
             self.blaettern(1);
         } else if event.is_action_pressed("menue_links") {
-            self.verstellen(-1);
+            self.quer(-1);
         } else if event.is_action_pressed("menue_rechts") {
-            self.verstellen(1);
+            self.quer(1);
         } else if event.is_action_pressed("menue_ok") {
             self.nimm(1);
         }
@@ -203,7 +216,7 @@ impl Menue {
         use Punkt::*;
         match self.seite {
             Seite::Frage => vec![],
-            Seite::Steuerung => vec![Zurueck],
+            Seite::Steuerung | Seite::Buch => vec![Zurueck],
             Seite::Einstellungen => vec![Vollbild, Lautstaerke, Musik, Zurueck],
             Seite::Liste if !self.am_anfang => vec![Weiter, ZuZweit, Steuerung, Einstellungen, VonVorn, Beenden],
             Seite::Liste if self.kann_weiter => vec![Weiter, VonVorn, ZuZweit, Steuerung, Einstellungen, Beenden],
@@ -228,7 +241,37 @@ impl Menue {
         }
     }
 
+    /// Das Buch oben rechts kommt nach der letzten Zeile.
+    fn beim_buch(&self) -> bool {
+        self.seite == Seite::Liste && self.wahl == self.punkte().len()
+    }
+
+    fn waehle(&mut self, i: usize) {
+        if !self.beim_buch() {
+            self.zuletzt = self.wahl;
+        }
+        self.wahl = i;
+        self.zeigen();
+    }
+
+    /// Nach rechts geht es zum Buch und nach links zurück, im Buch wird geblättert, und sonst stellt man etwas ein.
+    fn quer(&mut self, richtung: i32) {
+        match self.seite {
+            Seite::Buch => self.buch.bind_mut().blaettern(richtung),
+            Seite::Liste if self.beim_buch() == (richtung < 0) => {
+                let ziel = if richtung > 0 { self.punkte().len() } else { self.zuletzt };
+                self.waehle(ziel);
+                klang::spiele("auswahl", -14.0, 1.0, 0.0);
+            }
+            _ => self.verstellen(richtung),
+        }
+    }
+
     fn nimm(&mut self, richtung: i32) {
+        if self.beim_buch() {
+            self.blaettere_zu(Seite::Buch);
+            return;
+        }
         let Some(punkt) = self.punkte().get(self.wahl).copied() else {
             return;
         };
@@ -293,6 +336,13 @@ impl Menue {
         if let Some(i) = self.punkte().iter().position(|p| Some(*p) == da) {
             self.wahl = i;
         }
+        if (seite, von) == (Seite::Liste, Seite::Buch) {
+            self.wahl = self.punkte().len();
+        }
+        if seite == Seite::Buch {
+            self.buch.bind_mut().aufschlagen();
+        }
+        self.buch.set_visible(seite == Seite::Buch);
         self.frage.set_visible(seite == Seite::Frage);
         self.steuerung.set_visible(seite == Seite::Steuerung);
         // Unter der Tabelle soll der Titel nicht mehr durchscheinen.
@@ -304,17 +354,20 @@ impl Menue {
         self.zeigen();
     }
 
-    fn blaettern(&mut self, weiter: usize) {
-        let anzahl = self.punkte().len();
+    fn blaettern(&mut self, weiter: i32) {
+        let anzahl = self.punkte().len() + (self.seite == Seite::Liste) as usize;
         if anzahl > 1 {
-            self.wahl = (self.wahl + weiter) % anzahl;
-            self.zeigen();
+            self.waehle((self.wahl as i32 + weiter).rem_euclid(anzahl as i32) as usize);
             klang::spiele("auswahl", -14.0, 1.0, 0.0);
         }
     }
 
     /// Die Zeile, über der die Maus steht.
     fn unter(&self, ort: Vector2) -> Option<usize> {
+        let ums_buch = Rect2::new(self.zeichen.get_position() - Vector2::new(6.0, 6.0), Vector2::new(38.0, 32.0));
+        if self.seite == Seite::Liste && ums_buch.contains_point(ort) {
+            return Some(self.punkte().len());
+        }
         self.liste.get_children().iter_shared().position(|k| {
             k.try_cast::<Control>().is_ok_and(|k| k.is_visible() && k.get_global_rect().contains_point(ort))
         })
@@ -322,10 +375,15 @@ impl Menue {
 
     fn zeigen(&mut self) {
         let punkte = self.punkte();
-        // Auf der Seite mit der Steuerung steht „Zurück“ ganz unten.
+        let beim_buch = self.beim_buch();
+        self.zeichen.set_visible(self.seite == Seite::Liste);
+        self.zeichen.set_frame(beim_buch as i32);
+        self.zeichenname.set_visible(beim_buch);
+        // Auf der Seite mit der Steuerung und im Buch steht „Zurück“ ganz unten.
         let mut ort = self.liste.get_position();
         ort.y = match (self.seite, self.am_anfang) {
             (Seite::Steuerung, _) => 236.0,
+            (Seite::Buch, _) => 251.0,
             (_, true) => 132.0,
             _ => 84.0,
         };

@@ -784,6 +784,22 @@ def vor_dem_amt():
                                                       "reden": (reden(lean=3), 6, True), "ruetteln": (ruetteln, 9, False)})
 
 
+def am_automaten():
+    """Einer mit einem Tick: zweimal klopfen, einmal umdrehen, aufstampfen. Danach wartet er, ob etwas kommt."""
+    ruhig = pose(lean=2, tv=5, th=-6, av=8, ah=-5, ev=14, eh=12)
+    hin, dran = pose(lean=5, tv=7, th=-7, av=68, ah=-4, ev=46, eh=14), pose(lean=9, tv=8, th=-8, av=82, ah=-4, ev=10, eh=14)
+    klopfen = folge([ruhig, hin], 2) + [dran, hin, dran, hin] + folge([hin, ruhig], 2)
+    hoch, unten = pose(lean=3, tv=44, th=-4, kv=74, kh=4, av=16, ah=-14, ev=24, eh=18), pose(lean=7, tv=12, th=-7, kv=8, kh=8, av=-6, ah=10, ev=18, eh=18)
+    stampfen = folge([ruhig, hoch], 3) + [unten, unten, ruhig]
+    tief = pose(lean=62, kopf=-24, tv=42, th=10, kv=66, kh=52, av=22, ah=-30, ev=8, eh=30)
+    buecken = folge([ruhig, tief], 4) + [tief, tief, tief] + folge([tief, ruhig], 4)
+    warten = [pose(lean=5 + .8 * math.sin(i * math.pi / 3), kopf=(10, 14, 16, 16, 12, 10)[i], tv=5, th=-6, kv=4, kh=3, av=10, ah=-5, ev=30, eh=14) for i in range(6)]
+    f = farben("#a0793f", "#b38b4f", "#77592c", "#46505a", "#363f49", "#5d5a52", kragen="#d2c9a8")
+    p = Puppe(f, 1.02, "jacke", "glatze", dicke=1.05)
+    blatt("automat_mann", p, {"stehen": (warten, 3, True), "laufen": (gehzyklus(lean=6, weite=22), 11, True), "reden": (reden(lean=3), 6, True),
+                              "klopfen": (klopfen, 9, False), "stampfen": (stampfen, 11, False), "buecken": (buecken, 11, False)})
+
+
 def ballkind():
     """Wirft einen Ball hoch und fängt ihn. Ohne Ball sieht es genauso aus."""
     f = farben("#5f9a78", "#6da987", "#437257", "#5b6378", "#474e60", "#3f3427")
@@ -849,4 +865,5 @@ if __name__ == "__main__":
     npcs()
     werferkinder()
     vor_dem_amt()
+    am_automaten()
     verrueckter()

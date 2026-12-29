@@ -10,6 +10,7 @@ mod kamera;
 mod spiel;
 mod traeume;
 mod ui;
+mod versuche;
 
 use godot::init::{InitLevel, InitStage};
 use godot::prelude::*;

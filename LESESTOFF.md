@@ -4,6 +4,12 @@ Philosophische, psychologische und wissenschaftliche Texte, die zu Tethered pass
 Geschichte.** Manches davon kann man inzwischen spielen, das steht jeweils unter „Gebaut“. Erklärt wird es im
 Spiel nirgends. Was wirklich dahintersteckt, steht in [HINTERGRUND.md](HINTERGRUND.md). Gelesen Ende Dezember 2026.
 
+Eine kurze Fassung liegt im Menü oben rechts als Buch: 25 Stellen aus dem Spiel, zu jeder ein älterer und ein neuerer
+Gedanke. Die Texte dafür stehen in `daten/quellen.json`. Faden und Gott kommen dort nicht vor.
+
+Bei den Träumen und den Versuchen auf der Straße gilt: Der alte Text ist nur der Anfang der Idee. Nachgespielt wird er
+nicht. Aus dem Schmetterling sind Regenschirme geworden und aus den Stachelschweinen eine Bank in der letzten Bahn.
+
 ## Philosophie und Literatur
 
 **Étienne de La Boétie, „Von der freiwilligen Knechtschaft“ (um 1548).** Er fragt, warum so viele einem
@@ -84,6 +90,58 @@ alter Hund (aus eigenem Wissen, bei Schütz kommt das nicht vor).
 nirgends zu Hause, und gerade das bringt ihn in Bewegung.
 *Im Spiel:* die Leere zwischen dem Wald und der Stadt.
 
+**Friedrich Nietzsche, „Das größte Schwergewicht“ (Die fröhliche Wissenschaft, 341, 1882).** Ein Dämon sagt, dass man
+sein Leben noch unzählige Male leben muss, genau so, auch „diese Spinne und dieses Mondlicht zwischen den Bäumen“.
+Würde man mit den Zähnen knirschen oder sich freuen?
+*Gebaut:* der Abend in der Stadt, der sich wiederholt. In seinem Zimmer sitzt jeden Abend dieselbe Spinne am Fenster, und
+bei ausgemachtem Licht scheint der Mond auf sie.
+
+**Heraklit, der Fluss.** Der bekannte Satz vom Fluss, in den man nicht zweimal steigt, steht so wohl nicht bei ihm. Im
+sichereren Bruchstück heißt es nur, dass denen, die in dieselben Flüsse steigen, immer anderes Wasser zufließt. Der Fluss
+bleibt also derselbe, gerade weil sich etwas ändert.
+*Im Spiel:* dieselben Leute am zweiten und dritten Abend. Was sich ändert, ist, was er schon weiß.
+
+**William James, über Gewohnheit und über das Gesehenwerden (1890).** Manche ziehen vor der Tür eines Freundes den
+eigenen Schlüssel aus der Tasche. An anderer Stelle schreibt er, eine schlimmere Strafe sei kaum denkbar, als unter
+Menschen zu leben und von allen vollkommen unbeachtet zu bleiben.
+*Gebaut:* der Schlüssel, den er vor der fremden Wohnungstür im neuen Viertel schon in der Hand hat. Und die zwei Kinder in
+der Stadt, die ihm den Ball zuwerfen, genau zweimal, und dann nie wieder.
+
+**Søren Kierkegaard, „Die Wiederholung“ (1843).** Einer fährt noch einmal nach Berlin, um dieselbe Reise zu wiederholen,
+und es misslingt in jeder Kleinigkeit.
+*Im Spiel:* höchstens als Stimmung. Gebaut ist dazu nichts Eigenes.
+
+**Franz Kafka, „Vor dem Gesetz“ (1915).** Ein Mann vom Land wartet sein Leben lang vor einer Tür, die offen steht, weil der
+Türhüter sagt, jetzt könne er noch nicht hinein. Am Ende erfährt er, dass der Eingang nur für ihn bestimmt war.
+*Gebaut:* die Schlange vor dem Amt. Die Tür ist hier zu, alle rütteln einmal und stellen sich wieder an.
+
+**Arthur Schopenhauer, die Stachelschweine (Parerga und Paralipomena II, § 396, 1851).** Sie rücken zusammen, weil sie
+frieren, stechen sich und rücken wieder auseinander, bis der Abstand stimmt.
+*Gebaut:* der Traum von der letzten Bahn. Rutscht er zu schnell zu ihr, rückt sie weg. Die Tasche zwischen beiden ist der
+Abstand.
+
+**Zhuangzi, der Schmetterling (4. Jahrhundert v. Chr.).** Er träumt, er sei ein Schmetterling, und weiß nach dem Aufwachen
+nicht mehr, wer hier wen träumt.
+*Gebaut:* der Traum von den Schirmen. Von oben ist nicht zu sehen, welcher er ist.
+
+**Sisyphos, bei Homer und bei Albert Camus (1942).** Bei Homer rollt der Stein kurz vor dem Gipfel zurück. Camus schaut
+auf den Weg hinunter, denn da denkt Sisyphos nach, und da gehört ihm sein Schicksal.
+*Gebaut:* der Traum vom Band. Hinten wird zerlegt, was er vorn gebaut hat. Er kann ein Haus vom Band nehmen und ans
+Fenster stellen. Vorgeschlagen wird es ihm nicht.
+
+**Zenon, der Lauf in Hälften (5. Jahrhundert v. Chr.).** Wer ankommen will, muss erst die Hälfte schaffen, dann die Hälfte
+vom Rest und so weiter.
+*Gebaut:* der Traum vom Amt. Er hat die 48, die Anzeige zeigt 47, dann 47,5, dann 47,75. Er kann aufstehen und die Tür
+aufmachen.
+
+**Plutarch, das Schiff des Theseus.** Die Athener ersetzen Planke um Planke, und die Philosophen streiten, ob es noch
+dasselbe Schiff ist.
+*Gebaut:* der Traum von seinem Zimmer. Jedes Mal, wenn das Licht wieder angeht, ist etwas anders, und nach sechs Dingen ist
+vom Zimmer vom Anfang nichts mehr da.
+
+**Sigmund Freud, Tagesreste (Die Traumdeutung, 1900).** In jedem Traum steckt etwas vom vergangenen Tag.
+*Gebaut:* Was er abends in seinem Heft aufschlägt, träumt er in der Nacht.
+
 ## Psychologie und Hirnforschung
 
 **Caspar u. a. (2016), Zwang und Urheberschaft.** Versuchspersonen konnten einer anderen Person Geld
@@ -128,14 +186,126 @@ kaum. Die Aufgaben am Bildschirm waren allerdings sehr einfach, auf ein Spiel l�
 *Gebaut:* Kurz bevor der Verrückte auf der Straße lauert, steht er 1,5 Sekunden lang an einem hellen Fenster,
 während daneben die Schaukel quietscht. Danach läuft er hinter den Häusern nach vorn.
 
+### Für die Versuche auf der Straße
+
+**Skinner (1948) und Ono (1987), Aberglaube.** Skinner gab Tauben alle paar Sekunden Futter, egal was sie taten, und bei
+sechs von acht setzte sich ein Tick fest. Spätere Beobachter hielten das eher für Verhalten rund ums Futter als für
+Aberglauben. Ono machte etwas Ähnliches mit zwanzig Studenten, und bei dreien blieb ein Ritual hängen.
+*Gebaut:* der Kaugummiautomat. Er gibt alle 14 Sekunden etwas her. Der Mann davor klopft, dreht sich um, stampft auf und
+wartet. Wer selbst oft genug dagegenhaut, trifft auch einmal den richtigen Moment.
+
+**Langer (1975) sowie Yarritu, Matute und Vadillo (2014), Kontrollillusion.** Bei Langer wollten Leute für ein selbst
+ausgesuchtes Los deutlich mehr haben als für ein zugeteiltes. Yarritu und die anderen zeigen, woran es liegt: Je öfter
+jemand etwas tut, desto öfter fällt es mit einem Erfolg zusammen, und desto mehr glaubt er, dass er es war.
+*Gebaut:* der Spielkasten in der Stadt, der auch allein spielt, und noch einmal der Automat.
+
+**Shannon (1953) und Schultze-Kraft u. a. (2016), vorhergesagt werden.** Shannon baute eine Maschine, die beim Raten von
+links und rechts öfter gewinnt als verliert. Sie merkt sich nur, was jemand nach Siegen und Niederlagen tut. Bei Schultze-Kraft
+spielten Leute gegen einen Computer, der am Gehirn ablas, dass sie gleich drücken. Sie konnten den Druck noch abbrechen, bis
+etwa 200 Millisekunden vorher, danach nicht mehr. Dass sie davon wussten, half ihnen kaum. Es waren zehn Leute.
+*Gebaut:* der Ratekasten in der offenen Bude im Viertel, mit Shannons acht Fächern. Nach zwei Runden klemmt die Klappe, und er
+sieht vorher, was der Kasten rät. Nimmt er immer das andere, gewinnt er, und frei ist das auch nicht.
+
+**Latané und Darley (1968) und Philpot u. a. (2020), wer hilft.** Rauch zieht ins Zimmer. Allein melden es die meisten,
+zusammen mit zwei Leuten, die sich nicht rühren, kaum jemand. Auf 219 Aufnahmen von echtem Streit in drei Städten half
+dagegen in neun von zehn Fällen jemand, und mit mehr Leuten eher als mit weniger.
+*Gebaut:* der qualmende Mülleimer. Am Brunnen steht ein Eimer. Löscht er, sagt keiner etwas, und am nächsten Abend qualmt es
+wieder. Dass hier niemand hilft, liegt nicht an der Menge. Es ist die Stadt.
+
+**Franzen und Mader (2023), Asch noch einmal.** 210 Leute in Bern. Sagten alle anderen etwas offensichtlich Falsches, war auch
+die eigene Antwort in 33 Prozent der Fälle falsch. Mit Geld für richtige Antworten waren es noch 25, bei politischen
+Meinungen 38.
+*Gebaut:* die Schlange vor dem Amt.
+
+**Hartgerink u. a. (2015), Cyberball.** 120 Studien mit 11.869 Leuten. Wer in einem Ballspiel am Bildschirm plötzlich keinen
+Ball mehr bekommt, dem geht es deutlich schlechter, egal wie alt, woher und mit wie vielen Mitspielern.
+*Gebaut:* die zwei Kinder mit dem Ball.
+
+**Simons und Chabris (1999) sowie Simons und Levin (1998), was man nicht sieht.** Der Gorilla, der durchs Ballspiel läuft,
+und der Mann, der mitten im Gespräch gegen einen anderen ausgetauscht wird. Beides bemerkt ungefähr die Hälfte nicht.
+In einem Museum (Attwood u. a. 2018) sahen Leute Veränderungen an echten Stücken etwa so schlecht wie am Bildschirm.
+*Gebaut:* Man kann den Leuten in der Stadt nehmen, was sie in der Hand haben.
+
+**Rieznik u. a. (2017), Blindheit für die eigene Wahl.** In Argentinien wurden Leuten heimlich ihre politischen Antworten
+vertauscht. Viele bemerkten es nicht und begründeten dann, was sie nie gesagt hatten. Sicher waren sie sich dabei
+weniger.
+*Im Spiel:* Er geht von selbst los und hält es für seine Idee.
+
+### Für die Abende in der Stadt
+
+**Cleary, McNeely-White und andere, Déjà-vu.** Ein Ort mit demselben Grundriss wie ein vergessener wirkt vertraut, und dabei
+kommt häufiger ein Déjà-vu auf. Es macht außerdem neugierig, man will dann eher wissen, was als Nächstes kommt
+(McNeely-White und Cleary 2023).
+*Gebaut:* die dreifache Straße. In der Stadt ist es umgekehrt, da ist der Abend wirklich schon einmal gewesen.
+
+**O'Brien (2019), noch einmal.** Leute glauben, etwas zum zweiten Mal zu tun sei langweilig. Meistens hatten sie dann mehr
+davon als gedacht, weil sie beim ersten Mal so viel übersehen.
+*Gebaut:* An jedem Abend gibt es an denselben Stellen mehr zu tun, und er weiß mehr.
+
+**Neal, Wood und andere (2011) sowie Stojanovic u. a. (2022), Gewohnheit und Ort.** Wer im Kino immer Popcorn isst, aß dort
+auch das alte. In einem Besprechungsraum nicht. Eine Gewohnheit hängt am Ort, und mit gleichbleibendem Ort bildet sie
+sich schneller.
+*Gebaut:* der Schlüssel vor der fremden Tür.
+
+**McFadyen u. a. (2021), Türen und Vergessen.** Dass man beim Gehen durch eine Tür vergisst, was man wollte, fanden sie in vier
+Versuchen kaum. Nur wenn der Kopf nebenher beschäftigt war, gab es etwas davon.
+*Gebaut:* Das Kind weiß von seinem Ball nichts mehr, sobald er einmal hinter der Grenze war. Hält man ihn vorher fest, ist es
+weiter seiner. Im Spiel ist daraus also eine feste Regel geworden, in Wirklichkeit ist es höchstens ein kleiner Effekt.
+
+**Gazey u. a. (2026), nach dem Erdbeben in Hatay.** Gespräche mit 16 Leuten, die geblieben sind. Der Ort tut
+ihnen weh, und trotzdem ist er für sie das einzige Zuhause, das sie sich vorstellen können. Der Titel fängt übrigens mit „Tethered“
+an, das ist Zufall.
+*Im Spiel:* das Verfallsviertel, mit den angefangenen Umzugskisten und dem Topf, der noch auf dem Herd steht.
+
+**Drebing u. a. (2025) und Li u. a. (2025), kurze Begegnungen.** Kleine Kontakte mit Fremden sind den meisten angenehm in
+Erinnerung. Und ein sichtbares Zeichen, dass jemand reden mag, macht es leichter, ihn anzusprechen.
+*Im Spiel:* die kurzen Gespräche in der Stadt, und auch hier die letzte Bahn.
+
+### Für die Träume
+
+**Horton (2017), wie Erlebtes in Träume kommt.** Selten als ganze Szene, meistens als Bruchstücke, neu gemischt.
+*Gebaut:* Alle fünf Träume nehmen etwas aus seinem Tag und seinem Heft. Keiner wiederholt eine Stelle aus dem Spiel.
+
+**Schroeder, Lyons und Epley (2022) sowie Coan und Sbarra (2015), nebeneinander sitzen.** Pendler erwarten, dass ein Gespräch
+mit einem Fremden unangenehm wird, und liegen damit meistens falsch. Coan und Sbarra vermuten, dass das Gehirn mit der Nähe
+anderer rechnet und allein mehr aufwenden muss.
+*Gebaut:* die letzte Bahn. Allein am Rand der Bank zieht es, und er friert.
+
+**Wen und Haggard (2020), was von mir kommt.** 24 Leute, drei Punkte, nur einer folgt der Maus. Läuft er immer um ein
+Viertel gedreht, erkennt man ihn trotzdem gut, sogar besser als einen, der richtig herum läuft, aber zum Teil fremd gesteuert
+ist. Das Gehirn achtet also auch auf die Regel und nicht bloß darauf, ob es genau passt.
+*Gebaut:* die Schirme. In der dritten Runde geht seiner um ein Viertel gedreht.
+
+**Ariely, Kamenica und Prelec (2008), Arbeit ohne Sinn.** Studenten bauten Figuren gegen Geld. Blieben die Figuren stehen,
+bauten sie 10,6 Stück. Wurden sie vor ihren Augen wieder zerlegt, waren es 7,2. Alle waren Männer an derselben Uni.
+*Gebaut:* das Band.
+
+**Munichor und Rafaeli (2007), Warten.** Wer in der Warteschleife hört, an welcher Stelle er ist, legt seltener auf als bei
+Musik. Es geht um das Gefühl, voranzukommen.
+*Gebaut:* die Wartenummer. Es geht ständig voran, nur nie bis zu ihm.
+
+**Bridge und Paller (2012), Erinnern verändert.** Zwölf Leute merkten sich Plätze auf einem Bildschirm und legten die Bilder an
+zwei weiteren Tagen dorthin zurück. Am dritten Tag lagen sie näher an dem, was sie am zweiten gelegt hatten, als am richtigen
+Platz.
+*Gebaut:* sein Zimmer. Zurechtrücken kann er nur nach dem, was er noch weiß.
+
+**Libet (1983) und Schurger (2012), wann ist es entschieden.** Libet maß Hirnströme, die vor dem gefühlten Entschluss
+ansteigen. Schurger zeigt mit einem Modell, dass dieser Anstieg auch zufälliges Rauschen sein kann, das irgendwann hoch genug
+steht.
+*Gebaut:* die Seite in seinem Heft über den Weg links um den Brunnen.
+
 ## Wie viel ich gelesen habe
 
 | Umfang | Texte |
 |---|---|
-| ganz | Kleist, Young, Schütz über den Heimkehrer |
-| fast ganz | Freud, Caspar 2016, Wilkinson, Testoni, Todres und Galvin |
-| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons |
-| nur über andere | Frankfurt (bei Young und im Lexikon), Pettit (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin) |
+| ganz | Kleist, Young, Schütz über den Heimkehrer, Nietzsche (341), Schopenhauer (§ 396), Kafka, Zhuangzi (die Stelle), Ariely |
+| fast ganz | Freud (Das Unheimliche), Caspar 2016, Wilkinson, Testoni, Todres und Galvin, Gazey |
+| die wichtigsten Abschnitte | La Boétie, Platon, Caspar 2021, Maier und Seligman, Wood und Simons, Schultze-Kraft, Bridge und Paller, Wen und Haggard, Yarritu, Horton, Coan und Sbarra, Franzen und Mader, Rieznik, McNeely-White und Cleary, Hartgerink, Attwood, McFadyen, Stojanovic, Drebing, Li, James (die Stellen), Homer (elfter Gesang), Plutarch (die Stelle), Freud (Tagesreste) |
+| nur die Zusammenfassung | Ono |
+| nur über andere | Frankfurt (bei Young und im Lexikon), Pettit, Camus, Zenon, Heraklit, Libet und Schurger (im Lexikon), Schütz über den Fremden (bei López), Heidegger (bei Todres und Galvin), Kierkegaard (in einem Buch über ihn) |
+| gar nicht, nur aus Berichten und Suchergebnissen | Skinner, Langer, Shannon, Latané und Darley, Philpot, Simons und Chabris, Simons und Levin, Cleary 2012, O'Brien, Neal, Schroeder, Munichor und Rafaeli |
+
+Bei der letzten Zeile können Einzelheiten ungenau sein. Dasselbe gilt für die kurzen Sätze dazu im Menübuch.
 
 ## Quellen
 
@@ -157,3 +327,36 @@ während daneben die Schaukel quietscht. Danach läuft er hinter den Häusern na
 - [Wilkinson 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4901085/)
 - [Testoni u. a. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7408511/)
 - [Wood und Simons 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6894580/)
+- Nietzsche: [The Joyful Wisdom](https://www.gutenberg.org/ebooks/52881), englische Übersetzung
+- Schopenhauer: [Die Stachelschweine](https://de.wikisource.org/wiki/Die_Stachelschweine)
+- Kafka: [Vor dem Gesetz](https://de.wikisource.org/wiki/Vor_dem_Gesetz)
+- Homer: [Odyssee, 11. Gesang](https://de.wikisource.org/wiki/Odyssee/11._Gesang)
+- Zhuangzi: [englisch von Herbert Giles](https://www.gutenberg.org/ebooks/59709), und Plutarch:
+  [Lebensbeschreibungen, Band 1](https://www.gutenberg.org/ebooks/14033)
+- James: [The Principles of Psychology, Band 1](https://www.gutenberg.org/ebooks/57628), und Freud:
+  [Die Traumdeutung](https://www.gutenberg.org/ebooks/40739)
+- Aus der Stanford Encyclopedia of Philosophy: [Heraklit](https://plato.stanford.edu/entries/heraclitus/),
+  [Zenon](https://plato.stanford.edu/entries/paradox-zeno/), [Camus](https://plato.stanford.edu/entries/camus/),
+  [Dasselbe über die Zeit](https://plato.stanford.edu/entries/identity-time/) und
+  [Freier Wille](https://plato.stanford.edu/entries/freewill/)
+- [Schultze-Kraft u. a. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4743787/)
+- [Ono 1987](https://pmc.ncbi.nlm.nih.gov/articles/PMC1348309/) und
+  [Yarritu, Matute und Vadillo 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4013923/)
+- [Franzen und Mader 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10686423/)
+- [Hartgerink u. a. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4449005/)
+- [Rieznik u. a. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5308842/) und
+  [Attwood u. a. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5820331/)
+- [McNeely-White und Cleary 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10299614/)
+- [Stojanovic u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9226889/) und
+  [McFadyen u. a. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7938580/)
+- [Gazey u. a. 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13853781/)
+- [Drebing u. a. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11930310/) und
+  [Li u. a. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12795328/)
+- [Horton 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5594063/) und
+  [Coan und Sbarra 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4375548/)
+- Wen und Haggard 2020: „Prediction error and regularity detection underlie two dissociable mechanisms for computing the
+  sense of agency“, das
+  [Manuskript](https://discovery.ucl.ac.uk/10090271/1/ControlDetection_Cognition.pdf) liegt bei der UCL
+- Ariely, Kamenica und Prelec 2008: [Man's search for meaning: The case of Legos](https://people.duke.edu/~dandan/webfiles/PapersUpside/Legos.pdf),
+  Journal of Economic Behavior & Organization 67, S. 671 bis 677
+- [Bridge und Paller 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3459586/)

@@ -1,5 +1,5 @@
-"""Zeichnet, was er nachts träumt, und das Buch, aus dem es kommt. Jeder Traum hat seine eigenen Farben, Rot kommt in
-keinem vor. Alles ist 480x270 groß oder passt hinein, gemalt wird es von rust/src/traeume/.
+"""Zeichnet, was er nachts träumt, und das Heft, in das er schreibt, was ihm auffällt. Jeder Traum hat seine eigenen
+Farben, Rot kommt in keinem vor. Alles ist 480x270 groß oder passt hinein, gemalt wird es von rust/src/traeume/.
 """
 import math
 import random
@@ -55,432 +55,460 @@ def scheibe(im, x, y, r, farbe, hof=0, kraft=.35):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
-def kamm(z, b, mitte, amp, wellen=(1, 2, 3)):
-    """Eine Hügellinie, die an den Rändern zusammenpasst."""
-    ph = [(z.uniform(0, 6.28), z.uniform(.5, 1) / w) for w in wellen]
-    return [mitte + amp * sum(a * math.sin(2 * math.pi * w * x / b + p) for w, (p, a) in zip(wellen, ph)) for x in range(b)]
-
-
-def unter(im, linie, oben, unten, tief):
+def gerastert(im, maske, farbe):
+    """Färbt um, wo die Maske (0 bis 1) heller ist als das Raster."""
     a = np.asarray(im).copy()
-    h = a.shape[0]
-    o, u = np.array(hexfarbe(oben), float), np.array(hexfarbe(unten), float)
-    y = np.arange(h)
-    for x, k in enumerate(linie):
-        t = np.clip((y - k) / tief, 0, 1)
-        t = np.floor(t * 6 + BAYER[y % 4, x % 4]) / 6
-        m = y >= k
-        a[m, x, :3] = (o + (u - o) * t[:, None])[m]
-        a[m, x, 3] = 255
+    h, b = a.shape[:2]
+    m = np.tile(BAYER, (h // 4 + 1, b // 4 + 1))[:h, :b]
+    a[(maske > m) & (a[..., 3] > 0), :3] = hexfarbe(farbe)
     return Image.fromarray(a, "RGBA")
 
 
-def leer(b=B, h=H):
-    return Image.new("RGBA", (b, h), (0, 0, 0, 0))
+def maserung(bl, z, x, y, b, h, f, viele, lang=(6, 30)):
+    for _ in range(viele):
+        w = z.randrange(*lang)
+        px, py = z.randrange(x, max(x + 1, x + b - w)), z.randrange(y, y + h)
+        bl.kasten(px, py, w, 1, c(f, z.choice([.88, .93, 1.08])))
 
 
-# ------------------------------------------------------------------ Der Falter
+# ------------------------------------------------------------------ Von oben: lauter Schirme
 
-def halm(d, z, x, unten, hoch, neigung, breit, f, dunkel):
-    """Ein breiter Grashalm, wie ihn einer sieht, der kaum größer ist als eine Blüte."""
-    n = 14
-    links, rechts = [], []
-    for i in range(n + 1):
-        t = i / n
-        mx = x + neigung * t * t
-        my = unten - hoch * t
-        w = breit * (1 - t) ** .7
-        links.append((mx - w, my))
-        rechts.append((mx + w * .4, my))
-    d.polygon(links + rechts[::-1], fill=c(f))
-    d.line(links, fill=c(dunkel))
+SCHIRME = ["#c08a3c", "#5f8f8a", "#8b76a8", "#6f8f57", "#5a7fa8", "#b9a878", "#9a7f8e", "#7f9aa0"]
 
 
-def falter():
-    z = random.Random(5)
-    him = verlauf([(0, "#5fa7bd"), (.45, "#a9d2c4"), (.75, "#e9e6b2"), (1, "#f5e3a0")])
-    ab(scheibe(him, 372, 70, 17, "#fff6cf", 90, .5), "falter_himmel")
-    fern = unter(leer(), kamm(z, B, 186, 16), "#9cc08f", "#7fae86", 60)
-    fern = unter(fern, kamm(z, B, 206, 12), "#7fae6e", "#5b9367", 60)
-    d = ImageDraw.Draw(fern)
-    for _ in range(90):                                            # ferne Blütentupfer
-        x, y = z.randrange(B), z.randrange(214, 262)
-        d.point((x, y), fill=c(z.choice(["#f4ecc0", "#e9c95c", "#b9a7dd", "#8fc4dd"])))
-    ab(fern, "falter_fern")
-    for name, viele, farben, hoehen, breit in (
-            ("falter_nah", 58, [("#3f8557", "#2f6b4c"), ("#5a9c56", "#417b48"), ("#76ae5b", "#558c4d")], (60, 150), (2.4, 4.4)),
-            ("falter_vorn", 16, [("#1f4d42", "#173c36"), ("#285a48", "#1c463c")], (40, 105), (5, 9))):
-        gross = leer(B * 3)
-        d = ImageDraw.Draw(gross)
-        halme = [(z.randrange(B), z.uniform(*hoehen), z.uniform(-34, 34), z.uniform(*breit), z.choice(farben)) for _ in range(viele)]
-        for x, h, n, w, (f, dunkel) in sorted(halme, key=lambda q: -q[1]):
-            for dx in (0, B, 2 * B):
-                halm(d, z, x + dx, H + 2, h, n, w, f, dunkel)
-        ab(gross.crop((B, 0, 2 * B, H)), name)
-    # Blüten: zu und offen, der Kopf sitzt bei (28, 28), der Stiel reicht bis unten
-    for i, (blatt, licht, mitte, zahl, r) in enumerate((
-            ("#f2efdd", "#ffffff", "#e6b93f", 11, 17), ("#8a78c8", "#a99be0", "#f0dc8a", 6, 16),
-            ("#e9c13f", "#f7dd73", "#8c6a2a", 9, 18), ("#5f9fd0", "#8fc4e6", "#f4ecc0", 5, 15),
-            ("#dfa8c8", "#efc6dc", "#f0dc8a", 7, 17))):
-        bilder = []
-        for offen in (False, True):
-            g = Image.new("RGBA", (56 * 6, 150 * 6), (0, 0, 0, 0))
-            d = ImageDraw.Draw(g)
-            s = 6
-            d.line([(28 * s, 30 * s), (27 * s, 80 * s), (30 * s, 150 * s)], fill=c("#4f8f53"), width=11)
-            d.polygon([(28 * s, 100 * s), (47 * s, 84 * s), (52 * s, 88 * s), (30 * s, 112 * s)], fill=c("#5a9c56"))
-            if offen:
-                for k in range(zahl):
-                    a = 2 * math.pi * k / zahl
-                    px, py = 28 + math.cos(a) * r * .62, 28 + math.sin(a) * r * .5
-                    p = Image.new("RGBA", g.size, (0, 0, 0, 0))
-                    pd = ImageDraw.Draw(p)
-                    pd.ellipse([(px - r * .46) * s, (py - r * .24) * s, (px + r * .46) * s, (py + r * .24) * s], fill=c(licht if k % 2 else blatt))
-                    p = p.rotate(-math.degrees(math.atan2(math.sin(a) * .82, math.cos(a))), center=(px * s, py * s))
-                    g.alpha_composite(p)
-                d = ImageDraw.Draw(g)
-                d.ellipse([23 * s, 23.5 * s, 33 * s, 32.5 * s], fill=c(mitte))
-                d.ellipse([25 * s, 24.5 * s, 30 * s, 28 * s], fill=c(mitte, 1.25))
-            else:
-                d.polygon([(22 * s, 34 * s), (24 * s, 21 * s), (28 * s, 15 * s), (32 * s, 21 * s), (34 * s, 34 * s)], fill=c(blatt, .92))
-                d.polygon([(28 * s, 35 * s), (28 * s, 15 * s), (32 * s, 21 * s), (34 * s, 34 * s)], fill=c(blatt, .78))
-                d.ellipse([21 * s, 29 * s, 35 * s, 38 * s], fill=c("#4f8f53"))
-            from gemeinsam import verkleinern
-            bilder.append(verkleinern(g, 6, .4))
-        streifen(bilder, f"bluete{i}")
-    # Er selbst: sechs Bilder Flügelschlag, das letzte sitzt mit geschlossenen Flügeln
+def schirme():
+    z = random.Random(4)
+    im = Image.new("RGBA", (B, H), c("#26333b"))
+    d = ImageDraw.Draw(im)
+    for y in range(-6, H, 11):                                     # nasses Pflaster, schräg von oben
+        for x in range(-20, B, 19):
+            v = x + (y // 11 % 2) * 9 + z.randrange(-1, 2)
+            t = z.choice([.92, 1, 1.05, 1.12, 1.2])
+            d.rectangle([v, y, v + 17, y + 9], fill=c("#2d3c45", t)), d.line([(v + 1, y), (v + 16, y)], fill=c("#3b4d57", t))
+    for _ in range(7):                                             # Pfützen
+        x, y, r = z.randrange(20, B - 60), z.randrange(20, H - 30), z.randrange(12, 30)
+        d.ellipse([x, y, x + 2 * r, y + r], fill=c("#35505c")), d.ellipse([x + 4, y + 3, x + 2 * r - 6, y + r - 4], fill=c("#3d5c69"))
+    ab(im, "schirme_welt")
     bilder = []
-    for w in (1.0, .7, .25, -.35, .25, .7):
-        l = Leinwand(46, 44)
-        for weit, f, rand, tupf in ((.74, "#2f7487", "#1f4c5c", "#d9bf62"), (1.0, "#4aa0b2", "#22566a", "#f3dc83")):
-            v = 15 * w * weit
-            hinten = [(-2, 18), (-15 * weit, 18 + v * 1.05), (-12 * weit, 18 + v * 1.4), (-4, 18 + v * 1.3), (4, 19)]
-            vorn = [(1, 18), (4, 18 + v * 1.5), (13 * weit, 18 + v * 1.6), (17 * weit, 18 + v * 1.15), (6, 18)]
-            for form in (hinten, vorn):
-                l.flaeche(form, rand)
-                mx, my = sum(p[0] for p in form) / 5, sum(p[1] for p in form) / 5
-                l.flaeche([(mx + (x - mx) * .8, my + (y - my) * .8 - .4 * w) for x, y in form], f)
-            l.oval(-8.6 * weit, 18 + v * .98, 2.2, max(.6, 2.2 * abs(w)), tupf)
-            l.oval(9.4 * weit, 18 + v * 1.12, 2.7, max(.6, 2.5 * abs(w)), tupf)
-        l.linie([(-10, 16), (0, 18), (8, 20)], 1.2, "#22303a"), l.oval(9.5, 20.6, 1.7, 1.7, "#22303a")
-        l.linie([(10, 21), (14.5, 26)], .4, "#22303a"), l.linie([(10, 21), (16, 23.6)], .4, "#22303a")
-        bilder.append(l.fertig())
-    streifen(bilder, "falter")
-    # Am Ende ein offenes Fenster. Dahinter liegt jemand und schläft, riesengroß.
-    l = Leinwand(230, 200)
-    l.flaeche([(-115, 198), (115, 198), (115, -2), (-115, -2)], "#7b8f9c")
-    for y in range(6, 198, 12):
-        for x in range(-115 + (y // 12 % 2) * 12, 115, 24):
-            l.linie([(x, y), (x + 22, y)], .3, "#8a9eaa")
-    l.flaeche([(-84, 176), (84, 176), (84, 22), (-84, 22)], "#d8d3bb")
-    l.flaeche([(-77, 169), (77, 169), (77, 30), (-77, 30)], "#33505c")
-    l.flaeche([(-77, 169), (77, 169), (77, 118), (-77, 104)], "#3e6470")
-    l.oval(52, 140, 13, 13, "#f6e7a4"), l.oval(52, 140, 9, 9, "#fff6cf")
-    l.flaeche([(-77, 78), (-70, 92), (20, 96), (77, 88), (77, 30), (-77, 30)], "#e8e4d2")      # Kissen
-    l.flaeche([(-77, 60), (-60, 74), (40, 72), (77, 62), (77, 30), (-77, 30)], "#d3cdb6")
-    l.flaeche([(-77, 52), (-20, 56), (77, 50), (77, 30), (-77, 30)], "#4f7f86")                # Decke
-    l.flaeche([(-77, 48), (-20, 51), (77, 46), (77, 30), (-77, 30)], "#44707a")
-    l.oval(-14, 84, 36, 24, "#1f2935"), l.oval(-34, 90, 20, 18, "#1f2935")                     # Haare
-    l.flaeche([(-20, 96), (14, 103), (30, 95), (34, 84), (46, 79), (36, 74), (34, 66), (22, 58), (-8, 58), (-20, 72)], "#dcc6a4")
-    l.flaeche([(-8, 58), (22, 58), (34, 66), (10, 66)], "#c3ab8a")
-    l.flaeche([(-20, 96), (6, 105), (22, 104), (6, 95), (-12, 82)], "#1f2935")
-    l.oval(-14, 78, 5, 7, "#cdb592"), l.linie([(-14, 82), (-12, 78), (-15, 75)], .6, "#a58d6c")
-    l.linie([(14, 85), (18, 83), (24, 84)], .7, "#3a3434"), l.linie([(12, 91), (18, 93), (25, 91)], .7, "#2a2f38")
-    l.linie([(28, 67), (34, 68)], .6, "#8f7258")
-    l.flaeche([(-88, 26), (88, 26), (88, 16), (-88, 16)], "#c5bfa6"), l.flaeche([(-88, 18), (88, 18), (88, 14), (-88, 14)], "#9a957f")
-    for x in (-84, 84):                                            # offene Flügel
-        s = 1 if x > 0 else -1
-        l.flaeche([(x, 176), (x + 26 * s, 186), (x + 26 * s, 12), (x, 22)], "#d8d3bb")
-        l.flaeche([(x + 5 * s, 168), (x + 21 * s, 176), (x + 21 * s, 104), (x + 5 * s, 102)], "#9fc3cc")
-        l.flaeche([(x + 5 * s, 96), (x + 21 * s, 98), (x + 21 * s, 24), (x + 5 * s, 30)], "#8fb6c2")
-    ab(l.fertig(), "falter_fenster")
+    for f in SCHIRME:                                              # je drei Drehungen
+        for k in range(3):
+            bl = Blatt(30, 30)
+            for i in range(8):
+                a0, a1 = (i + k / 3) * math.pi / 4, (i + 1 + k / 3) * math.pi / 4
+                hell = 1.12 if i % 2 else .94
+                hell *= 1 + .16 * -math.sin((a0 + a1) / 2)
+                bl.flaeche([(15, 15), (15 + 13 * math.cos(a0), 15 + 13 * math.sin(a0)), (15 + 13 * math.cos(a1), 15 + 13 * math.sin(a1))], c(f, hell))
+            for i in range(8):
+                a = (i + k / 3) * math.pi / 4
+                bl.linie([(15, 15), (15 + 12 * math.cos(a), 15 + 12 * math.sin(a))], c(f, .74))
+            bl.kasten(14, 14, 2, 2, c("#e8e2cc"))
+            bilder.append(bl.im)
+    streifen(bilder, "schirm")
+    bl = Blatt(16, 14)                                             # wer darunter war
+    bl.oval(8, 7, 7, 4, c("#2b3a4e")), bl.oval(8, 6, 3, 3, c("#1b2028")), bl.kasten(7, 4, 2, 1, c("#2f3742"))
+    ab(bl.im, "von_oben")
+    bilder = []
+    for f in SCHIRME:                                              # die Schirme, zugeklappt
+        bl = Blatt(34, 10)
+        bl.flaeche([(2, 5), (24, 1), (26, 5), (24, 9)], c(f)), bl.linie([(3, 5), (24, 4)], c(f, .74)), bl.linie([(26, 5), (32, 5)], c("#d9cfae"))
+        bl.linie([(32, 5), (33, 8)], c("#d9cfae"))
+        bilder.append(bl.im)
+    streifen(bilder, "schirm_zu")
 
 
-# ------------------------------------------------------------------ Die Stachelschweine
+# ------------------------------------------------------------------ Die letzte Bahn
 
-def stachelschwein(koerper, sten, spitze, haltung, takt=0.0):
-    l = Leinwand(46, 30)
-    h, breit = 8.6, 12.5
-    gebuckelt = haltung == "schlaf"
-    if gebuckelt:
-        h, breit = 6.4 + .4 * math.sin(takt * 6.28), 13
-    beine = [(-7, 0), (-3, .5), (4, .25), (8, .75)]
-    if not gebuckelt:
-        for x, p in beine:
-            s = math.sin((takt + p) * 6.28) if haltung == "lauf" else 0
-            l.linie([(x, 5), (x + 2.2 * s, max(.6, 1.6 * max(0, s) + .5))], 1.1, "#2b2a2c")
-    atem = .35 * math.sin(takt * 6.28) if haltung == "steh" else 0
-    l.oval(0, h + atem, breit, 6.2, koerper)
-    if gebuckelt:
-        l.oval(12, 4, 4.4, 3.4, "#4b4644"), l.pixel(13, 4.4, "#1d1b1d")
+def bahn():
+    z = random.Random(12)
+    bl = Blatt(B, H)
+    bl.kasten(0, 0, B, H, c("#3d5350"))
+    bl.kasten(0, 0, B, 34, c("#5f7770")), bl.kasten(0, 32, B, 2, c("#80988c")), bl.kasten(0, 34, B, 2, c("#2c3d3b"))
+    for x in range(12, B, 96):                                     # Lampen in der Decke
+        bl.kasten(x, 14, 72, 6, c("#f0e6b8")), bl.kasten(x, 20, 72, 1, c("#c9bd8c"))
+    bl.kasten(0, 52, B, 3, c("#8fa69a")), bl.kasten(0, 55, B, 1, c("#2c3d3b"))         # Haltestange
+    for x in range(30, B, 48):                                     # Schlaufen
+        bl.kasten(x, 55, 1, 13, c("#c9b98a")), bl.oval(x, 72, 4, 4, c("#d9cfa8")), bl.oval(x, 72, 2, 2, c("#3d5350"))
+    for x in range(22, B, 116):                                    # Fenster: ausgeschnitten
+        bl.kasten(x - 4, 82, 100, 74, c("#6f887e")), bl.kasten(x - 4, 82, 100, 1, c("#9db4a6")), bl.kasten(x - 2, 84, 96, 70, c("#2c3d3b"))
+        bl.d.rectangle([x, 86, x + 91, 151], fill=(0, 0, 0, 0))
+    bl.kasten(0, 168, B, 6, c("#8a6a3f")), bl.kasten(0, 168, B, 1, c("#b18c56"))       # die Lehne und die Bank, Holz
+    for y in range(174, 214, 8):
+        bl.kasten(0, y, B, 7, c("#7a5c37", 1 - (y - 174) * .004)), bl.kasten(0, y, B, 1, c("#97754a"))
+    maserung(bl, z, 0, 170, B, 42, "#7a5c37", 160)
+    bl.kasten(0, 212, B, 12, c("#94713f")), bl.kasten(0, 212, B, 2, c("#bd975c")), bl.kasten(0, 224, B, 5, c("#4a3722"))
+    bl.kasten(0, 229, B, 41, c("#26312f"))
+    for x in range(0, B, 8):
+        bl.kasten(x, 246, 5, 24, c("#2f3c39"))
+    ab(bl.im, "bahn_wagen")
+    bl = Blatt(960, 74)                                            # was draußen vorbeizieht
+    bl.kasten(0, 0, 960, 74, c("#131d2b"))
+    x = 0
+    while x < 950:
+        w, h = z.randrange(24, 60), z.randrange(18, 58)
+        bl.kasten(x, 74 - h, w, h, c("#1b2838", z.choice([.9, 1, 1.1])))
+        for fy in range(74 - h + 5, 70, 9):
+            for fx in range(x + 4, x + w - 5, 8):
+                if z.random() < .24:
+                    bl.kasten(fx, fy, 3, 4, c(z.choice(["#d9b968", "#c9a657", "#a9c0b0"]), z.uniform(.7, 1)))
+        x += w + z.choice([0, 0, 6, 14])
+    ab(bl.im, "bahn_draussen")
+    leute = (("frau", dict(mantel="#8a7a4a", hell="#a3925b", haar="#4b3b2c", rock="#3c4a4e", tasche="#5c4a35")),
+             ("alter", dict(mantel="#5d6a58", hell="#73816c", haar="#c3c4bd", rock="#3a3f42", hut="#4b5648")),
+             ("junge", dict(mantel="#6a7f9c", hell="#8096b2", haar="#7c6238", rock="#3f4552")),
+             ("er", dict(mantel="#2b3a4e", hell="#3c4d66", haar="#1b2028", rock="#1f2732")))
+    for name, f in leute:
+        streifen([sitzt(f, art) for art in range(7)], f"bahn_{name}")
+    bl = Blatt(22, 18)                                             # ihre Tasche
+    bl.kasten(1, 6, 20, 12, c("#5c4a35")), bl.kasten(1, 6, 20, 2, c("#7b6447")), bl.linie([(5, 6), (7, 1), (15, 1), (17, 6)], c("#7b6447")), bl.kasten(10, 9, 3, 3, c("#c9b06a"))
+    ab(bl.im, "bahn_tasche")
+
+
+def sitzt(f, art):
+    """Von vorn auf der Bank. 0 und 1 atmet, 2 rückt nach links weg, 3 schaut herüber, 4 nickt ein, 5 lehnt sich nach rechts an,
+    6 zieht die Schultern hoch."""
+    l = Leinwand(56, 76)
+    haut, schatten = "#c4bfb2", "#98958c"
+    dy = {1: .8, 4: -1, 5: -2, 6: 1.5}.get(art, 0)
+    neigt = {2: -5, 3: 1, 5: 7}.get(art, 0)
+    # Beine und Schuhe hängen vor der Bank
+    for s in (-1, 1):
+        l.linie([(s * 5, 26), (s * 5.4, 8)], 3.4, f["rock"]), l.oval(s * 6, 3.4, 4.4, 2.6, "#15191d")
+    l.flaeche([(-12, 21), (12, 21), (11 + neigt * .3, 33), (-11 + neigt * .3, 33)], f["mantel"])                       # Schoß
+    l.oval(neigt * .2, 27, 12.6, 6.4, f["mantel"])
+    breit = 9.5 if art == 6 else 10.5
+    l.flaeche([(-11.5, 27), (11.5, 27), (breit + neigt, 50 + dy), (-breit + neigt, 50 + dy)], f["mantel"])
+    l.oval(neigt, 49.5 + dy, breit, 4.6, f["mantel"])
+    l.flaeche([(-3 + neigt * .5, 28), (0 + neigt * .5, 28), (2.4 + neigt, 50 + dy), (-1.6 + neigt, 50 + dy)], f["hell"])     # Knopfleiste
+    for s in (-1, 1):                                              # Arme, Hände im Schoß
+        l.linie([(s * (breit - .6) + neigt, 47 + dy), (s * 12 + neigt * .5, 36), (s * 4, 29)], 2.7, f["hell"] if s < 0 else f["mantel"])
+    l.oval(-2.6, 28.4, 2.6, 2.1, haut), l.oval(2.4, 28.2, 2.6, 2.1, schatten)
+    kx, ky = {0: (0, 58), 1: (0, 58.8), 2: (-7, 57), 3: (3, 58), 4: (1, 54), 5: (14, 54), 6: (0, 57)}[art]
+    if art != 6:
+        l.linie([(neigt, 51 + dy), (kx, ky - 3)], 2.2, schatten)
+    if "hut" not in f:
+        l.oval(kx, ky + 1.4, 7, 7, f["haar"])
+    l.oval(kx, ky, 5.6, 6.4, haut)
+    schaut = 2 if art == 3 else -1.5 if art == 2 else 0
+    if art in (4, 5):
+        l.linie([(kx - 3.4, ky - .6), (kx - 1.4, ky - 1)], .4, "#4a443c"), l.linie([(kx + 1.4, ky - 1), (kx + 3.4, ky - .6)], .4, "#4a443c")
     else:
-        l.oval(13, h - 1.6, 5.4, 4.0, "#5b5450"), l.oval(17.6, h - 2.8, 2.2, 1.9, "#6f6862")
-        l.pixel(19, h - 2.3, "#17181b"), l.pixel(14, h - .4, "#f1ead2"), l.pixel(14.9, h - .4, "#17181b")
-        l.oval(10.2, h + 1.6, 1.4, 1.6, "#4b4644")
-    z = random.Random(3)
-    lang = {"hoch": 11.5, "schlaf": 6.5}.get(haltung, 8.4)
-    for i in range(30):
-        t = i / 29
-        a = math.radians(168 - t * 128 + z.uniform(-7, 7)) if haltung != "hoch" else math.radians(176 - t * 150)
-        fuss = (math.cos(a) * breit * .8, h + atem + math.sin(a) * 4.8)
-        lage = a + (0 if haltung == "hoch" else .5 * (1 - t) + .15)
-        k = (fuss[0] + math.cos(lage) * lang, fuss[1] + math.sin(lage) * lang)
-        m = (fuss[0] + math.cos(lage) * lang * .55, fuss[1] + math.sin(lage) * lang * .55)
-        l.linie([fuss, m], .55, sten), l.linie([m, k], .42, spitze)
+        for s in (-1, 1):
+            l.pixel(kx + s * 2.2 + schaut, ky + .5, "#23262a")
+    l.oval(kx + schaut * .7, ky - 1.8, .8, 1, schatten)
+    if "hut" in f:
+        l.oval(kx, ky + 4.4, 9.6, 1.8, f["hut"]), l.flaeche([(kx - 6, ky + 4.5), (kx + 6, ky + 4.5), (kx + 5, ky + 11), (kx - 5, ky + 11)], f["hut"])
+        l.linie([(kx - 5.6, ky + 5.6), (kx + 5.6, ky + 5.6)], .5, "#2f382e")
+    else:
+        l.flaeche([(kx - 6.4, ky + 1.6), (kx - 5.6, ky + 7), (kx + 5.6, ky + 7), (kx + 6.4, ky + 1.6), (kx + 2, ky + 4.4), (kx - 2.4, ky + 4)], f["haar"])
+        if f.get("tasche"):                                        # lange Haare
+            l.linie([(kx - 6.2, ky + 2), (kx - 6.6, ky - 6)], 1.5, f["haar"]), l.linie([(kx + 6.2, ky + 2), (kx + 6.6, ky - 6)], 1.5, f["haar"])
+    if art == 6:                                                   # Kragen hoch
+        l.flaeche([(-7, 47), (7, 47), (7.4, 55), (3, 51.5), (-3, 51.5), (-7.4, 55)], f["hell"])
     return l.fertig()
 
 
-def stachel():
-    z = random.Random(9)
-    him = verlauf([(0, "#101b38"), (.5, "#294b73"), (.8, "#6c93ad"), (1, "#9fbcc6")])
-    d = ImageDraw.Draw(him)
-    for _ in range(120):
-        x, y = z.randrange(B), z.randrange(0, 130)
-        d.point((x, y), fill=c("#dce9f2", z.uniform(.5, 1)))
-    him = scheibe(him, 104, 58, 15, "#f2f1dc", 70, .35)
-    him = unter(him, kamm(z, B, 168, 14), "#7f9fb8", "#6a8ba8", 40)
-    him = unter(him, kamm(z, B, 186, 10), "#a4bfd0", "#87a6bd", 40)
-    d = ImageDraw.Draw(him)
-    for _ in range(9):                                             # kahle Bäume
-        x, y = z.randrange(20, 460), z.randrange(176, 192)
-        h = z.randrange(26, 48)
-        d.line([(x, y), (x, y - h)], fill=c("#3a5068"), width=2)
-        for i in range(7):
-            yy = y - h * (.35 + i * .1)
-            s = z.choice((-1, 1))
-            w = z.uniform(6, 15) * (1 - i * .08)
-            d.line([(x, yy), (x + s * w, yy - w * .8)], fill=c("#3a5068"))
-    him = unter(him, [208 + 1.5 * math.sin(x / 31) + 1.2 * math.sin(x / 13) for x in range(B)], "#dbe8ee", "#8fb0c6", 58)
-    ab(him, "stachel_welt")
-    for name, k, s, p in (("stachel", "#3d3835", "#59504a", "#e9e1c6"), ("stachel_er", "#4a4136", "#6d5f48", "#fbf3cf")):
-        bilder = [stachelschwein(k, s, p, "steh", t) for t in (.25, .75)] + [stachelschwein(k, s, p, "lauf", t / 4) for t in range(4)]
-        bilder += [stachelschwein(k, s, p, "hoch"), stachelschwein(k, s, p, "schlaf", .25), stachelschwein(k, s, p, "schlaf", .75)]
-        streifen(bilder, name)
+# ------------------------------------------------------------------ Das Fließband
+
+HAEUSCHEN = ["#c9a24a", "#5f9a8c", "#8478a8", "#c0b48c"]
 
 
-# ------------------------------------------------------------------ Der Stein
+def band():
+    z = random.Random(31)
+    bl = Blatt(B, H)
+    bl.kasten(0, 0, B, H, c("#8a8f84"))
+    for y in range(0, 204, 12):                                    # Kacheln
+        for x in range(-12, B, 24):
+            v = x + (y // 12 % 2) * 12
+            bl.kasten(v, y, 23, 11, c("#969b8f", z.choice([.95, .98, 1, 1.03]))), bl.kasten(v, y, 23, 1, c("#a7ac9f"))
+    bl.kasten(0, 116, B, 88, c("#5f7a78"))
+    for y in range(116, 204, 12):
+        for x in range(-12, B, 24):
+            v = x + (y // 12 % 2) * 12
+            bl.kasten(v, y, 23, 11, c("#658280", z.choice([.95, .98, 1, 1.04]))), bl.kasten(v, y, 23, 1, c("#749491"))
+    bl.kasten(0, 113, B, 3, c("#4a5f5e"))
+    bl.kasten(18, 84, 104, 84, c("#4c5552")), bl.kasten(18, 84, 104, 1, c("#b9bdb0")), bl.d.rectangle([22, 88, 117, 163], fill=(0, 0, 0, 0))    # Fenster
+    bl.kasten(68, 88, 3, 76, c("#4c5552"))
+    bl.kasten(10, 168, 122, 7, c("#b5a276")), bl.kasten(10, 168, 122, 2, c("#d3c295")), bl.kasten(10, 175, 122, 2, c("#6f6243"))   # die Fensterbank
+    bl.kasten(0, 40, B, 8, c("#474f50")), bl.kasten(0, 40, B, 2, c("#6e7878"))          # das Band oben, wieder zurück
+    for x in range(6, B, 22):
+        bl.oval(x, 51, 4, 4, c("#353c3d")), bl.oval(x, 51, 1, 1, c("#8b9494"))
+    bl.flaeche([(146, 36), (188, 36), (180, 60), (180, 156), (154, 156), (154, 60)], c("#7d8683")), bl.kasten(154, 60, 2, 96, c("#a3aca8"))      # die Rutsche
+    bl.kasten(178, 60, 2, 96, c("#59615f")), bl.kasten(157, 128, 20, 28, c("#262c2d"))
+    bl.kasten(144, 184, 46, 5, c("#6b756f")), bl.kasten(144, 184, 46, 1, c("#93a098")), bl.kasten(144, 177, 3, 7, c("#6b756f")), bl.kasten(187, 177, 3, 7, c("#6b756f"))    # Mulde
+    for x in (152, 178):
+        bl.kasten(x, 189, 4, 15, c("#565f5b"))
+    bl.kasten(226, 184, 176, 6, c("#3b4243")), bl.kasten(226, 184, 176, 1, c("#616b6b"))                                  # das Band
+    for x in range(236, 402, 18):
+        bl.oval(x, 193, 4, 4, c("#2f3536")), bl.oval(x, 193, 1, 1, c("#7b8584"))
+    for x in (228, 310, 388):
+        bl.kasten(x, 190, 4, 14, c("#565f5b"))
+    bl.kasten(396, 60, 84, 144, c("#4a5352")), bl.kasten(396, 60, 84, 2, c("#77827f")), bl.kasten(396, 60, 2, 144, c("#6a7572"))                  # die Kammer
+    bl.kasten(406, 92, 68, 98, c("#1d2325")), bl.kasten(396, 146, 10, 44, c("#1d2325")), bl.kasten(406, 184, 68, 6, c("#3b4243"))
+    for y in range(66, 88, 5):
+        bl.kasten(410, y, 60, 2, c("#39403f"))
+    bl.kasten(0, 204, B, 66, c("#3f4744")), bl.kasten(0, 204, B, 2, c("#59635f"))
+    for x in range(0, B, 40):
+        bl.kasten(x, 206, 1, 64, c("#363d3b"))
+    for y in (222, 244):
+        bl.kasten(0, y, B, 1, c("#363d3b"))
+    ab(bl.im, "band_halle")
+    im = verlauf([(0, "#22344a"), (.6, "#3c5068"), (1, "#6a7a86")], 96, 76, 9)       # was hinter dem Fenster ist, nachts und morgens
+    morgen = verlauf([(0, "#7fa6b8"), (.6, "#c9cfae"), (1, "#eed79a")], 96, 76, 9)
+    for i, (him, haus, an) in enumerate(((im, "#2a3646", "#46566a"), (im, "#2a3646", "#efd07a"), (morgen, "#6f7f7c", "#f2dc94"))):
+        d = ImageDraw.Draw(him)
+        d.polygon([(8, 76), (8, 34), (22, 22), (36, 34), (36, 76)], fill=c(haus)), d.rectangle([44, 28, 88, 76], fill=c(haus, .92)), d.polygon([(42, 28), (66, 14), (90, 28)], fill=c(haus, .8))
+        for x, y in ((14, 42), (25, 42), (14, 56), (25, 56), (50, 36), (63, 36), (76, 36), (50, 52), (76, 52)):
+            d.rectangle([x, y, x + 5, y + 7], fill=c(haus, .7))
+        d.rectangle([63, 52, 68, 59], fill=c(an))
+        if i:
+            d.rectangle([65, 54, 66, 59], fill=c("#3a3a3c"))       # da steht jemand
+        im = verlauf([(0, "#22344a"), (.6, "#3c5068"), (1, "#6a7a86")], 96, 76, 9)
+        ab(him, f"band_fenster{i}")
+    for i, f in enumerate(HAEUSCHEN):                              # Sockel, Wände, Dach, und das ganze Haus mit und ohne Licht
+        teile = []
+        for art in range(5):
+            bl = Blatt(26, 30)
+            if art in (0, 3, 4):
+                bl.kasten(2, 25, 22, 5, c("#6c6a60")), bl.kasten(2, 25, 22, 1, c("#8d8a7c")), bl.kasten(10, 25, 6, 1, c("#b3ad97"))
+            if art in (1, 3, 4):
+                u = 30 if art == 1 else 25
+                bl.kasten(4, u - 14, 18, 14, c(f)), bl.kasten(4, u - 14, 2, 14, c(f, 1.15)), bl.kasten(20, u - 14, 2, 14, c(f, .8))
+                licht = "#f6dc88" if art == 4 else "#39434a"
+                bl.kasten(7, u - 11, 4, 5, c(licht)), bl.kasten(15, u - 11, 4, 5, c(licht)), bl.kasten(11, u - 5, 4, 5, c("#4e3f2e"))
+            if art in (2, 3, 4):
+                u = 30 if art == 2 else 11
+                bl.flaeche([(1, u - 1), (8, u - 10), (17, u - 10), (24, u - 1)], c("#4d5a66")), bl.linie([(8, u - 10), (17, u - 10)], c("#6d7c89")), bl.kasten(18, u - 11, 3, 6, c("#6a5d50"))
+                for x in range(4, 22, 4):
+                    bl.kasten(x, u - 4, 3, 1, c("#3d4853"))
+            teile.append(bl.im)
+        streifen(teile, f"band_haus{i}")
+    bl = Blatt(10, 52)                                             # der Greifer in der Kammer
+    bl.kasten(4, 0, 2, 42, c("#9aa4a0")), bl.kasten(1, 42, 8, 3, c("#c1a552")), bl.kasten(0, 45, 2, 6, c("#9aa4a0")), bl.kasten(8, 45, 2, 6, c("#9aa4a0"))
+    ab(bl.im, "band_greifer")
 
-def hang(x):
-    """Dieselbe Kurve wie in rust/src/traeume/stein.rs."""
-    t = min(1, max(0, (x - 80) / 310))
-    return 232 - 136 * t * t * (3 - 2 * t)
 
+# ------------------------------------------------------------------ Auf dem Amt
 
-def stein():
-    z = random.Random(21)
-    himmel = {
-        "morgen": [(0, "#7fa9c9"), (.55, "#d6dcc0"), (.8, "#f3e2a2"), (1, "#e8c988")],
-        "tag": [(0, "#4f9fce"), (.6, "#a5d3e0"), (1, "#e0eed9")],
-        "abend": [(0, "#4d5f9a"), (.5, "#a08fb6"), (.78, "#e6c98c"), (1, "#f0dc98")],
-        "nacht": [(0, "#0c1530"), (.6, "#22406a"), (1, "#4c7592")],
-    }
-    for i, (name, f) in enumerate(himmel.items()):
-        im = verlauf(f)
-        d = ImageDraw.Draw(im)
-        if name == "nacht":
-            for _ in range(170):
-                x, y = z.randrange(B), z.randrange(0, 200)
-                d.point((x, y), fill=c("#e2edf5", z.uniform(.45, 1)))
-            im = scheibe(im, 130, 52, 12, "#f4f2dd", 60, .3)
-        elif name == "tag":
-            im = scheibe(im, 210, 40, 14, "#fffbe0", 60, .5)
-        else:
-            im = scheibe(im, 120 if name == "abend" else 446, 150 if name == "abend" else 84, 15, "#fff2bd", 100, .55)
-        im = unter(im, kamm(z, B, 226, 14), "#6f93a5" if name != "nacht" else "#27435f", "#5d8296" if name != "nacht" else "#203a55", 40)
-        ab(im, f"stein_{name}")
-    linie = [hang(x) for x in range(B)]
-    buckel = [h + .9 * math.sin(x / 7) + .7 * math.sin(x / 3.1) for x, h in enumerate(linie)]
-    for stufe in range(4):
-        z = random.Random(4)
-        oben, unten = [("#9a8f7c", "#4f4a45"), ("#8f9068", "#4f4d42"), ("#76964f", "#47513c"), ("#6ea04a", "#40533a")][stufe]
-        im = unter(leer(), buckel, oben, unten, 90)
-        d = ImageDraw.Draw(im)
-        for _ in range(46):                                        # Steine im Hang
-            x = z.randrange(B)
-            y = buckel[x] + z.uniform(12, 120)
-            w = z.uniform(2, 6)
-            if y < H:
-                d.polygon([(x - w, y + 2), (x - w * .5, y - w * .5), (x + w * .6, y - w * .4), (x + w, y + 2)], fill=c(unten, 1.25))
-        for x in range(0, B, 2):
-            if z.random() < [0, .45, .85, 1][stufe]:
-                h = z.uniform(2, 3 + stufe * 1.6)
-                d.line([(x, buckel[x] + 1), (x + z.uniform(-1.5, 1.5), buckel[x] - h)], fill=c(oben, z.uniform(.85, 1.25)))
-        if stufe > 1:
-            for _ in range(26 if stufe == 2 else 80):
-                x = z.randrange(4, B - 4)
-                y = buckel[x] - z.uniform(3, 8)
-                f = z.choice(["#f4ecc0", "#e9c95c", "#b9a7dd", "#8fc4dd", "#ffffff"])
-                d.line([(x, y), (x, buckel[x])], fill=c("#4f7f45"))
-                d.rectangle([x - 1, y - 1, x + 1, y], fill=c(f)), d.point((x, y), fill=c("#c99f3a"))
-        if stufe == 3:                                             # ein junger Baum auf der Höhe
-            d.line([(452, buckel[452]), (451, 62), (453, 48)], fill=c("#5d4e3c"), width=2)
-            for x, y, r in ((444, 52, 10), (460, 50, 11), (452, 40, 12), (468, 60, 7), (438, 62, 6)):
-                d.ellipse([x - r, y - r * .8, x + r, y + r * .8], fill=c("#5f9a4c")), d.ellipse([x - r * .7, y - r * .8, x + r * .5, y + r * .2], fill=c("#7ab558"))
-        ab(im, f"stein_hang{stufe}")
-    ecken = [(math.cos(a) * r, math.sin(a) * r) for a, r in ((2 * math.pi * i / 11, 13.6 + z.uniform(-1.5, 1.2)) for i in range(11))]
-    flecken = [(z.uniform(-7, 7), z.uniform(-7, 7), z.uniform(1.5, 3.4)) for _ in range(7)]
+def nummer():
+    z = random.Random(77)
+    bl = Blatt(B, H)
+    bl.kasten(0, 0, B, H, c("#8d8a6c"))
+    for x in range(0, B, 6):
+        bl.kasten(x, 0, 3, 150, c("#918e70"))
+    bl.kasten(0, 150, B, 60, c("#5d6b52")), bl.kasten(0, 148, B, 3, c("#4a5641")), bl.kasten(0, 148, B, 1, c("#7b8a6c"))
+    for x in range(0, B, 40):
+        bl.kasten(x, 154, 36, 50, c("#64735a")), bl.kasten(x, 154, 36, 1, c("#75866a")), bl.kasten(x, 203, 36, 1, c("#4a5641"))
+    bl.kasten(0, 210, B, 60, c("#4b4a3f")), bl.kasten(0, 210, B, 2, c("#64624f"))
+    for y in range(214, H, 14):
+        for x in range(-10, B, 28):
+            if (x // 28 + y // 14) % 2:
+                bl.kasten(x + (y - 210) // 3, y, 28, 14, c("#545345"))
+    for x in (60, 190, 330, 440):                                  # Lampen
+        bl.kasten(x, 0, 1, 18, c("#3b3a30")), bl.flaeche([(x - 12, 28), (x - 5, 18), (x + 5, 18), (x + 12, 28)], c("#4f6e63")), bl.kasten(x - 6, 28, 13, 2, c("#f4e7ae"))
+    # der Schalter mit heruntergelassener Lade
+    bl.kasten(282, 88, 84, 122, c("#6b5637")), bl.kasten(282, 88, 84, 2, c("#94784c")), bl.kasten(292, 100, 64, 62, c("#25231d"))
+    for y in range(102, 160, 6):
+        bl.kasten(293, y, 62, 5, c("#8c8f7f")), bl.kasten(293, y, 62, 1, c("#aab09d"))
+    bl.kasten(276, 162, 96, 6, c("#9b7d4e")), bl.kasten(276, 162, 96, 1, c("#c09f68"))
+    maserung(bl, z, 284, 170, 80, 38, "#6b5637", 40, (5, 20))
+    # Türrahmen, das Türblatt kommt eigens
+    bl.kasten(394, 104, 50, 106, c("#54452f")), bl.kasten(394, 104, 50, 2, c("#7c6846")), bl.kasten(399, 109, 40, 101, c("#f3e6b4"))
+    bl.oval(419, 95, 5, 5, c("#2c2b24")), bl.oval(419, 95, 3, 3, c("#5b6b4c"))
+    # wo man eine Nummer zieht
+    bl.kasten(34, 158, 14, 52, c("#7f8a80")), bl.kasten(34, 158, 2, 52, c("#a3aea2")), bl.kasten(30, 142, 22, 18, c("#c08e3e")), bl.kasten(30, 142, 22, 2, c("#dcac5c")), bl.kasten(35, 152, 12, 2, c("#2b261b"))
+    bl.kasten(38, 154, 6, 4, c("#e9e2c4"))
+    # Papierkorb
+    bl.flaeche([(222, 190), (242, 190), (239, 210), (225, 210)], c("#5f6a60")), bl.kasten(221, 189, 22, 2, c("#8a968a"))
+    for x in range(225, 240, 3):
+        bl.linie([(x, 192), (x + (232 - x) // 6, 208)], c("#465047"))
+    for x, y in ((214, 207), (247, 208), (253, 206)):
+        bl.kasten(x, y, 4, 3, c("#d9d2b6"))
+    # die Anzeige
+    bl.kasten(98, 40, 176, 40, c("#2b2b26")), bl.kasten(98, 40, 176, 1, c("#5b5a4e")), bl.kasten(102, 44, 168, 32, c("#15160f")), bl.kasten(130, 26, 2, 14, c("#3b3a30")), bl.kasten(240, 26, 2, 14, c("#3b3a30"))
+    ab(bl.im, "nummer_halle")
+    muster = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001001010010", "111101111101111", "111101111001111", "000000000000010"]
     bilder = []
-    for i in range(12):
-        a = -2 * math.pi * i / 12
-        dreh = lambda p: (p[0] * math.cos(a) - p[1] * math.sin(a), p[0] * math.sin(a) + p[1] * math.cos(a) + 14)
-        l = Leinwand(32, 32)
-        l.flaeche([dreh(p) for p in ecken], "#6d6b6c")
-        l.flaeche([(x * .86 - .9, (y - 14) * .86 + 15) for x, y in (dreh(p) for p in ecken)], "#8d8a86")
-        for x, y, r in flecken:
-            q = dreh((x, y))
-            l.oval(q[0], q[1], r, r * .75, "#76736f")
-        q = dreh((3, 5))
-        l.linie([q, dreh((-3, 1)), dreh((-6, -5))], .45, "#5a5859")
-        bilder.append(l.fertig())
-    streifen(bilder, "stein")
-
-
-# ------------------------------------------------------------------ Der Flur
-
-def flur():
-    wand, holz = "#5f7f7a", "#7a6440"
-    bl = Blatt(120, H)
-    bl.kasten(0, 0, 120, H, c("#141c22"))
-    bl.kasten(0, 44, 120, 118, c(wand))
-    for x in range(0, 120, 12):
-        bl.kasten(x, 44, 6, 118, c(wand, 1.06))
-        for y in range(52, 160, 16):
-            bl.kasten(x + 2, y + (x // 12 % 2) * 8, 2, 3, c("#c9b36a", .8))
-    bl.kasten(0, 40, 120, 5, c("#3b4c4c")), bl.kasten(0, 44, 120, 1, c("#2b3939"))
-    bl.kasten(0, 150, 120, 40, c(holz, .9)), bl.kasten(0, 150, 120, 2, c(holz, 1.3)), bl.kasten(0, 186, 120, 6, c(holz, .7))
-    for x in range(0, 120, 20):
-        bl.kasten(x + 3, 156, 14, 26, c(holz, .8)), bl.kasten(x + 3, 156, 14, 1, c(holz, .6)), bl.kasten(x + 4, 181, 13, 1, c(holz, 1.1))
-    bl.kasten(0, 192, 120, 24, c("#4b3d31")), bl.kasten(0, 192, 120, 1, c("#6a573f"))
-    for y in (198, 205, 211):
-        bl.kasten(0, y, 120, 1, c("#3d3229"))
-    bl.kasten(0, 196, 120, 14, c("#3f6470")), bl.kasten(0, 196, 120, 1, c("#c9b36a")), bl.kasten(0, 209, 120, 1, c("#c9b36a", .8))
-    for x in range(4, 120, 12):                                    # der Läufer
-        bl.flaeche([(x, 203), (x + 4, 200), (x + 8, 203), (x + 4, 206)], c("#55808c"))
-    bl.kasten(0, 216, 120, H - 216, c("#0d1216"))
-    # eine Lampe je Stück
-    bl.kasten(59, 45, 2, 16, c("#2a3335")), bl.flaeche([(50, 70), (54, 61), (66, 61), (70, 70)], c("#c9b36a"))
-    bl.kasten(52, 70, 16, 2, c("#fff3c4"))
-    a = np.asarray(bl.im).astype(float).copy()                     # ihr Schein auf der Wand
-    yy, xx = np.mgrid[0:H, 0:120]
-    m = np.tile(BAYER, (H // 4 + 1, 31))[:H, :120]
-    k = np.clip(1 - np.hypot((xx - 60) / 60, (yy - 86) / 92), 0, 1)
-    k = np.floor(k * 9 + m) / 9
-    f = np.where((yy > 44) & (yy < 216), .62 + .62 * k, 1)
-    a[..., :3] *= f[..., None]
-    ab(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), "flur_wand")
-    bilder = []
-    for offen in (0, 1, 2):
-        bl = Blatt(56, 110)
-        bl.kasten(4, 4, 48, 106, c("#3b2f24")), bl.kasten(6, 6, 44, 104, c("#59472f")), bl.kasten(6, 6, 44, 1, c("#8c7347"))
-        bl.kasten(10, 10, 36, 100, c("#fff6cf"))
-        if offen < 2:
-            w = 36 if not offen else 25
-            bl.kasten(10, 10, w, 100, c("#a07c42")), bl.kasten(10, 10, w, 1, c("#c9a25c"))
-            for y, h in ((16, 26), (48, 22), (76, 26)):
-                bl.kasten(14, y, w - 8, h, c("#8a6a37")), bl.kasten(14, y, w - 8, 1, c("#6d532c"))
-            bl.kasten(10 + w - 5, 62, 2, 4, c("#e8d08a"))
-        else:
-            bl.kasten(10, 10, 5, 100, c("#8a6a37"))
+    for m in muster:                                               # Fallblättchen
+        bl = Blatt(14, 24)
+        bl.kasten(0, 0, 13, 24, c("#2c2d25")), bl.kasten(0, 0, 13, 11, c("#33342b"))
+        for i, a in enumerate(m):
+            if a == "1":
+                bl.kasten(2 + i % 3 * 3, 4 + i // 3 * 3, 3, 3, c("#eadf9e"))
+        bl.kasten(0, 11, 13, 1, c("#15160f"))
         bilder.append(bl.im)
-    streifen(bilder, "flur_tuer")
+    streifen(bilder, "nummer_ziffer")
+    dunkel = []
+    for m in muster[:10]:                                          # so steht sie auf seinem Abschnitt
+        bl = Blatt(10, 15)
+        for i, a in enumerate(m):
+            if a == "1":
+                bl.kasten(i % 3 * 3, i // 3 * 3, 3, 3, c("#3a3a34"))
+        dunkel.append(bl.im)
+    streifen(dunkel, "nummer_dunkel")
+    bl = Blatt(40, 101)
+    bl.kasten(0, 0, 40, 101, c("#74603f")), bl.kasten(0, 0, 40, 1, c("#97804f")), bl.kasten(0, 0, 1, 101, c("#8b744a"))
+    for y in (8, 56):
+        bl.kasten(7, y, 26, 38, c("#67553a")), bl.kasten(7, y, 26, 1, c("#4f4029")), bl.kasten(7, y + 37, 26, 1, c("#8b744a"))
+    bl.oval(34, 52, 2, 2, c("#c8a951"))
+    ab(bl.im, "nummer_tuer")
+    leute = [sitzt(dict(mantel="#74804f", hell="#8a9662", haar="#b9bab2", rock="#40453c", hut="#565f3c"), 4), sitzt(dict(mantel="#7d6f8e", hell="#9586a6", haar="#5b4a38", rock="#42404e", tasche="#5c4a35"), 0),
+             sitzt(dict(mantel="#7d6f8e", hell="#9586a6", haar="#5b4a38", rock="#42404e", tasche="#5c4a35"), 1), sitzt(dict(mantel="#5f8791", hell="#7ba0a9", haar="#8f8d85", rock="#3b464a"), 4)]
+    streifen(leute, "nummer_leute")
+    bl = Blatt(196, 26)                                            # die Bank, auf der sie sitzen
+    bl.kasten(0, 0, 196, 5, c("#8c7246")), bl.kasten(0, 0, 196, 1, c("#b39459")), bl.kasten(0, 5, 196, 2, c("#594828"))
+    for x in (10, 96, 182):
+        bl.kasten(x, 7, 4, 19, c("#3b3a30"))
+    ab(bl.im, "nummer_bank")
 
 
-# ------------------------------------------------------------------ Das Boot
+# ------------------------------------------------------------------ Sein Zimmer, wie er es im Kopf hat
 
-def boot():
-    z = random.Random(12)
-    him = verlauf([(0, "#33507c"), (.35, "#7b95b5"), (.55, "#d5cfb0"), (.6, "#efe0a6")], h=170)
-    him = scheibe(him, 330, 128, 13, "#fff6cf", 90, .55)
-    him = unter(him, kamm(z, B, 150, 8), "#6d8792", "#5b7684", 30)
-    see = verlauf([(0, "#cfcaa8"), (.25, "#86a3ae"), (1, "#27475f")], h=100)
-    welt = leer()
-    welt.paste(him, (0, 0)), welt.paste(see, (0, 170))
-    d = ImageDraw.Draw(welt)
-    for _ in range(230):
-        y = 170 + int(100 * z.random() ** 1.4)
-        w = z.uniform(4, 8 + (y - 170) * .5)
-        x = z.randrange(-20, B)
-        d.line([(x, y), (x + w, y)], fill=c(z.choice(["#e9deb0", "#b9c4b4", "#5f8191", "#44687c"])))
-    ab(welt, "boot_welt")
-    # Rumpf: 200 breit, dazwischen sieben Planken zu je 20, die davor gesetzt werden
-    for name, f, dunkel in (("boot_neu", "#c39a56", "#8d6c39"), ("boot_alt", "#6f6352", "#4a4237")):
-        bl = Blatt(204, 44)
-        bl.flaeche([(0, 4), (32, 8), (32, 40), (16, 32)], c(f, .92)), bl.flaeche([(204, 4), (172, 8), (172, 40), (188, 32)], c(f, .86))
-        bl.linie([(1, 5), (32, 14)], c(dunkel)), bl.linie([(203, 5), (172, 14)], c(dunkel))
-        bl.linie([(6, 14), (32, 24)], c(dunkel)), bl.linie([(198, 14), (172, 24)], c(dunkel))
-        bl.kasten(31, 38, 142, 4, c(dunkel, .8))
-        bl.linie([(0, 3), (32, 7), (172, 7), (203, 3)], c(f, 1.2), 2)
-        ab(bl.im, name)
-    bilder = []
-    for f, dunkel, art in (("#6f6352", "#4a4237", "alt"), ("#5c5244", "#35302a", "morsch"), ("#c39a56", "#8d6c39", "neu")):
-        bl = Blatt(20, 32)
-        bl.kasten(0, 0, 20, 32, c(f)), bl.kasten(0, 0, 1, 32, c(dunkel)), bl.kasten(19, 0, 1, 32, c(dunkel, 1.1))
-        bl.kasten(1, 0, 18, 1, c(f, 1.2))
-        for x, y, w in ((4, 6, 9), (7, 14, 10), (3, 22, 8)):
-            bl.kasten(x, y, w, 1, c(dunkel, 1.25))
-        for y in (3, 28):
-            bl.kasten(3, y, 1, 1, c("#2a2c2e")), bl.kasten(16, y, 1, 1, c("#2a2c2e"))
-        if art == "morsch":
-            bl.flaeche([(6, 12), (13, 10), (15, 16), (12, 23), (7, 21)], c("#1a2026")), bl.linie([(9, 1), (10, 10)], c("#1a2026")), bl.linie([(11, 22), (9, 31)], c("#1a2026"))
-        bilder.append(bl.im)
-    streifen(bilder, "planke")
+def zimmer():
+    z = random.Random(5)
+    bl = Blatt(B, H)
+    bl.kasten(0, 0, B, H, c("#141a1e")), bl.kasten(50, 34, 380, 196, c("#5c7a72"))
+    for x in range(50, 420, 14):                                   # Tapete
+        bl.kasten(x, 34, 1, 162, c("#66867d"))
+        for y in range(42 + (x // 14 % 2) * 9, 190, 18):
+            bl.kasten(x + 6, y, 2, 3, c("#6f9187")), bl.kasten(x + 5, y + 1, 4, 1, c("#6f9187"))
+    bl.kasten(50, 34, 380, 5, c("#8c9f8e")), bl.kasten(50, 192, 380, 6, c("#4a3b2a")), bl.kasten(50, 192, 380, 1, c("#6f5a40"))
+    bl.kasten(50, 198, 380, 32, c("#7d6242"))
+    for y in range(198, 230, 8):
+        bl.kasten(50, y, 380, 1, c("#5f4a31"))
+    maserung(bl, z, 52, 199, 374, 30, "#7d6242", 90)
+    bl.kasten(44, 28, 6, 208, c("#22292c")), bl.kasten(430, 28, 6, 208, c("#22292c")), bl.kasten(44, 28, 392, 6, c("#22292c")), bl.kasten(44, 230, 392, 6, c("#22292c"))
+    ab(bl.im, "zimmer_wand")
+    # Sechs Plätze, jeder in vier Fassungen. Die erste ist die von heute.
+    f = {}
+    f["fenster"] = (64, 74, [_fenster(i) for i in range(4)])
+    f["bild"] = (40, 40, [_bild(i) for i in range(4)])
+    f["bett"] = (96, 52, [_bett(i) for i in range(4)])
+    f["tisch"] = (62, 50, [_tisch(i) for i in range(4)])
+    f["stuhl"] = (34, 56, [_stuhl(i) for i in range(4)])
+    f["ecke"] = (36, 84, [_ecke(i) for i in range(4)])
+    for name, (_, _, bilder) in f.items():
+        streifen(bilder, f"zimmer_{name}")
 
 
-# ------------------------------------------------------------------ Der Bär
+def _fenster(i):
+    bl = Blatt(64, 74)
+    himmel = ("#27405c", "#7fa7b5", "#d6b271", "#38505a")[i]
+    rahmen = ("#d6ceb2", "#8a6a44", "#d6ceb2", "#6f8f86")[i]
+    bl.kasten(4, 2, 56, 68, c(rahmen)), bl.kasten(8, 6, 48, 60, c(himmel))
+    if i == 0:
+        for x, y in ((14, 14), (30, 10), (44, 20), (22, 28), (50, 12)):
+            bl.kasten(x, y, 1, 1, c("#e9e6cf"))
+        bl.kasten(8, 46, 20, 20, c("#1d2f42")), bl.kasten(30, 38, 26, 28, c("#1a2a3b")), bl.kasten(36, 44, 4, 5, c("#e3c268")), bl.kasten(14, 52, 3, 4, c("#e3c268"))
+    elif i == 1:
+        bl.oval(34, 58, 26, 14, c("#5c8259")), bl.kasten(24, 36, 3, 18, c("#5a4631")), bl.oval(25, 32, 11, 10, c("#4f7a50"))
+    elif i == 2:
+        bl.oval(42, 44, 8, 8, c("#f3e2a4")), bl.kasten(8, 52, 48, 14, c("#8d6f4f")), bl.kasten(14, 40, 10, 14, c("#7a5f46"))
+    else:
+        for y in range(8, 64, 5):
+            for x in range(10 + y % 7, 54, 9):
+                bl.linie([(x, y), (x - 1, y + 3)], c("#8fb0b4"))
+        bl.kasten(8, 50, 48, 16, c("#2b3e46"))
+    if i in (0, 1, 3):
+        bl.kasten(31, 6, 2, 60, c(rahmen))
+    if i in (0, 2):
+        bl.kasten(8, 34, 48, 2, c(rahmen))
+    bl.kasten(1, 69, 62, 4, c(rahmen, .85)), bl.kasten(1, 69, 62, 1, c(rahmen, 1.15))
+    if i == 1:
+        for x in (4, 52):
+            bl.flaeche([(x, 2), (x + 8, 2), (x + 6, 60), (x, 66)], c("#b58f4e"))
+    return bl.im
 
-def baer():
-    z = random.Random(8)
-    him = verlauf([(0, "#6f8f9c"), (.6, "#b9c4a8"), (1, "#d9cf9c")])
-    him = unter(him, kamm(z, B, 150, 9), "#8fa392", "#7d9484", 30)
-    d = ImageDraw.Draw(him)
-    d.polygon([(250, 96), (350, 58), (480, 92), (480, 104), (250, 108)], fill=c("#4f4a3f"))             # der Holzstall
-    d.rectangle([262, 100, 480, 212], fill=c("#75654a"))
-    for x in range(262, 480, 9):
-        d.line([(x, 100), (x, 212)], fill=c("#5d5039"))
-        for y in range(108, 212, 26):
-            d.point((x + 4, y + x % 7), fill=c("#4b412f"))
-    d.rectangle([300, 128, 372, 212], fill=c("#2c2a25"))
-    for x, y in ((20, 150), (56, 154), (92, 151), (128, 155), (164, 151), (200, 154)):                   # Zaun
-        d.rectangle([x, y, x + 5, 212], fill=c("#6a5d47")), d.line([(x, y), (x + 5, y)], fill=c("#8c7c5d"))
-    for y in (166, 188):
-        d.rectangle([0, y, 256, y + 4], fill=c("#7a6b50")), d.line([(0, y), (256, y)], fill=c("#948463"))
-    him = unter(him, [210 + 1.2 * math.sin(x / 9) for x in range(B)], "#b7a262", "#6d6440", 56)
-    d = ImageDraw.Draw(him)
-    for _ in range(420):                                           # Stroh
-        x, y = z.randrange(B), z.randrange(212, 268)
-        w = z.uniform(2, 7)
-        d.line([(x, y), (x + w, y + z.uniform(-1.6, 1.6))], fill=c(z.choice(["#d9c27c", "#c4ab63", "#8f8150"])))
-    d.rectangle([398, 110, 406, 214], fill=c("#4a3d2c")), d.line([(398, 110), (398, 214)], fill=c("#6d5b41"))   # sein Pfahl
-    ab(him, "baer_welt")
-    f, dunkel, hell = "#5b4632", "#3f3024", "#7a6046"
-    bilder = []
-    for haltung in ("steht", "atmet", "hoch", "tief", "sitzt"):
-        l = Leinwand(110, 116)
-        dy = 1 if haltung == "atmet" else 0
-        if haltung == "sitzt":
-            l.oval(6, 26, 30, 25, f), l.oval(4, 46, 24, 24, f), l.oval(-14, 8, 14, 7, dunkel), l.oval(24, 8, 15, 7, dunkel)
-            l.oval(-4, 74, 15, 13, f), l.oval(-17, 70, 8, 6, hell), l.oval(-23, 71, 2.4, 2, "#17181b")
-            l.oval(2, 86, 4.5, 4.5, dunkel), l.oval(-9, 86, 4, 4, dunkel)
-            l.oval(-11, 76, 1.2, 1.4, "#17181b"), l.linie([(-18, 40), (-24, 20)], 6, f), l.linie([(20, 44), (26, 22)], 6, dunkel)
-            l.oval(0, 40, 13, 16, hell)
-            bilder.append(l.fertig())
-            continue
-        l.linie([(14, 26), (18, 6)], 8, dunkel), l.linie([(-6, 26), (-8, 6)], 8.5, f)                    # Beine
-        l.oval(-12, 3, 10, 3.4, dunkel), l.oval(15, 3, 10, 3.4, dunkel)
-        l.oval(5, 44 + dy, 24, 28, f), l.oval(2, 62 + dy, 21, 20, f), l.oval(-4, 44 + dy, 13, 21, hell)
-        l.oval(-6, 88 + dy, 14, 12.5, f), l.oval(-19, 84 + dy, 8, 5.6, hell), l.oval(-25, 85.5 + dy, 2.4, 2, "#17181b")
-        l.linie([(-24, 81 + dy), (-15, 80 + dy)], .5, dunkel)
-        l.oval(0, 99 + dy, 4.6, 4.6, dunkel), l.oval(-11, 99.5 + dy, 4, 4, dunkel)
-        l.oval(-13, 90 + dy, 1.3, 1.6, "#17181b"), l.pixel(-13.5, 91 + dy, "#f1ead2")
-        l.linie([(20, 62 + dy), (27, 48), (18, 38)], 6, dunkel)
-        tatze = {"steht": (-31, 66), "atmet": (-31, 67), "hoch": (-38, 86), "tief": (-39, 38)}[haltung]
-        l.linie([(-12, 64 + dy), ((-12 + tatze[0]) / 2 - 2, (64 + tatze[1]) / 2 - 4), tatze], 6.5, f)
-        l.oval(*tatze, 7.5, 6.5, dunkel)
-        for i in range(4):
-            y = tatze[1] + 4 - i * 2.6
-            l.linie([(tatze[0] - 6, y), (tatze[0] - 10, y - 1)], .5, "#e6ddbf")
-        bilder.append(l.fertig())
-    streifen(bilder, "baer")
+
+def _bild(i):
+    bl = Blatt(40, 40)
+    if i == 3:                                                     # nur noch der Fleck, wo es hing
+        bl.kasten(8, 6, 24, 28, c("#6d8d84"))
+        bl.kasten(19, 3, 2, 2, c("#3c4a46"))
+        return bl.im
+    if i == 2:
+        bl.oval(20, 20, 15, 18, c("#a8853f")), bl.oval(20, 20, 12, 15, c("#cfc7a8")), bl.oval(20, 17, 4, 5, c("#55483a")), bl.flaeche([(12, 33), (15, 24), (25, 24), (28, 33)], c("#4a5a63"))
+        return bl.im
+    b, h = ((34, 26), (26, 34))[i]
+    x, y = 20 - b // 2, 20 - h // 2
+    bl.kasten(x, y, b, h, c(("#a8853f", "#4c3d2c")[i])), bl.kasten(x + 2, y + 2, b - 4, h - 4, c(("#a9c3bd", "#d9cda6")[i]))
+    if i == 0:
+        bl.flaeche([(x + 2, y + h - 3), (x + 12, y + 9), (x + 20, y + 17), (x + 26, y + 12), (x + b - 3, y + h - 3)], c("#5f8066")), bl.oval(x + 26, y + 7, 2, 2, c("#ecd68c"))
+    else:
+        bl.kasten(x + 12, y + 14, 2, 16, c("#56704f")), bl.oval(x + 13, y + 11, 5, 5, c("#c08a3c")), bl.oval(x + 13, y + 11, 2, 2, c("#5a4022"))
+    return bl.im
+
+
+def _bett(i):
+    bl = Blatt(96, 52)
+    decke = ("#46697f", "#a8894a", "#71875a", "#8a7aa0")[i]
+    holz = ("#6b4f33", "#6b4f33", "#8d9794", "#4b3a2a")[i]
+    hoch = (22, 34, 26, 14)[i]
+    bl.kasten(2, 50 - hoch - 8, 4, hoch + 9, c(holz)), bl.kasten(90, 30, 4, 21, c(holz)), bl.kasten(2, 38, 92, 5, c(holz, .85))
+    if i == 2:                                                     # Eisen
+        for x in range(2, 6):
+            bl.kasten(x, 50 - hoch - 8, 1, 2, c("#c9b45e"))
+    bl.kasten(6, 26, 84, 13, c("#d8d2bd")), bl.flaeche([(28, 24), (90, 24), (91, 42), (26, 42)], c(decke)), bl.kasten(28, 24, 62, 2, c(decke, 1.18))
+    if i in (1, 3):
+        for x in range(32, 88, 8):
+            bl.kasten(x, 27, 4, 14, c(decke, 1.12 if i == 1 else .88))
+    bl.oval(16, 23, 10, 5, c("#e6e1cd")), bl.oval(17, 25, 9, 3, c("#cbc5b0"))
+    return bl.im
+
+
+def _tisch(i):
+    bl = Blatt(62, 50)
+    if i == 1:                                                     # rund
+        bl.oval(31, 14, 28, 5, c("#8a693f")), bl.oval(31, 13, 28, 4, c("#a88453")), bl.kasten(28, 16, 6, 28, c("#6f5432")), bl.flaeche([(16, 49), (28, 42), (34, 42), (46, 49)], c("#6f5432"))
+    else:
+        f = ("#8a693f", "", "#7d8f8a", "#5a452e")[i]
+        x, b = ((2, 58), (0, 0), (8, 46), (2, 58))[i]
+        bl.kasten(x, 12, b, 5, c(f)), bl.kasten(x, 12, b, 1, c(f, 1.25)), bl.kasten(x + 3, 17, 4, 32, c(f, .82)), bl.kasten(x + b - 7, 17, 4, 32, c(f, .82))
+        if i in (0, 3):
+            bl.kasten(x + 18, 18, 22, 8, c(f, .9)), bl.kasten(x + 28, 21, 2, 2, c("#c9b45e"))
+    if i == 0:
+        bl.kasten(12, 5, 7, 7, c("#d9d2b8")), bl.kasten(19, 7, 2, 3, c("#d9d2b8")), bl.kasten(36, 9, 14, 3, c("#5f8d88"))
+    elif i == 1:
+        bl.kasten(28, 1, 6, 9, c("#6f9a90")), bl.oval(31, 1, 5, 2, c("#c9a24a"))
+    elif i == 2:
+        bl.kasten(16, 8, 20, 4, c("#c9b07a"))
+    else:
+        bl.oval(42, 9, 7, 3, c("#c7c2a8")), bl.kasten(14, 6, 4, 6, c("#3f5a68"))
+    return bl.im
+
+
+def _stuhl(i):
+    bl = Blatt(34, 56)
+    if i == 2:                                                     # ein Sessel
+        bl.kasten(2, 14, 28, 30, c("#7f6f9a")), bl.oval(16, 16, 14, 8, c("#7f6f9a")), bl.kasten(0, 30, 6, 20, c("#6d5e88")), bl.kasten(27, 30, 6, 20, c("#6d5e88")), bl.kasten(5, 36, 23, 8, c("#95858f"))
+        bl.kasten(3, 50, 3, 5, c("#3d3024")), bl.kasten(27, 50, 3, 5, c("#3d3024"))
+        return bl.im
+    if i == 3:                                                     # ein Hocker
+        bl.kasten(4, 34, 26, 4, c("#a88453")), bl.kasten(4, 34, 26, 1, c("#c7a26c")), bl.linie([(8, 38), (5, 55)], c("#7a5c37"), 3), bl.linie([(25, 38), (28, 55)], c("#7a5c37"), 3)
+        return bl.im
+    f = ("#8a693f", "#4f6f7c")[i]
+    bl.kasten(24, 4, 4, 51, c(f)), bl.kasten(5, 34, 23, 4, c(f, 1.1)), bl.kasten(6, 38, 3, 17, c(f, .85))
+    if i == 0:
+        for y in (8, 15, 22):
+            bl.kasten(20, y, 5, 3, c(f, .9))
+    else:
+        bl.kasten(19, 6, 6, 22, c(f, .85))
+    return bl.im
+
+
+def _ecke(i):
+    bl = Blatt(36, 84)
+    if i == 0:                                                     # Stehlampe
+        bl.kasten(17, 22, 2, 58, c("#8d7a45")), bl.kasten(9, 80, 18, 3, c("#6e5f36")), bl.flaeche([(6, 24), (12, 4), (24, 4), (30, 24)], c("#e6cf86")), bl.kasten(6, 23, 25, 1, c("#b99f56"))
+    elif i == 1:                                                   # Garderobe mit Mantel
+        bl.kasten(17, 4, 2, 78, c("#6b4f33")), bl.kasten(8, 82, 20, 2, c("#6b4f33")), bl.kasten(9, 8, 18, 2, c("#6b4f33")), bl.flaeche([(9, 10), (24, 10), (28, 58), (6, 58)], c("#56707c")), bl.kasten(16, 14, 1, 42, c("#435963"))
+    elif i == 2:                                                   # ein großes Blatt im Topf
+        bl.flaeche([(10, 66), (26, 66), (24, 83), (12, 83)], c("#b07a45"))
+        for p in ([(18, 66), (8, 40), (2, 36), (10, 52)], [(18, 66), (16, 24), (20, 16), (22, 30)], [(18, 66), (28, 42), (34, 40), (27, 54)]):
+            bl.flaeche(p, c("#5b8658")), bl.linie([p[0], p[1]], c("#7ba575"))
+    else:                                                          # Standuhr
+        bl.kasten(8, 8, 20, 74, c("#5e4730")), bl.flaeche([(7, 8), (18, 1), (29, 8)], c("#6d543a")), bl.oval(18, 20, 7, 7, c("#ddd3ae")), bl.linie([(18, 20), (18, 15)], c("#3a3328")), bl.linie([(18, 20), (22, 22)], c("#3a3328"))
+        bl.kasten(12, 32, 12, 38, c("#2f261b")), bl.kasten(17, 34, 1, 24, c("#c9a951")), bl.oval(17, 60, 3, 3, c("#c9a951"))
+    return bl.im
 
 
 # ------------------------------------------------------------------ Das Buch
@@ -511,8 +539,8 @@ def buch():
     lese = Blatt(9, 60)                                            # das Lesezeichen
     lese.kasten(0, 0, 9, 56, c("#3f7f86")), lese.flaeche([(0, 56), (4, 51), (8, 56), (8, 59), (0, 59)], c("#3f7f86")), lese.kasten(1, 0, 1, 56, c("#6fb0b5"))
     ab(lese.im, "lesezeichen")
-    for name, malen in (("falter", bild_falter), ("stachel", bild_stachel), ("stein", bild_stein), ("flur", bild_flur),
-                        ("boot", bild_boot), ("tuer", bild_tuer), ("baer", bild_baer), ("fluss", bild_fluss)):
+    for name, malen in (("bahn", bild_bahn), ("schirme", bild_schirme), ("band", bild_band), ("nummer", bild_nummer),
+                        ("zimmer", bild_zimmer), ("knopf", bild_knopf), ("wahl", bild_wahl)):
         s = 4
         g = Image.new("RGBA", (136 * s, 104 * s), (0, 0, 0, 0))
         malen(Tinte(ImageDraw.Draw(g), s))
@@ -544,9 +572,6 @@ class Tinte:
         else:
             self.d.ellipse(k, outline=(0, 0, 0, 255), width=int(w * self.s))
 
-    def leeren(self, x, y, rx, ry):
-        self.d.ellipse([(x - rx) * self.s, (y - ry) * self.s, (x + rx) * self.s, (y + ry) * self.s], fill=(0, 0, 0, 0))
-
     def schraffur(self, x, y, b, h, weit=3.0, schraeg=.6, w=.55):
         t = 0.0
         while t < b:
@@ -566,107 +591,109 @@ def mann(t, x, y, h=30, lehnt=0.0):
     t.strich([(x - h * .05, y - h * .32), (x - h * .16, y)], 1.6), t.strich([(x + h * .05, y - h * .32), (x + h * .12, y)], 1.6)
 
 
-def bild_falter(t):
-    for s in (-1, 1):
-        t.strich([(68, 44), (68 + s * 30, 10), (68 + s * 46, 14), (68 + s * 40, 40), (68, 52)], 1.4)
-        t.strich([(68, 52), (68 + s * 34, 56), (68 + s * 28, 76), (68 + s * 12, 74), (68, 58)], 1.4)
-        for i in range(7):
-            t.strich([(68 + s * 4, 48), (68 + s * (16 + i * 4.4), 18 + i * 3.4)], .5)
-        t.rund(68 + s * 33, 25, 4, 4), t.rund(68 + s * 22, 65, 2.6, 2.6)
-        t.strich([(68, 36), (68 + s * 6, 22), (68 + s * 11, 19)], .6)
-    t.strich([(68, 36), (68, 72)], 3)
-    t.schraffur(24, 88, 80, 5, 4)
-    t.strich([(20, 94), (46, 92), (90, 95), (116, 93)], .9)        # darunter liegt einer
-    t.rund(38, 90, 4, 3.4), t.voll([(42, 93), (44, 87), (88, 88), (92, 93)])
+def menuebuch():
+    """Das Zeichen oben rechts im Menü, matt und angewählt."""
+    bilder = []
+    for an in (0, 1):
+        bl = Blatt(26, 20)
+        einband, papier, schrift = ("#3f6a72", "#e6dcc0", "#8d826b") if an else ("#46525a", "#98a0a2", "#667075")
+        bl.kasten(1, 3, 24, 15, c(einband)), bl.kasten(1, 17, 24, 1, c(einband, .7)), bl.kasten(12, 17, 2, 2, c(einband))
+        for x, r in ((2, -1), (13, 1)):
+            bl.kasten(x, 2, 11, 14, c(papier)), bl.kasten(x, 15, 11, 1, c(papier, .82))
+            bl.kasten(12 if r < 0 else 13, 2, 1, 14, c(papier, .72)), bl.kasten(11 if r < 0 else 14, 2, 1, 14, c(papier, .88))
+            for j, w in enumerate((6, 7, 5, 7, 4)):
+                bl.kasten(x + (1 if r < 0 else 3), 4 + j * 2, w, 1, c(schrift))
+        if an:
+            bl.kasten(20, 15, 2, 5, c("#d9b04a"))
+        bilder.append(bl.im)
+    streifen(bilder, "menue_buch")
 
 
-def bild_stachel(t):
-    t.boden(84)
-    for x, s in ((44, 1), (94, -1)):
-        t.rund(x, 74, 15, 8.5), t.rund(x + s * 17, 76, 6, 4.4), t.strich([(x + s * 21, 77), (x + s * 25, 78)], 2)
-        for bx in (-8, -3, 5, 10):
-            t.strich([(x + bx, 80), (x + bx, 85)], 1.8)
-        for i in range(22):
-            a = math.radians(200 - i * 7.6) if s > 0 else math.radians(-20 + i * 7.6)
-            t.strich([(x + math.cos(a) * 13, 73 - math.sin(a) * 7), (x + math.cos(a) * 28, 73 - math.sin(a) * 24)], .75)
-    for x, y in ((12, 14), (30, 30), (58, 12), (69, 34), (84, 18), (108, 12), (122, 32), (22, 50), (118, 54)):
-        t.rund(x, y, 1.1, 1.1)
-    t.strich([(63, 92), (75, 92)], .7), t.strich([(63, 90), (63, 94)], .7), t.strich([(75, 90), (75, 94)], .7)
+def bild_bahn(t):
+    t.strich([(8, 20), (128, 20)], 1.2), t.strich([(8, 60), (128, 60)], 1.2), t.strich([(8, 82), (128, 82)], 1.8), t.strich([(8, 86), (128, 86)], .7)
+    for x in (12, 72):
+        t.strich([(x, 26), (x + 50, 26), (x + 50, 52), (x, 52), (x, 26)], .9), t.schraffur(x + 6, 32, 26, 14, 4)
+    for x in (44, 90):                                             # zwei auf einer Bank
+        t.rund(x, 50, 5, 6), t.voll([(x - 8, 60), (x + 8, 60), (x + 10, 80), (x - 10, 80)])
+        t.strich([(x - 5, 82), (x - 5, 96)], 2), t.strich([(x + 5, 82), (x + 5, 96)], 2)
+    t.voll([(60, 72), (74, 72), (74, 81), (60, 81)]), t.strich([(63, 72), (65, 67), (69, 67), (71, 72)], .9)
 
 
-def bild_stein(t):
-    t.strich([(6, 92), (30, 88), (96, 34), (110, 28), (130, 28)], 1.5)
-    for i in range(16):
-        x = 26 + i * 6.4
-        y = 90 - i * 3.9 if i < 12 else 40
-        t.strich([(x, y + 5), (x - 6, y + 16)], .55)
-    t.rund(77, 34, 14, 14, 1.4), t.schraffur(70, 34, 10, 11, 3), t.strich([(68, 28), (74, 32), (72, 38)], .7)
-    mann(t, 50, 71, 34, .32), t.strich([(58, 45), (66, 41)], 1.8)
-    t.strich([(112, 14), (118, 10), (124, 14)], .7), t.strich([(100, 9), (105, 6), (110, 9)], .7)
+def bild_schirme(t):
+    z = random.Random(3)
+    for x, y, r in ((24, 24, 13), (62, 18, 12), (104, 28, 14), (40, 58, 13), (82, 60, 12), (118, 74, 12), (18, 88, 11), (66, 90, 13)):
+        ecken = [(x + r * math.cos(i * math.pi / 4), y + r * math.sin(i * math.pi / 4)) for i in range(9)]
+        t.strich(ecken, 1.1)
+        for p in ecken[:8]:
+            t.strich([(x, y), p], .5)
+        if (x, y) == (82, 60):
+            t.schraffur(x - 9, y - 7, 12, 14, 2.4)
+    for _ in range(34):
+        x, y = z.uniform(4, 130), z.uniform(4, 98)
+        t.strich([(x, y), (x - 1.4, y + 4)], .45)
 
 
-def bild_flur(t):
-    t.boden(78)
-    x, w = 14.0, 104.0
-    for i in range(6):                                             # immer die Hälfte vom Rest
-        t.strich([(x, 72 if i else 66), (x, 84 if i else 88)], 1.0)
-        w /= 2
-        if w > 5:
-            for j in range(9):
-                a, b = j / 9 * math.pi, (j + 1) / 9 * math.pi
-                t.strich([(x + w * (1 - math.cos(a)) / 2, 72 - math.sin(a) * w * .32), (x + w * (1 - math.cos(b)) / 2, 72 - math.sin(b) * w * .32)], .7)
-        x += w
-    t.strich([(118, 78), (118, 40), (130, 40), (130, 78)], 1.5), t.rund(121, 60, 1, 1)
-    mann(t, 22, 78, 30, .2)
-
-
-def bild_boot(t):
-    for y in (82, 88, 95):
-        for x in range(4, 128, 16):
-            t.strich([(x + y % 5, y), (x + 4 + y % 5, y - 2), (x + 9 + y % 5, y)], .6)
-    t.strich([(22, 62), (34, 80), (100, 80), (114, 60)], 1.6), t.strich([(22, 62), (114, 60)], 1.0)
-    for i in range(6):
-        t.strich([(38 + i * 11, 62), (39 + i * 11, 80)], .6)
-    t.schraffur(60, 63, 22, 16, 2.4), t.strich([(68, 61), (68, 12)], 1.4)
-    t.strich([(68, 14), (96, 40), (68, 52)], 1.0), t.strich([(66, 16), (44, 46), (66, 52)], 1.0), t.schraffur(48, 40, 14, 9, 3)
-    t.strich([(10, 40), (22, 44)], 2.2), t.strich([(8, 50), (20, 49)], 2.2), t.strich([(118, 88), (130, 92)], 2.2)   # was herausgenommen wurde
-
-
-def bild_tuer(t):
-    t.boden(92)
-    t.strich([(44, 92), (44, 22), (56, 10), (80, 10), (92, 22), (92, 92)], 1.6)
-    t.schraffur(48, 60, 36, 32, 4), t.schraffur(52, 24, 26, 30, 4), t.strich([(68, 12), (68, 92)], .8), t.strich([(68, 12), (84, 22), (84, 90)], .9)
-    t.voll([(100, 92), (103, 52), (108, 46), (116, 46), (121, 52), (124, 92)]), t.rund(112, 40, 5.4, 6)   # Pelzmantel
-    t.strich([(107, 43), (109, 56), (112, 60)], 1.0), t.voll([(104, 36), (107, 26), (117, 26), (120, 36)])
-    mann(t, 22, 92, 26, .06), t.strich([(12, 84), (32, 84)], 1.2), t.strich([(14, 84), (14, 92)], 1), t.strich([(30, 84), (30, 92)], 1)
-
-
-def bild_baer(t):
+def bild_band(t):
     t.boden(94)
-    t.rund(98, 56, 15, 24), t.rund(92, 27, 9, 8), t.rund(82, 29, 5, 3.4), t.rund(96, 19, 3, 3), t.rund(87, 19, 2.6, 2.6)
-    t.voll([(88, 74), (84, 94), (96, 94), (98, 76)]), t.voll([(100, 74), (104, 94), (114, 94), (110, 72)])
-    t.strich([(90, 44), (74, 48), (68, 40)], 5.5), t.strich([(68, 36), (63, 34)], .8), t.strich([(66, 39), (61, 39)], .8), t.strich([(67, 42), (62, 44)], .8)
-    t.leeren(88.5, 26, 1.2, 1.2)
-    mann(t, 30, 94, 46, .12), t.strich([(34, 60), (46, 57)], 2.4), t.strich([(46, 57), (72, 50)], .9), t.strich([(46, 53), (47, 61)], 1.2)
-    t.strich([(122, 94), (122, 14)], 2.4)
+    for i, x in enumerate((26, 62, 98)):                           # Tassen auf einem Brett, eine steht weiter hinten
+        t.strich([(x - 9, 46), (x - 7, 62), (x + 7, 62), (x + 9, 46), (x - 9, 46)], 1.2), t.strich([(x + 9, 49), (x + 14, 52), (x + 8, 58)], 1)
+        if i != 1:
+            t.schraffur(x - 7, 50, 8, 11, 2.6)
+    t.strich([(8, 63), (128, 63)], 1.8), t.strich([(14, 63), (14, 80)], 1), t.strich([(122, 63), (122, 80)], 1)
+    t.strich([(56, 32), (58, 42), (66, 42), (68, 32)], .6), t.strich([(62, 20), (60, 26)], .5), t.strich([(66, 18), (64, 25)], .5)
 
 
-def bild_fluss(t):
-    for i in range(9):
-        y = 40 + i * 6.4
-        p = [(4 + x * 6, y + 2.6 * math.sin(x * .9 + i * 1.3) + (x - 10) * .25 * (i - 3) / 4) for x in range(22)]
-        t.strich(p[:9 + i % 3], .8), t.strich(p[11 + i % 3:], .8)
-    for x, h in ((12, 26), (20, 34), (118, 30), (126, 22)):
-        t.strich([(x, 38), (x + 1, 38 - h)], 1.0), t.rund(x + 1, 36 - h, 1.6, 4)
-    t.voll([(62, 48), (64, 18), (72, 18), (76, 48)]), t.rund(68, 11, 4.6, 5.4), t.strich([(66, 46), (64, 62)], 2.4), t.strich([(72, 46), (75, 62)], 2.4)
-    t.rund(64, 64, 8, 2, .6), t.rund(76, 64, 8, 2, .6)
+def bild_nummer(t):
+    t.strich([(34, 20), (102, 20), (102, 60), (34, 60), (34, 20)], 1.6)
+    for x, m in ((44, ((0, 0), (0, 12), (12, 12), None, (12, 0), (12, 24))), (74, ((0, 0), (12, 0), (4, 24)))):       # 47
+        p = []
+        for q in m:
+            if q is None:
+                t.strich(p, 2.2)
+                p = []
+            else:
+                p.append((x + q[0], 28 + q[1]))
+        t.strich(p, 2.2)
+    t.strich([(50, 6), (50, 20)], .8), t.strich([(86, 6), (86, 20)], .8)
+    t.strich([(56, 74), (80, 71), (82, 90), (58, 93), (56, 74)], 1), t.strich([(62, 78), (62, 83), (67, 83)], .9), t.strich([(67, 77), (67, 88)], .9), t.rund(74, 80, 3, 2.6, .9), t.rund(74, 85, 3.4, 2.8, .9)
+
+
+def bild_zimmer(t):
+    t.strich([(20, 14), (116, 14), (116, 90), (20, 90), (20, 14)], 1.6)       # ein Grundriss, mehrmals verbessert
+    t.strich([(20, 34), (20, 58)], 3.2), t.strich([(116, 30), (116, 52)], .7), t.strich([(113, 30), (119, 34)], .6), t.strich([(113, 40), (119, 44)], .6)
+    t.strich([(50, 38), (84, 38), (84, 62), (50, 62), (50, 38)], .6), t.rund(67, 50, 16, 14, 1.3)
+    t.schraffur(52, 40, 30, 20, 5, .8, .4)
+    t.strich([(92, 90), (92, 76)], 1.2), t.strich([(92, 76), (102, 79), (106, 90)], .6)
+    t.strich([(28, 72), (42, 72), (42, 84), (28, 84), (28, 72)], .9), t.strich([(28, 72), (42, 84)], .8), t.strich([(42, 72), (28, 84)], .8)
+
+
+def bild_knopf(t):
+    t.boden(96)
+    t.strich([(66, 96), (66, 30)], 2.6), t.strich([(56, 8), (76, 8), (76, 40), (56, 40), (56, 8)], 1.4), t.rund(66, 17, 5, 5, 1), t.rund(66, 31, 5, 5)
+    t.strich([(58, 56), (74, 56), (74, 76), (58, 76), (58, 56)], 1.3), t.rund(66, 66, 4.5, 4.5, 1.2)
+    for x, y in ((92, 62), (98, 72)):                              # zwei Hände, die drücken wollen
+        t.strich([(x, y), (x + 14, y + 2)], 2.6), t.strich([(x + 14, y + 2), (x + 30, y + 10)], 4), t.strich([(x - 6, y + .5), (x, y)], 1.4)
+    t.strich([(40, 60), (30, 58)], .6), t.strich([(41, 66), (29, 67)], .6), t.strich([(40, 72), (31, 76)], .6)
+
+
+def bild_wahl(t):
+    t.rund(68, 46, 26, 13, 1.4), t.rund(68, 44, 18, 8, .8), t.strich([(68, 44), (68, 20)], 2), t.rund(68, 18, 6, 2.6, 1)
+    for s in (-1, 1):
+        t.strich([(68 + s * 4, 20), (68 + s * 12, 24), (68 + s * 14, 40)], .6)
+    for i in range(9):                                             # links herum, mit Fußstapfen
+        a = math.pi / 2 + i * .32
+        t.rund(68 + 44 * math.cos(a) + (i % 2) * 2, 50 + 30 * math.sin(a), 2.6, 1.5)
+    for i in range(6):
+        a = math.pi / 2 - .5 - i * .42
+        t.strich([(68 + 44 * math.cos(a), 50 + 30 * math.sin(a)), (68 + 44 * math.cos(a - .16), 50 + 30 * math.sin(a - .16))], .6)
+    t.strich([(60, 94), (52, 97)], .8), t.strich([(76, 94), (84, 97)], .8)
 
 
 if __name__ == "__main__":
-    falter()
-    stachel()
-    stein()
-    flur()
-    boot()
-    baer()
+    schirme()
+    bahn()
+    band()
+    nummer()
+    zimmer()
     buch()
+    menuebuch()

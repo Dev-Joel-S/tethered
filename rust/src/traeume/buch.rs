@@ -1,6 +1,7 @@
-//! Das Buch auf dem Hocker in seinem Zimmer. E schlägt es auf, links und rechts blättern, E oder runter schlägt es wieder zu. Es sind alles
-//! wirkliche Texte, aber die Tinte ist an vielen Stellen verwischt, und wer sie geschrieben hat, steht nicht dabei. Die
-//! Seite, die er zuletzt gelesen hat, träumt er. Am nächsten Abend steckt das Lesezeichen wieder ganz vorn.
+//! Das Heft auf dem Hocker in seinem Zimmer. E schlägt es auf, links und rechts blättern, E oder runter schlägt es wieder zu.
+//! Er hat aufgeschrieben, was ihm im Alltag aufgefallen ist. Hinter jeder Seite steckt ein Gedanke, den andere vor ihm
+//! hatten, aber das weiß er nicht, und es steht auch nicht da. An vielen Stellen ist die Tinte verwischt. Die Seite, die er
+//! zuletzt gelesen hat, träumt er. Am nächsten Abend steckt das Lesezeichen wieder ganz vorn.
 
 use godot::classes::{CanvasLayer, INode2D, Input, Json, Node2D, Sprite2D};
 use godot::prelude::*;
@@ -11,7 +12,7 @@ use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::daheim::Daheim;
 use crate::hilfe::{self, hin_zu, lebt, sanft};
 use crate::spiel::{klang, spielstand};
-use crate::ui::{SCHRIFTGROESSE, gedanken, schrift, textbreite};
+use crate::ui::{Zeilen, gedanken, umbrechen};
 
 const GREIFWEITE: f32 = 8.0;
 /// So breit ist eine Zeile auf der rechten Seite.
@@ -21,28 +22,7 @@ const ZEILE: f32 = 13.0;
 struct Seite {
     name: String,
     /// Fertig umbrochen. Ein Wort ist Text oder nur noch ein Fleck.
-    zeilen: Vec<Vec<(f32, String)>>,
-}
-
-fn umbrechen(text: &str) -> Vec<Vec<(f32, String)>> {
-    let schrift = schrift();
-    let luecke = textbreite(&schrift, "a a", SCHRIFTGROESSE) - textbreite(&schrift, "aa", SCHRIFTGROESSE);
-    let mut zeilen = Vec::new();
-    for absatz in text.split('|') {
-        let (mut zeile, mut x) = (Vec::new(), 0.0);
-        for wort in absatz.split_whitespace() {
-            let breit = textbreite(&schrift, &wort.replace('~', "n"), SCHRIFTGROESSE);
-            if x + breit > BREIT && x > 0.0 {
-                zeilen.push(std::mem::take(&mut zeile));
-                x = 0.0;
-            }
-            zeile.push((x, wort.to_string()));
-            x += breit + luecke;
-        }
-        zeilen.push(zeile);
-        zeilen.push(Vec::new());
-    }
-    zeilen
+    zeilen: Zeilen,
 }
 
 fn lade() -> Vec<Seite> {
@@ -53,7 +33,7 @@ fn lade() -> Vec<Seite> {
         .iter_shared()
         .map(|s| {
             let s: VarDictionary = s.to();
-            Seite { name: s.at("name").to_string(), zeilen: umbrechen(&s.at("text").to_string()) }
+            Seite { name: s.at("name").to_string(), zeilen: umbrechen(&s.at("text").to_string(), BREIT) }
         })
         .collect()
 }
@@ -128,12 +108,7 @@ impl INode2D for Aufgeschlagen {
             self.seite_malen(&mut t, self.seite, auf * if self.blatt.is_some() { 2.0 * wie - 1.0 } else { 1.0 });
         }
         if let Some((_, hin, wie)) = self.blatt {
-            // Das Blatt kippt über die Mitte.
-            let x = 240.0 + 166.0 * (wie * std::f32::consts::PI).cos() * hin;
-            let (von, bis) = (x.min(240.0), x.max(240.0));
-            let grau = 0.8 + 0.12 * (wie * std::f32::consts::PI).sin();
-            t.kasten(von, 31.0, bis - von, 204.0, Color::from_rgb(grau, grau * 0.95, grau * 0.82));
-            t.kasten(x - 1.0, 31.0, 2.0, 204.0, Color::from_rgb(0.55, 0.49, 0.39));
+            t.umschlagen(hin, wie);
         }
         self.vorrat = vorrat;
     }

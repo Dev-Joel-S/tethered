@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/thema.tres" id="thema"]
+[ext_resource type="Texture2D" path="res://assets/grafik/traum/menue_buch.png" id="buch"]
 
 [node name="Menue" type="Menue"]
 layer = 100
@@ -9,6 +10,25 @@ layer = 100
 offset_right = 480.0
 offset_bottom = 270.0
 color = Color(0.02, 0.025, 0.035, 0.84)
+
+[node name="Buch" type="Quellen" parent="."]
+visible = false
+
+[node name="Zeichen" type="Sprite2D" parent="."]
+position = Vector2(442, 12)
+texture = ExtResource("buch")
+centered = false
+hframes = 2
+
+[node name="Name" type="Label" parent="Zeichen"]
+visible = false
+offset_left = -128.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 18.0
+theme = ExtResource("thema")
+text = "Woher das kommt"
+horizontal_alignment = 2
 
 [node name="Liste" type="VBoxContainer" parent="."]
 offset_left = 160.0

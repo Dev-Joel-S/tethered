@@ -888,15 +888,6 @@ def blaettern(z):
     return band(y, 700, 8000)
 
 
-def klinge(z):
-    """Eine dünne Klinge wird zur Seite geschlagen."""
-    t = zeit(.55)
-    grund = z(1650, 1800)
-    y = sum(a * np.sin(2 * np.pi * grund * v * t) * np.exp(-t * d) for v, a, d in ((1, .7, 9), (1.47, .5, 12), (2.09, .4, 16), (2.93, .22, 22)))
-    y += 1.4 * z.rausch(.55) * huelle(len(t), .0005, .012)
-    return band(y, 500, 8000) * huelle(len(t), .0006, .22)
-
-
 # Name: (Funktion, Fassungen, Spitze)
 KURZ = {
     "schritt_stein": (schritt_stein, 5, .45), "schritt_erde": (schritt_erde, 5, .5), "schritt_gras": (schritt_gras, 5, .42), "schritt_kies": (schritt_kies, 5, .5),
@@ -910,7 +901,7 @@ KURZ = {
     "jaeger_klick": (jaeger_klick, 4, .5), "jaeger_atem": (jaeger_atem, 3, .5), "jaeger_faucht": (jaeger_faucht, 2, .5), "jaeger_wittert": (jaeger_wittert, 3, .45),
     "zischen": (zischen, 2, .45), "stadt_glocke": (stadt_glocke, 1, .4), "glocke_fern": (glocke_fern, 1, .45), "auswahl": (auswahl, 1, .28), "gewaehlt": (gewaehlt, 1, .28),
     "schluessel": (schluessel, 2, .4), "uhr": (uhr, 2, .35),
-    "blaettern": (blaettern, 3, .4), "klinge": (klinge, 3, .45),
+    "blaettern": (blaettern, 3, .4),
 }
 
 

@@ -48,6 +48,30 @@ impl Tafel<'_> {
         self.auf.draw_texture_ex(&textur, raste(ort)).modulate(farbe).done();
     }
 
+    /// Dasselbe, aber `weg` Pixel sind schon oben verschwunden, wie bei einer Klappe, die hochgeht.
+    pub fn oben_weg(&mut self, name: &str, ort: Vector2, weg: f32, farbe: Color) {
+        let textur = self.hole(name);
+        let g = textur.get_size();
+        let von = Rect2::from_components(0.0, weg, g.x, g.y - weg);
+        self.auf.draw_texture_rect_region_ex(&textur, Rect2::new(raste(ort), von.size), von).modulate(farbe).done();
+    }
+
+    /// Dasselbe, aber auf eine Breite zusammengeschoben, wie eine Tür, die aufgeht.
+    pub fn schmal(&mut self, name: &str, ort: Vector2, breit: f32) {
+        let textur = self.hole(name);
+        let ziel = Rect2::new(raste(ort), Vector2::new(breit, textur.get_height() as f32));
+        self.auf.draw_texture_rect(&textur, ziel, false);
+    }
+
+    /// Ein Blatt, das über die Mitte vom Buch kippt. `hin` ist 1 nach vorn und -1 zurück.
+    pub fn umschlagen(&mut self, hin: f32, wie: f32) {
+        let x = 240.0 + 166.0 * (wie * std::f32::consts::PI).cos() * hin;
+        let (von, bis) = (x.min(240.0), x.max(240.0));
+        let grau = 0.8 + 0.12 * (wie * std::f32::consts::PI).sin();
+        self.kasten(von, 31.0, bis - von, 204.0, Color::from_rgb(grau, grau * 0.95, grau * 0.82));
+        self.kasten(x - 1.0, 31.0, 2.0, 204.0, Color::from_rgb(0.55, 0.49, 0.39));
+    }
+
     /// Ein Bild, das sich waagerecht wiederholt.
     pub fn reihe(&mut self, name: &str, x: f32, y: f32, farbe: Color) {
         let breit = self.hole(name).get_width() as f32;
@@ -90,10 +114,6 @@ impl Tafel<'_> {
 
     fn gerade(&mut self) {
         self.auf.draw_set_transform(Vector2::ZERO);
-    }
-
-    pub fn linie(&mut self, von: Vector2, bis: Vector2, farbe: Color, breit: f32) {
-        self.auf.draw_line_ex(raste(von), raste(bis), farbe).width(breit).done();
     }
 
     /// Weicher Schein um einen Punkt.

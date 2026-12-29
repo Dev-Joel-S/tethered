@@ -1,0 +1,340 @@
+{
+	"_": "Das Buch im Menü. Jede Doppelseite gehört zu einer Stelle im Spiel: links ein Bild davon und ein Gedanke, rechts ein zweiter, meistens neuerer, und was im Spiel daraus geworden ist. Ausführlicher, mit Links und mit dem, was daran wackelt, steht alles in LESESTOFF.md.",
+	"vorn": {
+		"titel": "Woher das kommt",
+		"links": "Hinter vielem in diesem Spiel steckt ein Gedanke, den schon jemand hatte. |Links steht meistens der ältere, rechts eine neuere Untersuchung dazu, und darunter, was im Spiel daraus geworden ist.",
+		"rechts": "Wissen muss man davon nichts. |Manche Versuche waren klein, und über einige wird gestritten. |Ein paar Orte und Träume kommen hier schon vor. Wohin es am Ende geht, steht nicht da."
+	},
+	"hinten": {
+		"titel": "Womit es gemacht ist",
+		"links": "Godot Engine |© Juan Linietsky, Ariel Manzur und die Leute, die daran mitbauen. MIT-Lizenz. |Rust und godot-rust |MPL 2.0",
+		"rechts": "Bilder, Schrift, Musik und Geräusche sind für dieses Spiel gemacht. |Danke an alle, die ihre Aufsätze frei lesbar ins Netz stellen. Ohne sie gäbe es dieses Buch nicht."
+	},
+	"seiten": [
+		{
+			"bild": "anfang",
+			"ort": "Am Anfang",
+			"links": {
+				"wer": "Harry Frankfurt, 1969",
+				"was": "Einer greift nur ein, wenn du etwas anderes willst als er. Tust du es von allein, erfährst du nie davon."
+			},
+			"rechts": {
+				"wer": "Emilie Caspar u. a., 2016",
+				"was": "Auf Befehl kommt einem die eigene Tat weiter weg vor. Vom Tastendruck bis zur Folge waren es gefühlt 437 statt 370 Millisekunden."
+			},
+			"spiel": "Am Anfang folgt er deinen Tasten um diese 67 Millisekunden zu spät. Und lässt du ihn stehen, geht er bald allein weiter."
+		},
+		{
+			"bild": "heimweg",
+			"ort": "Der Heimweg",
+			"links": {
+				"wer": "Platon, um 375 v. Chr.",
+				"was": "Einer kommt aus einer Höhle zum ersten Mal ans Licht. Es tut ihm weh, und zu Hause lachen sie ihn aus."
+			},
+			"rechts": {
+				"wer": "Steven Maier und Martin Seligman, 2016",
+				"was": "Aufgeben muss keiner lernen, das kommt von allein. Gelernt wird das Gegenteil: dass man selbst etwas ausrichten kann."
+			},
+			"spiel": "Nach dem Sturz humpelt er. Was er aus eigener Kraft hinbekommt, hilft seinem Bein."
+		},
+		{
+			"bild": "viertel",
+			"ort": "Das leere Viertel",
+			"links": {
+				"wer": "Ines Testoni u. a., 2020",
+				"was": "Verschwindet jemand und keiner weiß, warum, hört das Warten nicht auf. Die Nachbarn helfen ein paar Wochen, dann ziehen sie sich zurück."
+			},
+			"rechts": {
+				"wer": "Hande Gazey u. a., 2026",
+				"was": "Nach dem Erdbeben in Hatay blieben Leute, obwohl der Ort wehtat. Ein anderes Zuhause konnten sie sich nicht vorstellen."
+			},
+			"spiel": "Im leeren Viertel steht noch alles herum. In der Stadt spricht keiner davon."
+		},
+		{
+			"bild": "ratekasten",
+			"ort": "Der Ratekasten",
+			"links": {
+				"wer": "Claude Shannon, 1953",
+				"was": "Er baute eine Maschine, die beim Raten öfter gewinnt als verliert. Sie merkt sich nur, was einer nach Siegen und nach Niederlagen tut."
+			},
+			"rechts": {
+				"wer": "Matthias Schultze-Kraft u. a., 2016",
+				"was": "Ein Computer las am Gehirn ab, dass gleich jemand drückt. Bis 200 Millisekunden vorher konnten die Leute es noch lassen."
+			},
+			"spiel": "Links oder rechts? Der Kasten hat schon geraten, bevor du es weißt."
+		},
+		{
+			"bild": "strasse",
+			"ort": "Dieselbe Straße",
+			"links": {
+				"wer": "Sigmund Freud, 1919",
+				"was": "Er verlief sich in einer fremden Stadt und kam dreimal in dieselbe Straße. Unheimlich ist das Vertraute, wenn es ungewollt wiederkommt."
+			},
+			"rechts": {
+				"wer": "Anne Cleary u. a., 2012",
+				"was": "Gleicher Grundriss, anderer Ort: Das kann schon für ein Déjà-vu reichen."
+			},
+			"spiel": "Zwischen den leeren Häusern kommst du dreimal in dieselbe Straße. Nur fast dieselbe."
+		},
+		{
+			"bild": "spiegel",
+			"ort": "Der Spiegel",
+			"links": {
+				"wer": "Heinrich von Kleist, 1810",
+				"was": "Ein junger Mann sieht im Spiegel eine schöne Bewegung von sich. Er will sie wiederholen, und sie gelingt ihm nie mehr."
+			},
+			"rechts": {
+				"wer": "Sigmund Freud, 1919",
+				"was": "Im Zug kam ein älterer Herr herein, der ihm gar nicht gefiel. Es war sein eigenes Spiegelbild."
+			},
+			"spiel": "Vor dem Spiegel auf der Straße sieht er sich zum ersten Mal selbst."
+		},
+		{
+			"bild": "vogel",
+			"ort": "Der Käfig",
+			"links": {
+				"wer": "Étienne de La Boétie, um 1548",
+				"was": "Den Herrscher muss keiner stürzen. Es reicht, ihn nicht länger zu stützen."
+			},
+			"rechts": {
+				"wer": "Philip Pettit, 1997",
+				"was": "Unfrei ist auch, wer einen gutmütigen Herrn hat, der ihm nie etwas verbietet."
+			},
+			"spiel": "Du machst dem Vogel den Käfig auf, und er bleibt erst einmal sitzen."
+		},
+		{
+			"bild": "fenster",
+			"ort": "Das helle Fenster",
+			"links": {
+				"wer": "Daniel Simons und Christopher Chabris, 1999",
+				"was": "Wer zählt, wie oft sich ein paar Leute einen Ball zuwerfen, übersieht oft den Gorilla, der dabei durchs Bild läuft."
+			},
+			"rechts": {
+				"wer": "Katherine Wood und Daniel Simons, 2019",
+				"was": "Was man in den ersten anderthalb Sekunden nicht bemerkt, bemerkt man meistens gar nicht mehr."
+			},
+			"spiel": "Genau so lange steht jemand am hellen Fenster, während unten die Schaukel quietscht."
+		},
+		{
+			"bild": "abend",
+			"ort": "Derselbe Abend",
+			"links": {
+				"wer": "Friedrich Nietzsche, 1882",
+				"was": "Und wenn du alles noch unzählige Male erleben müsstest, auch diese Spinne und dieses Mondlicht zwischen den Bäumen?"
+			},
+			"rechts": {
+				"wer": "Ed O’Brien, 2019",
+				"was": "Beim zweiten Mal wird es langweilig, denkt man. Die meisten haben dann aber mehr davon als erwartet."
+			},
+			"spiel": "Dieselben Leute, dieselbe Spinne im Mondlicht. Zu tun gibt es trotzdem jeden Abend mehr."
+		},
+		{
+			"bild": "nachbarin",
+			"ort": "Die Nachbarin",
+			"links": {
+				"wer": "Homer, Odyssee",
+				"was": "Zwanzig Jahre war er fort. Als er heimkommt, erkennt ihn zuerst sein alter Hund."
+			},
+			"rechts": {
+				"wer": "Alfred Schütz, 1945",
+				"was": "Wer heimkommt, findet etwas anderes vor als in seinem Kopf. Was er erzählt, stecken die anderen in Schubladen, die sie schon haben."
+			},
+			"spiel": "„Gestürzt? Du stehst doch.“ Mehr sagt sie nicht dazu. Zu ihm kommt nur die Katze."
+		},
+		{
+			"bild": "haende",
+			"ort": "Leere Hände",
+			"links": {
+				"wer": "Alfred Schütz, 1944",
+				"was": "Was für die einen Alltag ist, über den keiner nachdenkt, ist für den Fremden ein Labyrinth."
+			},
+			"rechts": {
+				"wer": "Daniel Simons und Daniel Levin, 1998",
+				"was": "Mitten im Gespräch wurde einer, der nach dem Weg fragte, gegen einen anderen ausgetauscht. Etwa die Hälfte merkte nichts."
+			},
+			"spiel": "Nimm den Leuten, was sie in der Hand haben. Sie machen ohne weiter."
+		},
+		{
+			"bild": "ball",
+			"ort": "Der Ball",
+			"links": {
+				"wer": "Sam Wilkinson, 2016",
+				"was": "Manche sehen einen vertrauten Menschen ganz genau und sind trotzdem sicher, dass es ein anderer ist."
+			},
+			"rechts": {
+				"wer": "Jessica McFadyen u. a., 2021",
+				"was": "Beim Gehen durch eine Tür vergisst man, was man wollte, heißt es. Nachgemessen stimmte das nur, wenn der Kopf schon voll war."
+			},
+			"spiel": "Das Kind sieht den Ball, den du ihm bringst. Dass es seiner ist, sieht es nicht."
+		},
+		{
+			"bild": "kinder",
+			"ort": "Zwei Kinder werfen",
+			"links": {
+				"wer": "William James, 1890",
+				"was": "Eine schlimmere Strafe als jede andere wäre es, unter Menschen zu leben und von allen übersehen zu werden."
+			},
+			"rechts": {
+				"wer": "Chris Hartgerink u. a., 2015",
+				"was": "120 Versuche, fast 12.000 Leute: Wer beim Ballspiel am Bildschirm keinen Ball mehr bekommt, dem geht es gleich schlechter."
+			},
+			"spiel": "Die zwei werfen dir den Ball genau zweimal zu. Danach nie wieder, an keinem Abend."
+		},
+		{
+			"bild": "automat",
+			"ort": "Der Automat",
+			"links": {
+				"wer": "B. F. Skinner, 1948",
+				"was": "Tauben bekamen alle paar Sekunden Futter, egal was sie taten. Die meisten wiederholten bald, was sie dabei gerade gemacht hatten."
+			},
+			"rechts": {
+				"wer": "Koichi Ono, 1987",
+				"was": "Bei Studenten ging das auch, aber selten. Drei von zwanzig blieben bei ihrem Ritual."
+			},
+			"spiel": "Klopfen, umdrehen, aufstampfen, warten. Alle 14 Sekunden kommt etwas heraus, ob er das macht oder nicht."
+		},
+		{
+			"bild": "spielkasten",
+			"ort": "Der Spielkasten",
+			"links": {
+				"wer": "Ellen Langer, 1975",
+				"was": "Ein Los, das man selbst ausgesucht hat, gibt man nur viel teurer wieder her. Dabei gewinnt es genauso selten."
+			},
+			"rechts": {
+				"wer": "Ion Yarritu u. a., 2014",
+				"was": "Je öfter einer drückt, desto sicherer ist er, dass es an ihm liegt."
+			},
+			"spiel": "Der Kasten spielt auch allein. Drückst du im richtigen Moment, sieht es aus, als wärst du das gewesen."
+		},
+		{
+			"bild": "schlange",
+			"ort": "Vor dem Amt",
+			"links": {
+				"wer": "Franz Kafka, 1915",
+				"was": "Einer wartet sein Leben lang vor einer offenen Tür, weil man ihm gesagt hat: jetzt noch nicht."
+			},
+			"rechts": {
+				"wer": "Axel Franzen und Sebastian Mader, 2023",
+				"was": "Sagen alle anderen etwas Falsches, das jeder sieht, ist auch die eigene Antwort in einem von drei Fällen falsch."
+			},
+			"spiel": "Einer nach dem anderen rüttelt an der Tür und stellt sich wieder hinten an. Du darfst mit anstehen."
+		},
+		{
+			"bild": "eimer",
+			"ort": "Der Mülleimer",
+			"links": {
+				"wer": "Bibb Latané und John Darley, 1968",
+				"was": "Rauch zieht ins Zimmer. Wer allein ist, steht meistens auf. Rühren sich die anderen nicht, bleibt man sitzen."
+			},
+			"rechts": {
+				"wer": "Richard Philpot u. a., 2020",
+				"was": "219 echte Streits auf Überwachungsbildern: In neun von zehn griff jemand ein, und je mehr Leute da waren, desto eher."
+			},
+			"spiel": "Der Eimer qualmt, und keiner dreht sich um. Der Brunnen ist nicht weit."
+		},
+		{
+			"bild": "schluessel",
+			"ort": "Der Schlüssel",
+			"links": {
+				"wer": "William James, 1890",
+				"was": "Mancher zieht vor der Tür eines Freundes den eigenen Schlüssel aus der Tasche. Die Hand war schneller als der Kopf."
+			},
+			"rechts": {
+				"wer": "David Neal u. a., 2011",
+				"was": "Wer im Kino immer Popcorn isst, aß dort auch das von letzter Woche. In einem Besprechungsraum eher nicht."
+			},
+			"spiel": "Vor einer Tür, hinter der noch nie jemand gewohnt hat, hält er schon den Schlüssel in der Hand."
+		},
+		{
+			"bild": "heft",
+			"ort": "Sein Heft",
+			"links": {
+				"wer": "Sigmund Freud, 1900",
+				"was": "In jedem Traum steckt ein Rest vom vergangenen Tag."
+			},
+			"rechts": {
+				"wer": "Caroline Horton, 2017",
+				"was": "Erlebtes kommt im Traum selten am Stück wieder. Es kommt in Bruchstücken, gemischt mit anderem."
+			},
+			"spiel": "Was er abends in seinem Heft liest, träumt er nachts. Nur eben anders."
+		},
+		{
+			"bild": "bahn",
+			"ort": "Traum: die letzte Bahn",
+			"links": {
+				"wer": "Arthur Schopenhauer, 1851",
+				"was": "Stachelschweine rücken in der Kälte zusammen, stechen sich und rücken wieder weg, bis der Abstand stimmt."
+			},
+			"rechts": {
+				"wer": "Juliana Schroeder u. a., 2022",
+				"was": "Pendler glauben, mit Fremden zu reden wäre unangenehm. Die es versuchten, hatten die schönere Fahrt."
+			},
+			"spiel": "Rückst du zu schnell, rückt sie weg. Bleibst du sitzen, stellt sie irgendwann die Tasche weg."
+		},
+		{
+			"bild": "schirme",
+			"ort": "Traum: die Schirme",
+			"links": {
+				"wer": "Zhuangzi, 4. Jh. v. Chr.",
+				"was": "Er träumte, er sei ein Schmetterling. Wach wusste er nicht, ob jetzt der Schmetterling von ihm träumt."
+			},
+			"rechts": {
+				"wer": "Wen Wen und Patrick Haggard, 2020",
+				"was": "Drei Punkte, und einer folgt deiner Hand. Man findet ihn auch dann, wenn er immer um ein Viertel gedreht läuft."
+			},
+			"spiel": "Von oben sieht jeder Schirm gleich aus. Welcher deiner ist, merkst du erst beim Gehen."
+		},
+		{
+			"bild": "band",
+			"ort": "Traum: das Band",
+			"links": {
+				"wer": "Albert Camus, 1942",
+				"was": "Der Stein rollt jedes Mal wieder hinunter. Camus schaut auf den Rückweg, denn der gehört Sisyphos selbst."
+			},
+			"rechts": {
+				"wer": "Dan Ariely u. a., 2008",
+				"was": "Leute bauten Figuren für Geld. Nahm man sie vor ihren Augen wieder auseinander, hörten sie nach 7 auf statt nach 11."
+			},
+			"spiel": "Hinten wird zerlegt, was du vorn gebaut hast. Außer du stellst eins ans Fenster."
+		},
+		{
+			"bild": "nummer",
+			"ort": "Traum: die Nummer",
+			"links": {
+				"wer": "Zenon von Elea, 5. Jh. v. Chr.",
+				"was": "Erst die Hälfte, dann die Hälfte vom Rest, dann wieder die Hälfte. So kommt man nie an."
+			},
+			"rechts": {
+				"wer": "Nira Munichor und Anat Rafaeli, 2007",
+				"was": "Wer in der Warteschleife hört, dass er vorrückt, legt seltener auf als bei Musik."
+			},
+			"spiel": "47, dann 47,5, dann 47,75. Mit der 48 in der Hand bist du nie dran."
+		},
+		{
+			"bild": "zimmer",
+			"ort": "Traum: sein Zimmer",
+			"links": {
+				"wer": "Plutarch, um 100",
+				"was": "Am Schiff des Theseus wurde eine Planke nach der anderen ersetzt. Ist es dann noch dasselbe Schiff?"
+			},
+			"rechts": {
+				"wer": "Donna Bridge und Ken Paller, 2012",
+				"was": "Beim dritten Mal lagen die Dinge näher am letzten Versuch als am richtigen Platz. Man erinnert sich ans Erinnern."
+			},
+			"spiel": "Jedes Mal, wenn das Licht angeht, stimmt etwas nicht. Was du zurechtrückst, ist auch nur wieder eine neue Fassung."
+		},
+		{
+			"bild": "wahl",
+			"ort": "Links um den Brunnen",
+			"links": {
+				"wer": "Benjamin Libet u. a., 1983",
+				"was": "Im Gehirn tut sich schon etwas, bevor man merkt, dass man sich entschieden hat."
+			},
+			"rechts": {
+				"wer": "Aaron Schurger u. a., 2012",
+				"was": "Vielleicht ist das nur Rauschen, das ab und zu hoch genug steigt. Entschieden wäre dann noch gar nichts."
+			},
+			"spiel": "So steht es in seinem Heft: „Ich glaub, ich war schon drüben, als ich es beschlossen hab.“"
+		}
+	]
+}
