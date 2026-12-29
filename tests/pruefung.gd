@@ -3707,6 +3707,7 @@ func _raten() -> void:
 		pruefe(spiel.get("runden") == runde + 1, "Runde %d hört nicht auf" % (runde + 1))
 		if klemmt:
 			pruefe(spiel.get("gewonnen") == gewonnen + 1 and ganz == 0, "wer sieht, was er rät, verliert trotzdem: %d" % ganz)
+			pruefe(spiel.get("eigene") == 0, "der Zettel stimmt nicht, obwohl er immer das andere nimmt")
 		else:
 			pruefe(spiel.get("gewonnen") == gewonnen and ganz < 9, "immer rechts, und der Kasten merkt es nicht: %d" % ganz)
 	await _druck("hochziehen")

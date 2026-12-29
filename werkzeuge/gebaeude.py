@@ -761,9 +761,14 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
     if laden_unten:
         mf, licht = laden_unten
         tx0 = m + 5
-        breite = b - 2 * m - 10 - (24 if tuer else 0)
-        if tuer and tuer[0] == 0:
-            tx0 += 24
+        breite = b - 2 * m - 10
+        markise_bis = b
+        if tuer:
+            # Schaufenster und Markise hören vor dem Türrahmen auf.
+            assert tuer[0] == spalten - 1, "Neben einem Laden steht die Tür rechts."
+            rahmen_x = int(m + sb * (tuer[0] + .5)) - 10
+            breite = rahmen_x - 7 - tx0
+            markise_bis = rahmen_x - 1
         bl.kasten(tx0 - 2, h - 36, breite + 4, 29, c(rahmen))
         bl.kasten(tx0, h - 34, breite, 25, c("#d9bd68") if licht else c("#2c3a44"))
         if licht:
@@ -778,6 +783,8 @@ def haus(pfad, b, h, wand, dachfarbe, saat, spalten, reihen, arten=("dunkel",), 
         for q in range(0, breite + 10, 6):
             f = mf if (q // 6) % 2 == 0 else "#cfd0bf"
             x = tx0 - 5 + q
+            if x + 6 > markise_bis:
+                break
             bl.flaeche([(x + 1, h - 47), (x + 6, h - 47), (x + 5, h - 36), (x - 1, h - 36)], c(f))
             bl.oval(x + 2, h - 36, 2.6, 2, c(f, .9))
     speichern(schattieren(bl.im, 1.05, .8, .92), GRAFIK / f"{pfad}.png")

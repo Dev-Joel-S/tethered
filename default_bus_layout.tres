@@ -1,15 +1,14 @@
-[gd_resource type="AudioBusLayout" format=3]
-
-[sub_resource type="AudioEffectHardLimiter" id="1"]
-resource_name = "Begrenzer"
-ceiling_db = -0.5
-pre_gain_db = 0.0
-release = 0.12
+[gd_resource type="AudioBusLayout" format=3 uid="uid://c0cqhknsuhqki"]
 
 [sub_resource type="AudioEffectLowPassFilter" id="4"]
 resource_name = "Unter Wasser"
 cutoff_hz = 9000.0
 resonance = 0.35
+
+[sub_resource type="AudioEffectHardLimiter" id="1"]
+resource_name = "Begrenzer"
+ceiling_db = -0.5
+release = 0.12
 
 [sub_resource type="AudioEffectReverb" id="2"]
 resource_name = "Raum"
@@ -17,9 +16,7 @@ predelay_msec = 24.0
 predelay_feedback = 0.0
 room_size = 0.4
 damping = 0.6
-spread = 1.0
 hipass = 0.12
-dry = 1.0
 wet = 0.06
 
 [sub_resource type="AudioEffectLowPassFilter" id="3"]
@@ -28,12 +25,6 @@ cutoff_hz = 20000.0
 resonance = 0.4
 
 [resource]
-bus/0/name = &"Master"
-bus/0/solo = false
-bus/0/mute = false
-bus/0/bypass_fx = false
-bus/0/volume_db = 0.0
-bus/0/send = &""
 bus/0/effect/0/effect = SubResource("4")
 bus/0/effect/0/enabled = false
 bus/0/effect/1/effect = SubResource("1")

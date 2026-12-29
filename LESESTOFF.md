@@ -203,8 +203,9 @@ jemand etwas tut, desto öfter fällt es mit einem Erfolg zusammen, und desto me
 links und rechts öfter gewinnt als verliert. Sie merkt sich nur, was jemand nach Siegen und Niederlagen tut. Bei Schultze-Kraft
 spielten Leute gegen einen Computer, der am Gehirn ablas, dass sie gleich drücken. Sie konnten den Druck noch abbrechen, bis
 etwa 200 Millisekunden vorher, danach nicht mehr. Dass sie davon wussten, half ihnen kaum. Es waren zehn Leute.
-*Gebaut:* der Ratekasten in der offenen Bude im Viertel, mit Shannons acht Fächern. Nach zwei Runden klemmt die Klappe, und er
-sieht vorher, was der Kasten rät. Nimmt er immer das andere, gewinnt er, und frei ist das auch nicht.
+*Gebaut:* der Ratekasten in der offenen Bude im Viertel, nach Shannons Idee, nur achtet er auf mehr Gewohnheiten. Nach zwei
+Runden klemmt die Klappe, und er sieht vorher, was der Kasten rät. Nimmt er immer das andere, gewinnt er. Dann kommt ein
+Zettel heraus, auf dem das alles schon stand. Frei ist das auch nicht.
 
 **Latané und Darley (1968) und Philpot u. a. (2020), wer hilft.** Rauch zieht ins Zimmer. Allein melden es die meisten,
 zusammen mit zwei Leuten, die sich nicht rühren, kaum jemand. Auf 219 Aufnahmen von echtem Streit in drei Städten half

@@ -76,7 +76,7 @@ versunkene Stadt weit hinter dem See. Nach ihrem Plan wurden alle anderen gebaut
 |---|---|
 | Was ist im Verfallsviertel passiert? | Die Leute wurden an ihren Fäden in die Stadt geholt. Sie wissen es nicht mehr. |
 | Warum dampft dort noch der Becher? | Sie sind gerade erst weg. Nach der ersten Nacht ist alles kalt, das Radio ist still und die Lampen sind aus. |
-| Was ist der Ratekasten in der Bude? | Eine Maschine, die einer der Leute gebaut hat. Der Strom kommt noch vom Mast. Sie merkt sich nur, was jemand nach Siegen und Niederlagen drückt. |
+| Was ist der Ratekasten in der Bude? | Eine Maschine, die einer der Leute gebaut hat. Der Strom kommt noch vom Mast. Sie merkt sich nur, was jemand drückt und wann er wechselt. Klemmt die Klappe, legt sie vorher fest, was sie zeigt, und druckt das Gegenteil auf einen Zettel. |
 | Warum gibt es das Schaukelpferd kaputt und heil? | Es sind zwei. Das kaputte blieb im Verfallsviertel zurück. In der Stadt bekamen die Leute alles genauso noch einmal, nur heil. Das heile ist später hinter die Grenze geraten. |
 | Für wen ist das Viertel hinter der Terrasse? | Für die Leute aus der Stadt, so wie die Stadt es für das Verfallsviertel war. |
 | Warum kommt dieselbe Straße dreimal? | Es sind drei frühere Orte, einer älter als der andere. Deshalb sind sie verfallen und werden dunkler. |

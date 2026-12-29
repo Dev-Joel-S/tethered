@@ -230,7 +230,10 @@ weiß mehr und hat andere Antworten. Was in der Stadt passiert, passiert jedes M
 | Möbel und Kleinkram | Was er trägt, kommt mit über die Terrasse und bleibt drüben. In der Stadt steht es am nächsten Abend wieder da. | `Moebel` |
 
 Im Verfallsviertel steht dazu in einer offenen Bude der **Ratekasten** (`Ratekasten`, `Ratespiel`): links oder rechts, und er
-hat schon geraten. Nach zwei Runden klemmt die Klappe, und man sieht es vorher.
+hat schon geraten. Er lernt nur aus dem, was man gedrückt hat, und schummelt nicht. Nach zwei Runden klemmt die Klappe,
+und man sieht es vorher. Wer dann immer das andere drückt, gewinnt, und danach kommt ein Zettel heraus, der schon die ganze
+Runde ein Stück herausschaute: Darauf steht genau, was man gedrückt hat. Wer einmal nicht das andere nimmt, verliert
+eine Lampe, und an der Stelle stimmt der Zettel nicht.
 
 **Die Nachbarin.** Erzählt die Hauptperson vom Sturz, sagt sie: „Gestürzt? Du stehst doch.“ Danach geht es um
 Kartoffeln. Dass er anders ist als vorher, spricht sie nicht an.
