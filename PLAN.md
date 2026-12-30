@@ -227,6 +227,11 @@ die Leute leben gern dort.
 - **Golems:** Ein Golem steht sofort da und bestraft es. Alle schauen weg. Am nächsten Tag klaut niemand, und das Kind spielt nicht mehr draußen.
 - **Polizei:** Der Händler ruft, eine Polizistin läuft hinterher und bringt das Kind zurück. Es entschuldigt sich. Am nächsten Tag fehlt wieder ein Apfel, und der Händler schimpft und grüßt sie trotzdem.
 
+**Die Tür der Nachbarin** zeigt in beiden Städten das Gegenstück zum Apfel:
+
+- **Golems:** Ihre Tür steht nachts offen. Sie hat keine Angst vor Dieben, aber es kommt auch niemand mehr zu Besuch.
+- **Polizei:** Sie schließt ab, dahinter hört man Leute lachen.
+
 ### Danach: bleiben oder gehen
 
 - **Ordnungshüter bei den Golems:** Er geht neben einem Golem her und zeigt auf Leute, die etwas falsch machen. Zeigt er, kommt die Strafe sofort. Zeigt er nicht, sieht der Golem es trotzdem. Wer ihn früher gegrüßt hat, geht jetzt auf die andere Straßenseite.
