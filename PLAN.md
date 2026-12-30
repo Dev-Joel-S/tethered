@@ -78,7 +78,7 @@ Nichts davon wird angesagt. Einige dieser Folgen kommen am Ende wieder, siehe Pu
 **Vorschlag:** Die ersten beiden Abende bleiben gleich, sonst fällt niemandem auf, dass etwas nicht stimmt. Danach geht
 für jeden ein eigenes Leben weiter, in etwa fünf Stufen, die man bei den Besuchen mitbekommt.
 
-- Die Nachbarin packt. Erst steht ein Koffer im Flur, später ist sie fort, oder sie bleibt, wenn er ihr geholfen hat.
+- Die Nachbarin packt bei jedem Besuch ein Stück weiter, geht aber nie. Ob er ihr geholfen hat, merkt man daran, wie sie ihn grüßt.
 - Der Händler und die Frau mit dem Korb kommen sich näher oder streiten sich.
 - Der alte Mann schafft die Treppe nicht mehr allein.
 - Der Zeitungsmann verkauft Zeitungen, in denen steht, was passiert ist.
@@ -130,7 +130,7 @@ Diese acht und die Sagen in Punkt 8 kenne ich aus dem Kopf. Vor dem Einbauen les
 | Wartenummer | Die Nummer ist später die am Amt |
 | Zimmer | Der erste Blick in das Haus mit den drei Größen |
 | Treppe | Zeigt die Reihenfolge der Stufen im Fadenmeer |
-| Koffer | Was er einpackt, hat die Nachbarin später dabei |
+| Koffer | Was er einpackt, liegt später im Koffer der Nachbarin. Er geht im Traum damit zur Tür hinaus, sie nicht |
 
 Verpassen kann man damit nichts. Jedes Rätsel geht auch ohne den Traum. Dasselbe Bett bringt weiter denselben Traum.
 
@@ -231,6 +231,9 @@ die Leute leben gern dort.
 
 - **Golems:** Ihre Tür steht nachts offen. Sie hat keine Angst vor Dieben, aber es kommt auch niemand mehr zu Besuch.
 - **Polizei:** Sie schließt ab, dahinter hört man Leute lachen.
+
+**Ihr Koffer** steht am Ende noch im Flur, in allen Enden, auch bei „mehr Freiraum“. Erst da könnte sie wirklich gehen, und
+sie bleibt trotzdem. Warum, sagt niemand. **Vorschlag:** Ist die Tür zu, sieht man ihn durch das Fenster im Flur.
 
 ### Danach: bleiben oder gehen
 
