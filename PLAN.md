@@ -10,7 +10,32 @@ mir und das Wort **Vorschlag** dabei. Achtung, hier steht auch, wie das Spiel au
 | **Steintier im Sumpf:** Nach dem Hinsetzen kommt man erst am anderen Ufer wieder richtig hoch | Noch nicht nachgestellt. Mein Verdacht: Sobald er sich rührt, hört das Tier auf zu gehen und trägt ihn für das Spiel nicht mehr. Aufstehen und Getragenwerden kommen sich dann in die Quere | Nachstellen, dann beides trennen. Er steht jederzeit auf, läuft auf dem Rücken herum oder springt ab, und das Tier geht weiter oder wartet |
 | **Dinge springen manchmal zurück** | Die genaue Stelle kenne ich noch nicht. Verdächtig ist alles, was sich einen Ort merkt: Kisten, Möbel, das Floß, Schalter | Ein Prüflauf schiebt und trägt alles, was sich bewegen lässt, verlässt das Gebiet, kommt wieder, schläft und lädt. Danach muss jedes Ding dort sein, wo er es gelassen hat |
 
-Beides kommt vor allem anderen, denn die neue Stadt baut darauf auf, dass sich die Welt richtig merkt, was er getan hat.
+Diese beiden kommen vor allem anderen, denn die neue Stadt baut darauf auf, dass sich die Welt richtig merkt, was er getan hat.
+
+### Gedanken, die wie ein Grafikfehler aussehen
+
+**Warum das so wirkt:** Seit dem Riss ist jeder fünfte Buchstabe absichtlich fast unsichtbar, manche rutschen einen
+Bildpunkt tiefer, und am Ende verschwinden sie einzeln. Dazu schwebt der Text ohne Rahmen vor Wänden und Fenstern und
+hinkt ihm hinterher. Das sollte zerrissen wirken, sieht aber kaputt aus.
+
+**Vorschlag:** Gedanken bekommen eine eigene Form, die man sofort erkennt.
+
+- **Gedankenwolke:** ein dunkles, leicht durchsichtiges Feld mit runden, weichen Ecken. Zwei kleine Punkte führen zu seinem Kopf, unter Wasser sind es Luftblasen.
+- **Jeder Buchstabe ist lesbar.** Keiner ist blass, keiner verrutscht, keiner fehlt.
+- **Abgehackt bleibt es trotzdem,** aber durch die Worte: Es stockt bei „…“, bricht ab und kommt Wort für Wort. Am Ende geht die ganze Wolke auf einmal weg.
+- **Das Zerrissene zeigt die Wolke, nicht die Schrift.** Nach dem Riss ist ihr Rand unruhig, und bei Angst zittert er leicht.
+- **Sie bleibt an seinem Kopf** und verdeckt weder ihn noch andere Leute.
+
+Damit man alle Texte auseinanderhält:
+
+| Text | Woran man ihn erkennt |
+|---|---|
+| Er denkt | Dunkle Wolke mit zwei Punkten zum Kopf |
+| Jemand spricht | Sprechblase mit Spitze zum Mund, wie bisher |
+| Er liest etwas | Steht auf Papier, wie im Heft |
+
+Geprüft wird das auf hellem Schnee, vor Hauswänden, bei Nacht und unter Wasser. Der Text muss überall gut lesbar sein und
+ganz ins Bild passen.
 
 ## 2. Verlieren heißt: kurz vor dem Rätsel weiter
 
@@ -209,7 +234,7 @@ keine Losen.
 
 Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
 
-1. Fehler beheben, Merkpunkte vor Rätseln
+1. Fehler beheben, Gedankenwolke, Merkpunkte vor Rätseln
 2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner
 3. Hinterhöfe, Kanäle, Garten und das Haus mit den drei Größen
 4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
