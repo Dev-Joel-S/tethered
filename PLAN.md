@@ -233,7 +233,8 @@ die Leute leben gern dort.
 - **Polizei:** Sie schließt ab, dahinter hört man Leute lachen.
 
 **Ihr Koffer** steht am Ende noch im Flur, in allen Enden, auch bei „mehr Freiraum“. Erst da könnte sie wirklich gehen, und
-sie bleibt trotzdem. Warum, sagt niemand. **Vorschlag:** Ist die Tür zu, sieht man ihn durch das Fenster im Flur.
+sie bleibt trotzdem. Warum, sagt niemand, und auch in [HINTERGRUND.md](HINTERGRUND.md) bleibt es offen: Es ist ihre eigene
+Entscheidung, und an ihr zieht keiner mehr. **Vorschlag:** Ist die Tür zu, sieht man ihn durch das Fenster im Flur.
 
 ### Danach: bleiben oder gehen
 
