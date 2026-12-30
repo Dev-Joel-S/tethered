@@ -204,11 +204,34 @@ Die Fäden
 | Weg | Die Stadt danach |
 |---|---|
 | **Mehr Freiraum** (Vorschlag) | Es wird Morgen. Die Leute gehen weiter als früher, manche bis vor die Stadt. Ab und zu wird ein Faden straff, und keiner weiß, warum |
-| **Golems** | Keine Diebstähle, keine Probleme. Jede Kleinigkeit wird sofort und hart bestraft. Alle gehen leise und schauen nach unten. Die Bewohner hassen sie |
-| **Menschen** | Immer wieder wird geklaut, und darüber wird viel geschimpft. Aber man grüßt die Polizisten, redet mit ihnen und mag sie |
+| **Ganz weg** | Es gibt keine Fäden mehr, und jemand anderes sorgt für Ordnung: Golems oder Menschen |
 
-- **Selbst Ordnungshüter:** eine letzte Runde durch die Stadt. Er erwischt jemanden, den er kennt, beim Stehlen, und entscheidet, was passiert. Bei den Golems gibt es dafür keine Wahl, die Strafe kommt sofort. Genau das soll man spüren.
-- **Ins grüne Tal:** Er geht. Unten hört man die Stadt noch, je nach Weg still oder laut.
+### Golems oder Polizei
+
+Kurz gesagt: Bei den Golems ist es sicher, aber niemand fühlt sich wohl. Bei der Polizei passiert immer wieder etwas, aber
+die Leute leben gern dort.
+
+| | Golems | Polizei |
+|---|---|---|
+| **Wer sie sind** | Aus Stein, die Fadenspinne zieht sie an Fäden | Menschen aus der Stadt, ohne Faden. Manche kennt man schon |
+| **Wie streng** | Sehr streng, jede Kleinigkeit zählt | Mit Augenmaß, sie reden erst |
+| **Strafe** | Sofort und auf der Stelle, ohne Nachfragen | Festnahme, dann Gefängnis, und danach kommt man wieder heraus |
+| **Fehler** | Machen sie nie, sie hören aber auch keine Erklärung an | Machen sie, sie kommen zu spät oder nehmen den Falschen mit |
+| **Verbrechen** | Nie, auch sonst keine Probleme | Immer wieder Diebstähle |
+| **Was die Bewohner sagen** | Fast nichts, und nur leise. Sie hassen die Golems | Sie beschweren sich laut über die Diebstähle, mögen die Polizisten aber |
+| **Stimmung** | Angespannt. Leere Bänke, gerade Reihen, Schritte aus Stein | Laut und lebendig. Musik, offene Türen, auch mal Streit |
+| **Der Haken** | Oben zieht weiter jemand an Fäden, nur nicht mehr an den Menschen | Frei sein heißt auch, dass etwas schiefgeht |
+
+**Dieselbe Szene, zweimal:** Das Kind nimmt sich am Marktstand einen Apfel.
+
+- **Golems:** Ein Golem steht sofort da und bestraft es. Alle schauen weg. Am nächsten Tag klaut niemand, und das Kind spielt nicht mehr draußen.
+- **Polizei:** Der Händler ruft, eine Polizistin läuft hinterher und bringt das Kind zurück. Es entschuldigt sich. Am nächsten Tag fehlt wieder ein Apfel, und der Händler schimpft und grüßt sie trotzdem.
+
+### Danach: bleiben oder gehen
+
+- **Ordnungshüter bei den Golems:** Er geht neben einem Golem her und zeigt auf Leute, die etwas falsch machen. Zeigt er, kommt die Strafe sofort. Zeigt er nicht, sieht der Golem es trotzdem. Wer ihn früher gegrüßt hat, geht jetzt auf die andere Straßenseite.
+- **Ordnungshüter bei der Polizei:** Er läuft Streife, sucht einen Dieb und erwischt jemanden, den er kennt. Er kann ihn festnehmen, ermahnen oder laufen lassen, und jedes davon hat Folgen.
+- **Ins grüne Tal:** Er geht. Von der Stadt der Golems hört man unten nichts mehr, die andere hört man noch lange.
 
 Keiner der Wege ist der richtige. Das Spiel lobt nicht und schimpft nicht. Das bisherige Ende im Tal, wenn er dort
 dreimal schläft, bleibt.
