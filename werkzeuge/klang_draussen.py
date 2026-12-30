@@ -277,6 +277,20 @@ def luft_holen(z):
     return y
 
 
+def herz(z):
+    """Ein Herzschlag, bumm bumm. Hoch genug, dass ihn auch die kleinen Lautsprecher in einem Laptop wiedergeben."""
+    s = .5
+    t = zeit(s)
+    y = np.zeros(len(t))
+    for a, laut, f in ((.01, 1.0, 104), (.17, .7, 128)):
+        d = np.maximum(0, t - a)
+        huelle = np.exp(-d / .055) * np.clip(d / .004, 0, 1)
+        fall = f * (1 + .7 * np.exp(-d / .018))
+        ph = 2 * np.pi * np.cumsum(fall * (t > a)) / R
+        y += laut * huelle * (np.sin(ph) + .55 * np.sin(2 * ph) + .3 * np.sin(3 * ph))
+    return y
+
+
 def luftnot(z):
     s = 1.6
     t = zeit(s)
@@ -518,7 +532,7 @@ KURZ = {
     "quelle": (quelle, 2, .4), "obst": (obst, 3, .45), "obst_faellt": (obst_faellt, 2, .5), "summen": (summen, 2, .3),
     "fisch_ruft": (fisch_ruft, 2, .8), "fisch_kommt": (fisch_kommt, 1, .75), "fisch_schnappt": (fisch_schnappt, 2, .8),
     "aal_zischt": (aal_zischt, 2, .4), "aal_flieht": (aal_flieht, 1, .55), "rad_dreht": (rad_dreht, 1, .5), "schacht_laeuft": (schacht_laeuft, 2, .55),
-    "abtauchen": (abtauchen, 2, .5), "auftauchen": (auftauchen, 3, .5), "luft_holen": (luft_holen, 2, .42), "luftnot": (luftnot, 1, .5),
+    "abtauchen": (abtauchen, 2, .5), "auftauchen": (auftauchen, 3, .5), "luft_holen": (luft_holen, 2, .42), "luftnot": (luftnot, 1, .5), "herz": (herz, 1, .8),
     "brocken_atmet": (brocken_atmet, 2, .6), "brocken_hebt": (brocken_hebt, 2, .7), "brocken_schnaubt": (brocken_schnaubt, 2, .5),
     "brocken_grollt": (brocken_grollt, 2, .75), "brocken_schnappt": (brocken_schnappt, 2, .8), "brocken_schritt": (brocken_schritt, 4, .55),
     "tropft": (tropft, 3, .3), "holz_schlag": (holz_schlag, 3, .6),

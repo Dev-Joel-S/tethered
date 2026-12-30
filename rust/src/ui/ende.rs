@@ -1,4 +1,4 @@
-//! Der Titel. Nach dem ersten Abend steht er nur kurz da, dann geht es weiter. Am Schluss kommen „Von vorn“ und
+//! Der Titel. Nach dem ersten Abend steht er nur kurz da, dann geht es weiter. Am Schluss kommen „Zum Startmenü“ und
 //! „Beenden“ dazu, und der lose Buchstabe ist nicht mehr an seinem Platz.
 
 use godot::classes::tween::TweenProcessMode;
@@ -27,7 +27,7 @@ pub struct Ende {
     /// „mitte“ zeigt nur den Titel und geht dann weiter. „tal“ ist das Ende, wenn er geblieben ist.
     #[var]
     pub einstieg: GString,
-    /// 0 = Von vorn, 1 = Beenden
+    /// 0 = Zum Startmenü, 1 = Beenden
     wahl: usize,
     offen: bool,
     #[init(node = "Auswahl")]
@@ -74,7 +74,7 @@ impl ICanvasLayer for Ende {
         } else if input.is_action_just_pressed("menue_ok") {
             self.offen = false;
             klang::spiele("gewaehlt", -12.0, 1.0, 0.0);
-            let wohin = if self.wahl == 0 { "anfang" } else { "beenden" };
+            let wohin = if self.wahl == 0 { "titelbild" } else { "beenden" };
             self.signals().weiter().emit(wohin, Color::BLACK, 1.2, 2.5);
         }
     }

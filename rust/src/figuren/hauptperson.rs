@@ -224,6 +224,7 @@ pub struct Hauptperson {
     pub(super) gemeldet: bool,
     pub(super) wiegt: f32,
     pub(super) blasen: Option<Gd<CpuParticles2D>>,
+    pub(super) luftnot: schwimmen::Luftnot,
     /// Etwas trägt ihn. Siehe mitfahren.rs.
     pub(super) mitfahrt: Mitfahrt,
     /// Drei Staubwolken im Wechsel, damit die nächste die letzte nicht verschluckt.
@@ -252,6 +253,8 @@ impl ICharacterBody2D for Hauptperson {
         let blasen = schwimmen::blasen();
         self.base_mut().add_child(&blasen);
         self.blasen = Some(blasen);
+        let rand = self.luftnot.bauen();
+        self.base_mut().add_child(&rand);
     }
 
     fn physics_process(&mut self, delta: f64) {
@@ -260,6 +263,7 @@ impl ICharacterBody2D for Hauptperson {
         if self.zustand != Zustand::Schwimmt {
             self.luft = (self.luft.max(0.0) + delta / schwimmen::ATMEN).min(1.0);
         }
+        self.luftnot_zeigen(delta);
         if self.faden_bremst
             && let Some(faden) = &self.faden
         {
@@ -293,6 +297,12 @@ impl ICharacterBody2D for Hauptperson {
 
 #[godot_api]
 impl Hauptperson {
+    /// Für die Prüfungen: wie eng es ihm gerade wird, 0 bis 1.
+    #[func]
+    fn eng(&self) -> f32 {
+        self.luftnot.eng
+    }
+
     #[constant]
     const FREI: i32 = Zustand::Frei as i32;
     #[constant]

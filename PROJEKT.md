@@ -145,7 +145,7 @@ verliert höchstens ein paar Schritte. Sterben kann er nicht.
 | Kabel im Verfallsviertel | Es schlägt alle paar Sekunden zu und kündigt sich an. Er wartet oder wirft eine Dose an den Sicherungskasten, dann ist es tot. | `Takt`, `Sicherung`, `Wurfding` |
 | Hunderudel | Sie schlafen, streunen, fressen und streiten auch ohne ihn. Bemerkt ihn einer, schaut er erst, dann knurrt er, dann rennt er. Klettern können sie nicht. Steine erschrecken sie, Futter lenkt sie ab, Dosen locken sie weg. | `Rudel`, `Rudelhund`, `Versteck`, `Dach` |
 | Der Abend | Weit weg schlägt einmal die Glocke, dann wird es dunkel. Nachts sehen die Hunde schlechter. | `Tageslauf` |
-| Schlafplatz | E legt ihn hin, die Tür geht zu, und es ist der nächste Morgen. Dabei wird gespeichert. | `Schlafplatz`, `Spielstand` |
+| Schlafplatz | E legt ihn hin, die Tür geht zu, und es ist der nächste Morgen. Dabei wird gespeichert, genau wie am Anfang jedes Gebiets. | `Schlafplatz`, `Spielstand` |
 | Der Jäger | Er geht in den Häusern um und jagt nach Gehör. Schleichen hört er nicht, Rennen, Scherben und Dosen schon. Bevor er springt, klickt er und duckt sich. Hunde holt er sich auch. | `Jaeger`, `Tritt` |
 | Stock und Fackel | E hebt ihn auf. Hält er ihn vor sich, bleiben Hunde auf Abstand, beim Schlag bricht er oft. An einem Feuer wird er zur Fackel, die brennt anderthalb Minuten, und kein Tier kommt heran. Regen löscht sie. | `Stock` |
 | Bus | Er rollt los, sobald die Hauptperson weit genug vorn auf dem Dach steht. Steht sie davor, bleibt der Bus stehen. | `Rollt` |
@@ -334,8 +334,9 @@ noch einmal laufen, denn `gebiete/sumpf.tscn` wird dabei überschrieben.
 
 ## Die versunkene Stadt
 
-**Schwimmen** (`rust/src/figuren/schwimmen.rs`). Die Luft reicht für 24 Sekunden, danach bleiben noch ein paar, bis er am
-letzten Schlafplatz aufwacht. Eine Anzeige gibt es nicht. Man sieht es an den Blasen und hört es am Herz. Unter einer Decke mit
+**Schwimmen** (`rust/src/figuren/schwimmen.rs`). Die Luft reicht für 30 Sekunden, danach bleiben noch sechs, in denen er von
+selbst nach oben will, bis er am letzten Schlafplatz aufwacht. Eine Anzeige gibt es nicht. Ab der Hälfte hört man sein Herz, das immer
+schneller schlägt, vom Rand her wird es dunkel, und zweimal denkt er selbst daran. Unter einer Decke mit
 `Luftblase` holt er Atem.
 
 **Der lange Fisch** (`LangerFisch`) zählt, was wie lange im Wasser ist, und holt sich das Älteste. Ein schwimmendes Ding
@@ -427,7 +428,7 @@ kurzen ganzen Sätzen, danach nur noch in Bruchstücken, und einzelne Buchstaben
 
 ## Träume
 
-Legt er sich schlafen, träumt er meistens (`rust/src/traeume.rs`). Jeder Traum ist ein kleines Spiel mit Dingen aus seinem
+Legt er sich schlafen, träumt er (`rust/src/traeume.rs`). Jeder Traum ist ein kleines Spiel mit Dingen aus seinem
 Alltag. Verlieren kann man in keinem, und jeder hört auch von selbst auf. Beim Aufwachen bleibt ihm ein halber Satz.
 
 | Traum | Was man tut |
@@ -441,7 +442,8 @@ Alltag. Verlieren kann man in keinem, und jeder hört auch von selbst auf. Beim 
 | Der Koffer | Dinge aus dem Regal einpacken. Mit mehr als dreien geht er nicht zu, also muss etwas wieder hinaus. |
 
 Welcher kommt, hängt davon ab, wo er schläft, und davon, was er abends in seinem **Heft** aufgeschlagen hat
-(`daten/buch.json`, die Zeichnungen heißen `assets/grafik/traum/seite_*.png`). Die Hintergründe stehen in
+(`daten/buch.json`). Im selben Bett kommt derselbe Traum wieder, in einem neuen Bett einer, den er noch nicht hatte. Kennt er
+dort alle, kommt der, den er am längsten nicht hatte. Mit dem Heft sucht man sich einen anderen aus (die Zeichnungen heißen `assets/grafik/traum/seite_*.png`). Die Hintergründe stehen in
 [LESESTOFF.md](LESESTOFF.md). Rot ist in den Träumen nichts, und niemand hängt an etwas.
 
 ## Technik
@@ -562,8 +564,10 @@ Bildrate auf dem Testgerät, Windows und ein echtes Gamepad kannst nur du prüfe
 - Im Wald sinkt das Tempo bis auf etwa 60 %.
 - Das Humpeln heilt in etwa 3 Minuten Spielzeit. Jedes Mal, wenn er etwas aus eigener Kraft hinbekommt, wird es
   gleich etwas besser. Ganz gut wird es erst, wenn er einmal an einem Schlafplatz geschlafen hat.
-- Kein Tod und keine Lebensanzeige. Gespeichert wird an Schlafplätzen, die gibt es im Verfallsviertel, in den Häusern, in seinem Zimmer, im Sumpf und in der versunkenen Stadt.
-  Startmenü und Pause mit „Zu zweit“, „Steuerung“ und „Einstellungen“.
+- Kein Tod und keine Lebensanzeige. Gespeichert wird von selbst, am Anfang jedes Gebiets (erst ab dem Wald) und an Schlafplätzen. Es gibt vier Spielstände,
+  `Spielstand.stand` sagt, welcher läuft. „Hier speichern“ in der Pause legt den letzten Punkt auf einen anderen Platz, nicht die genaue Stelle.
+  Schlafplätze gibt es im Verfallsviertel, in den Häusern, in seinem Zimmer, im Sumpf und in der versunkenen Stadt.
+  Startmenü und Pause mit „Spielstände“, „Zu zweit“, „Steuerung“ und „Einstellungen“.
 - Der Verrückte stößt die Hauptperson nur um.
 - Das erste längere Gespräch führt die Hauptperson mit einer älteren Nachbarin vor dem eigenen Haus.
 - In Testversionen springen die Zifferntasten direkt zu den Gebieten.

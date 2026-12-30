@@ -89,8 +89,13 @@ impl INode for Haupt {
         let fenster = baum.get_root();
         fenster.signals().close_requested().connect_other(&*self, |ich: &mut Self| ich.beenden());
         self.menue.signals().beenden_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.beenden());
-        self.menue.signals().weiter_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.weiterspielen());
-        self.menue.signals().von_vorn_gewaehlt().connect_other(&*self, |ich: &mut Self| ich.von_vorn());
+        self.menue.signals().weiter_gewaehlt().connect_other(&*self, |ich: &mut Self, stand| ich.weiterspielen(stand));
+        self.menue.signals().neu_gewaehlt().connect_other(&*self, |ich: &mut Self, stand| ich.neues_spiel(stand));
+        self.menue.signals().startmenue_gewaehlt().connect_other(&*self, |ich: &mut Self| {
+            if !ich.wechselt {
+                ich.wechseln(TITELBILD.to_string(), Color::BLACK, 0.6, 2.5);
+            }
+        });
         // Ist der Controller der Katze weg, wartet das Spiel.
         eingabe::eingabe().signals().verloren().connect_other(&*self, |ich: &mut Self| {
             if !ich.wechselt && !ich.menue.is_visible() {
@@ -145,27 +150,33 @@ impl Haupt {
         });
     }
 
-    /// Dort weiter, wo er zuletzt geschlafen hat.
-    fn weiterspielen(&mut self) {
+    /// Dort weiter, wo dieser Stand aufgehört hat.
+    fn weiterspielen(&mut self, nummer: i32) {
         if self.wechselt {
             return;
         }
         let mut stand = spielstand::spielstand();
+        stand.bind_mut().stand = nummer;
         let da = stand.bind_mut().laden();
-        let szene = stand.bind().schlaf_szene.to_string();
+        let szene = stand.bind().weiter_bei().to_string();
         if da && SZENEN.iter().any(|s| s.name == szene) {
             self.wechseln(szene, Color::BLACK, 0.6, 0.1);
         } else {
-            self.von_vorn();
+            self.neues_spiel(nummer);
         }
     }
 
-    /// Der gespeicherte Stand bleibt liegen, bis er das nächste Mal schläft.
-    fn von_vorn(&mut self) {
+    /// Lag auf dem Platz schon etwas, bleibt es liegen, bis er im Wald ist.
+    fn neues_spiel(&mut self, nummer: i32) {
         if self.wechselt {
             return;
         }
-        spielstand::spielstand().bind_mut().neu_beginnen();
+        {
+            let mut stand = spielstand::spielstand();
+            let mut stand = stand.bind_mut();
+            stand.stand = nummer;
+            stand.neu_beginnen();
+        }
         self.wechseln(SZENEN[0].name.to_string(), Color::BLACK, 0.6, 2.5);
     }
 
@@ -216,6 +227,7 @@ impl Haupt {
             hilfe::noch_da(&ich)?;
         }
 
+        spielstand::spielstand().bind_mut().ankommen(neu.name.into());
         let mut szene = lade_szene(neu.pfad);
         if !neu.einstieg.is_empty() {
             szene.set("einstieg", &neu.einstieg.to_variant());
@@ -232,11 +244,9 @@ impl Haupt {
         buehne.add_child(&szene);
         ich.bind_mut().wechselt = false;
         if neu.name == TITELBILD {
-            let mut stand = spielstand::spielstand();
-            let kann_weiter = stand.bind_mut().laden();
-            stand.bind_mut().neu_beginnen();
+            spielstand::spielstand().bind_mut().neu_beginnen();
             let mut menue = ich.bind().menue.clone();
-            menue.bind_mut().oeffnen_am_anfang(kann_weiter);
+            menue.bind_mut().oeffnen_am_anfang();
         }
         blende(&ich, &flaeche, "color:a", 0.0.to_variant(), rein as f64).await
     }
@@ -249,12 +259,6 @@ impl Haupt {
         }
         match name.as_str() {
             "beenden" => self.beenden(),
-            "anfang" => {
-                let mut stand = spielstand::spielstand();
-                stand.bind_mut().neu_beginnen();
-                stand.bind_mut().vergessen();
-                self.wechseln(SZENEN[0].name.to_string(), farbe, raus, rein);
-            }
             _ => self.wechseln(name, farbe, raus, rein),
         }
     }

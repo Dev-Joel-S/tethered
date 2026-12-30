@@ -37,6 +37,16 @@ offset_right = 320.0
 offset_bottom = 200.0
 theme = ExtResource("thema")
 
+[node name="Hinweis" type="Label" parent="."]
+visible = false
+modulate = Color(0.62, 0.67, 0.72, 1)
+offset_left = 40.0
+offset_top = 70.0
+offset_right = 440.0
+offset_bottom = 100.0
+theme = ExtResource("thema")
+horizontal_alignment = 1
+
 [node name="Steuerung" type="GridContainer" parent="."]
 visible = false
 offset_left = 52.0

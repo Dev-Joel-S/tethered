@@ -142,8 +142,11 @@ Schalter, eine Leiter. Kein Text sagt, wo das geht. Es glimmt, dampft, klappert 
 Was er in der Hand hat, wirft er mit derselben Taste, geduckt legt er es nur hin. In dunklen Türen kann er
 sich verstecken. Rennen geht später von selbst, wenn er eine Weile in dieselbe Richtung läuft.
 
-Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei wird gespeichert, und mit „Weiter“ im
-Startmenü geht es dort weiter. Meistens träumt er etwas, und das spielt man auch. „Von vorn“ steht in der Pause.
+Wo etwas Weiches unter einem Dach liegt, kann er mit E schlafen. Dabei träumt er, und das
+spielt man auch. Im selben Bett kommt derselbe Traum noch einmal.
+
+Gespeichert wird von selbst, am Anfang jedes Gebiets und wenn er schläft. Es gibt vier Spielstände. Unter „Spielstände“ im
+Startmenü und in der Pause kann man sie laden, löschen oder den letzten Punkt noch auf einen anderen Platz legen.
 Schlafplätze gibt es im Verfallsviertel, bei den verlassenen Häusern, in seinem Zimmer, im Sumpf und in der versunkenen Stadt.
 
 Es gibt keinen Tod und kaum Zeitdruck. Die meisten Stellen kann man sich in Ruhe anschauen, bevor man etwas tut.

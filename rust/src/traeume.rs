@@ -86,16 +86,32 @@ fn passt_zu(ort: &str) -> &'static [&'static str] {
     }
 }
 
-fn war_schon(name: &str) -> bool {
-    spielstand::spielstand().bind().welt.contains_key(format!("getraeumt/{name}"))
-}
-
-/// Was er vor dem Einschlafen gelesen hat, träumt er. Sonst einen, den er noch nicht hatte, und irgendwann keinen mehr.
-fn naechster(ort: &str) -> Option<String> {
+/// Was er vor dem Einschlafen gelesen hat, träumt er. Sonst kommt im selben Bett derselbe Traum wie beim letzten Mal. In
+/// einem neuen Bett ist es einer, den er noch nicht hatte, und kennt er hier schon alle,
+/// kommt der, den er am längsten nicht hatte, egal woher. Eine Nacht ganz ohne gibt es so nicht mehr.
+fn naechster(ort: &str, bett: &str) -> Option<String> {
     let gelesen = spielstand::spielstand().bind_mut().welt.remove("gelesen").map(|g| g.to_string());
     gelesen.filter(|g| ALLE.contains(&g.as_str())).or_else(|| {
-        let offen = passt_zu(ort).iter().find(|n| !war_schon(n));
-        offen.map(|n| n.to_string())
+        let stand = spielstand::spielstand();
+        let stand = stand.bind();
+        // Nur für Prüfungen, denen ein Traum dazwischenkäme.
+        if stand.welt.contains_key("traumlos") {
+            return None;
+        }
+        let hier = stand.welt.get(bett).map(|n| n.to_string()).filter(|n| ALLE.contains(&n.as_str()));
+        let alte = passt_zu(ort);
+        if alte.is_empty() {
+            return None;
+        }
+        let kennt = |n: &str| stand.welt.contains_key(format!("getraeumt/{n}"));
+        let neu = alte.iter().find(|n| !kennt(n));
+        // Die zwei aus den Bergen bleiben dort, bis er sie kennt.
+        let zuletzt = |n: &str| stand.welt.get(format!("traum_zuletzt/{n}")).map_or(0, |v| v.to::<i64>());
+        let wieder = || {
+            let da = ALLE.iter().filter(|n| kennt(n) || !["treppe", "koffer"].contains(n));
+            da.min_by_key(|n| (kennt(n), zuletzt(n)))
+        };
+        hier.or_else(|| neu.or_else(wieder).map(|n| n.to_string()))
     })
 }
 
@@ -241,9 +257,10 @@ impl Traum {
     }
 }
 
-/// Träumt, falls hier noch etwas zu träumen ist, und sagt, ob es so war. Danach ist alles schwarz, und wer das bestellt hat, macht wieder hell.
-pub async fn traeumen(ich: &Gd<Node>, ort: &str) -> Result<bool, Weg> {
-    let Some(name) = naechster(ort) else {
+/// Träumt, falls es zu diesem Ort Träume gibt, und sagt, ob es so war. Das Bett merkt sich, welcher es war. Danach ist alles schwarz, und wer das bestellt hat, macht wieder hell.
+pub async fn traeumen(ich: &Gd<Node>, ort: &str, bett: &str) -> Result<bool, Weg> {
+    let bett = format!("traum_im_bett/{ort}/{bett}");
+    let Some(name) = naechster(ort, &bett) else {
         return Ok(false);
     };
     let mut ebene = CanvasLayer::new_alloc();
@@ -261,6 +278,10 @@ pub async fn traeumen(ich: &Gd<Node>, ort: &str) -> Result<bool, Weg> {
         let mut stand = stand.bind_mut();
         let erstes = !stand.welt.contains_key(format!("getraeumt/{name}"));
         stand.welt.set(format!("getraeumt/{name}"), true);
+        stand.welt.set(bett.as_str(), name.as_str());
+        let wievielter = stand.welt.get("traum_zahl").map_or(0, |v| v.to::<i64>()) + 1;
+        stand.welt.set("traum_zahl", wievielter);
+        stand.welt.set(format!("traum_zuletzt/{name}"), wievielter);
         if erstes {
             stand.welt.set("nachhall", danach);
         }

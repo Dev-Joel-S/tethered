@@ -6,12 +6,13 @@ use godot::classes::input::MouseMode;
 use godot::classes::node::ProcessMode;
 use godot::classes::{
     CanvasLayer, ColorRect, Control, GridContainer, ICanvasLayer, Input, InputEvent, InputEventMouseButton,
-    InputEventMouseMotion, Label, Sprite2D, VBoxContainer,
+    InputEventMouseMotion, Label, Sprite2D, Time, VBoxContainer, control,
 };
 use godot::global::{HorizontalAlignment, MouseButton};
 use godot::prelude::*;
 
 use crate::spiel::einstellungen::{self, VOLL};
+use crate::spiel::spielstand::{STAENDE, spielstand};
 use crate::spiel::{eingabe, klang};
 use crate::ui::quellen::Quellen;
 
@@ -48,12 +49,22 @@ enum Seite {
     Einstellungen,
     /// Woher die Ideen kommen.
     Buch,
+    /// Die Spielstände, und was man mit einem davon machen kann.
+    Staende,
+    Stand,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Punkt {
     Weiter,
-    VonVorn,
+    Neu,
+    Staende,
+    Platz(i32),
+    Laden,
+    Speichern,
+    Ersetzen,
+    Loeschen,
+    Startmenue,
     ZuZweit,
     Steuerung,
     Einstellungen,
@@ -72,8 +83,16 @@ pub struct Menue {
     /// Vor dem Titelbild. Dann läuft noch kein Spiel, das man anhalten könnte.
     #[var]
     pub am_anfang: bool,
-    /// Gibt es einen Stand, bei dem es weitergeht?
-    kann_weiter: bool,
+    /// Der Stand, bei dem es weitergeht. 0 heißt, es gibt keinen.
+    letzter: i32,
+    /// Welche Plätze belegt sind und was dann dort steht.
+    plaetze: [Option<String>; STAENDE as usize],
+    /// Der Stand, um den es gerade geht.
+    platz: i32,
+    /// Alle Plätze sind voll, und er sucht einen für ein neues Spiel.
+    sucht: bool,
+    /// Löschen fragt noch einmal nach.
+    sicher: bool,
     #[init(node = "Dunkel")]
     dunkel: OnReady<Gd<ColorRect>>,
     #[init(node = "Liste")]
@@ -82,6 +101,8 @@ pub struct Menue {
     frage: OnReady<Gd<VBoxContainer>>,
     #[init(node = "Frage/Paar")]
     paar: OnReady<Gd<Label>>,
+    #[init(node = "Hinweis")]
+    hinweis: OnReady<Gd<Label>>,
     #[init(node = "Steuerung")]
     steuerung: OnReady<Gd<GridContainer>>,
     #[init(node = "Buch")]
@@ -127,6 +148,7 @@ impl ICanvasLayer for Menue {
             match (self.seite, self.am_anfang) {
                 (Seite::Liste, true) => {}
                 (Seite::Liste, false) => self.schliessen(),
+                (Seite::Stand, _) => self.blaettere_zu(Seite::Staende),
                 _ => self.blaettere_zu(Seite::Liste),
             }
         } else if self.seite == Seite::Frage {
@@ -168,11 +190,14 @@ impl ICanvasLayer for Menue {
 impl Menue {
     #[signal]
     pub fn beenden_gewaehlt();
-    /// Am Anfang: beim gespeicherten Stand weitermachen.
+    /// Bei diesem Stand weitermachen.
     #[signal]
-    pub fn weiter_gewaehlt();
+    pub fn weiter_gewaehlt(stand: i32);
+    /// Auf diesem Platz ein neues Spiel anfangen.
     #[signal]
-    pub fn von_vorn_gewaehlt();
+    pub fn neu_gewaehlt(stand: i32);
+    #[signal]
+    pub fn startmenue_gewaehlt();
 
     /// Hält das Spiel an.
     #[func]
@@ -184,19 +209,38 @@ impl Menue {
 
     /// Vor dem Titelbild.
     #[func]
-    pub fn oeffnen_am_anfang(&mut self, kann_weiter: bool) {
+    pub fn oeffnen_am_anfang(&mut self) {
         self.am_anfang = true;
-        self.kann_weiter = kann_weiter;
         self.aufmachen();
     }
 
     fn aufmachen(&mut self) {
         let (oben, unten) = if self.am_anfang { (132.0, 236.0) } else { (70.0, 200.0) };
-        self.liste.set_position(Vector2::new(160.0, oben));
-        self.liste.set_size(Vector2::new(160.0, unten - oben));
+        // Breit genug für die Spielstände.
+        self.liste.set_position(Vector2::new(60.0, oben));
+        self.liste.set_size(Vector2::new(360.0, unten - oben));
+        self.nachsehen();
         self.blaettere_zu(Seite::Liste);
         self.base_mut().show();
         Input::singleton().set_mouse_mode(MouseMode::VISIBLE);
+    }
+
+    /// Liest, was auf den Plätzen steht.
+    fn nachsehen(&mut self) {
+        let stand = spielstand();
+        let stand = stand.bind();
+        self.letzter = stand.letzter();
+        let zeit = Time::singleton();
+        // Die Uhr hier, nicht die in Greenwich.
+        let versatz = zeit.get_time_zone_from_system().get("bias").map_or(0.0, |b| crate::hilfe::zahl(&b)) as i64 * 60;
+        for i in 0..STAENDE {
+            self.plaetze[i as usize] = stand.eintrag(i + 1).map(|e| {
+                let d = zeit.get_datetime_dict_from_unix_time(e.wann as i64 + versatz);
+                let teil = |name: &str| d.get(name).map_or(0, |w| crate::hilfe::zahl(&w) as i32);
+                let wann = format!("{}.{}. {:02}:{:02}", teil("day"), teil("month"), teil("hour"), teil("minute"));
+                format!("{}, {wann}", ortsname(&e.szene, e.abende, e.tag))
+            });
+        }
     }
 
     #[func]
@@ -218,9 +262,17 @@ impl Menue {
             Seite::Frage => vec![],
             Seite::Steuerung | Seite::Buch => vec![Zurueck],
             Seite::Einstellungen => vec![Vollbild, Lautstaerke, Musik, Zurueck],
-            Seite::Liste if !self.am_anfang => vec![Weiter, ZuZweit, Steuerung, Einstellungen, VonVorn, Beenden],
-            Seite::Liste if self.kann_weiter => vec![Weiter, VonVorn, ZuZweit, Steuerung, Einstellungen, Beenden],
-            Seite::Liste => vec![VonVorn, ZuZweit, Steuerung, Einstellungen, Beenden],
+            Seite::Liste if !self.am_anfang => {
+                vec![Weiter, Staende, ZuZweit, Steuerung, Einstellungen, Startmenue, Beenden]
+            }
+            Seite::Liste if self.letzter > 0 => vec![Weiter, Neu, Staende, ZuZweit, Steuerung, Einstellungen, Beenden],
+            Seite::Liste => vec![Neu, ZuZweit, Steuerung, Einstellungen, Beenden],
+            Seite::Staende => (1..=STAENDE).map(Platz).chain([Zurueck]).collect(),
+            Seite::Stand if self.sucht => vec![Ersetzen, Zurueck],
+            Seite::Stand if self.am_anfang => vec![Laden, Loeschen, Zurueck],
+            // Der laufende Stand schreibt sich von selbst, den gibt es nur zum Laden.
+            Seite::Stand if self.laeuft(self.platz) => vec![Laden, Zurueck],
+            Seite::Stand => vec![Speichern, Laden, Loeschen, Zurueck],
         }
     }
 
@@ -228,8 +280,17 @@ impl Menue {
         let w = einstellungen::werte();
         match punkt {
             Punkt::Weiter => "Weiter".into(),
-            Punkt::VonVorn if self.am_anfang => "Neues Spiel".into(),
-            Punkt::VonVorn => "Von vorn".into(),
+            Punkt::Neu => "Neues Spiel".into(),
+            Punkt::Staende => "Spielstände".into(),
+            Punkt::Platz(i) => {
+                let was = self.plaetze[i as usize - 1].as_deref().unwrap_or("leer");
+                format!("{i}:  {was}{}", if self.laeuft(i) { "  (läuft)" } else { "" })
+            }
+            Punkt::Laden => "Laden".into(),
+            Punkt::Speichern => "Hier speichern".into(),
+            Punkt::Ersetzen => "Ersetzen".into(),
+            Punkt::Loeschen => if self.sicher { "Wirklich löschen" } else { "Löschen" }.into(),
+            Punkt::Startmenue => "Zum Startmenü".into(),
             Punkt::ZuZweit => if eingabe::zu_zweit() { "Allein" } else { "Zu zweit" }.into(),
             Punkt::Steuerung => "Steuerung".into(),
             Punkt::Einstellungen => "Einstellungen".into(),
@@ -239,6 +300,29 @@ impl Menue {
             Punkt::Musik => format!("Musik: {}", w.musik),
             Punkt::Zurueck => "Zurück".into(),
         }
+    }
+
+    fn laeuft(&self, platz: i32) -> bool {
+        !self.am_anfang && spielstand().bind().stand == platz
+    }
+
+    /// Einer der Plätze. Ein leerer wird gleich genommen, sonst kommt erst die Frage, was damit sein soll.
+    fn nimm_platz(&mut self, i: i32) {
+        self.platz = i;
+        if self.plaetze[i as usize - 1].is_some() {
+            self.blaettere_zu(Seite::Stand);
+        } else if self.am_anfang {
+            self.schliessen();
+            self.signals().neu_gewaehlt().emit(i);
+        } else {
+            self.sichern();
+        }
+    }
+
+    fn sichern(&mut self) {
+        spielstand().bind_mut().schreiben(self.platz);
+        self.nachsehen();
+        self.blaettere_zu(Seite::Staende);
     }
 
     /// Das Buch oben rechts kommt nach der letzten Zeile.
@@ -251,6 +335,7 @@ impl Menue {
             self.zuletzt = self.wahl;
         }
         self.wahl = i;
+        self.sicher = false;
         self.zeigen();
     }
 
@@ -280,12 +365,47 @@ impl Menue {
             Punkt::Weiter => {
                 self.schliessen();
                 if self.am_anfang {
-                    self.signals().weiter_gewaehlt().emit();
+                    let letzter = self.letzter;
+                    self.signals().weiter_gewaehlt().emit(letzter);
                 }
             }
-            Punkt::VonVorn => {
+            Punkt::Neu => {
+                let leerer = spielstand().bind().leerer();
+                if leerer > 0 {
+                    self.nimm_platz(leerer);
+                } else {
+                    self.sucht = true;
+                    self.blaettere_zu(Seite::Staende);
+                }
+            }
+            Punkt::Staende => {
+                self.sucht = false;
+                self.blaettere_zu(Seite::Staende);
+            }
+            Punkt::Platz(i) => self.nimm_platz(i),
+            Punkt::Laden => {
+                let platz = self.platz;
                 self.schliessen();
-                self.signals().von_vorn_gewaehlt().emit();
+                self.signals().weiter_gewaehlt().emit(platz);
+            }
+            Punkt::Ersetzen => {
+                let platz = self.platz;
+                self.schliessen();
+                self.signals().neu_gewaehlt().emit(platz);
+            }
+            Punkt::Speichern => self.sichern(),
+            Punkt::Loeschen if !self.sicher => {
+                self.sicher = true;
+                self.zeigen();
+            }
+            Punkt::Loeschen => {
+                spielstand().bind_mut().loeschen(self.platz);
+                self.nachsehen();
+                self.blaettere_zu(Seite::Staende);
+            }
+            Punkt::Startmenue => {
+                self.schliessen();
+                self.signals().startmenue_gewaehlt().emit();
             }
             Punkt::ZuZweit if eingabe::zu_zweit() => {
                 eingabe::eingabe().bind_mut().allein();
@@ -295,6 +415,7 @@ impl Menue {
             Punkt::Steuerung => self.blaettere_zu(Seite::Steuerung),
             Punkt::Einstellungen => self.blaettere_zu(Seite::Einstellungen),
             Punkt::Beenden => self.signals().beenden_gewaehlt().emit(),
+            Punkt::Zurueck if self.seite == Seite::Stand => self.blaettere_zu(Seite::Staende),
             Punkt::Zurueck => self.blaettere_zu(Seite::Liste),
             Punkt::Vollbild | Punkt::Lautstaerke | Punkt::Musik => self.verstellen(richtung),
         }
@@ -326,11 +447,15 @@ impl Menue {
         let von = self.seite;
         self.seite = seite;
         self.wahl = 0;
+        self.sicher = false;
         // Zurück steht man wieder dort, wo man herkam.
         let da = match (seite, von) {
             (Seite::Liste, Seite::Frage) => Some(Punkt::ZuZweit),
             (Seite::Liste, Seite::Steuerung) => Some(Punkt::Steuerung),
             (Seite::Liste, Seite::Einstellungen) => Some(Punkt::Einstellungen),
+            (Seite::Liste, Seite::Staende) if self.sucht => Some(Punkt::Neu),
+            (Seite::Liste, Seite::Staende) => Some(Punkt::Staende),
+            (Seite::Staende, Seite::Stand | Seite::Staende) => Some(Punkt::Platz(self.platz)),
             _ => None,
         };
         if let Some(i) = self.punkte().iter().position(|p| Some(*p) == da) {
@@ -345,10 +470,21 @@ impl Menue {
         self.buch.set_visible(seite == Seite::Buch);
         self.frage.set_visible(seite == Seite::Frage);
         self.steuerung.set_visible(seite == Seite::Steuerung);
+        self.hinweis.set_visible(matches!(seite, Seite::Staende | Seite::Stand));
+        let platz = (seite == Seite::Stand).then(|| self.text(Punkt::Platz(self.platz)));
+        self.hinweis.set_text(&platz.unwrap_or_else(|| {
+            if self.sucht {
+                "Alles voll. Welcher soll weg?".into()
+            } else {
+                "Gespeichert wird von selbst: in jedem neuen Gebiet\nund immer, wenn er schläft.".into()
+            }
+        }));
         // Unter der Tabelle soll der Titel nicht mehr durchscheinen.
         let dicht = if self.am_anfang { 0.96 } else { 0.84 };
         self.dunkel.set_color(Color::from_rgba(0.02, 0.025, 0.035, dicht));
-        self.dunkel.set_visible(!self.am_anfang || matches!(seite, Seite::Steuerung | Seite::Frage));
+        self.dunkel.set_visible(
+            !self.am_anfang || matches!(seite, Seite::Steuerung | Seite::Frage | Seite::Staende | Seite::Stand),
+        );
         let paar = eingabe::eingabe().bind().paar_da();
         self.paar.set_visible(paar);
         self.zeigen();
@@ -384,6 +520,7 @@ impl Menue {
         ort.y = match (self.seite, self.am_anfang) {
             (Seite::Steuerung, _) => 236.0,
             (Seite::Buch, _) => 251.0,
+            (Seite::Staende | Seite::Stand, _) => 112.0,
             (_, true) => 132.0,
             _ => 84.0,
         };
@@ -391,6 +528,8 @@ impl Menue {
         while (self.liste.get_child_count() as usize) < punkte.len() {
             let mut zeile = Label::new_alloc();
             zeile.set_horizontal_alignment(HorizontalAlignment::CENTER);
+            zeile.set_h_size_flags(control::SizeFlags::SHRINK_CENTER);
+            zeile.set_custom_minimum_size(Vector2::new(160.0, 0.0));
             self.liste.add_child(&zeile);
         }
         for (i, k) in self.liste.get_children().iter_shared().enumerate() {
@@ -405,4 +544,26 @@ impl Menue {
             }
         }
     }
+}
+
+/// Wie der Ort im Menü heißt, und der wievielte Abend oder Tag es ist.
+fn ortsname(szene: &str, abende: i32, tag: i32) -> String {
+    let name = match szene {
+        "wald" | "klippe" | "sturz" => "Wald",
+        "aufprall" | "leere" => "Unter der Klippe",
+        "forst" => "Forst",
+        "verfall" => "Verfallsviertel",
+        "haeuser" => "Verlassene Häuser",
+        "neubau" | "zurueck" | "wohnung" => "Neubau",
+        "land" => "Offenes Land",
+        "sumpf" => "Sumpf",
+        "versunken" => "Versunkene Stadt",
+        "gebirge" => "Gebirge",
+        "tal" => "Tal",
+        "aufbruch" => return "Ganz am Anfang".into(),
+        // Beim Ankommen zählt der neue Abend erst.
+        "wieder" | "daheim" | "treppe" => return format!("Stadt, Abend {}", abende + 2),
+        _ => return format!("Stadt, Abend {}", abende + 1),
+    };
+    if matches!(name, "Wald" | "Unter der Klippe" | "Forst") { name.into() } else { format!("{name}, Tag {tag}") }
 }

@@ -262,7 +262,7 @@ impl Tageslauf {
         ich.clone().bind_mut().vergessen_wo(&platz);
         let ort = ich.bind().szenenname.to_string();
         ich.clone().bind_mut().tiere_ruhen(true);
-        let getraeumt = traeume::traeumen(&ich.clone().upcast(), &ort).await;
+        let getraeumt = traeume::traeumen(&ich.clone().upcast(), &ort, &platz.get_name().to_string()).await;
         noch_da(&ich)?;
         ich.clone().bind_mut().tiere_ruhen(false);
         getraeumt?;

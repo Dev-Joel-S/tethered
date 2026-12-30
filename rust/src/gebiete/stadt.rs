@@ -316,7 +316,7 @@ impl Stadt {
             stand.speichern();
         }
         // Auch wer hier träumt, wacht am selben Abend auf.
-        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "stadt").await?;
+        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "stadt", "Bett").await?;
         let dauer = if schon_dunkel { 0.3 } else { 1.6 };
         gebiet.signals().weiter().emit("daheim", Color::from_rgb(0.0, 0.0, 0.0), dauer, 1.8);
         Ok(())

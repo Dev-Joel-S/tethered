@@ -65,7 +65,8 @@ pub struct Neubau {
     weit: f32,
     zeit: f32,
     strom: Option<f32>,
-    ueberfall_bei: f32,
+    /// Wo zwischen den beiden Stellen er kommt, 0 bis 1.
+    ueberfall_bei: Option<f32>,
     er: Option<Gd<Verrueckter>>,
     schluss: Option<f32>,
     schlaeft: bool,
@@ -97,7 +98,7 @@ impl INode for Neubau {
                 self.spaeter(x);
             }
             "wohnung" => self.in_der_wohnung(),
-            _ => self.ueberfall_bei = zufall(self.ueberfall.x, self.ueberfall.y),
+            _ => self.ueberfall_bei = Some(zufall(0.0, 1.0)),
         }
         let welt = self.gebiet.get_node_as::<Node2D>("Welt");
         moebel::auspacken(&welt, 200.0);
@@ -125,8 +126,8 @@ impl INode for Neubau {
                 }
             }
         }
-        if self.ueberfall_bei > 0.0 && x > self.ueberfall_bei {
-            self.ueberfall_bei = 0.0;
+        if self.ueberfall_bei.is_some_and(|wo| x > lerp(self.ueberfall.x, self.ueberfall.y, wo)) {
+            self.ueberfall_bei = None;
             self.auftauchen();
         }
         // Auf die Baustelle folgt er nicht.
@@ -280,7 +281,7 @@ impl Neubau {
             }
             stand.speichern();
         }
-        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "neubau").await?;
+        let schon_dunkel = traeume::traeumen(&ich.clone().upcast(), "neubau", "Decke").await?;
         let dauer = if schon_dunkel { 0.3 } else { 1.6 };
         gebiet.signals().weiter().emit("wohnung", Color::from_rgb(0.0, 0.0, 0.0), dauer, 1.8);
         Ok(())

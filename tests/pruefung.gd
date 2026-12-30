@@ -25,11 +25,11 @@ func _ready() -> void:
 		"hinueber": _hinueber, "wiese": _wiese, "pferde": _pferde, "sturm": _sturm, "see": _see,
 		"aufbruch": _aufbruch, "jagd": _jagd, "forst": _forst, "zu_zweit": _zu_zweit, "schulter": _schulter, "weich": _weich,
 		"rudel": _rudel, "beute": _beute, "schlafen": _schlafen, "nacht_draussen": _nacht_draussen,
-		"weglocken": _weglocken, "weiterspielen": _weiterspielen,
+		"weglocken": _weglocken, "weiterspielen": _weiterspielen, "spielstaende": _spielstaende,
 		"jaeger": _jaeger, "licht": _licht, "stock": _stock, "stockwerke": _stockwerke, "hundejagd": _hundejagd,
 		"klang": _klang, "menue": _menue, "gedanken": _gedanken,
 		"kasten": _kasten, "haende": _haende, "lager": _lager, "wohnung": _wohnung, "daheim": _daheim, "zuwerfen": _zuwerfen, "stadthund": _stadthund, "blumentopf": _blumentopf, "ball_halten": _ball_halten, "mitnehmen": _mitnehmen, "wissen": _wissen, "mulmig": _mulmig, "von_selbst": _von_selbst,
-		"traeume": _traeume, "traeume_faul": _traeume_faul, "traumregeln": _traumregeln, "traumort": _traumort, "buch": _buch,
+		"traeume": _traeume, "traeume_faul": _traeume_faul, "traumregeln": _traumregeln, "traumort": _traumort, "traumfolge": _traumfolge, "buch": _buch,
 		"menuebuch": _menuebuch, "automat": _automat, "schlange": _schlange, "rauch": _rauch, "raten": _raten,
 	}
 	_sumpf = PruefungSumpf.new(self)
@@ -288,7 +288,7 @@ func _ereignis(aktion: String) -> void:
 		await _bilder(2)
 
 
-## „Von vorn“ am Ende führt zurück an den Anfang, und alles ist wie am Anfang.
+## „Zum Startmenü“ am Ende führt zurück, und ein neues Spiel ist wie am Anfang.
 func _neustart() -> void:
 	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
 	haupt.start = "ende"
@@ -298,7 +298,10 @@ func _neustart() -> void:
 	await _bilder(330)
 	await _druck("menue_ok")
 	await _bilder(200)
-	pruefe(haupt.aktueller_name == "aufbruch", "„Von vorn“ führt nicht an den Anfang, sondern nach: " + haupt.aktueller_name)
+	pruefe(haupt.aktueller_name == "titelbild" and (haupt.get_node("Menue") as Menue).visible, "„Zum Startmenü“ führt nach: " + haupt.aktueller_name)
+	await _waehle(haupt, "Neues Spiel")
+	await _bilder(200)
+	pruefe(haupt.aktueller_name == "aufbruch", "„Neues Spiel“ führt nach: " + haupt.aktueller_name)
 	pruefe(not Spielstand.frei and Spielstand.verletzung == 0.0, "der Spielstand wird nicht zurückgesetzt")
 	var hauptperson := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
 	pruefe(hauptperson != null and hauptperson.faden != null and hauptperson.faden.sichtbarkeit == 1.0, "den Faden der Hauptperson sieht man am Anfang nicht")
@@ -2240,7 +2243,7 @@ func _weglocken() -> void:
 	await _zu(gebiet)
 
 
-## Mit einem gespeicherten Stand geht es am Schlafplatz weiter. „Von vorn“ in der Pause führt an den Anfang.
+## Mit einem gespeicherten Stand geht es am Schlafplatz weiter. Aus der Pause geht es ins Startmenü.
 func _weiterspielen() -> void:
 	Spielstand.neu_beginnen()
 	Spielstand.datei = "user://pruefung2.json"
@@ -2260,11 +2263,106 @@ func _weiterspielen() -> void:
 	await _ereignis("pause")
 	await _bilder(10)
 	pruefe(get_tree().paused, "die Pause geht nicht auf")
-	await _waehle(haupt, "Von vorn")
-	await _bilder(60 * 5)
-	pruefe(haupt.aktueller_name == "aufbruch" and not get_tree().paused and Spielstand.tag == 1, "Von vorn führt nach %s" % haupt.aktueller_name)
+	pruefe(not "Von vorn" in _menuezeilen(haupt), "„Von vorn“ steht noch in der Pause")
+	await _waehle(haupt, "Zum Startmenü")
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "titelbild" and not get_tree().paused and _menuezeilen(haupt)[0] == "Weiter", "„Zum Startmenü“ führt nach %s" % haupt.aktueller_name)
 	Spielstand.vergessen()
 	Spielstand.datei = ""
+	haupt.queue_free()
+	await _bilder(3)
+	Spielstand.neu_beginnen()
+
+
+## Vier Spielstände. Sie kommen sich nicht in die Quere, lassen sich in der Pause ablegen, laden und löschen.
+func _spielstaende() -> void:
+	Spielstand.neu_beginnen()
+	Spielstand.datei = "user://pruefung3.json"
+	for i in range(1, 5):
+		Spielstand.loeschen(i)
+	# Ein Stand von früher: ohne Ort, ohne Zeit, und bei den Gesprächen steht nur, wie oft.
+	var alt := FileAccess.open(Spielstand.datei, FileAccess.WRITE)
+	alt.store_string(JSON.stringify({"fassung": 1, "szene": "verfall", "platz": "Bett2", "tag": 3, "uhr": 0.74, "abende": 2, "gehoert": {"satz": 2}, "welt": {"a/b": 1}}))
+	alt.close()
+	Spielstand.stand = 1
+	pruefe(Spielstand.letzter() == 1 and Spielstand.leerer() == 2, "der alte Stand fehlt: %d, %d" % [Spielstand.letzter(), Spielstand.leerer()])
+	pruefe(Spielstand.laden() and Spielstand.frei and Spielstand.wacht_auf and Spielstand.weiter_bei() == "verfall" and Spielstand.kennt("satz") == 2, "ein alter Stand lädt nicht richtig")
+	# Alles, was er weiß, kommt am Anfang eines Gebiets wieder genauso heraus.
+	Spielstand.neu_beginnen()
+	Spielstand.stand = 2
+	Spielstand.ankommen("aufbruch")
+	pruefe(Spielstand.leerer() == 2, "ganz am Anfang wird schon gespeichert")
+	Spielstand.welt["wald/ding"] = 7.0
+	Spielstand.ankommen("wald")
+	Spielstand.welt["wald/ding"] = 9.0
+	Spielstand.neu_beginnen()
+	pruefe(Spielstand.laden() and not Spielstand.frei and not Spielstand.wacht_auf and Spielstand.weiter_bei() == "wald" and Spielstand.welt["wald/ding"] == 7.0, "im Wald geht es falsch weiter")
+	pruefe(Spielstand.letzter() == 2 and Spielstand.leerer() == 3, "der letzte Stand ist %d" % Spielstand.letzter())
+	Spielstand.neu_beginnen()
+
+	var haupt: Haupt = (load("res://spiel/haupt.tscn") as PackedScene).instantiate()
+	add_child(haupt)
+	await _bilder(60 * 4)
+	pruefe(_menuezeilen(haupt) == PackedStringArray(["Weiter", "Neues Spiel", "Spielstände", "Zu zweit", "Steuerung", "Einstellungen", "Beenden"]), "falsches Menü: %s" % _menuezeilen(haupt))
+	await _waehle(haupt, "Weiter")
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "wald" and Spielstand.stand == 2, "„Weiter“ führt nach %s auf Platz %d" % [haupt.aktueller_name, Spielstand.stand])
+	# In der Pause: auf einen leeren Platz ablegen, dann den ersten laden.
+	await _ereignis("pause")
+	await _waehle(haupt, "Spielstände")
+	await _bilder(3)
+	var menue := haupt.get_node("Menue") as Menue
+	var schrift := (load("res://ui/thema.tres") as Theme).default_font
+	for feld: Label in menue.find_children("*", "Label", true, false):
+		if feld.is_visible_in_tree():
+			pruefe(Rect2(0, 0, 480, 270).encloses(feld.get_global_rect()), "„%s“ ragt aus dem Bild: %s" % [feld.text, feld.get_global_rect()])
+			for i in feld.text.length():
+				pruefe(feld.text[i] == "\n" or schrift.has_char(feld.text.unicode_at(i)), "Zeichen „%s“ fehlt in der Schrift" % feld.text[i])
+	var zeilen := _menuezeilen(haupt)
+	pruefe(zeilen.size() == 5 and zeilen[0].begins_with("1:  Verfallsviertel, Tag 3") and zeilen[1].begins_with("2:  Wald") and zeilen[1].ends_with("(läuft)") and zeilen[2] == "3:  leer", "falsche Spielstände: %s" % zeilen)
+	await _ereignis("menue_runter")
+	await _ereignis("menue_runter")
+	await _ereignis("menue_ok")
+	pruefe(_menuezeilen(haupt)[2].begins_with("3:  Wald") and Spielstand.stand == 2, "auf dem leeren Platz steht nichts: %s" % _menuezeilen(haupt))
+	await _ereignis("menue_ok")
+	pruefe(_menuezeilen(haupt) == PackedStringArray(["Hier speichern", "Laden", "Löschen", "Zurück"]), "falsche Wahl: %s" % _menuezeilen(haupt))
+	var knopf := menue.get_node("Liste").get_child(0) as Label
+	pruefe(absf(knopf.get_global_rect().get_center().x - 240.0) <= 1.0, "die Liste steht nicht in der Mitte: %s" % knopf.get_global_rect())
+	await _waehle(haupt, "Löschen")
+	pruefe(_menuezeilen(haupt)[2] == "Wirklich löschen" and Spielstand.leerer() == 4, "beim Löschen fragt keiner nach")
+	await _ereignis("menue_ok")
+	pruefe(_menuezeilen(haupt)[2] == "3:  leer" and Spielstand.leerer() == 3, "der Stand ist noch da: %s" % _menuezeilen(haupt))
+	await _ereignis("menue_hoch")
+	await _ereignis("menue_hoch")
+	await _ereignis("menue_ok")
+	await _waehle(haupt, "Laden")
+	await _bilder(60 * 9)
+	var er := get_tree().get_first_node_in_group("hauptperson") as Hauptperson
+	pruefe(haupt.aktueller_name == "verfall" and Spielstand.stand == 1 and Spielstand.tag == 3 and absf(er.global_position.x - 3750.0) < 8.0, "Laden führt nach %s, %s" % [haupt.aktueller_name, er.global_position])
+	# Ein neues Spiel nimmt den ersten leeren Platz und lässt die anderen in Ruhe.
+	await _ereignis("pause")
+	await _waehle(haupt, "Zum Startmenü")
+	await _bilder(60 * 4)
+	await _waehle(haupt, "Neues Spiel")
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "aufbruch" and Spielstand.stand == 3 and not Spielstand.frei and Spielstand.leerer() == 3, "das neue Spiel läuft auf Platz %d in %s" % [Spielstand.stand, haupt.aktueller_name])
+	# Sind alle voll, fragt es, welcher weg soll. Der bleibt noch liegen, bis er im Wald ist.
+	for i in [3, 4]:
+		Spielstand.schreiben(i)
+	await _ereignis("pause")
+	await _waehle(haupt, "Zum Startmenü")
+	await _bilder(60 * 4)
+	await _waehle(haupt, "Neues Spiel")
+	pruefe(_menuezeilen(haupt).size() == 5 and _menuezeilen(haupt)[3].begins_with("4:  Ganz am Anfang"), "bei vier vollen Plätzen steht da: %s" % _menuezeilen(haupt))
+	await _ereignis("menue_ok")
+	await _waehle(haupt, "Ersetzen")
+	await _bilder(60 * 4)
+	pruefe(haupt.aktueller_name == "aufbruch" and Spielstand.stand == 1 and Spielstand.leerer() == 0, "Ersetzen führt nach %s" % haupt.aktueller_name)
+	for i in range(1, 5):
+		Spielstand.loeschen(i)
+	pruefe(Spielstand.letzter() == 0, "nach dem Löschen ist noch etwas da")
+	Spielstand.datei = ""
+	Spielstand.stand = 1
 	haupt.queue_free()
 	await _bilder(3)
 	Spielstand.neu_beginnen()
@@ -2613,7 +2711,7 @@ func _wohnung() -> void:
 	await _stelle(hauptperson, 1248.0, 201.0)
 	await _druck("ducken")
 	await _bilder(60)
-	pruefe(wohnung.sitzt and hauptperson.zustand == Hauptperson.GEFUEHRT, "er setzt sich nicht")
+	pruefe(wohnung.sitzt and hauptperson.zustand == Hauptperson.GEFUEHRT, "er setzt sich nicht: Zustand %d, steuerbar %s, Hände voll %s, drinnen %s, bei %s, Stuhl %s" % [hauptperson.zustand, hauptperson.steuerbar, hauptperson.haende_voll, wohnung.drin, hauptperson.global_position, (gebiet.get_node("Welt/Stuhl") as Node2D).global_position])
 	await _druck("rechts")
 	await _bilder(5)
 	pruefe(not wohnung.sitzt and hauptperson.zustand == Hauptperson.FREI, "er steht nicht wieder auf")
@@ -3283,10 +3381,9 @@ func _mulmig() -> void:
 const TRAEUME := ["bahn", "schirme", "band", "nummer", "zimmer", "treppe", "koffer"]
 
 
-## Als hätte er sie alle schon gehabt. Dann ist eine Nacht wieder nur schwarz.
+## Damit kein Traum dazwischenkommt, ist die Nacht nur schwarz.
 func _traumlos() -> void:
-	for n: String in TRAEUME:
-		Spielstand.welt["getraeumt/" + n] = true
+	Spielstand.welt["traumlos"] = true
 
 
 func _traum(name: String) -> Node2D:
@@ -3411,14 +3508,16 @@ func _traumregeln() -> void:
 	await _bilder(2)
 
 
-## Draußen im Viertel: Er legt sich hin, träumt, und danach ist es der nächste Morgen. Beim nächsten Mal kommt ein anderer.
+## Draußen im Viertel: Er legt sich hin, träumt, und danach ist es der nächste Morgen. Im selben Bett kommt derselbe
+## Traum wieder, in einem anderen ein neuer, und wenn er alle kennt, wieder ein alter.
 func _traumort() -> void:
 	Spielstand.neu_beginnen()
 	var gebiet := await _oeffne("verfall", 0.6)
 	var er := gebiet.hauptperson
 	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
-	var bett: Schlafplatz = gebiet.get_node("Welt/Bett2")
-	for erwartet: String in ["bahn", "band"]:
+	for nacht: Array in [["Bett2", "bahn", true], ["Bett2", "bahn", false], ["Bett1", "band", true]]:
+		var bett: Schlafplatz = gebiet.get_node("Welt/" + String(nacht[0]))
+		var erwartet: String = nacht[1]
 		var tag: int = Spielstand.tag
 		await _stelle(er, bett.global_position.x - 20.0, bett.global_position.y)
 		await _druck("hochziehen")
@@ -3446,11 +3545,62 @@ func _traumort() -> void:
 		for i in 60 * 20:
 			await get_tree().physics_frame
 			dachte = dachte or gedanken.jetzt == soll
-			if dachte and not lauf.schlaeft:
+			if (dachte or not nacht[2]) and not lauf.schlaeft:
 				break
 		pruefe(Spielstand.tag == tag + 1 and er.zustand == Hauptperson.FREI, "nach dem Traum ist nicht der nächste Morgen")
-		pruefe(dachte, "nach dem Aufwachen ist nichts mehr davon da: " + erwartet)
+		pruefe(dachte == nacht[2], "nach dem Aufwachen ist nichts mehr davon da: " + erwartet)
 		pruefe(gebiet.get_node("Figuren/Rudel").process_mode == Node.PROCESS_MODE_INHERIT, "nach dem Aufwachen stehen die Hunde noch still")
+	# Er kennt schon alle und legt sich in ein Bett, in dem er noch nie lag.
+	Spielstand.welt.erase("traum_im_bett/verfall/Bett1")
+	await _stelle(er, (gebiet.get_node("Welt/Bett1") as Node2D).global_position.x - 20.0, 200.0)
+	await _bilder(30)
+	await _druck("hochziehen")
+	var alter: Node2D = null
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		alter = get_tree().get_first_node_in_group("traum") as Node2D
+		if alter != null:
+			break
+	pruefe(alter != null, "wenn er alle Träume kennt, kommt keiner mehr")
+	Spielstand.neu_beginnen()
+	await _zu(gebiet)
+
+
+## Vier Betten im Sumpf, und er kennt schon alle Träume, die dort hingehören, auch in einem älteren Spielstand. Trotzdem ist keine Nacht leer,
+## und es kommt jedes Mal ein anderer.
+func _traumfolge() -> void:
+	Spielstand.neu_beginnen()
+	for n: String in ["bahn", "nummer", "band", "schirme", "zimmer"]:
+		Spielstand.welt["getraeumt/" + n] = true
+	var gebiet := await _oeffne("sumpf", 0.0)
+	var er := gebiet.hauptperson
+	var lauf: Tageslauf = gebiet.get_node("Tageslauf")
+	var kamen: Array[String] = []
+	for i in 4:
+		var bett: Node2D = gebiet.get_node("Welt/Bett%d" % (i + 1))
+		await _stelle(er, bett.global_position.x, bett.global_position.y)
+		await _bilder(20)
+		await _druck("hochziehen")
+		var traum: Node2D = null
+		for k in 60 * 14:
+			await get_tree().physics_frame
+			traum = get_tree().get_first_node_in_group("traum") as Node2D
+			if traum != null and traum.call("laeuft"):
+				break
+		if traum == null:
+			kamen.append("nichts")
+			break
+		kamen.append(String(traum.get("welcher")))
+		traum.emit_signal("vorbei")
+		for k in 60 * 20:
+			await get_tree().physics_frame
+			if not lauf.schlaeft:
+				break
+		await _bilder(30)
+	var verschieden := {}
+	for n in kamen:
+		verschieden[n] = true
+	pruefe(kamen.size() == 4 and verschieden.size() == 4 and "nichts" not in kamen and "treppe" not in kamen and "koffer" not in kamen, "im Sumpf träumt er: %s" % [kamen])
 	Spielstand.neu_beginnen()
 	await _zu(gebiet)
 

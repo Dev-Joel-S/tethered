@@ -1,15 +1,16 @@
 //! Schwimmen und Tauchen. Wird das Wasser tiefer, als er groß ist, trägt es ihn. An der Oberfläche schaut der Kopf
-//! heraus, mit Ducken geht es hinunter. Wie viel Luft er noch hat, steht nirgends: Man sieht es an den Blasen und
-//! daran, dass er irgendwann von selbst nach oben will.
+//! heraus, mit Ducken geht es hinunter. Wie viel Luft er noch hat, steht nirgends. Ab der Hälfte hört man sein Herz, und es
+//! schlägt immer schneller, vom Rand her wird es dunkel, und er denkt daran. Zuletzt will er von selbst nach oben.
 
-use godot::classes::{CpuParticles2D, Input, Texture2D};
+use godot::classes::{CanvasLayer, ColorRect, CpuParticles2D, Input, Shader, ShaderMaterial, Texture2D, control};
 use godot::prelude::*;
 
 use crate::figuren::hauptperson::{Hauptperson, Zustand};
 use crate::gebiete::luftblase::Luftblase;
 use crate::gebiete::wasser::Wasser;
-use crate::hilfe::{hin_zu, lerp, vorzeichen};
+use crate::hilfe::{hin_zu, lerp, sanft, vorzeichen};
 use crate::spiel::klang;
+use crate::ui::gedanken;
 
 /// So tief liegen seine Füße unter der Oberfläche, wenn er schwimmt.
 pub const LIEGT: f32 = 19.0;
@@ -21,10 +22,44 @@ const UNTER: f32 = 27.0;
 const TEMPO: f32 = 52.0;
 const TAUCHT: f32 = 60.0;
 /// Sekunden, bis die Luft knapp ist, und wie schnell sie wiederkommt.
-const LUFT: f32 = 24.0;
+const LUFT: f32 = 30.0;
 pub(super) const ATMEN: f32 = 1.8;
 /// So lange zieht es ihn danach noch von selbst nach oben.
-const NOT: f32 = 4.0;
+const NOT: f32 = 6.0;
+/// Ab so viel Luft hört man sein Herz, und dabei denkt er zum ersten und zum zweiten Mal daran.
+const HERZ_AB: f32 = 0.5;
+const GEDANKEN: [(f32, &str); 2] = [(0.36, "luft … brauch luft"), (0.13, "hoch … jetzt")];
+
+/// Was man davon merkt, dass die Luft knapp wird.
+#[derive(Default)]
+pub struct Luftnot {
+    stoff: Option<Gd<ShaderMaterial>>,
+    flaeche: Option<Gd<ColorRect>>,
+    /// Wie eng es gerade ist, 0 bis 1.
+    pub eng: f32,
+    schlag: f32,
+    bis_schlag: f32,
+    gedacht: usize,
+}
+
+impl Luftnot {
+    /// Baut die Fläche und gibt die Ebene zurück, die noch in die Szene muss.
+    pub fn bauen(&mut self) -> Gd<CanvasLayer> {
+        let mut lage = CanvasLayer::new_alloc();
+        lage.set_layer(20);
+        let mut stoff = ShaderMaterial::new_gd();
+        stoff.set_shader(&load::<Shader>("res://gebiete/shader/luftnot.gdshader"));
+        let mut flaeche = ColorRect::new_alloc();
+        flaeche.set_material(&stoff);
+        flaeche.set_anchors_preset(control::LayoutPreset::FULL_RECT);
+        flaeche.set_mouse_filter(control::MouseFilter::IGNORE);
+        flaeche.set_visible(false);
+        lage.add_child(&flaeche);
+        self.stoff = Some(stoff);
+        self.flaeche = Some(flaeche);
+        lage
+    }
+}
 
 /// Wo über diesem Punkt das Wasser aufhört. Unter Wasser kann das auch eine Blase unter einer Zimmerdecke sein.
 pub fn oberflaeche(knoten: &Gd<Node>, ort: Vector2) -> Option<f32> {
@@ -62,6 +97,46 @@ pub fn blasen() -> Gd<CpuParticles2D> {
 }
 
 impl Hauptperson {
+    /// Herz, Rand und Gedanken. Läuft auch an Land weiter, bis alles wieder ruhig ist.
+    pub fn luftnot_zeigen(&mut self, delta: f32) {
+        let luft = self.luft;
+        let ich = self.to_gd().upcast::<Node>();
+        let not = &mut self.luftnot;
+        let ziel = if self.unter { 1.0 - luft.clamp(-0.1, HERZ_AB) / HERZ_AB } else { 0.0 };
+        not.eng = hin_zu(not.eng, ziel.clamp(0.0, 1.0), delta * if self.unter { 0.6 } else { 1.4 });
+        if not.eng == 0.0 {
+            if let Some(f) = &mut not.flaeche {
+                f.set_visible(false);
+            }
+            not.bis_schlag = 0.0;
+            if !self.unter {
+                not.gedacht = 0;
+            }
+            return;
+        }
+        not.schlag = hin_zu(not.schlag, 0.0, delta / 0.3);
+        not.bis_schlag -= delta;
+        if not.bis_schlag <= 0.0 {
+            not.bis_schlag = lerp(1.05, 0.4, not.eng);
+            not.schlag = 1.0;
+            klang::spiele("herz", lerp(-19.0, -3.0, not.eng.sqrt()), lerp(0.92, 1.08, not.eng), 0.0);
+        }
+        if let (Some(f), Some(s)) = (&mut not.flaeche, &mut not.stoff) {
+            f.set_visible(true);
+            s.set_shader_parameter("knapp", &sanft(0.0, 1.0, not.eng).to_variant());
+            s.set_shader_parameter("schlag", &(not.schlag * not.schlag).to_variant());
+        }
+        if self.unter
+            && let Some((ab, was)) = GEDANKEN.get(not.gedacht)
+            && luft < *ab
+        {
+            not.gedacht += 1;
+            // Die Gedanken schauen selbst nach, wo er ist.
+            let _frei = self.base_mut();
+            gedanken::denke(&ich, &(*was).into());
+        }
+    }
+
     fn tiefe(&self) -> Option<f32> {
         let ort = self.base().get_global_position();
         oberflaeche(&self.to_gd().upcast(), ort - Vector2::new(0.0, 4.0)).map(|o| ort.y - o)
@@ -167,7 +242,7 @@ impl Hauptperson {
         }
         let schnell = v.length();
         if unter {
-            let tempo = lerp(0.6, 1.25, (schnell / TAUCHT).min(1.0));
+            let tempo = lerp(0.6, 1.25, (schnell / TAUCHT).min(1.0)) * lerp(1.0, 1.35, self.luftnot.eng);
             self.zeige(if schnell > 16.0 { "tauchen" } else { "treiben" }, if not { 1.6 } else { tempo });
         } else {
             self.zeige(if v.x.abs() > 14.0 { "schwimmen" } else { "wasser_treten" }, 1.0);
@@ -203,7 +278,7 @@ impl Hauptperson {
         if let Some(b) = &mut self.blasen {
             b.set_position(kopf + seite);
             b.set_emitting(unter);
-            b.set_speed_scale(lerp(0.55, 1.5, knapp * knapp) as f64);
+            b.set_speed_scale(lerp(0.55, 2.4, knapp * knapp) as f64);
         }
     }
 

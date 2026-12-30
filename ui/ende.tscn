@@ -21,7 +21,7 @@ offset_bottom = 214
 theme = ExtResource("thema")
 
 [node name="Neu" type="Label" parent="Auswahl"]
-text = "Von vorn"
+text = "Zum Startmenü"
 horizontal_alignment = 1
 
 [node name="Beenden" type="Label" parent="Auswahl"]

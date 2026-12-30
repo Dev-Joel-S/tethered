@@ -43,9 +43,17 @@ func _atem() -> void:
 	await _stelle(gebiet, 6896.0, 330.0)
 	_p.pruefe(er.zustand == SCHWIMMT and er.luft > 0.9, "unter Wasser schwimmt er nicht: Zustand %d, Luft %.2f" % [er.zustand, er.luft])
 	await _halte(gebiet, func() -> Vector2: return Vector2(6896.0, 330.0), 900)
-	_p.pruefe(er.luft > 0.2 and er.luft < 0.5, "nach fünfzehn Sekunden ist die Luft bei %.2f" % er.luft)
+	_p.pruefe(er.luft > 0.4 and er.luft < 0.6, "nach fünfzehn Sekunden ist die Luft bei %.2f" % er.luft)
+	_p.pruefe(float(er.call("eng")) < 0.15, "die Not fängt zu früh an: %.2f" % er.call("eng"))
+	# Lange bevor es zu spät ist, merkt man es: Herz, Rand, und er denkt daran.
+	var gedanken := gebiet.get_node("Gedanken") as Gedanken
+	await _halte(gebiet, func() -> Vector2: return Vector2(6896.0, 330.0), 360)
+	_p.pruefe(float(er.call("eng")) > 0.3 and gedanken.jetzt == "luft … brauch luft", "bei Luft %.2f merkt man nichts: %.2f, „%s“" % [er.luft, er.call("eng"), gedanken.jetzt])
+	await _halte(gebiet, func() -> Vector2: return Vector2(6896.0, 330.0), 360)
+	_p.pruefe(er.luft > 0.0 and float(er.call("eng")) > 0.75 and gedanken.jetzt == "hoch … jetzt", "kurz vor dem Ende merkt man zu wenig: Luft %.2f, %.2f, „%s“" % [er.luft, er.call("eng"), gedanken.jetzt])
 	await _halte(gebiet, func() -> Vector2: return Vector2(6896.0, 269.0), 150)
 	_p.pruefe(er.luft > 0.95, "in der Blase unter dem Dach kommt er nicht zu Atem: %.2f" % er.luft)
+	_p.pruefe(float(er.call("eng")) == 0.0, "oben bleibt es eng: %.2f" % er.call("eng"))
 	await _halte(gebiet, func() -> Vector2: return Vector2(6896.0, 330.0), 2400, func() -> bool: return er.global_position.distance_to(Vector2(6896.0, 330.0)) > 60.0)
 	await _p._bilder(600)
 	_p.pruefe(er.zustand != SCHWIMMT and er.luft > 0.5 and er.is_visible_in_tree(), "ohne Luft wacht er nicht wieder auf: Zustand %d bei %s, Luft %.2f, sichtbar %s" % [er.zustand, er.global_position, er.luft, er.is_visible_in_tree()])

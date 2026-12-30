@@ -1,9 +1,10 @@
-//! Was über Gebiete hinweg gilt. Gespeichert wird an Schlafplätzen: Dort geht es beim nächsten Start weiter.
+//! Was über Gebiete hinweg gilt. Gespeichert wird von selbst: am Anfang jedes Gebiets und wenn er schläft. Es gibt vier
+//! Plätze, und auf dem, der gerade läuft, steht immer der letzte Stand.
 
 use std::collections::{HashMap, HashSet};
 
 use godot::classes::file_access::ModeFlags;
-use godot::classes::{DirAccess, FileAccess, INode, Json, Node};
+use godot::classes::{DirAccess, FileAccess, INode, Json, Node, Time};
 use godot::global::Error;
 use godot::prelude::*;
 use godot::tools::get_autoload_by_name;
@@ -18,6 +19,21 @@ pub const HUMPELT: f32 = 0.6;
 const FASSUNG: i64 = 1;
 /// Gehört zu keinem Knoten: So heißen in der Datei die Werte, die immer gelten.
 const EIGENE: [&str; 4] = ["vogel_frei", "katze_war_da", "geschlafen", "titel_da"];
+
+/// So viele Spielstände gibt es.
+pub const STAENDE: i32 = 4;
+/// Hier wird nicht gespeichert: Da ist entweder noch nichts passiert oder schon alles.
+const OHNE: [&str; 5] = ["aufbruch", "titelbild", "titel", "ende", "bleiben"];
+
+/// Was im Menü zu einem Stand steht.
+#[derive(Clone, Default)]
+pub struct Eintrag {
+    pub szene: String,
+    pub tag: i32,
+    pub abende: i32,
+    /// Wann gespeichert wurde, in Sekunden seit 1970.
+    pub wann: f64,
+}
 
 #[derive(Clone, Copy)]
 pub struct ImLand {
@@ -79,6 +95,14 @@ pub struct SpielstandKnoten {
     #[var]
     #[init(val = "user://spielstand.json".into())]
     pub datei: GString,
+    /// Welcher Spielstand gerade läuft, 1 bis 4.
+    #[var]
+    #[init(val = 1)]
+    pub stand: i32,
+    /// Der letzte Punkt, an dem es weitergehen kann.
+    punkt: VarDictionary,
+    /// Gerade geholt: Der Punkt gilt noch, auch wenn er jetzt erst ankommt.
+    geholt: bool,
     /// Wie weit er im offenen Land schon war, und wie spät es dort ist.
     pub im_land: Option<ImLand>,
     /// Wo er war, als eine Störung kam (x). Beim nächsten Mal kommt sie genau dort wieder.
@@ -125,6 +149,8 @@ impl SpielstandKnoten {
         self.gesagt_heute.clear();
         self.heute.clear();
         self.gehoert.clear();
+        self.punkt = VarDictionary::new();
+        self.geholt = false;
     }
 
     #[func]
@@ -168,13 +194,35 @@ impl SpielstandKnoten {
         self.gehoert.get(&was.to_string()).map_or(0, |(wann, zahl)| zahl - (*wann == heute) as i32)
     }
 
+    /// Er hat geschlafen. Dort geht es weiter.
     #[func]
     pub fn speichern(&mut self) -> bool {
-        if self.datei.is_empty() {
-            return false;
+        self.punkt = self.zusammen("");
+        self.schreiben(self.stand)
+    }
+
+    /// Ein neues Gebiet fängt an. Von hier aus ginge es weiter.
+    #[func]
+    pub fn ankommen(&mut self, szene: GString) {
+        if std::mem::take(&mut self.geholt) {
+            return;
         }
+        let szene = szene.to_string();
+        let ohne = OHNE.contains(&szene.as_str());
+        if !ohne || szene == "aufbruch" {
+            self.punkt = self.zusammen(&szene);
+        }
+        if !ohne {
+            self.schreiben(self.stand);
+        }
+    }
+
+    /// Alles, was in die Datei kommt. Ohne Ort liegt er im Bett.
+    fn zusammen(&self, ort: &str) -> VarDictionary {
         let mut d = VarDictionary::new();
         d.set("fassung", FASSUNG);
+        d.set("ort", ort);
+        d.set("frei", self.frei);
         d.set("szene", &self.schlaf_szene);
         d.set("platz", &self.schlaf_platz);
         d.set("tag", self.tag);
@@ -186,78 +234,181 @@ impl SpielstandKnoten {
             d.set(*name, wert);
         }
         let mut gehoert = VarDictionary::new();
-        for (was, (_, zahl)) in &self.gehoert {
-            gehoert.set(was.as_str(), *zahl);
+        for (was, (wann, zahl)) in &self.gehoert {
+            gehoert.set(was.as_str(), &varray![*wann, *zahl]);
         }
         d.set("gehoert", &gehoert);
-        let geschafft: VarArray = self.geschafft.iter().map(|g| g.to_variant()).collect();
-        d.set("geschafft", &geschafft);
-        d.set("welt", &self.welt);
-        // Erst daneben schreiben, dann tauschen. Geht zwischendurch der Strom aus, ist der alte Stand noch da.
-        let neben = format!("{}.neu", self.datei);
-        let Some(mut datei) = FileAccess::open(&neben, ModeFlags::WRITE) else {
-            godot_warn!("Der Spielstand lässt sich nicht schreiben: {}", self.datei);
-            return false;
-        };
-        datei.store_string(&Json::stringify_ex(&d.to_variant()).indent(" ").done());
-        datei.close();
-        DirAccess::rename_absolute(&neben, &self.datei) == Error::OK
+        let liste = |menge: &HashSet<String>| -> VarArray { menge.iter().map(|g| g.to_variant()).collect() };
+        d.set("geschafft", &liste(&self.geschafft));
+        d.set("heute", &liste(&self.heute));
+        d.set("stoerungen_heute", &liste(&self.stoerungen_heute));
+        let mut bei = VarDictionary::new();
+        for (was, x) in &self.stoerungen_bei {
+            bei.set(was.as_str(), *x);
+        }
+        d.set("stoerungen_bei", &bei);
+        let mut gesagt = VarDictionary::new();
+        for (wer, zahl) in &self.gesagt_heute {
+            gesagt.set(wer.as_str(), *zahl as i64);
+        }
+        d.set("gesagt_heute", &gesagt);
+        if let Some(l) = self.im_land {
+            d.set("im_land", &varray![l.weit, l.zeit, l.laeuft]);
+        }
+        d.set("welt", &self.welt.duplicate_deep());
+        d
     }
 
-    /// Holt den letzten Stand. Falsch, wenn es keinen gibt oder er nicht zu lesen ist.
+    /// Der erste heißt wie früher, die anderen haben ihre Nummer dahinter.
+    fn wo(&self, stand: i32) -> GString {
+        if stand <= 1 || self.datei.is_empty() {
+            return self.datei.clone();
+        }
+        let datei = self.datei.to_string();
+        GString::from(&format!("{}_{stand}.json", datei.trim_end_matches(".json")))
+    }
+
+    /// Schreibt den letzten Punkt auf diesen Platz.
     #[func]
-    pub fn laden(&mut self) -> bool {
-        if self.datei.is_empty() || !FileAccess::file_exists(&self.datei) {
+    pub fn schreiben(&mut self, stand: i32) -> bool {
+        if self.datei.is_empty() || self.punkt.is_empty() {
             return false;
         }
-        let mut leser = Json::new_gd();
-        if leser.parse(&FileAccess::get_file_as_string(&self.datei)) != Error::OK {
-            return false;
-        }
-        let Ok(d) = leser.get_data().try_to::<VarDictionary>() else {
+        let wo = self.wo(stand);
+        self.punkt.set("wann", Time::singleton().get_unix_time_from_system());
+        // Erst daneben schreiben, dann tauschen. Geht zwischendurch der Strom aus, ist der alte Stand noch da.
+        let neben = format!("{wo}.neu");
+        let Some(mut datei) = FileAccess::open(&neben, ModeFlags::WRITE) else {
+            godot_warn!("Der Spielstand lässt sich nicht schreiben: {wo}");
             return false;
         };
-        let zahl = |name: &str| d.get(name).map_or(0.0, |w| crate::hilfe::zahl(&w));
-        let wort = |name: &str| d.get(name).and_then(|w| w.try_to::<GString>().ok()).unwrap_or_default();
-        let ja = |name: &str| d.get(name).is_some_and(|w| w.booleanize());
-        if zahl("fassung") as i64 != FASSUNG || wort("szene").is_empty() || wort("platz").is_empty() {
-            return false;
+        datei.store_string(&Json::stringify_ex(&self.punkt.to_variant()).indent(" ").done());
+        datei.close();
+        DirAccess::rename_absolute(&neben, &wo) == Error::OK
+    }
+
+    /// Was auf diesem Platz steht. Nichts, wenn er leer oder nicht zu lesen ist.
+    fn lesen(&self, stand: i32) -> Option<VarDictionary> {
+        let wo = self.wo(stand);
+        if wo.is_empty() || !FileAccess::file_exists(&wo) {
+            return None;
         }
+        let mut leser = Json::new_gd();
+        if leser.parse(&FileAccess::get_file_as_string(&wo)) != Error::OK {
+            return None;
+        }
+        let d = leser.get_data().try_to::<VarDictionary>().ok()?;
+        let da = |name: &str| !wort(&d, name).is_empty();
+        (zahl(&d, "fassung") as i64 == FASSUNG && (da("ort") || da("szene") && da("platz"))).then_some(d)
+    }
+
+    pub fn eintrag(&self, stand: i32) -> Option<Eintrag> {
+        let d = self.lesen(stand)?;
+        let ort = wort(&d, "ort");
+        let wann = d.get("wann").and_then(|w| w.try_to::<f64>().ok());
+        Some(Eintrag {
+            szene: if ort.is_empty() { wort(&d, "szene") } else { ort }.to_string(),
+            tag: (zahl(&d, "tag") as i32).max(1),
+            abende: zahl(&d, "abende") as i32,
+            wann: wann.unwrap_or_else(|| FileAccess::get_modified_time(&self.wo(stand)) as f64),
+        })
+    }
+
+    /// Der Stand, an dem zuletzt gespielt wurde. 0 heißt, es gibt keinen.
+    #[func]
+    pub fn letzter(&self) -> i32 {
+        let alle = (1..=STAENDE).filter_map(|i| self.eintrag(i).map(|e| (i, e.wann)));
+        alle.max_by(|a, b| a.1.total_cmp(&b.1)).map_or(0, |(i, _)| i)
+    }
+
+    /// Der erste leere Platz. 0 heißt, es ist keiner mehr frei.
+    #[func]
+    pub fn leerer(&self) -> i32 {
+        (1..=STAENDE).find(|i| self.eintrag(*i).is_none()).unwrap_or(0)
+    }
+
+    /// Wo es nach dem Laden weitergeht.
+    #[func]
+    pub fn weiter_bei(&self) -> GString {
+        let ort = wort(&self.punkt, "ort");
+        if ort.is_empty() { self.schlaf_szene.clone() } else { ort }
+    }
+
+    /// Holt den Stand, der gerade gewählt ist. Falsch, wenn es ihn nicht gibt oder er nicht zu lesen ist.
+    #[func]
+    pub fn laden(&mut self) -> bool {
+        let Some(d) = self.lesen(self.stand) else {
+            return false;
+        };
+        let ja = |name: &str| d.get(name).is_some_and(|w| w.booleanize());
+        let worte = |name: &str| -> HashSet<String> {
+            let liste = d.get(name).and_then(|w| w.try_to::<VarArray>().ok()).unwrap_or_default();
+            liste.iter_shared().map(|g| g.to_string()).collect()
+        };
+        let paare = |name: &str| d.get(name).and_then(|w| w.try_to::<VarDictionary>().ok()).unwrap_or_default();
+        let im_bett = wort(&d, "ort").is_empty();
         self.neu_beginnen();
-        self.frei = true;
-        self.wacht_auf = true;
-        self.schlaf_szene = wort("szene");
-        self.schlaf_platz = wort("platz");
-        self.tag = (zahl("tag") as i32).max(1);
-        self.uhr = zahl("uhr").clamp(0.0, 1.0);
-        self.verletzung = zahl("verletzung").clamp(0.0, 1.0);
-        self.zutaten = zahl("zutaten") as i32;
-        self.abende = (zahl("abende") as i32).max(0);
+        // Früher gab es nur Stände aus dem Bett, und da war er immer schon frei.
+        self.frei = !d.contains_key("frei") || ja("frei");
+        self.wacht_auf = im_bett;
+        self.geholt = true;
+        self.schlaf_szene = wort(&d, "szene");
+        self.schlaf_platz = wort(&d, "platz");
+        self.tag = (zahl(&d, "tag") as i32).max(1);
+        self.uhr = zahl(&d, "uhr").clamp(0.0, 1.0);
+        self.verletzung = zahl(&d, "verletzung").clamp(0.0, 1.0);
+        self.zutaten = zahl(&d, "zutaten") as i32;
+        self.abende = (zahl(&d, "abende") as i32).max(0);
         (self.vogel_frei, self.katze_war_da) = (ja(EIGENE[0]), ja(EIGENE[1]));
         (self.geschlafen, self.titel_da) = (ja(EIGENE[2]), ja(EIGENE[3]));
-        if let Some(Ok(liste)) = d.get("gehoert").map(|w| w.try_to::<VarDictionary>()) {
-            // Der Abend, an dem gespeichert wurde, ist vorbei.
-            let vorbei = self.abende - 1;
-            self.gehoert = liste
+        // In älteren Ständen steht nur, wie oft. Der Abend, an dem gespeichert wurde, ist dann vorbei.
+        let vorbei = self.abende - 1;
+        for (was, wert) in paare("gehoert").iter_shared() {
+            let paar = match wert.try_to::<VarArray>() {
+                Ok(p) if p.len() == 2 => (crate::hilfe::zahl(&p.at(0)) as i32, crate::hilfe::zahl(&p.at(1)) as i32),
+                _ => (vorbei, crate::hilfe::zahl(&wert) as i32),
+            };
+            self.gehoert.insert(was.to_string(), paar);
+        }
+        self.geschafft = worte("geschafft");
+        self.welt = paare("welt");
+        self.stoerungen_bei =
+            paare("stoerungen_bei").iter_shared().map(|(was, x)| (was.to_string(), crate::hilfe::zahl(&x))).collect();
+        // Nach dem Schlafen ist ein neuer Tag, sonst geht derselbe weiter.
+        if !im_bett {
+            self.heute = worte("heute");
+            self.stoerungen_heute = worte("stoerungen_heute");
+            self.gesagt_heute = paare("gesagt_heute")
                 .iter_shared()
-                .map(|(was, zahl)| (was.to_string(), (vorbei, crate::hilfe::zahl(&zahl) as i32)))
+                .map(|(wer, zahl)| (wer.to_string(), crate::hilfe::zahl(&zahl) as usize))
                 .collect();
         }
-        if let Some(Ok(liste)) = d.get("geschafft").map(|w| w.try_to::<VarArray>()) {
-            self.geschafft = liste.iter_shared().map(|g| g.to_string()).collect();
+        if let Some(Ok(l)) = d.get("im_land").map(|w| w.try_to::<VarArray>())
+            && l.len() == 3
+        {
+            self.im_land = Some(ImLand {
+                weit: crate::hilfe::zahl(&l.at(0)),
+                zeit: crate::hilfe::zahl(&l.at(1)),
+                laeuft: l.at(2).booleanize(),
+            });
         }
-        if let Some(Ok(welt)) = d.get("welt").map(|w| w.try_to::<VarDictionary>()) {
-            self.welt = welt;
-        }
+        self.punkt = d;
         true
     }
 
-    /// Das Spiel ist zu Ende gespielt, beim nächsten Start geht es von vorn los.
+    /// Räumt einen Platz leer.
+    #[func]
+    pub fn loeschen(&mut self, stand: i32) {
+        let wo = self.wo(stand);
+        if !wo.is_empty() && FileAccess::file_exists(&wo) {
+            DirAccess::remove_absolute(&wo);
+        }
+    }
+
+    /// Räumt den Platz leer, der gerade läuft.
     #[func]
     pub fn vergessen(&mut self) {
-        if !self.datei.is_empty() && FileAccess::file_exists(&self.datei) {
-            DirAccess::remove_absolute(&self.datei);
-        }
+        self.loeschen(self.stand);
     }
 
     fn heiler(&mut self, wieviel: f32) {
@@ -271,6 +422,14 @@ impl SpielstandKnoten {
 /// So spät ist es, wenn er im Verfallsviertel ankommt, und wenn er aufwacht.
 pub const ANKUNFT: f32 = 0.86;
 pub const MORGEN: f32 = 0.74;
+
+fn zahl(d: &VarDictionary, name: &str) -> f32 {
+    d.get(name).map_or(0.0, |w| crate::hilfe::zahl(&w))
+}
+
+fn wort(d: &VarDictionary, name: &str) -> GString {
+    d.get(name).and_then(|w| w.try_to::<GString>().ok()).unwrap_or_default()
+}
 
 fn name_von(was: &Gd<Node>) -> String {
     let gebiet = was.get_owner().map_or(String::new(), |g| g.get_name().to_string());
