@@ -130,7 +130,7 @@ Diese acht und die Sagen in Punkt 8 kenne ich aus dem Kopf. Vor dem Einbauen les
 | Wartenummer | Die Nummer ist später die am Amt |
 | Zimmer | Der erste Blick in das Haus mit den drei Größen |
 | Treppe | Zeigt die Reihenfolge der Stufen im Fadenmeer |
-| Koffer | Was er einpackt, liegt später im Koffer der Nachbarin. Er geht im Traum damit zur Tür hinaus, sie nicht |
+| Koffer | Was er einpackt, liegt später im Koffer der Nachbarin. Im Traum lässt er ihn vor der Tür stehen und geht ohne ihn. Bei ihr bleibt der Koffer auch stehen, aber sie geht nicht |
 
 Verpassen kann man damit nichts. Jedes Rätsel geht auch ohne den Traum. Dasselbe Bett bringt weiter denselben Traum.
 
