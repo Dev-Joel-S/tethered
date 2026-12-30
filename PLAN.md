@@ -1,0 +1,208 @@
+# Plan für nächste Woche Sonntag
+
+Nur geplant, nichts davon ist gebaut. Grundlage ist deine Liste. Wo du nichts festgelegt hast, steht ein Vorschlag von
+mir und das Wort **Vorschlag** dabei. Achtung, hier steht auch, wie das Spiel ausgeht.
+
+## 1. Erst die Fehler
+
+| Was | Was ich weiß | Was ich mache |
+|---|---|---|
+| **Steintier im Sumpf:** Nach dem Hinsetzen kommt man erst am anderen Ufer wieder richtig hoch | Noch nicht nachgestellt. Mein Verdacht: Sobald er sich rührt, hört das Tier auf zu gehen und trägt ihn für das Spiel nicht mehr. Aufstehen und Getragenwerden kommen sich dann in die Quere | Nachstellen, dann beides trennen. Er steht jederzeit auf, läuft auf dem Rücken herum oder springt ab, und das Tier geht weiter oder wartet |
+| **Dinge springen manchmal zurück** | Die genaue Stelle kenne ich noch nicht. Verdächtig ist alles, was sich einen Ort merkt: Kisten, Möbel, das Floß, Schalter | Ein Prüflauf schiebt und trägt alles, was sich bewegen lässt, verlässt das Gebiet, kommt wieder, schläft und lädt. Danach muss jedes Ding dort sein, wo er es gelassen hat |
+
+Beides kommt vor allem anderen, denn die neue Stadt baut darauf auf, dass sich die Welt richtig merkt, was er getan hat.
+
+## 2. Verlieren heißt: kurz vor dem Rätsel weiter
+
+- Vor jedem Rätsel, jeder Sprungstrecke und jedem Abschnitt vom Bosskampf liegt ein unsichtbarer Merkpunkt.
+- Geht etwas schief, wird es kurz dunkel, und er steht wieder davor. Es ist derselbe Tag, und er behält alles.
+- Das gilt auch fürs Ertrinken, für die Hunde und für den Jäger.
+- Betten bleiben für das, was sie gut können: der nächste Tag, das Bein und die Träume.
+- Die vier Spielstände merken sich den Merkpunkt mit. Weiter geht es dann genau dort, nicht mehr am Anfang des Gebiets.
+
+## 3. Die Stadt wird die Mitte der Karte
+
+Heute führt der Weg fast nur geradeaus. Neu gehen alle Wege von der Stadt aus und kommen dort wieder an. Man geht
+mindestens fünfmal durch.
+
+| Rückkehr | Woher | Was inzwischen anders ist |
+|---|---|---|
+| 1 | Verfallsviertel und Häuser | Fast nichts. Man soll merken, dass es derselbe Abend ist |
+| 2 | Neubau | Kleine Folgen von dem, was er getan hat |
+| 3 | Sumpf, durch die Kanäle unter der Stadt | Die Leute reden darüber, manche haben ihren Weg geändert |
+| 4 | Versunkene Stadt, durch einen Brunnen | Es wird zum ersten Mal Morgen in der Stadt |
+| 5 | Gebirge, mit der alten Gondel | Die Straße ist eine andere, je nachdem, was er getan hat |
+
+Danach geht es hinauf ins Fadenmeer. Abkürzungen, die er aufmacht, bleiben offen.
+
+### Seine Taten ändern etwas
+
+| Tat | Folge beim nächsten Mal |
+|---|---|
+| Dem Kind den Ball zurückbringen | Es spielt nicht mehr allein und winkt ihm später |
+| Den Käfigvogel freilassen | Er sitzt auf der Laterne, und seine Besitzerin schaut zum ersten Mal nach oben |
+| Den Mülleimer löschen | Die Wand daneben bleibt sauber. Lässt er es, ist der Stand vom Händler verrußt |
+| Dem Mann am Automaten zeigen, dass Klopfen nichts bringt | Er hört auf und setzt sich auf die Bank |
+| Sich in der Schlange vordrängeln oder warten | Man lässt ihn später durch oder eben nicht |
+| Etwas vom Marktstand nehmen | Der Händler stellt weniger hin, und die Nachbarin schließt ihre Tür ab |
+
+Nichts davon wird angesagt. Einige dieser Folgen kommen am Ende wieder, siehe Punkt 8.
+
+### Die Bewohner bekommen ein eigenes Leben
+
+**Vorschlag:** Die ersten beiden Abende bleiben gleich, sonst fällt niemandem auf, dass etwas nicht stimmt. Danach geht
+für jeden ein eigenes Leben weiter, in etwa fünf Stufen, die man bei den Besuchen mitbekommt.
+
+- Die Nachbarin packt. Erst steht ein Koffer im Flur, später ist sie fort, oder sie bleibt, wenn er ihr geholfen hat.
+- Der Händler und die Frau mit dem Korb kommen sich näher oder streiten sich.
+- Der alte Mann schafft die Treppe nicht mehr allein.
+- Der Zeitungsmann verkauft Zeitungen, in denen steht, was passiert ist.
+- Das Kind wird mutiger und geht jedes Mal ein Stück weiter weg von zu Hause.
+
+## 4. Mehr Alice im Wunderland
+
+Wie beim Bären: die Idee nehmen, nicht die Figur. Keine Teekannen mit Hut, keine Spielkarten.
+
+| Bei Alice | Bei uns |
+|---|---|
+| Beim Hutmacher ist immer sechs Uhr, weil er sich mit der Zeit zerstritten hat | Ein Gartenlokal, an dem der Abend nie aufhört. Alle rücken reihum einen Platz weiter, und er muss sich in ihre Reihenfolge einfügen |
+| Der lange Fall durch den Kaninchenbau | Der Schacht unter die Stadt. Er fällt langsam an Regalen und Lampen aus seinem eigenen Zimmer vorbei |
+| Größer und kleiner werden | Ein Haus, in dem dasselbe Zimmer dreimal steht: riesig, normal und winzig. Was er im einen verschiebt, bewegt sich auch in den anderen |
+| Die Grinsekatze | Unsere Katze sitzt manchmal dort, wo sie gar nicht sein kann. Zuerst sieht man nur ihre Augen |
+| Krocket, bei dem sich die Regeln ändern | Ein Hofspiel der Kinder. Wer die Regel verstanden hat, muss die nächste finden |
+| „Erst die Strafe, dann das Urteil“ | Das Gericht der Golems |
+| Rennen, um auf der Stelle zu bleiben | Eine Strecke, die unter ihm wegläuft. Weiter kommt nur, wer stehen bleibt und den richtigen Moment nimmt |
+
+## 5. Mehr Psychologie und Philosophie im Spiel selbst
+
+Immer als etwas, das man tut, nie als Text. Im Menübuch bekommt jedes davon eine Seite.
+
+| Idee | Wo man sie spielt |
+|---|---|
+| Erich Fromm: Freiheit macht auch Angst | Eine offene Käfigtür. Der Vogel darin fliegt nicht von allein |
+| Dostojewski, Der Großinquisitor: Viele tauschen Freiheit gern gegen Brot und Ruhe | Das Gespräch mit der Fadenspinne |
+| Thomas Hobbes: Sicherheit gegen Gehorsam | Die Stadt mit den Golems |
+| Michel Foucault: Wer glaubt, beobachtet zu werden, bewacht sich selbst | Ein Turm mit einem Fenster, hinter dem niemand sitzt. Alle gehen trotzdem brav im Kreis |
+| Tom Tyler: Menschen halten sich eher an Regeln, wenn sie sie fair finden | Die Stadt mit der Polizei |
+| Solomon Asch: Man gibt der Gruppe recht, auch wenn sie falschliegt | Die Leute zeigen alle auf die falsche Tür |
+| Stanley Milgram: Gehorsam gegenüber jemandem, der sicher auftritt | Jemand sagt freundlich, er soll den Hebel noch einmal ziehen. Weiter geht es auch, wenn er ihn loslässt |
+| Platon, der Ring des Gyges: Bleibt man ehrlich, wenn es keiner sieht? | Der Marktstand ohne Händler, siehe Punkt 3 |
+
+Diese acht kenne ich aus dem Kopf. Vor dem Einbauen lese ich zu jeder die Quelle nach und trage sie in
+[LESESTOFF.md](LESESTOFF.md) ein.
+
+## 6. Träume gehören zum Spiel
+
+- **Tagsüber passiert es, nachts kommt es wieder.** Was er am Tag getan hat, taucht im Traum auf: der Ball, der Hund, die Leute, denen er geholfen hat.
+- **Nachts gelernt, tagsüber gebraucht.** Jeder Traum übt den Kniff für ein Rätsel, das danach kommt.
+- **Etwas bleibt da.** Am Morgen liegt eine Kleinigkeit aus dem Traum neben dem Bett.
+
+| Traum | Wofür er gut ist |
+|---|---|
+| Bahn | Zeigt den Halt, an dem später der Eingang zu den Kanälen liegt |
+| Schirme | Übt den Wind für die Sprünge im Gebirge |
+| Fließband | Übt den Takt für die Strecke, die wegläuft |
+| Wartenummer | Die Nummer ist später die am Amt |
+| Zimmer | Der erste Blick in das Haus mit den drei Größen |
+| Treppe | Zeigt die Reihenfolge der Stufen im Fadenmeer |
+| Koffer | Was er einpackt, hat die Nachbarin später dabei |
+
+Verpassen kann man damit nichts. Jedes Rätsel geht auch ohne den Traum. Dasselbe Bett bringt weiter denselben Traum.
+
+## 7. Die Hälfte mehr Spiel
+
+Heute sind alle Gebiete zusammen rund 79.000 Bildpunkte lang. Dazu kommen rund 40.000, gefüllt mit Rätseln und Sprüngen
+und nicht mit leerem Weg.
+
+| Neu | Länge | Was man dort macht |
+|---|---|---|
+| Hinterhöfe, Dächer und Markt | 5.000 | Sprünge über den Dächern, das Hofspiel, der Marktstand |
+| Kanäle unter der Stadt | 6.000 | Wasserstand rauf und runter, Schleusen, der lange Fall |
+| Garten, in dem es nie später wird | 5.000 | Reihenfolgen, Plätze tauschen, Uhren |
+| Haus mit den drei Größen | 5.000 | Verschieben in Groß und Klein |
+| Steinbruch und Bosskampf | 6.000 | Siehe Punkt 8 |
+| Fadenmeer | 9.000 | Auf straffen Fäden laufen, an losen schwingen, Fäden entwirren |
+| Die Stadt danach | 4.000 | Die Folgen der Entscheidung zum Durchlaufen |
+
+Jedes Rätsel bekommt drei Stufen: Man sieht den Kniff ohne Gefahr, man benutzt ihn, und dann kommt etwas dazu. Kein
+Zeitdruck ohne Merkpunkt davor. Steine, Seefahrt und alles, was du gut fandest, bleibt, wie es ist.
+
+## 8. Das Ende
+
+### Der Boss
+
+**Vorschlag: ein großer Steingolem.** Er bewacht den Weg nach oben und hängt selbst an Fäden. So kennt man die Golems
+schon, bevor man über sie entscheidet. Er bleibt schwach und hat keine Waffe, gewonnen wird mit dem Kopf.
+
+1. **Ausweichen.** Der Golem schlägt zu und trifft dabei die Pfeiler, die er selbst nicht sieht.
+2. **Verwickeln.** Er läuft so um die Pfeiler, dass sich die Fäden des Golems darum legen.
+3. **Loslassen.** Am letzten Faden kann er ziehen. Der Golem fällt nicht tot um, er setzt sich hin und ist still.
+
+Vor jedem Abschnitt liegt ein Merkpunkt.
+
+### Die Begegnung
+
+**Vorschlag für den Namen: Fadenspinne.** Ein Puppenspieler spielt mit den Leuten. Eine Spinne hält ein Netz zusammen,
+das ohne sie zerfällt, und man weiß nicht, ob sie böse ist. Man sieht nur Hände, viele, und nie ein Gesicht. Im Spiel
+fällt der Name nicht.
+
+Er will, dass die Fäden losgelassen werden. Sie droht nicht, sie warnt: Der Verrückte war der Erste, den sie losgelassen
+hat. Man sieht in seinem Faden kurz, wer er vorher war.
+
+**Hier speichert das Spiel auf einem eigenen Platz „Vor der Entscheidung“.** Den überschreibt nichts, und er steht auch
+nach dem Abspann noch im Menü. So kann man alles durchprobieren.
+
+### Die Entscheidungen
+
+```
+Die Fäden
+├── mehr Freiraum    Die Fäden bleiben, sind aber lang und locker
+└── ganz weg         Und wer sorgt dann für Ordnung?
+    ├── Golems       von der Fadenspinne gezogen
+    │   ├── selbst Ordnungshüter werden
+    │   └── ins grüne Tal gehen
+    └── Menschen     Polizei und Gefängnis
+        ├── selbst Ordnungshüter werden
+        └── ins grüne Tal gehen
+```
+
+| Weg | Die Stadt danach |
+|---|---|
+| **Mehr Freiraum** (Vorschlag) | Es wird Morgen. Die Leute gehen weiter als früher, manche bis vor die Stadt. Ab und zu wird ein Faden straff, und keiner weiß, warum |
+| **Golems** | Keine Diebstähle, keine Probleme. Jede Kleinigkeit wird sofort und hart bestraft. Alle gehen leise und schauen nach unten. Die Bewohner hassen sie |
+| **Menschen** | Immer wieder wird geklaut, und darüber wird viel geschimpft. Aber man grüßt die Polizisten, redet mit ihnen und mag sie |
+
+- **Selbst Ordnungshüter:** eine letzte Runde durch die Stadt. Er erwischt jemanden, den er kennt, beim Stehlen, und entscheidet, was passiert. Bei den Golems gibt es dafür keine Wahl, die Strafe kommt sofort. Genau das soll man spüren.
+- **Ins grüne Tal:** Er geht. Unten hört man die Stadt noch, je nach Weg still oder laut.
+
+Keiner der Wege ist der richtige. Das Spiel lobt nicht und schimpft nicht. Das bisherige Ende im Tal, wenn er dort
+dreimal schläft, bleibt.
+
+## 9. Regeln, die sich dadurch ändern
+
+Diese Sätze aus [HINTERGRUND.md](HINTERGRUND.md) und den früheren Vorgaben passen nicht mehr. So würde ich sie ändern:
+
+| Bisher | Neu |
+|---|---|
+| Der Gott taucht nie auf und merkt nichts | Er taucht einmal auf, ganz am Schluss. Woher er kommt, bleibt offen |
+| Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur gegen den Golem. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
+| Nur zwei haben keinen Faden | Gilt bis zur Entscheidung |
+| In der Stadt ist immer derselbe Abend | Gilt für die ersten beiden Abende |
+| Keine neuen Rätsel | Aufgehoben |
+| Wörter wie „Faden“ sagt niemand | Gilt überall außer im letzten Gespräch |
+| Der Name Eden fällt nie | Bleibt so. Im Spiel heißt es „das Tal“ |
+
+Es bleibt dabei: kein Held, keine Namen, keine Lebensanzeige, keine Erklärtexte, Rot nur für Fäden, Tiere ohne Faden,
+keine Losen.
+
+## 10. Reihenfolge
+
+Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
+
+1. Fehler beheben, Merkpunkte vor Rätseln
+2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner
+3. Hinterhöfe, Kanäle, Garten und das Haus mit den drei Größen
+4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
+5. Fadenmeer und Bosskampf
+6. Begegnung, Entscheidungen, alle Enden
+7. Alles von Anfang bis Ende durchspielen, dann neue Versionen für Linux und Windows
