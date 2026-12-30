@@ -53,7 +53,7 @@ mindestens fünfmal durch.
 | Rückkehr | Woher | Was inzwischen anders ist |
 |---|---|---|
 | 1 | Verfallsviertel und Häuser | Fast nichts. Man soll merken, dass es derselbe Abend ist |
-| 2 | Neubau | Kleine Folgen von dem, was er getan hat |
+| 2 | Neubau | Der Abend ist wieder derselbe, nur das, was er selbst getan hat, ist noch da. Das ist das Erste, was nicht stimmt |
 | 3 | Sumpf, durch die Kanäle unter der Stadt | Die Leute reden darüber, manche haben ihren Weg geändert |
 | 4 | Versunkene Stadt, durch einen Brunnen | Es wird zum ersten Mal Morgen in der Stadt |
 | 5 | Gebirge, mit der alten Gondel | Die Straße ist eine andere, je nachdem, was er getan hat |
@@ -62,9 +62,11 @@ Danach geht es hinauf ins Fadenmeer. Abkürzungen, die er aufmacht, bleiben offe
 
 ### Seine Taten ändern etwas
 
-| Tat | Folge beim nächsten Mal |
+**Warum das geht:** Der Abend setzt nur zurück, was an Fäden hängt. Was er tut, hängt an keinem und bleibt.
+
+| Tat | Folge |
 |---|---|
-| Dem Kind den Ball zurückbringen | Es spielt nicht mehr allein und winkt ihm später |
+| Dem Kind den Ball zurückbringen | Es erkennt den Ball nicht wieder, aber es merkt sich ihn, der ihn gebracht hat. Später winkt es ihm und spielt nicht mehr allein |
 | Den Käfigvogel freilassen | Er sitzt auf der Laterne, und seine Besitzerin schaut zum ersten Mal nach oben |
 | Den Mülleimer löschen | Die Wand daneben bleibt sauber. Lässt er es, ist der Stand vom Händler verrußt |
 | Dem Mann am Automaten zeigen, dass Klopfen nichts bringt | Er hört auf und setzt sich auf die Bank |
@@ -78,7 +80,7 @@ Nichts davon wird angesagt. Einige dieser Folgen kommen am Ende wieder, siehe Pu
 **Vorschlag:** Die ersten beiden Abende bleiben gleich, sonst fällt niemandem auf, dass etwas nicht stimmt. Danach geht
 für jeden ein eigenes Leben weiter, in etwa fünf Stufen, die man bei den Besuchen mitbekommt.
 
-- Die Nachbarin packt bei jedem Besuch ein Stück weiter, geht aber nie. Ob er ihr geholfen hat, merkt man daran, wie sie ihn grüßt.
+- Die Nachbarin packt ab dem dritten Besuch jedes Mal ein Stück weiter, geht aber nie. Ob er ihr geholfen hat, merkt man daran, wie sie ihn grüßt.
 - Der Händler und die Frau mit dem Korb kommen sich näher oder streiten sich.
 - Der alte Mann schafft die Treppe nicht mehr allein.
 - Der Zeitungsmann verkauft Zeitungen, in denen steht, was passiert ist.
@@ -184,6 +186,8 @@ fällt der Name nicht.
 Er will, dass die Fäden losgelassen werden. Sie droht nicht, sie warnt: Der Verrückte war der Erste, den sie losgelassen
 hat. Man sieht in seinem Faden kurz, wer er vorher war.
 
+**Er kann sie fragen, ob sie auch seinen Faden losgelassen hat.** Sie antwortet nicht.
+
 **Hier speichert das Spiel auf einem eigenen Platz „Vor der Entscheidung“.** Den überschreibt nichts, und er steht auch
 nach dem Abspann noch im Menü. So kann man alles durchprobieren.
 
@@ -219,7 +223,7 @@ die Leute leben gern dort.
 | **Fehler** | Machen sie nie, sie hören aber auch keine Erklärung an | Machen sie, sie kommen zu spät oder nehmen den Falschen mit |
 | **Verbrechen** | Nie, auch sonst keine Probleme | Immer wieder Diebstähle |
 | **Was die Bewohner sagen** | Fast nichts, und nur leise. Sie hassen die Golems | Sie beschweren sich laut über die Diebstähle, mögen die Polizisten aber |
-| **Stimmung** | Angespannt. Leere Bänke, gerade Reihen, Schritte aus Stein | Laut und lebendig. Musik, offene Türen, auch mal Streit |
+| **Stimmung** | Angespannt. Leere Bänke, gerade Reihen, Schritte aus Stein | Laut und lebendig. Musik, offene Fenster, auch mal Streit |
 | **Der Haken** | Oben zieht weiter jemand an Fäden, nur nicht mehr an den Menschen | Frei sein heißt auch, dass etwas schiefgeht |
 
 **Dieselbe Szene, zweimal:** Das Kind nimmt sich am Marktstand einen Apfel.
@@ -255,6 +259,8 @@ Diese Sätze aus [HINTERGRUND.md](HINTERGRUND.md) und den früheren Vorgaben pas
 | Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur im Labyrinth, und auch dort lässt er am Ende los. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
 | Nur zwei haben keinen Faden | Gilt bis zum Labyrinth |
 | In der Stadt ist immer derselbe Abend | Gilt für die ersten beiden Abende |
+| Der Abend fängt mit allem von vorn an, auch mit dem, was er mitgenommen hat | Der Abend setzt nur zurück, was an Fäden hängt. Was er tut, hängt an keinem und bleibt. Das Kind erkennt den Ball nicht wieder, aber es merkt sich ihn |
+| Wie der Verrückte seinen Faden verloren hat, bleibt offen | Die Fadenspinne hat ihn losgelassen |
 | Keine neuen Rätsel | Aufgehoben |
 | Wörter wie „Faden“ sagt niemand | Gilt überall außer im letzten Gespräch |
 | Der Name Eden fällt nie | Bleibt so. Im Spiel heißt es „das Tal“ |
@@ -267,7 +273,7 @@ keine Losen.
 Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
 
 1. Fehler beheben, Gedankenwolke, Merkpunkte vor Rätseln
-2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner
+2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner. **Danach stoppe ich, bis du gespielt und dein Okay gegeben hast**
 3. Hinterhöfe, Kanäle, Garten und das Haus mit den drei Größen
 4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
 5. Fadenmeer und Bosskampf

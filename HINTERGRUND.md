@@ -64,6 +64,7 @@ Verfallsviertel, die verlassenen Häuser, der Sumpf und die versunkene Stadt.
 | Warum ist alles wieder da, was er mitgenommen hat? | Der Abend fängt von vorn an, mit allem, was dazugehört. Was er über die Grenze getragen hat, bleibt drüben trotzdem stehen. |
 | Warum fällt der Blumentopf, und warum qualmt der Mülleimer? | Beides gehört zum Abend, also passiert es jedes Mal wieder. Keiner schaut hin, weil es für niemanden vorgesehen ist. |
 | Warum stehen sie vor dem Amt? | Es macht morgen auf. Morgen kommt für sie nicht. |
+| Was bleibt von einem Abend zum nächsten? (Geplant, noch nicht gebaut, siehe [PLAN.md](PLAN.md)) | Der Abend setzt nur zurück, was an Fäden hängt. Was die Hauptperson tut, hängt an keinem und bleibt. Das Kind erkennt den Ball nicht wieder, aber es merkt sich ihn, der ihn gebracht hat. Sobald das gebaut ist, ist auch nicht mehr alles wieder da, was er mitgenommen hat. |
 | Hilft dem Mann am Automaten sein Klopfen? | Nein. Der Automat gibt nach der Uhr. |
 
 ## Die anderen Viertel
