@@ -71,7 +71,6 @@ Wie beim Bären: die Idee nehmen, nicht die Figur. Keine Teekannen mit Hut, kein
 | Die Grinsekatze | Unsere Katze sitzt manchmal dort, wo sie gar nicht sein kann. Zuerst sieht man nur ihre Augen |
 | Krocket, bei dem sich die Regeln ändern | Ein Hofspiel der Kinder. Wer die Regel verstanden hat, muss die nächste finden |
 | „Erst die Strafe, dann das Urteil“ | Das Gericht der Golems |
-| Der Jabberwock, vor dem alle warnen | Der große Vogel, siehe Punkt 8 |
 | Rennen, um auf der Stelle zu bleiben | Eine Strecke, die unter ihm wegläuft. Weiter kommt nur, wer stehen bleibt und den richtigen Moment nimmt |
 
 ## 5. Mehr Psychologie und Philosophie im Spiel selbst
@@ -89,7 +88,7 @@ Immer als etwas, das man tut, nie als Text. Im Menübuch bekommt jedes davon ein
 | Stanley Milgram: Gehorsam gegenüber jemandem, der sicher auftritt | Jemand sagt freundlich, er soll den Hebel noch einmal ziehen. Weiter geht es auch, wenn er ihn loslässt |
 | Platon, der Ring des Gyges: Bleibt man ehrlich, wenn es keiner sieht? | Der Marktstand ohne Händler, siehe Punkt 3 |
 
-Diese acht kenne ich aus dem Kopf. Vor dem Einbauen lese ich zu jeder die Quelle nach und trage sie in
+Diese acht und die Sagen in Punkt 8 kenne ich aus dem Kopf. Vor dem Einbauen lese ich zu jeder die Quelle nach und trage sie in
 [LESESTOFF.md](LESESTOFF.md) ein.
 
 ## 6. Träume gehören zum Spiel
@@ -121,7 +120,7 @@ und nicht mit leerem Weg.
 | Kanäle unter der Stadt | 6.000 | Wasserstand rauf und runter, Schleusen, der lange Fall |
 | Garten, in dem es nie später wird | 5.000 | Reihenfolgen, Plätze tauschen, Uhren |
 | Haus mit den drei Größen | 5.000 | Verschieben in Groß und Klein |
-| Nest über den Wolken und Bosskampf | 6.000 | Siehe Punkt 8 |
+| Labyrinth und Bosskampf | 6.000 | Siehe Punkt 8 |
 | Fadenmeer | 9.000 | Auf straffen Fäden laufen, an losen schwingen, Fäden entwirren |
 | Die Stadt danach | 4.000 | Die Folgen der Entscheidung zum Durchlaufen |
 
@@ -132,23 +131,29 @@ Zeitdruck ohne Merkpunkt davor. Steine, Seefahrt und alles, was du gut fandest, 
 
 ### Der Boss
 
-**Vorschlag: der große Vogel aus dem Gebirge.** Die Golems gibt es erst nach der Entscheidung, als Ordnungshüter. Den Vogel
-kennt man schon, denn vor ihm hat man sich im Gebirge versteckt. Oben über den Wolken hat er sein Nest, und das ist aus
-Fäden gebaut. Böse ist er nicht, er verteidigt es. Als Tier hat er selbst keinen Faden, auch die Fadenspinne lenkt ihn nicht.
-Die Hauptperson bleibt schwach und hat keine Waffe, gewonnen wird mit dem Kopf.
+**Vorschlag: der Minotaurus im Labyrinth.** Es ist die bekannteste Sage, in der ein Faden vorkommt: Theseus findet nur
+wieder heraus, weil Ariadne ihm einen Faden mitgibt. Unsere Hauptperson geht ohne Faden hinein.
 
-1. **Ausweichen.** Der Vogel stürzt herab. Sein Schatten zeigt vorher, wo er landet, und dazwischen klettert man weiter.
-2. **Verwickeln.** Man lockt ihn dorthin, wo die Fäden dicht liegen, bis er mit den Krallen darin hängen bleibt.
-3. **Loslassen.** Er kommt allein nicht mehr frei. Man macht ihn los, und er fliegt weg. Dahinter ist der Weg offen.
+- **Wer er ist:** halb Mensch, halb Tier. Menschen haben bei uns einen Faden, Tiere nicht. Seiner ist kurz und in der Mauer festgemacht. Er wurde eingesperrt, weil er nirgends dazugehört.
+- **Woher die Idee kommt:** Bei Jorge Luis Borges („Das Haus des Asterion“) ist er kein Ungeheuer. Er ist einsam und wartet darauf, dass ihn jemand erlöst.
+- **Wo:** unter dem Fadenmeer. Die Wände sind aus gespannten Fäden, und manchmal sieht man dahinter die Straße aus der Stadt.
 
-Der letzte Schritt nimmt die große Frage vorweg: festhalten oder loslassen.
+Die Hauptperson bleibt schwach und hat keine Waffe. Einen Namen hat er im Spiel nicht.
+
+1. **Ausweichen.** Man hört ihn, bevor man ihn sieht. Rennt er los, bricht er durch die Wände, und genau so entstehen neue Wege.
+2. **Den Weg finden.** Man legt selbst einen losen Faden aus, um nicht im Kreis zu laufen. Er folgt ihm auch. So lockt man ihn herum, bis sich sein eigener Faden verfängt.
+3. **Loslassen.** Theseus tötet ihn. Hier macht man ihn los, und er bricht die letzte Wand auf. Dahinter geht es hinauf.
+
+Der letzte Schritt nimmt die große Frage vorweg. Er ist der Erste, den man freilässt, und man weiß nicht, ob das gut war.
+Nach der Entscheidung sieht man ihn in der Stadt noch einmal, je nach Weg eingesperrt, gejagt oder einfach auf der Bank.
 
 Vor jedem Abschnitt liegt ein Merkpunkt.
 
 ### Die Begegnung
 
 **Vorschlag für den Namen: Fadenspinne.** Ein Puppenspieler spielt mit den Leuten. Eine Spinne hält ein Netz zusammen,
-das ohne sie zerfällt, und man weiß nicht, ob sie böse ist. Man sieht nur Hände, viele, und nie ein Gesicht. Im Spiel
+das ohne sie zerfällt, und man weiß nicht, ob sie böse ist. Dahinter stecken zwei Sagen: Arachne, die Weberin, die zur
+Spinne wurde, und die Moiren, die jedem Menschen seinen Lebensfaden spinnen, zumessen und abschneiden. Man sieht nur Hände, viele, und nie ein Gesicht. Im Spiel
 fällt der Name nicht.
 
 Er will, dass die Fäden losgelassen werden. Sie droht nicht, sie warnt: Der Verrückte war der Erste, den sie losgelassen
@@ -190,8 +195,8 @@ Diese Sätze aus [HINTERGRUND.md](HINTERGRUND.md) und den früheren Vorgaben pas
 | Bisher | Neu |
 |---|---|
 | Der Gott taucht nie auf und merkt nichts | Er taucht einmal auf, ganz am Schluss. Woher er kommt, bleibt offen |
-| Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur gegen den großen Vogel. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
-| Nur zwei haben keinen Faden | Gilt bis zur Entscheidung |
+| Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur im Labyrinth, und auch dort lässt er am Ende los. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
+| Nur zwei haben keinen Faden | Gilt bis zum Labyrinth |
 | In der Stadt ist immer derselbe Abend | Gilt für die ersten beiden Abende |
 | Keine neuen Rätsel | Aufgehoben |
 | Wörter wie „Faden“ sagt niemand | Gilt überall außer im letzten Gespräch |
