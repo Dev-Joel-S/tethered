@@ -20,7 +20,7 @@ hinkt ihm hinterher. Das sollte zerrissen wirken, sieht aber kaputt aus.
 
 **Vorschlag:** Gedanken bekommen eine eigene Form, die man sofort erkennt.
 
-- **Gedankenwolke:** ein dunkles, leicht durchsichtiges Feld mit runden, weichen Ecken. Zwei kleine Punkte führen zu seinem Kopf, unter Wasser sind es Luftblasen.
+- **Gedankenwolke:** hell wie Nebel, mit dunkler Schrift, runden Buckeln und einem feinen dunklen Rand. Zwei kleine Punkte führen zu seinem Kopf, unter Wasser sind es Luftblasen.
 - **Jeder Buchstabe ist lesbar.** Keiner ist blass, keiner verrutscht, keiner fehlt.
 - **Abgehackt bleibt es trotzdem,** aber durch die Worte: Es stockt bei „…“, bricht ab und kommt Wort für Wort. Am Ende geht die ganze Wolke auf einmal weg.
 - **Das Zerrissene zeigt die Wolke, nicht die Schrift.** Nach dem Riss ist ihr Rand unruhig, und bei Angst zittert er leicht.
@@ -30,8 +30,8 @@ Damit man alle Texte auseinanderhält:
 
 | Text | Woran man ihn erkennt |
 |---|---|
-| Er denkt | Dunkle Wolke mit zwei Punkten zum Kopf |
-| Jemand spricht | Sprechblase mit Spitze zum Mund, wie bisher |
+| Er denkt | Helle Wolke mit zwei Punkten zum Kopf |
+| Jemand spricht | Dunkle Sprechblase, wie bisher |
 | Er liest etwas | Steht auf Papier, wie im Heft |
 
 Geprüft wird das auf hellem Schnee, vor Hauswänden, bei Nacht und unter Wasser. Der Text muss überall gut lesbar sein und
