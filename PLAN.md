@@ -71,6 +71,7 @@ Wie beim Bären: die Idee nehmen, nicht die Figur. Keine Teekannen mit Hut, kein
 | Die Grinsekatze | Unsere Katze sitzt manchmal dort, wo sie gar nicht sein kann. Zuerst sieht man nur ihre Augen |
 | Krocket, bei dem sich die Regeln ändern | Ein Hofspiel der Kinder. Wer die Regel verstanden hat, muss die nächste finden |
 | „Erst die Strafe, dann das Urteil“ | Das Gericht der Golems |
+| Der Jabberwock, vor dem alle warnen | Der große Vogel, siehe Punkt 8 |
 | Rennen, um auf der Stelle zu bleiben | Eine Strecke, die unter ihm wegläuft. Weiter kommt nur, wer stehen bleibt und den richtigen Moment nimmt |
 
 ## 5. Mehr Psychologie und Philosophie im Spiel selbst
@@ -120,7 +121,7 @@ und nicht mit leerem Weg.
 | Kanäle unter der Stadt | 6.000 | Wasserstand rauf und runter, Schleusen, der lange Fall |
 | Garten, in dem es nie später wird | 5.000 | Reihenfolgen, Plätze tauschen, Uhren |
 | Haus mit den drei Größen | 5.000 | Verschieben in Groß und Klein |
-| Steinbruch und Bosskampf | 6.000 | Siehe Punkt 8 |
+| Nest über den Wolken und Bosskampf | 6.000 | Siehe Punkt 8 |
 | Fadenmeer | 9.000 | Auf straffen Fäden laufen, an losen schwingen, Fäden entwirren |
 | Die Stadt danach | 4.000 | Die Folgen der Entscheidung zum Durchlaufen |
 
@@ -131,12 +132,16 @@ Zeitdruck ohne Merkpunkt davor. Steine, Seefahrt und alles, was du gut fandest, 
 
 ### Der Boss
 
-**Vorschlag: ein großer Steingolem.** Er bewacht den Weg nach oben und hängt selbst an Fäden. So kennt man die Golems
-schon, bevor man über sie entscheidet. Er bleibt schwach und hat keine Waffe, gewonnen wird mit dem Kopf.
+**Vorschlag: der große Vogel aus dem Gebirge.** Die Golems gibt es erst nach der Entscheidung, als Ordnungshüter. Den Vogel
+kennt man schon, denn vor ihm hat man sich im Gebirge versteckt. Oben über den Wolken hat er sein Nest, und das ist aus
+Fäden gebaut. Böse ist er nicht, er verteidigt es. Als Tier hat er selbst keinen Faden, auch die Fadenspinne lenkt ihn nicht.
+Die Hauptperson bleibt schwach und hat keine Waffe, gewonnen wird mit dem Kopf.
 
-1. **Ausweichen.** Der Golem schlägt zu und trifft dabei die Pfeiler, die er selbst nicht sieht.
-2. **Verwickeln.** Er läuft so um die Pfeiler, dass sich die Fäden des Golems darum legen.
-3. **Loslassen.** Am letzten Faden kann er ziehen. Der Golem fällt nicht tot um, er setzt sich hin und ist still.
+1. **Ausweichen.** Der Vogel stürzt herab. Sein Schatten zeigt vorher, wo er landet, und dazwischen klettert man weiter.
+2. **Verwickeln.** Man lockt ihn dorthin, wo die Fäden dicht liegen, bis er mit den Krallen darin hängen bleibt.
+3. **Loslassen.** Er kommt allein nicht mehr frei. Man macht ihn los, und er fliegt weg. Dahinter ist der Weg offen.
+
+Der letzte Schritt nimmt die große Frage vorweg: festhalten oder loslassen.
 
 Vor jedem Abschnitt liegt ein Merkpunkt.
 
@@ -185,7 +190,7 @@ Diese Sätze aus [HINTERGRUND.md](HINTERGRUND.md) und den früheren Vorgaben pas
 | Bisher | Neu |
 |---|---|
 | Der Gott taucht nie auf und merkt nichts | Er taucht einmal auf, ganz am Schluss. Woher er kommt, bleibt offen |
-| Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur gegen den Golem. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
+| Die Hauptperson rettet niemanden und kämpft nicht gegen den Gott | Gekämpft wird nur gegen den großen Vogel. Er entscheidet etwas, ein Retter ist er trotzdem nicht |
 | Nur zwei haben keinen Faden | Gilt bis zur Entscheidung |
 | In der Stadt ist immer derselbe Abend | Gilt für die ersten beiden Abende |
 | Keine neuen Rätsel | Aufgehoben |
