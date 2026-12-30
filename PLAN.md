@@ -63,6 +63,7 @@ Danach geht es hinauf ins Fadenmeer. Abkürzungen, die er aufmacht, bleiben offe
 ### Seine Taten ändern etwas
 
 **Warum das geht:** Der Abend setzt nur zurück, was an Fäden hängt. Was er tut, hängt an keinem und bleibt.
+Was die Leute daraus machen, sieht man ab dem dritten Besuch.
 
 | Tat | Folge |
 |---|---|
@@ -97,7 +98,7 @@ Wie beim Bären: die Idee nehmen, nicht die Figur. Keine Teekannen mit Hut, kein
 | Größer und kleiner werden | Ein Haus, in dem dasselbe Zimmer dreimal steht: riesig, normal und winzig. Was er im einen verschiebt, bewegt sich auch in den anderen |
 | Die Grinsekatze | Unsere Katze sitzt manchmal dort, wo sie gar nicht sein kann. Zuerst sieht man nur ihre Augen |
 | Krocket, bei dem sich die Regeln ändern | Ein Hofspiel der Kinder. Wer die Regel verstanden hat, muss die nächste finden |
-| „Erst die Strafe, dann das Urteil“ | Das Gericht der Golems |
+| „Erst die Strafe, dann das Urteil“ | Das Gericht in der Stadt mit den Golems. Bestraft wird sofort, das Urteil kommt danach |
 | Rennen, um auf der Stelle zu bleiben | Eine Strecke, die unter ihm wegläuft. Weiter kommt nur, wer stehen bleibt und den richtigen Moment nimmt |
 
 ## 5. Mehr Psychologie und Philosophie im Spiel selbst
@@ -121,7 +122,7 @@ Diese acht und die Sagen in Punkt 8 kenne ich aus dem Kopf. Vor dem Einbauen les
 ## 6. Träume gehören zum Spiel
 
 - **Tagsüber passiert es, nachts kommt es wieder.** Was er am Tag getan hat, taucht im Traum auf: der Ball, der Hund, die Leute, denen er geholfen hat.
-- **Nachts gelernt, tagsüber gebraucht.** Jeder Traum übt den Kniff für ein Rätsel, das danach kommt.
+- **Nachts gelernt, tagsüber gebraucht.** Die meisten Träume üben oder zeigen etwas, das man danach für ein Rätsel braucht.
 - **Etwas bleibt da.** Am Morgen liegt eine Kleinigkeit aus dem Traum neben dem Bett.
 
 | Traum | Wofür er gut ist |
@@ -165,13 +166,13 @@ wieder heraus, weil Ariadne ihm einen Faden mitgibt. Unsere Hauptperson geht ohn
 - **Woher die Idee kommt:** Bei Jorge Luis Borges („Das Haus des Asterion“) ist er kein Ungeheuer. Er ist einsam und wartet darauf, dass ihn jemand erlöst.
 - **Wo:** unter dem Fadenmeer. Die Wände sind aus gespannten Fäden, und manchmal sieht man dahinter die Straße aus der Stadt.
 
-Die Hauptperson bleibt schwach und hat keine Waffe. Einen Namen hat er im Spiel nicht.
+Die Hauptperson bleibt schwach und hat keine Waffe. Der Minotaurus hat im Spiel keinen Namen.
 
 1. **Ausweichen.** Man hört ihn, bevor man ihn sieht. Rennt er los, bricht er durch die Wände, und genau so entstehen neue Wege.
 2. **Den Weg finden.** Man legt selbst einen losen Faden aus, um nicht im Kreis zu laufen. Er folgt ihm auch. So lockt man ihn herum, bis sich sein eigener Faden verfängt.
 3. **Loslassen.** Theseus tötet ihn. Hier macht man ihn los, und er bricht die letzte Wand auf. Dahinter geht es hinauf.
 
-Der letzte Schritt nimmt die große Frage vorweg. Er ist der Erste, den man freilässt, und man weiß nicht, ob das gut war.
+Der letzte Schritt nimmt die große Frage vorweg. Der Minotaurus ist der Erste, den man freilässt, und man weiß nicht, ob das gut war.
 Nach der Entscheidung sieht man ihn in der Stadt noch einmal, je nach Weg eingesperrt, gejagt oder einfach auf der Bank.
 
 Vor jedem Abschnitt liegt ein Merkpunkt.
@@ -180,11 +181,11 @@ Vor jedem Abschnitt liegt ein Merkpunkt.
 
 **Vorschlag für den Namen: Fadenspinne.** Ein Puppenspieler spielt mit den Leuten. Eine Spinne hält ein Netz zusammen,
 das ohne sie zerfällt, und man weiß nicht, ob sie böse ist. Dahinter stecken zwei Sagen: Arachne, die Weberin, die zur
-Spinne wurde, und die Moiren, die jedem Menschen seinen Lebensfaden spinnen, zumessen und abschneiden. Man sieht nur Hände, viele, und nie ein Gesicht. Im Spiel
-fällt der Name nicht.
+Spinne wurde, und die Moiren, die jedem Menschen seinen Lebensfaden spinnen, zumessen und abschneiden. Man sieht nur Hände, viele,
+und nie ein Gesicht. Im Spiel fällt der Name nicht.
 
-Er will, dass die Fäden losgelassen werden. Sie droht nicht, sie warnt: Der Verrückte war der Erste, den sie losgelassen
-hat. Man sieht in seinem Faden kurz, wer er vorher war.
+Die Hauptperson will, dass die Fäden losgelassen werden. Sie droht nicht, sie warnt: Der Verrückte war der Erste, den sie losgelassen
+hat. In dessen altem Faden sieht man kurz, wer er vorher war.
 
 **Er kann sie fragen, ob sie auch seinen Faden losgelassen hat.** Sie antwortet nicht.
 
@@ -273,8 +274,8 @@ keine Losen.
 Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
 
 1. Fehler beheben, Gedankenwolke, Merkpunkte vor Rätseln
-2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner. **Danach stoppe ich, bis du gespielt und dein Okay gegeben hast**
-3. Hinterhöfe, Kanäle, Garten und das Haus mit den drei Größen
+2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner. **Danach stoppe ich, bis du gespielt und dein Okay gegeben hast.** Kanäle, Brunnen und Gondel sind da erst kurze Durchgänge
+3. Hinterhöfe, die ganzen Kanäle, Garten und das Haus mit den drei Größen
 4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
 5. Fadenmeer und Bosskampf
 6. Begegnung, Entscheidungen, alle Enden
