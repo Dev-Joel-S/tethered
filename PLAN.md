@@ -153,7 +153,48 @@ und nicht mit leerem Weg.
 | Die Stadt danach | 4.000 | Die Folgen der Entscheidung zum Durchlaufen |
 
 Jedes Rätsel bekommt drei Stufen: Man sieht den Kniff ohne Gefahr, man benutzt ihn, und dann kommt etwas dazu. Kein
-Zeitdruck ohne Merkpunkt davor. Steine, Seefahrt und alles, was du gut fandest, bleibt, wie es ist.
+Zeitdruck ohne Merkpunkt davor. Seefahrt und alles andere, was du gut fandest, bleibt, wie es ist.
+
+### Das Eisgebiet wird überarbeitet
+
+Ich habe mir das ganze Gebirge in Bildern angesehen, vom Anfang bis zum Abstieg. Der Hintergrund mit den Gipfeln ist gut und
+bleibt. Vorne passt vieles nicht zusammen. Wie ich es löse, ist alles **Vorschlag**.
+
+**Die Fackel**
+
+| Was komisch ist | Was ich mache |
+|---|---|
+| Der Stock ist fast so lang wie er und steht steif aus der Hüfte heraus | Kürzer, mit umwickeltem Kopf. Er hält sie mit ausgestrecktem Arm vor sich, und sie bewegt sich beim Gehen mit |
+| Die Flamme sitzt wie aufgeklebt auf der Spitze und steht immer gerade | Sie weht beim Laufen nach hinten, duckt sich im Wind und wirft ein paar Funken |
+| Vor einer Wand steckt die Flamme mitten im Eis | Er zieht den Arm an, wenn vor ihm etwas ist |
+| Das Licht ist ein blasser runder Fleck, und die Eishalle sieht man auch ohne Fackel ganz gut | Die Halle wird wirklich dunkel. Das Licht wird größer und wärmer und spiegelt sich im Eis |
+| Sie brennt nach 90 Sekunden ab, und der nächste Stock liegt wieder ganz am Anfang | Im Eisgebiet geht sie nicht von allein aus, nur im Wasser. In der Halle gibt es Feuerstellen, an denen er sie wieder anzündet |
+| Das Eis, das taut, sieht fast aus wie die Säulen, die nur Deko sind | Eis, das taut, ist dünn und hell, und man sieht den Gang dahinter. Es bekommt sofort Tropfen und Risse. Die Säulen werden dunkler und stehen weiter hinten |
+| Neben Reisig und Stock nimmt E manchmal das Falsche | E nimmt immer das, was am nächsten liegt, und beides liegt weiter auseinander |
+
+**Die Steine**
+
+| Was komisch ist | Was ich mache |
+|---|---|
+| Felsplatten schweben frei in der Luft | Jede Platte hängt an einer Wand, liegt auf einem Fels oder ist festgefroren. Nichts schwebt mehr |
+| Felsbrocken stehen wie ausgeschnitten auf dem Schnee, mit gerader Kante unten | Sie stecken im Boden, unten liegt Schnee an, und sie werfen einen Schatten |
+| Man sieht nicht, worauf man stehen kann und was nur Deko ist | Was trägt, hat oben eine helle Schneekante. Deko ist blasser und liegt weiter hinten |
+| Die Gletscherspalten sind blaue Rechtecke | Gezackte Ränder, oben schmal, nach unten immer dunkler, mit Eis an den Seiten |
+| Höhlen und Eishalle enden an einer senkrechten Schnittkante | Richtige Eingänge mit Felsbogen, Schneewehe und Eiszapfen |
+| Der Boden sieht überall aus wie eine gemauerte Wand | Oben Schnee, darunter Eis, erst tief unten Fels. Große Brüche statt gleich großer Pflastersteine |
+
+**Damit es sich auch nach Eis anfühlt**
+
+| Abschnitt | Was ihn ausmacht |
+|---|---|
+| Letzte Bäume | Noch Gras und Ziegen, der Schnee wird langsam mehr |
+| Gletscher | Blankes Eis, auf dem er rutscht. Mit Anlauf rutscht er über Spalten, für die ein Sprung nicht reicht |
+| Sturm | Der Wind kommt in Böen, dazwischen ist es ruhig. Hinter Felsen steht man geschützt |
+| Eishalle | Die Fackel ist das Rätsel: Eis tauen, damit ein Weg aufgeht oder das Wasser unten einen Block anhebt |
+| Grat und Abstieg | Der große Vogel, weite Sicht, und zum Schluss eine lange Rutschpartie ins Tal |
+
+Vor jeder schweren Stelle liegt ein Merkpunkt. Zum Schluss mache ich wieder Bilder vom ganzen Gebiet und vergleiche sie mit den
+alten. Diese Überarbeitung zählt nicht zu den 40.000 Bildpunkten mehr.
 
 ## 8. Das Ende
 
@@ -273,9 +314,9 @@ keine Losen.
 
 Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
 
-1. Fehler beheben, Gedankenwolke, Merkpunkte vor Rätseln
+1. Fehler beheben, Fackel, Gedankenwolke, Merkpunkte vor Rätseln
 2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner. **Danach stoppe ich, bis du gespielt und dein Okay gegeben hast.** Kanäle, Brunnen und Gondel sind da erst kurze Durchgänge
-3. Hinterhöfe, die ganzen Kanäle, Garten und das Haus mit den drei Größen
+3. Hinterhöfe, die ganzen Kanäle, Garten und das Haus mit den drei Größen, dazu das Eisgebiet überarbeiten
 4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
 5. Fadenmeer und Bosskampf
 6. Begegnung, Entscheidungen, alle Enden
