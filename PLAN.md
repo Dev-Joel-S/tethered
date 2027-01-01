@@ -45,6 +45,44 @@ ganz ins Bild passen.
 - Betten bleiben für das, was sie gut können: der nächste Tag, das Bein und die Träume.
 - Die vier Spielstände merken sich den Merkpunkt mit. Weiter geht es dann genau dort, nicht mehr am Anfang des Gebiets.
 
+### Sprünge, die immer fair sind
+
+Grundlage ist dein Video über „frame perfect“. Ein Spiel schaut nur 60-mal in der Sekunde nach, ob die Taste gedrückt ist, also alle
+16,7 Millisekunden. Wer sie zweimal genau gleich lange drückt, bekommt deshalb nicht immer denselben Sprung:
+
+| So lange gedrückt | Das Spiel zählt |
+|---|---|
+| 40 Millisekunden, also 2,4 Bilder | In 40 % der Fälle 3 Bilder, sonst 2 |
+| 35 Millisekunden, also 2,1 Bilder | In 10 % der Fälle 3 Bilder, sonst 2 |
+
+Braucht eine Stelle genau 3 Bilder, entscheidet also der Zufall, und man kann nichts dafür. So etwas darf es bei uns nicht geben.
+
+**Wie es bei uns ist, nachgerechnet:**
+
+- Ein kurzer Tipp bringt ihn rund 20 Bildpunkte hoch, ein voller Sprung 35. Dafür hält man die Taste etwa eine Viertelsekunde.
+- Ein Bild länger oder kürzer macht bis zu 2 Bildpunkte aus. Das ist wenig, kann aber an einer knappen Kante oder unter einer niedrigen Decke entscheiden.
+- Gut ist schon: Nach einer Kante kann man noch 0,15 Sekunden lang springen, und wer bis zu 0,17 Sekunden zu früh drückt, springt trotzdem beim Landen. Das bleibt.
+- **Gefundener Fehler:** Solange er am Anfang noch am Faden hängt, kommt das Drücken absichtlich 4 Bilder später an, das Loslassen aber sofort. Kurze Sprünge werden dort deshalb immer die kleinsten.
+
+**Vorschlag, was ich ändere:**
+
+- **Kurz ist kurz.** Alles unter 0,1 Sekunden gibt denselben kleinen Sprung. Ob das Spiel 2 oder 3 Bilder zählt, ist dann egal.
+- **Die Höhe wächst danach weich,** ohne Stelle, an der ein einzelnes Bild viel ausmacht.
+- **Am Faden kommt beides gleich spät an,** das Drücken und das Loslassen.
+- **Jeder Druck zählt,** auch einer, der kürzer ist als ein Bild.
+
+**Regeln für jede Sprungstelle, alte und neue:**
+
+1. Mit voll gehaltener Taste klappt sie immer, mit mindestens 6 Bildpunkten Luft nach oben und 10 zur Seite.
+2. Keine Stelle verlangt einen genau abgemessenen kleinen Sprung. Wo eine Decke niedrig ist, schadet es nicht, sie zu berühren.
+3. Für Absprung und Loslassen hat man immer mindestens 0,15 Sekunden, das sind 9 Bilder.
+4. Was sich bewegt, wartet lange genug, dass man in Ruhe schauen kann.
+5. Schwer wird es durch Überlegen und durch den Weg, nie durch ein einzelnes Bild.
+
+**Geprüft wird das so:** Ein Prüflauf springt an jeder Stelle viele Male, jedes Mal ein kleines bisschen früher, später, kürzer oder
+länger. Klappt es innerhalb dieser Spanne einmal nicht, wird die Stelle umgebaut und nicht der Spieler bestraft. Dazu prüfe ich, dass der
+Sprung bei 60, 120 und 144 Bildern pro Sekunde gleich ist.
+
 ## 3. Die Stadt wird die Mitte der Karte
 
 Heute führt der Weg fast nur geradeaus. Neu gehen alle Wege von der Stadt aus und kommen dort wieder an. Man geht
@@ -153,7 +191,7 @@ und nicht mit leerem Weg.
 | Die Stadt danach | 4.000 | Die Folgen der Entscheidung zum Durchlaufen |
 
 Jedes Rätsel bekommt drei Stufen: Man sieht den Kniff ohne Gefahr, man benutzt ihn, und dann kommt etwas dazu. Kein
-Zeitdruck ohne Merkpunkt davor. Seefahrt und alles andere, was du gut fandest, bleibt, wie es ist.
+Zeitdruck ohne Merkpunkt davor. Für alle Sprünge gelten die Regeln aus Punkt 2. Seefahrt und alles andere, was du gut fandest, bleibt, wie es ist.
 
 ### Das Eisgebiet wird überarbeitet
 
@@ -188,7 +226,7 @@ bleibt. Vorne passt vieles nicht zusammen. Wie ich es löse, ist alles **Vorschl
 | Abschnitt | Was ihn ausmacht |
 |---|---|
 | Letzte Bäume | Noch Gras und Ziegen, der Schnee wird langsam mehr |
-| Gletscher | Blankes Eis, auf dem er rutscht. Mit Anlauf rutscht er über Spalten, für die ein Sprung nicht reicht |
+| Gletscher | Blankes Eis, auf dem er rutscht. Mit Anlauf rutscht er über Spalten, für die ein Sprung nicht reicht. Der Absprung ist großzügig, siehe Punkt 2 |
 | Sturm | Der Wind kommt in Böen, dazwischen ist es ruhig. Hinter Felsen steht man geschützt |
 | Eishalle | Die Fackel ist das Rätsel: Eis tauen, damit ein Weg aufgeht oder das Wasser unten einen Block anhebt |
 | Grat und Abstieg | Der große Vogel, weite Sicht, und zum Schluss eine lange Rutschpartie ins Tal |
@@ -314,7 +352,7 @@ keine Losen.
 
 Nach jedem Schritt gibt es eine Version zum Spielen, damit du früh sagen kannst, was nicht passt.
 
-1. Fehler beheben, Fackel, Gedankenwolke, Merkpunkte vor Rätseln
+1. Fehler beheben, Fackel, Gedankenwolke, Merkpunkte vor Rätseln, faire Sprünge
 2. Stadt als Mitte, Taten mit Folgen, das Leben der Bewohner. **Danach stoppe ich, bis du gespielt und dein Okay gegeben hast.** Kanäle, Brunnen und Gondel sind da erst kurze Durchgänge
 3. Hinterhöfe, die ganzen Kanäle, Garten und das Haus mit den drei Größen, dazu das Eisgebiet überarbeiten
 4. Träume verbinden, Psychologie und Philosophie einbauen, neue Seiten im Menübuch
